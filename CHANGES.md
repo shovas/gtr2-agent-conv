@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 13:58:00 -0500
+
+- `race07_vehicle_to_gtr2._normalize_tbc_compounds_for_gtr2` (`20d865bb`) now converts rF1/F1-era `.tbc` compound section headers (`[Soft Compound]`, etc.) to GTR2's `[COMPOUND]` + `Name="..."` format when emitting `.tyr`. Fixes `No compounds found in generic.tyr` on **F1 2001 Arrows**; shipping `RMBLA.TGA` (the `XCORNERL1S.GMT` fallback texture referenced by 307/307 missing material refs) then cleared `LCD` and brought Arrows to `cube_err=0` (new `0x4bfa20` null deref in `LinkedList::Begin()`, not caused by `generic.tyr` — persists with stock `Michelin_GT.tyr`).
+- Regenerating **NT2004 Chevy** (`359` mats, `0` stale `DRIVER_ARMS_*.DDS`, `0` empty stages, `391/391` `0x20004011`) and **NSR 2004 CTS** (`149` mats, `0` stale, `0` empty, `218/218` `0x20004011`) with the clean `XCORNERL1S.GMT` default (`81c8c77c`) eliminated `COLLISION` and `0x6259f0` on both; they now advance to missing-texture material errors (`NT2004`: `RAINGLOW`/`RAINGLOW.TGA`; `NSR`: `FIRE`/`RMBLA.TGA`, 0 minidumps).
+
 ## 2026-12-26 11:55:00 -0500
 
 - `track_to_gtr2.convert_mas` now decodes raw 16-byte-header F1 2001 `.bmp` RGB payloads via `mas_tool.f12001_texture_to_bmp()` (`506a010d`; previously only wired into `mas_tool.py --as-bmp`). Leaving them undecoded caused `Error loading global material <NAME>` on **F1 2001 Austria** (`BKA`/`BKAA`, 266 decoded textures → `PlayerFile::Restart=True`, 0 CUBE/material errors, fresh 280,541 B `Austria.hat`; hits separate `0x51d61f` monitor-slot crash) and **F1 2001 Arrows** (`CARBONFBR`, 127 decoded textures).
