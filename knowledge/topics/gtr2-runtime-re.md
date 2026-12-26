@@ -638,3 +638,15 @@ acceptance only (no full-lap / `LAP COMPLETE` claim).
   - Inside `AnimationLoader::ParseObject` (`0x407fe0`), the block loop ends at **`0x408202: call 0x5d9ee0; 0x408207: cmp eax, 1; 0x408209: jne 0x4080e0`** — it **never checks for `eax == 3` (EOF)** (unlike `0x5d9fd0` which checks `cmp eax, 3`).
   - **Trigger in RaceRoom 2 `Imola_2008`:** `2008_Imola.ani` (3,907 B) ends with byte `0x7d` (`}`) and **NO trailing `\n`**, causing `AnimationLoader::ParseObject` to spin forever immediately after `OnScreen::Init()` (explaining why Attempts 4, 6, and 8 all stopped at `OnScreen::Init()` with 0 CUBE errors, 0 minidumps, and no `Could not open 2008_Imola.ani` line!).
   - **Universal fix:** ensure all converted/copied track `.ani` (and `.trk`/`.gdb`/`.aiw`/`.cam`) text files end with `\r\n` (`0x0d 0x0a`).
+
+## 2026-12-26 MTS-family `0x5e7036` / `HeapFree` root cause (`0x20004035` template flags)
+
+- **Identical faulting instruction & value across NT2004 + NSR:** both `nt2004-car-anderstorp-20261226` (base `0xd20000`) and `nsr_cts105_tyr_smoke` (base `0xff0000`) faulted at static PE VA `0x5e7036` (`mov 0xe0(%eax,%edi,1),%ebx` with `edi=0`, `eax=0xbe10fb9e`, AV read `0xbe10fc7e`).
+- **Source of `0xbe10fb9e`:** IEEE-754 float `-0.1415848433971405`, located verbatim at offset `0x22e0` inside converted `NASCAR.gmt` (`cdb.gtr` in NT2004, `2004_CTS_Common.gtr` in NSR; also `DODGVD.gmt`, `SHADCAST.gmt`, `CTS.gmt`).
+- **Root cause (same class as GTR1 `F550_STEERINGWHEEL_B`, 2026-12-23):** `mts_format.cube_scene_to_gtr2_gmt()` copied `record[1]` verbatim from template `M-FPDriver2.gmt` (`0x20004035`, declaring extra `raw[7]`/`raw[8]` streams) while emitting only a single UV stream. Scanning converted archives confirmed 100% of meshes carried `0x20004035`: NT2004 391/391, NSR 218/218, F1 2001 1,830/1,830.
+- **Fix (`24cec377`):** `record[1] = (record[1] & ~0x2F) | 0x11` in `mts_format.cube_scene_to_gtr2_gmt()` (matching `vrl_to_gmt.build_gmt`).
+- **Verified runtime effect (NVIDIA `:82`, 2026-12-26):**
+  - NT2004 Chevy `Aarons99.car`: `0x5e7036` eliminated → `Error loading global material COLLISION` (`0x6259f0`).
+  - NSR 2004 CTS car 105: `0x5e7036` eliminated → `Error loading global material COLLISION` (`0x6259f0`).
+  - F1 2001 Arrows `Bo14gpxa.car`: `ntdll HeapFree` (`0x5d68d0`) eliminated → `Error loading global material CARBONFBR` (`0x5d53e1`).
+- **Residual discovered:** `NASCAR.gmt`/`SHADCAST.gmt` `COLLISION` material retains leftover template texture `DRIVER_ARMS_BUMP2.DDS` alongside absent `BLACK.BMP`/`SPEC.BMP` because `mts_format.build_material_tail()` only overwrites slots for which source textures exist.

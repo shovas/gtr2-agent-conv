@@ -50,18 +50,19 @@ failures, not harness failures. Full attempt-by-attempt evidence:
 
 | Simulator | Kind | Result | Failure stage / signature |
 |---|---|---|---|
-| Top Race 2009 | track | FAIL | `Error loading global material ROAD_v2`. Converter fix `_strip_x_marker_instances` (drop invisible X-marker instances) committed; an earlier no-X run passed (90.07% nonblack) but a re-test hit empty-HAT `0x45c793` — discrepancy unresolved, no Level 5 claim. |
+| Top Race 2009 | track | FAIL | `Error loading global material ROAD_v2`. Converter fix `_strip_x_marker_instances` (drop invisible X-marker instances) eliminates `ROAD_v2` (`cube_err=0`), but clean regeneration with current `HEAD` (0 `0x40000` bits) still produces a 123 B empty `Cabalen.hat` (`0x45c793`) — discrepancy ruled NOT caused by stale `0x40000`; no Level 5 claim. |
 | Top Race 2009 | car | FAIL | Minidump at non-module address before `PlayerFile::Restart`. |
 | F1 2000 | car+track | FAIL | `Error loading global material WC_DRIVER_ARMS` (car scene `tmpvehicle.scn`), minidump `0x6259f0`. The `0x40000` local-bit fix was empirically invalidated (setting it yields "Material global/local mismatch." even on stock RMBL8/Anderstorp) and reverted. |
 | NT2003 | track | FAIL | `PlayerFile::Restart` reached, then minidump `0x51d61f` (monitor-slot null). GarPos-origin, spawn HAT-floor coverage, stock AIW, session keys, Max Vehicles, pit-floor HAT, skybox instance, and the `body`-node gate `0x947e48` all rejected as causes; root cause unresolved (ptrace DR watchpoints never fired under Wine). |
 | NT2003 | car | FAIL | `Error loading global material UNIVERSAL` in car scene, minidump `0x590d5`. |
 | NT2004 | track | FAIL | With converted series tyres installed (converter `convert_series_tyres`, 7 tyres from the RAR overlay; fixes the `Speedway_G3` TireBrandOverride gap): `PlayerFile::Restart` reached, then `0x51d61f`. Same rejected-variable list as NT2003. |
-| NT2004 | car | FAIL | Menu-stage crash at static `0x5e7036` (AV read of a garbage-derived address) before `PlayerFile::Restart`, 0 CUBE errors — same signature as NSR 2004 CTS car; joins the F1 2001/NSR menu-stage class (control GTR1 car PASSes on the same harness/track). |
-| NASCAR SimRacing (2004 CTS, car 105) | car | FAIL | Menu-stage `ntdll` crash before `PlayerFile::Restart` (`0x5e7036` with the fixed package; missing-`.tyr` defect fixed but not the runtime cause). Track half not run. |
-| F1 2001 | track | FAIL | `Error loading global material BKA` at TRK load (`vidman.cpp 1354`), before `PlayerFile::Restart`, control car. Fresh Austria conversion (531/266/0/797, audit 0 problems, full closure 966/966) — offline-clean but runtime global-material failure. `BKA` is confined to the converted `SKYBOXI.gmt`; stock-skybox substitution is the recorded candidate variable. |
-| F1 2001 (Arrows Bo14) | car | FAIL | Menu-stage `ntdll` crash before `PlayerFile::Restart`; CDB SearchPath order defect fixed (CUBE error gone) but crash remains — mesh-loader error path frees an invalid pointer (`HeapFree`), owner unidentified. Track half not run. |
+| NT2004 | car | FAIL | `0x5e7036` (`0xbe10fb9e` float from `NASCAR.gmt`) **FIXED** by `mts_format.py` `0x20004035 -> 0x20004011` (`24cec377`); now advances past model cleanup to `Error loading global material COLLISION` (`0x6259f0`). Residual: template `DRIVER_ARMS_BUMP2.DDS` + missing `BLACK.BMP`/`SPEC.BMP` in `NASCAR.gmt`. |
+| NASCAR SimRacing (`IRP/Kroger_200`) | track | **PASS** | Zero-manual-edit Level 5 PASS on NVIDIA `:82` after `text_convert.scn_to_trk` comments out stale `IncludeFile=` lines (`7b46bdbe`): `PlayerFile::Restart`, 0 minidumps, 0 CUBE errors, fresh 62,862 B `Kroger_200.hat`, monitor 91.51% / drive 29.32% nonblack, telemetry `Ferrari Teams - 360 Modena` rpm 2240.5. Evidence: `runtime-evidence/nsr-kroger200-track-20261226/`. |
+| NASCAR SimRacing (2004 CTS, car 105) | car | FAIL | `0x5e7036` (`0xbe10fb9e` float from `NASCAR.gmt`) **FIXED** by `mts_format.py` `0x20004035 -> 0x20004011` (`24cec377`); now advances past model cleanup to `Error loading global material COLLISION` (`0x6259f0`). Residual: template `DRIVER_ARMS_BUMP2.DDS` + missing `BLACK.BMP`/`SPEC.BMP` in `NASCAR.gmt`/`SHADCAST.gmt`. |
+| F1 2001 | track | FAIL | `Error loading global material BKA` at TRK load (`vidman.cpp 1354`), before `PlayerFile::Restart`, control car. Substituting stock `Anderstorp.gtr::SKYBOXI.GMT` cleared `BKA` and moved directly to `BKAA` (`Austria.gtr` already uses `0x20004011` on all 972 meshes). |
+| F1 2001 (Arrows Bo14) | car | FAIL | `ntdll HeapFree` (`0x5d68d0`) **FIXED** by `mts_format.py` `0x20004035 -> 0x20004011` (`24cec377`); CDB SearchPath order fixed earlier; now advances past model cleanup to `Error loading global material CARBONFBR` (`0x5d53e1`). |
 
-Not yet run at Level 5: NSR track, F1C (not in the 12-simulator queue). No converter change is claimed for the
+Wave 2 now has **0 unrun Level 5 halves** (NSR track PASS achieved 2026-12-26). No converter change is claimed for the
 global-material class beyond the Top Race X-marker strip above.
 
 | Simulator | Tracks | Cars | Evidence notes |

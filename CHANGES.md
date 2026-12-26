@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 11:25:00 -0500
+
+- `mts_format.cube_scene_to_gtr2_gmt` now clears template multi-stream flags (`record[1] = (record[1] & ~0x2F) | 0x11`, turning `M-FPDriver2.gmt` `0x20004035` into single-stream `0x20004011`) matching `vrl_to_gmt.build_gmt`. This eliminates the `0x5e7036` crash reading float `0xbe10fb9e` from `NASCAR.gmt` on both **NT2004 Chevy** and **NSR 2004 CTS**, and eliminates the `ntdll HeapFree` (`0x5d68d0`) crash on **F1 2001 Arrows**; all three now advance past model cleanup to the cross-family global-material stage (`COLLISION` / `CARBONFBR`).
+- `text_convert.scn_to_trk` now comments out stale `IncludeFile=` lines (e.g. NSR `GAMEDATA\TRACKS\IRP\RACEDIRECTOR.SCI` and `PITBOX.SCI`) that do not exist under GTR2's `GameData\Locations` layout. **NASCAR SimRacing `IRP/Kroger_200`** regenerated cleanly with zero manual edits now achieves **Level 5 PASS** on NVIDIA `:82` (`PlayerFile::Restart`, 0 minidumps, 0 CUBE errors, fresh 62,862 B `Kroger_200.hat`, monitor 91.51% nonblack, drive 29.32% nonblack, live telemetry `Ferrari Teams - 360 Modena` rpm 2240.5). Evidence: `../gtr2-project-archive/runtime-evidence/nsr-kroger200-track-20261226/`.
+
 ## 2026-12-26 00:00:00 -0400
 
 - `track_to_gtr2.convert_mas` now reports `skipped_by_limit` (serial and parallel paths, plus the CLI total): archive members omitted by `--limit` were previously dropped silently, making bounded runs look like complete packages in audits. Limited runs remain exploratory only; full conversions are unaffected (`skipped_by_limit=0`).
