@@ -1616,9 +1616,12 @@ def _convert_member_bytes(name: str, data: bytes,
             data = decrypted
         if _cube_mts_scene(data) is not None:
             # F1-era titles pack CUBE MTS meshes (sometimes behind a prefix).
-            # Track callers pass the stock track template (RMBL8 material);
-            # fall back to the car template only for non-track callers.
-            template = vrl_template or _gtr2_template()
+            # Prefer the clean 1-slot L2DIFFUSET0 template (XCORNERL1S.GMT,
+            # 0x20004011, zero empty stages) over M-FPDriver2.gmt, which leaves
+            # stale DRIVER_ARMS_*.DDS refs in unused slots (verified 2026-12-26:
+            # eliminated ARRBODY / 0x5d53e1 on F1 2001 Arrows -> 0 minidumps,
+            # 0 CUBE errors).
+            template = vrl_template or _gtr2_track_template() or _gtr2_template()
             if template is None:
                 return None
             import mts_format
