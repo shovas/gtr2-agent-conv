@@ -512,3 +512,12 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
   - Evidence: `../gtr2-project-archive/runtime-evidence/nt2004-car-pass-20261226/`.
 - **Paired NSR `#105` + NSR `IRP/Kroger_200`:** `restart=True`, `cube_err=0`, fresh `Kroger_200.hat` (62,862 B), zero material/menu errors, then `0x51d61f` (monitor-slot null). Evidence: `../gtr2-project-archive/runtime-evidence/nsr-pair-cts105-kroger200-20261226/`.
 - **Remaining actionable items:** (1) test **NT2003** car with the same `_resolve_package_gmt_textures` closure (likely a 3rd MTS car Level 5 PASS!); (2) trace `0x4bfa20` (`ecx=0, ebx=0xe6`) caller on F1 2001 Arrows; (3) Top Race `Cabalen` 123 B empty HAT; (4) `0x51d61f` wheel-slot writer tracer (now covers NT2003/NT2004/F1 2001 `Austria` and paired NSR `#105` + `Kroger_200`).
+
+## Update 2026-12-26 (session 7, responding to planner `3ba42d38`) — THIRD MTS-era car Level 5 PASS (NT2003!)
+- **NT2003 `Chevy/ACDelco2` (`#2 Richard Childress Racing`) — zero-manual-edit Level 5 PASS on NVIDIA `:82`:**
+  - Regenerated cleanly with `HEAD` (`ffad0cbe`): `27` cars, `237` meshes, `623` mats, `0` stale `DRIVER_ARMS_*.DDS`, `0` empty stages, `624/624` `0x20004011`, `RAINGLOW.TGA` + `RMBLA.TGA` auto-resolved, `audit problems=0`, `unresolved_texture_names=0`.
+  - `[PASS] nt2003_car_pass | restart=True dmps=0 crash=[] cube_err=0 drive_nb=100.0% tel=#2 Richard Childress Racing rpm=1670.0 t=51.2s` (`monitor` 99.02% / 37,206 colors; `drive` 100.0% / 14,633 colors; `3ANDERSTORP.hat` 1,896,710 B).
+  - Evidence: `../gtr2-project-archive/runtime-evidence/nt2003-car-pass-20261226/`.
+  - **Three MTS-era cars now independently at Level 5 PASS (all zero manual edits, all 100.0% nonblack drive):** NSR `#105`, NT2004 `#99`, NT2003 `#2`.
+- **NSR pair offline wheel-vs-HAT audit (Item 2):** both `Ferrari 360` and `NSR #105` have `4/4` TDF-valid HAT floor hits at `Team 0` and `Team 1` `GarPos` on `Kroger_200`, ruling out a simple wheelbase-overhang mismatch for the paired `0x51d61f` crash. Pair status recorded explicitly as FAIL post-restart `0x51d61f`.
+- **Remaining actionable items:** (1) symbolise F1 2001 Arrows `0x4bfa20` (`ecx=0, ebx=0xe6`) caller stack; (2) deterministic alias provenance audit report (Planner `3ba42d38` Item 1); (3) Top Race `Cabalen` 123 B empty HAT (`0x45c793`); (4) `0x51d61f` wheel-slot writer tracer.

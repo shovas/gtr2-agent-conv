@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 15:29:00 -0500
+
+- **Third CUBE MTS-era car Level 5 PASS (zero manual edits):** **NASCAR Thunder 2003 `Chevy/ACDelco2` (`#2 Richard Childress Racing`)** regenerated cleanly with current `HEAD` (`27` cars, `237` meshes, `623` mats, `0` stale `DRIVER_ARMS_*.DDS`, `0` empty stages, `624/624` `0x20004011`, `audit problems=0`, `unresolved_texture_names=0`, `RAINGLOW.TGA` + `RMBLA.TGA` auto-resolved) PASSes on NVIDIA `:82` (`PlayerFile::Restart=True`, `0` minidumps, `0` CUBE errors, `3ANDERSTORP.hat` 1,896,710 B, monitor `99.02%` / `37,206` colors, drive **`100.0%`** / `14,633` colors, live telemetry `#2 Richard Childress Racing`, `rpm=1670.0`). Evidence: `../gtr2-project-archive/runtime-evidence/nt2003-car-pass-20261226/`.
+- NSR pair-compatibility offline check: both `Ferrari 360` and `NSR #105` have `4/4` TDF-valid HAT floor hits at `Team 0` and `Team 1` `GarPos` on `Kroger_200`, ruling out a simple wheelbase-overhang mismatch for the paired `0x51d61f` crash.
+
 ## 2026-12-26 15:22:00 -0500
 
 - `race07_vehicle_to_gtr2._resolve_package_gmt_textures` (`105ca85a` + uppercase `exts_u` fix) now resolves animated `00`-frame base names (`RAINGLOW.TGA` ← `RAINGLOW00.TGA`, `FIRE.TGA` ← `FIRE00.TGA`) and extension aliases (`INTERIOR GREY.BMP` ← `INTERIOR GREY.DDS`, `CHEVY/DODGE/FORD/PONTIAC.TGA` ← `*.DDS`, `BLACK/DRIVER/ENGINE/ROOF/WHITE.BMP` ← `*.DDS`, etc.) from existing package `.gtr` members.
