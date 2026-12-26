@@ -55,11 +55,12 @@ failures, not harness failures. Full attempt-by-attempt evidence:
 | F1 2000 | car+track | FAIL | `Error loading global material WC_DRIVER_ARMS` (car scene `tmpvehicle.scn`), minidump `0x6259f0`. The `0x40000` local-bit fix was empirically invalidated (setting it yields "Material global/local mismatch." even on stock RMBL8/Anderstorp) and reverted. |
 | NT2003 | track | FAIL | `PlayerFile::Restart` reached, then minidump `0x51d61f` (monitor-slot null). GarPos-origin, spawn HAT-floor coverage, stock AIW, session keys, Max Vehicles, pit-floor HAT, skybox instance, and the `body`-node gate `0x947e48` all rejected as causes; root cause unresolved (ptrace DR watchpoints never fired under Wine). |
 | NT2003 | car | FAIL | `Error loading global material UNIVERSAL` in car scene, minidump `0x590d5`. |
-| NT2004 | track | FAIL | With converted series tyres installed (converter `convert_series_tyres`, 7 tyres from the RAR overlay; fixes the `Speedway_G3` TireBrandOverride gap): `PlayerFile::Restart` reached, then `0x51d61f`. Same rejected-variable list as NT2003. NT2004 car half not run. |
+| NT2004 | track | FAIL | With converted series tyres installed (converter `convert_series_tyres`, 7 tyres from the RAR overlay; fixes the `Speedway_G3` TireBrandOverride gap): `PlayerFile::Restart` reached, then `0x51d61f`. Same rejected-variable list as NT2003. |
+| NT2004 | car | FAIL | Menu-stage crash at static `0x5e7036` (AV read of a garbage-derived address) before `PlayerFile::Restart`, 0 CUBE errors — same signature as NSR 2004 CTS car; joins the F1 2001/NSR menu-stage class (control GTR1 car PASSes on the same harness/track). |
 | NASCAR SimRacing (2004 CTS, car 105) | car | FAIL | Menu-stage `ntdll` crash before `PlayerFile::Restart` (`0x5e7036` with the fixed package; missing-`.tyr` defect fixed but not the runtime cause). Track half not run. |
 | F1 2001 (Arrows Bo14) | car | FAIL | Menu-stage `ntdll` crash before `PlayerFile::Restart`; CDB SearchPath order defect fixed (CUBE error gone) but crash remains — mesh-loader error path frees an invalid pointer (`HeapFree`), owner unidentified. Track half not run. |
 
-Not yet run at Level 5: F1 2001 track, NSR track, NT2004 car, F1C (not in
+Not yet run at Level 5: F1 2001 track, NSR track, F1C (not in
 the 12-simulator queue). No converter change is claimed for the
 global-material class beyond the Top Race X-marker strip above.
 
