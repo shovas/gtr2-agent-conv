@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 15:06:00 -0500
+
+- `race07_vehicle_to_gtr2._resolve_package_gmt_textures` (`6d40ecf5`) adds package-scoped GMT material texture closure: copies referenced loose textures from up to 2 ancestor directories above the model root (e.g. NSR `GameData/Vehicles/wcdriverhelm.bmp`, `wc_driver_arm.bmp`, `wccardriver.bmp`), and emits `RMBLA.TGA` (converted from stock `Anderstorpmap.gtr`/`EstorilMAP.gtr` `RMBLA.DDS`) **only** when a converted GMT in the package references it.
+- **First-ever CUBE MTS-family car Level 5 PASS (zero manual edits):** **NASCAR SimRacing `2004 CTS` car `#105`** regenerated cleanly with `6d40ecf5` PASSes on NVIDIA `:82` (`PlayerFile::Restart=True`, `0` minidumps, `0` CUBE errors, `3ANDERSTORP.hat` 1,896,710 B, monitor `99.02%` / `38,041` colors, drive **`100.0%`** / `43,249` colors, live telemetry `#105`, `rpm=1658.8`). Combined with `IRP/Kroger_200` track PASS (`7b46bdbe`), **NASCAR SimRacing is now the first MTS-era simulator with both car and track at Level 5 PASS**. Evidence: `../gtr2-project-archive/runtime-evidence/nsr-cts105-car-pass-20261226/`.
+
 ## 2026-12-26 13:58:00 -0500
 
 - `race07_vehicle_to_gtr2._normalize_tbc_compounds_for_gtr2` (`20d865bb`) now converts rF1/F1-era `.tbc` compound section headers (`[Soft Compound]`, etc.) to GTR2's `[COMPOUND]` + `Name="..."` format when emitting `.tyr`. Fixes `No compounds found in generic.tyr` on **F1 2001 Arrows**; shipping `RMBLA.TGA` (the `XCORNERL1S.GMT` fallback texture referenced by 307/307 missing material refs) then cleared `LCD` and brought Arrows to `cube_err=0` (new `0x4bfa20` null deref in `LinkedList::Begin()`, not caused by `generic.tyr` — persists with stock `Michelin_GT.tyr`).
