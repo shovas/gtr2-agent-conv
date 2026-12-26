@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 15:22:00 -0500
+
+- `race07_vehicle_to_gtr2._resolve_package_gmt_textures` (`105ca85a` + uppercase `exts_u` fix) now resolves animated `00`-frame base names (`RAINGLOW.TGA` ← `RAINGLOW00.TGA`, `FIRE.TGA` ← `FIRE00.TGA`) and extension aliases (`INTERIOR GREY.BMP` ← `INTERIOR GREY.DDS`, `CHEVY/DODGE/FORD/PONTIAC.TGA` ← `*.DDS`, `BLACK/DRIVER/ENGINE/ROOF/WHITE.BMP` ← `*.DDS`, etc.) from existing package `.gtr` members.
+- **Second MTS-era car Level 5 PASS:** **NASCAR Thunder 2004 `Chevy/Aarons99.car`** (45/45 missing texture refs resolved) PASSes on NVIDIA `:82` (`PlayerFile::Restart=True`, `0` minidumps, `0` CUBE errors, `3ANDERSTORP.hat` 1,896,710 B, monitor `99.02%` / `37,670` colors, drive **`100.0%`** / `40,847` colors, live telemetry `#99 ???`, `rpm=1708.4`). Evidence: `../gtr2-project-archive/runtime-evidence/nt2004-car-pass-20261226/`.
+- Paired **NSR `#105` + NSR `IRP/Kroger_200`** test reached `PlayerFile::Restart=True`, `cube_err=0`, fresh `Kroger_200.hat` (`62,862 B`), zero material/menu errors, then hit `0x51d61f` (monitor-slot null). Evidence: `../gtr2-project-archive/runtime-evidence/nsr-pair-cts105-kroger200-20261226/`.
+
 ## 2026-12-26 15:06:00 -0500
 
 - `race07_vehicle_to_gtr2._resolve_package_gmt_textures` (`6d40ecf5`) adds package-scoped GMT material texture closure: copies referenced loose textures from up to 2 ancestor directories above the model root (e.g. NSR `GameData/Vehicles/wcdriverhelm.bmp`, `wc_driver_arm.bmp`, `wccardriver.bmp`), and emits `RMBLA.TGA` (converted from stock `Anderstorpmap.gtr`/`EstorilMAP.gtr` `RMBLA.DDS`) **only** when a converted GMT in the package references it.

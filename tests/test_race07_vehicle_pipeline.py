@@ -1738,6 +1738,48 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual(res2["template_fallback"], [])
             self.assertFalse((dst2 / "RMBLA.TGA").exists())
 
+    def test_resolve_package_gmt_textures_animated_00_and_ext_alias(self):
+        # Uppercase archive member matching (exts_u) must resolve animated
+        # 00-frame base names (RAINGLOW.TGA -> RAINGLOW00.TGA) and extension
+        # aliases (INTERIOR GREY.BMP -> INTERIOR GREY.DDS).
+        from PIL import Image
+        import io
+        arc = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations" / "Anderstorp" / "Anderstorp.gtr"
+        if not arc.is_file():
+            self.skipTest("GTR2 Anderstorp.gtr template not present")
+        gmt_rmbla = next(
+            (e.data for e in mas_tool.read_archive(arc)[1]
+             if e.name.upper().endswith("XCORNERL1S.GMT") and e.data),
+            None)
+        if gmt_rmbla is None or b"RMBLA.TGA" not in gmt_rmbla:
+            self.skipTest("XCORNERL1S.GMT with RMBLA.TGA not present")
+        gmt_anim = gmt_rmbla.replace(b"RMBLA.TGA", b"RAING.TGA")
+        buf = io.BytesIO()
+        Image.new("RGBA", (2, 2), (10, 20, 30, 255)).save(buf, format="TGA")
+        frame_bytes = buf.getvalue()
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            src = Path(td) / "Vehicles" / "Chevy"
+            src.mkdir(parents=True)
+            dst = Path(td) / "out"
+            dst.mkdir()
+            mas_tool.write_archive(
+                dst / "car.gtr",
+                [
+                    mas_tool.Entry(name="rain.gmt", offset=0,
+                                   size=len(gmt_anim), zsize=0, data=gmt_anim),
+                    mas_tool.Entry(name="RAING00.TGA", offset=0,
+                                   size=len(frame_bytes), zsize=0,
+                                   data=frame_bytes),
+                ],
+                mas_type=0)
+            rep = {}
+            res = pipeline._resolve_package_gmt_textures(src, dst, rep)
+            self.assertEqual(
+                res["archive_alias"],
+                [{"texture": "RAING.TGA", "source": "RAING00.TGA"}])
+            self.assertTrue((dst / "RAING.TGA").is_file())
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl

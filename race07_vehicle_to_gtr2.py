@@ -1004,6 +1004,7 @@ def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
       (the ``XCORNERL1S.GMT`` template fallback texture).
     """
     exts = (".bmp", ".tga", ".dds", ".png", ".jpg")
+    exts_u = tuple(x.upper() for x in exts)
     avail: set[str] = set()
     avail_data: dict[str, tuple[str, bytes]] = {}
     avail_by_stem: dict[str, tuple[str, bytes]] = {}
@@ -1026,7 +1027,7 @@ def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
             for e in entries:
                 ename = e.name.upper()
                 avail.add(ename)
-                if ename.endswith(exts) and e.data:
+                if ename.endswith(exts_u) and e.data:
                     avail_data.setdefault(ename, (e.name, e.data))
                     avail_by_stem.setdefault(
                         Path(e.name).stem.upper(), (e.name, e.data))

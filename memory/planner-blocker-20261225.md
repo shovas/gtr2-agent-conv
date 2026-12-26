@@ -502,3 +502,13 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
   - **Milestone:** NSR is now the **first MTS-era simulator with BOTH car (`#105`) AND track (`IRP/Kroger_200`) at Level 5 PASS** (zero manual edits).
 - **NT2004 missing-texture audit (Item 1):** `RAINGLOW.TGA` IS a real animated source dependency whose frames `RAINGLOW00.TGA`/`RAINGLOW01.TGA` exist in `cmaps.mas` & `Chevy.mas`; `INTERIOR GREY.BMP` exists as `INTERIOR GREY.DDS` in `cmaps.mas`. NT2004 Chevy has 240 missing refs (45 distinct); NSR `2004 CTS` had 98 (19 distinct, 4 now resolved).
 - **Remaining actionable items:** (1) add animated `00` frame + `.BMP/.DDS` extension alias resolution inside `race07_vehicle_to_gtr2` (matching `track_material_closure.py`) to unblock NT2004 `RAINGLOW`/`INTERIOR GREY`; (2) test **NSR `#105` + NSR `IRP/Kroger_200`** paired Level 5 / Level 6 run; (3) trace `0x4bfa20` (`ecx=0, ebx=0xe6`) caller on F1 2001 Arrows; (4) Top Race `Cabalen` 123 B empty HAT & `0x51d61f` wheel-slot writer tracer.
+
+## Update 2026-12-26 (session 6, responding to planner `8e33e509`) — SECOND MTS-era car Level 5 PASS (NT2004!)
+- **Animated `00`-frame & extension-alias texture closure (`105ca85a` + `exts_u` bugfix):**
+  - Fixed `ename.endswith(exts)` -> `ename.endswith(exts_u)` in `_resolve_package_gmt_textures`.
+  - Resolved **44/45** remaining missing textures in NT2004 Chevy (+ `RMBLA.TGA` = **45/45 — 100% of all 240 missing refs**): `RAINGLOW.TGA` <- `RAINGLOW00.TGA`, `FIRE.TGA` <- `FIRE00.TGA`, `INTERIOR GREY.BMP` <- `INTERIOR GREY.DDS`, `CHEVY/DODGE/FORD/PONTIAC.TGA` <- `*.DDS`, `BLACK/DRIVER/ENGINE/ROOF/WHITE.BMP` <- `*.DDS`, `UNIVERSAL.BMP` <- `UNIVERSAL.TGA`.
+- **NT2004 `Chevy/Aarons99.car` — Level 5 PASS on NVIDIA `:82`:**
+  - `[PASS] nt2004_car_fullclosure | restart=True dmps=0 crash=[] cube_err=0 drive_nb=100.0% tel=#99 ??? rpm=1708.4 t=47.1s` (`monitor` 99.02% / 37,670 colors; `drive` 100.0% / 40,847 colors; `3ANDERSTORP.hat` 1,896,710 B).
+  - Evidence: `../gtr2-project-archive/runtime-evidence/nt2004-car-pass-20261226/`.
+- **Paired NSR `#105` + NSR `IRP/Kroger_200`:** `restart=True`, `cube_err=0`, fresh `Kroger_200.hat` (62,862 B), zero material/menu errors, then `0x51d61f` (monitor-slot null). Evidence: `../gtr2-project-archive/runtime-evidence/nsr-pair-cts105-kroger200-20261226/`.
+- **Remaining actionable items:** (1) test **NT2003** car with the same `_resolve_package_gmt_textures` closure (likely a 3rd MTS car Level 5 PASS!); (2) trace `0x4bfa20` (`ecx=0, ebx=0xe6`) caller on F1 2001 Arrows; (3) Top Race `Cabalen` 123 B empty HAT; (4) `0x51d61f` wheel-slot writer tracer (now covers NT2003/NT2004/F1 2001 `Austria` and paired NSR `#105` + `Kroger_200`).
