@@ -1743,6 +1743,12 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                         name=entry.name, offset=0, size=len(decrypted),
                         zsize=0, type=entry.type, flags=entry.flags,
                         data=decrypted)
+                decoded_bmp = _decode_raw_bmp_member(entry.name, entry.data)
+                if decoded_bmp is not entry.data:
+                    entry = mas_tool.Entry(
+                        name=entry.name, offset=0, size=len(decoded_bmp),
+                        zsize=0, type=entry.type, flags=entry.flags,
+                        data=decoded_bmp)
                 if _extract_member(target.parent, entry.name, entry.data):
                     report["extracted"] += 1
                     continue
@@ -1780,6 +1786,12 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                     name=entry.name, offset=0, size=len(decrypted),
                     zsize=0, type=entry.type, flags=entry.flags,
                     data=decrypted)
+            decoded_bmp = _decode_raw_bmp_member(entry.name, entry.data)
+            if decoded_bmp is not entry.data:
+                entry = mas_tool.Entry(
+                    name=entry.name, offset=0, size=len(decoded_bmp),
+                    zsize=0, type=entry.type, flags=entry.flags,
+                    data=decoded_bmp)
             if _extract_member(target.parent, entry.name, entry.data):
                 report["extracted"] += 1
                 continue
@@ -1789,6 +1801,20 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
     _mtype, written = mas_tool.read_archive(target)
     report["written"] = len(written)
     return report
+
+
+def _decode_raw_bmp_member(name: str, data: bytes) -> bytes:
+    """Decode raw 16-byte-header F1 2001 `.bmp` RGB blobs to Windows BMP.
+
+    Leaving them undecoded makes GTR2 abort with
+    ``Error loading global material <NAME>`` (verified on F1 2001 Austria
+    ``BKA``/``BKAA`` and Arrows ``CARBONFBR``).
+    """
+    if name.lower().endswith(".bmp") and len(data) > 16 and data[:2] != b"BM":
+        bmp = mas_tool.f12001_texture_to_bmp(data)
+        if bmp is not None:
+            return bmp
+    return data
 
 
 def _trk_top_level_instances(text: str) -> list[tuple[str, str]]:

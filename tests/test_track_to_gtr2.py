@@ -215,5 +215,25 @@ class AmsTrackPackageTest(unittest.TestCase):
                       track_to_gtr2._rewrite_shared_trk(
                           "MASFile=Skies_night.gtr\n", "Night_Spa").lower())
 
+    def test_convert_mas_decodes_raw_f12001_bmp(self):
+        """Raw 16-byte-header F1 2001 .bmp payloads must become Windows BM."""
+        import struct
+        import tempfile
+        # 4x2 24-bit raw RGB texture (row stride 12, already 4-byte aligned)
+        raw_bmp = struct.pack("<IIII", 4, 2, 24, 1) + (b"\x11\x22\x33" * 8)
+        entry = mas_tool.Entry(name="BKA.BMP", offset=0, size=len(raw_bmp),
+                               zsize=0, type=0, flags=0, data=raw_bmp)
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            src = Path(td) / "raw.mas"
+            mas_tool.write_archive(src, [entry], mas_type=0)
+            for jobs in (1, 2):
+                out = Path(td) / f"out{jobs}.gtr"
+                rep = track_to_gtr2.convert_mas(src, out, jobs=jobs)
+                self.assertEqual(rep["copied"], 1)
+                _mtype, members = mas_tool.read_archive(out)
+                self.assertEqual(members[0].name, "BKA.BMP")
+                self.assertTrue(members[0].data.startswith(b"BM"))
+
 if __name__ == "__main__":
     unittest.main()
