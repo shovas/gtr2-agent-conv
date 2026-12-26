@@ -290,28 +290,9 @@ MAT_FLAG_RF2_CARBODY = 0x00002000
 MAT_FLAG_UNIQUE_LOCAL = 0x00000200
 MAT_FLAG_RACEROOM_BLEND = 0x00020000
 UNSUPPORTED_MAT_FLAGS = (
-    MAT_FLAG_RF2_CARBODY | MAT_FLAG_UNIQUE_LOCAL
+    MAT_FLAG_RF1_LOCAL | MAT_FLAG_RF2_CARBODY | MAT_FLAG_UNIQUE_LOCAL
     | MAT_FLAG_RACEROOM_BLEND
 )
-# 0x40000 is handled separately by normalize_material_tiers (set when the
-# material name is absent from the stock global set).
-
-def _stock_global_materials() -> set[str]:
-    '''Load the cached stock global-material-name set (built from GTR2Steam).'''
-    path = Path(__file__).with_name("stock_global_materials.txt")
-    if not path.is_file():
-        return set()
-    return {line.strip().upper() for line in path.read_text().splitlines()
-            if line.strip()}
-
-
-def _is_stock_global(name: str) -> bool:
-    stock = _stock_global_materials()
-    if not stock:
-        return True  # no data: preserve old behaviour (clear the bit)
-    return name.strip().upper() in stock
-
-
 def normalize_material_tiers(data: bytes) -> bytes:
     """Rewrite material texture-tier starts to contiguous GTR2 ranges.
 
@@ -360,10 +341,7 @@ def normalize_material_tiers(data: bytes) -> bytes:
         orig_flags = struct.unpack_from("<I", out, base + MAT_FLAGS_OFF)[0]
         # Clear the rF1 local bit first; re-set it only for names absent from
         # the stock global set (so GTR2 treats them as local, not global).
-        flags = orig_flags & ~MAT_FLAG_RF1_LOCAL & ~UNSUPPORTED_MAT_FLAGS
-        raw_name = bytes(out[base:base + 64]).split(b"\0", 1)[0].decode("latin-1", "replace").strip()
-        if not _is_stock_global(raw_name):
-            flags |= MAT_FLAG_RF1_LOCAL  # make it local: no global lookup
+        flags = orig_flags & ~UNSUPPORTED_MAT_FLAGS
         if changed and t3_count:
             flags |= 0x40
         if flags != orig_flags:
