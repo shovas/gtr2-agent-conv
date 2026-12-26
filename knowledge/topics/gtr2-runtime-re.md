@@ -650,3 +650,14 @@ acceptance only (no full-lap / `LAP COMPLETE` claim).
   - NSR 2004 CTS car 105: `0x5e7036` eliminated → `Error loading global material COLLISION` (`0x6259f0`).
   - F1 2001 Arrows `Bo14gpxa.car`: `ntdll HeapFree` (`0x5d68d0`) eliminated → `Error loading global material CARBONFBR` (`0x5d53e1`).
 - **Residual discovered:** `NASCAR.gmt`/`SHADCAST.gmt` `COLLISION` material retains leftover template texture `DRIVER_ARMS_BUMP2.DDS` alongside absent `BLACK.BMP`/`SPEC.BMP` because `mts_format.build_material_tail()` only overwrites slots for which source textures exist.
+
+## 2026-12-26 Raw F1 2001 `.bmp` payloads & `M-FPDriver2` template slots (`Error loading global material`)
+
+- **Offline audit of MTS car material tails (`NT2004` 359, `NSR` 149, `F1 2001` 925 = 1,433/1,433 mats):** 100% carried an empty 4th stage (`''`) and stale `DRIVER_ARMS_BUMP2.DDS` (plus `DRIVER_ARMS_MASK.DDS` in 1,198 and `DRIVER_ARMS.DDS` in 346) because `race07_vehicle_to_gtr2.py:2165` called `track_to_gtr2._convert_member_bytes()` without `vrl_template`, falling back to `M-FPDriver2.gmt`.
+- **Controlling experiment (`F1 2001 Arrows` `cdb.gtr` → `XCORNERL1S.GMT`):** eliminating empty stages and `DRIVER_ARMS_*.DDS` alone did **not** clear `Error loading global material CARBONFBR`.
+- **Root cause found:** `CARBFBM.BMP` (12,304 B = `64x64x3+16`) and `BKA.BMP` (98,320 B = `256x128x3+16`) were raw 16-byte-header F1 2001 RGB payloads, **not** Windows `BM` BMPs. `mas_tool.f12001_texture_to_bmp()` existed in the repo but was only wired into `mas_tool.py --as-bmp`, never into `track_to_gtr2.convert_mas()`.
+- **Fixes & verified runtime results (NVIDIA `:82`, 2026-12-26):**
+  - `506a010d`: `track_to_gtr2._decode_raw_bmp_member()` called in both serial and parallel paths of `convert_mas()`.
+  - `81c8c77c`: `track_to_gtr2._convert_member_bytes()` prefers clean 1-slot `L2DIFFUSET0` `XCORNERL1S.GMT` (`0x20004011`, zero empty stages) for CUBE MTS meshes.
+  - **F1 2001 `Austria` (266 decoded BMPs):** `BKA` and `BKAA` completely eliminated → `PlayerFile::Restart=True`, 0 CUBE/material errors, fresh `Austria.hat` (280,541 B), then separate `0x51d61f` (both NGT 360 and GT 550).
+  - **F1 2001 `Arrows Bo14gpxa.car` (414/414 GMTs on `XCORNERL1S.GMT` + 127 decoded BMPs):** `CARBONFBR` and `ARRBODY` (`0x5d53e1`) completely eliminated → **0 minidumps, 0 CUBE errors**; menu timed out at `Options::Setup()` with `No compounds found in generic.tyr`.

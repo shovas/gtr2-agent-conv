@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 11:55:00 -0500
+
+- `track_to_gtr2.convert_mas` now decodes raw 16-byte-header F1 2001 `.bmp` RGB payloads via `mas_tool.f12001_texture_to_bmp()` (`506a010d`; previously only wired into `mas_tool.py --as-bmp`). Leaving them undecoded caused `Error loading global material <NAME>` on **F1 2001 Austria** (`BKA`/`BKAA`, 266 decoded textures → `PlayerFile::Restart=True`, 0 CUBE/material errors, fresh 280,541 B `Austria.hat`; hits separate `0x51d61f` monitor-slot crash) and **F1 2001 Arrows** (`CARBONFBR`, 127 decoded textures).
+- `track_to_gtr2._convert_member_bytes` now prefers the clean 1-slot `L2DIFFUSET0` track template (`XCORNERL1S.GMT`, `0x20004011`, zero empty stages) for CUBE MTS meshes (`81c8c77c`) instead of falling back to `M-FPDriver2.gmt` (which left stale `DRIVER_ARMS_*.DDS` in 1,433/1,433 audited car materials). Rebuilding **F1 2001 Arrows `Bo14gpxa.car`** (414/414 GMTs + 127 decoded BMPs) eliminated `ARRBODY` / `0x5d53e1` completely (`0` minidumps, `0` CUBE errors; menu timed out at `Options::Setup` with `No compounds found in generic.tyr`).
+
 ## 2026-12-26 11:25:00 -0500
 
 - `mts_format.cube_scene_to_gtr2_gmt` now clears template multi-stream flags (`record[1] = (record[1] & ~0x2F) | 0x11`, turning `M-FPDriver2.gmt` `0x20004035` into single-stream `0x20004011`) matching `vrl_to_gmt.build_gmt`. This eliminates the `0x5e7036` crash reading float `0xbe10fb9e` from `NASCAR.gmt` on both **NT2004 Chevy** and **NSR 2004 CTS**, and eliminates the `ntdll HeapFree` (`0x5d68d0`) crash on **F1 2001 Arrows**; all three now advance past model cleanup to the cross-family global-material stage (`COLLISION` / `CARBONFBR`).
