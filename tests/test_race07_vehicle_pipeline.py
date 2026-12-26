@@ -1703,6 +1703,41 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         already = '[COMPOUND]\r\nName="Soft Compound"\r\n'
         self.assertEqual(pipeline._normalize_tbc_compounds_for_gtr2(already), already)
 
+    def test_resolve_package_gmt_textures_ancestor_and_package_scoped_rmbla(self):
+        arc = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations" / "Anderstorp" / "Anderstorp.gtr"
+        if not arc.is_file():
+            self.skipTest("GTR2 Anderstorp.gtr template not present")
+        gmt_rmbla = next(
+            (e.data for e in mas_tool.read_archive(arc)[1]
+             if e.name.upper().endswith("XCORNERL1S.GMT") and e.data),
+            None)
+        if gmt_rmbla is None:
+            self.skipTest("XCORNERL1S.GMT not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            veh_root = Path(td) / "Vehicles"
+            src = veh_root / "2004 CTS"
+            src.mkdir(parents=True)
+            (veh_root / "wcdriverhelm.bmp").write_bytes(b"BMfake")
+            dst = Path(td) / "out"
+            dst.mkdir()
+            mas_tool.write_archive(
+                dst / "car.gtr",
+                [mas_tool.Entry(name="backfire.gmt", offset=0,
+                                size=len(gmt_rmbla), zsize=0, data=gmt_rmbla)],
+                mas_type=0)
+            rep = {}
+            res = pipeline._resolve_package_gmt_textures(src, dst, rep)
+            self.assertEqual(res["template_fallback"], ["RMBLA.TGA"])
+            self.assertTrue((dst / "RMBLA.TGA").is_file())
+            self.assertGreater((dst / "RMBLA.TGA").stat().st_size, 1000)
+            # Negative control: a package without RMBLA.TGA refs must NOT receive it.
+            dst2 = Path(td) / "out_clean"
+            dst2.mkdir()
+            res2 = pipeline._resolve_package_gmt_textures(src, dst2, {})
+            self.assertEqual(res2["template_fallback"], [])
+            self.assertFalse((dst2 / "RMBLA.TGA").exists())
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl

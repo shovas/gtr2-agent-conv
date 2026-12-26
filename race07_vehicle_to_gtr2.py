@@ -989,6 +989,107 @@ def _normalize_tbc_compounds_for_gtr2(text: str) -> str:
     return "".join(out) if changed else text
 
 
+def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
+                                  levels: int = 2) -> dict:
+    """Resolve missing GMT material textures from ancestor roots / template.
+
+    Package-scoped:
+    * Scans converted ``.gtr`` archives in ``dst`` for GMT material image
+      references absent from both the package archives and loose files.
+    * Copies matching loose source textures from up to ``levels`` ancestor
+      directories above ``src`` (e.g. NSR ``GameData/Vehicles/wcdriverhelm.bmp``,
+      ``wc_driver_arm.bmp``, ``wccardriver.bmp``).
+    * Emits ``RMBLA.TGA`` (converted from stock ``Anderstorpmap.gtr::RMBLA.DDS``)
+      **only** when a converted GMT in this package references ``RMBLA.TGA``
+      (the ``XCORNERL1S.GMT`` template fallback texture).
+    """
+    exts = (".bmp", ".tga", ".dds", ".png", ".jpg")
+    avail: set[str] = set()
+    refs: set[str] = set()
+    for p in dst.rglob("*"):
+        if not p.is_file():
+            continue
+        low = p.name.lower()
+        if low.endswith(exts):
+            avail.add(p.name.upper())
+        elif low.endswith(".gtr"):
+            try:
+                _mt, entries = mas_tool.read_archive(p)
+            except Exception:
+                continue
+            for e in entries:
+                ename = e.name.upper()
+                avail.add(ename)
+                if ename.endswith(".GMT") and e.data:
+                    try:
+                        g = parse_gmt(e.name, e.data)
+                    except Exception:
+                        continue
+                    for m in g.materials:
+                        for s in m.strings:
+                            if s.lower().endswith(exts):
+                                refs.add(s.upper())
+    missing = sorted(refs - avail)
+    out = {"ancestor_loose": [], "template_fallback": []}
+    if not missing:
+        return out
+    ancestor_index: dict[str, Path] = {}
+    cur = src.parent
+    for _ in range(levels):
+        if not cur.is_dir():
+            break
+        for child in cur.iterdir():
+            if child.is_file() and child.name.lower().endswith(exts):
+                ancestor_index.setdefault(child.name.upper(), child)
+        cur = cur.parent
+    rmbla_tga_bytes: bytes | None = None
+    for name in missing:
+        hit = ancestor_index.get(name)
+        if hit is not None:
+            target = dst / hit.name
+            if not target.exists():
+                target.write_bytes(hit.read_bytes())
+                out["ancestor_loose"].append(
+                    {"texture": hit.name, "source": str(hit)})
+            continue
+        if name == "RMBLA.TGA":
+            if rmbla_tga_bytes is None:
+                import io
+                from corpus_paths import CORPUS_ROOT
+                for rel_arc in (
+                    "GameData/Locations/Anderstorp/Anderstorpmap.gtr",
+                    "GameData/Locations/Estoril/EstorilMAP.gtr",
+                ):
+                    arc = CORPUS_ROOT / "GTR2Steam" / rel_arc
+                    if not arc.is_file():
+                        continue
+                    try:
+                        _mt, aentries = mas_tool.read_archive(arc)
+                        dds = next(
+                            (e.data for e in aentries
+                             if e.name.upper() == "RMBLA.DDS" and e.data),
+                            None)
+                        if dds:
+                            from PIL import Image
+                            im = Image.open(io.BytesIO(dds)).convert("RGBA")
+                            buf = io.BytesIO()
+                            im.save(buf, format="TGA")
+                            rmbla_tga_bytes = buf.getvalue()
+                            break
+                    except Exception:
+                        continue
+                if rmbla_tga_bytes is None:
+                    rmbla_tga_bytes = b""
+            if rmbla_tga_bytes:
+                target = dst / "RMBLA.TGA"
+                if not target.exists():
+                    target.write_bytes(rmbla_tga_bytes)
+                    out["template_fallback"].append("RMBLA.TGA")
+    if out["ancestor_loose"] or out["template_fallback"]:
+        report["resolved_gmt_textures"] = out
+    return out
+
+
 def _ancestor_tire_brand_configs(configs: dict[Path, bytes],
                                  src: Path,
                                  levels: int = 2) -> dict[Path, bytes]:
@@ -3278,6 +3379,7 @@ def convert_car(source: str | Path, target: str | Path,
     wheel_recenter = _relocate_centered_wheel_gmt(dst)
     if wheel_recenter.get("translated_meshes"):
         report["wheel_mesh_recenter"] = wheel_recenter
+    _resolve_package_gmt_textures(src, dst, report)
     cas_classes = _classify_unresolved_cas_refs(report["unresolved_cas_refs"])
     report["unresolved_cas_ref_classes"] = cas_classes["by_class"]
     report["unresolved_cas_ref_class_samples"] = cas_classes["samples"]
