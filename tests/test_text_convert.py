@@ -179,6 +179,20 @@ class TextConvertTest(unittest.TestCase):
         self.assertIn("MASFile=JOESVILLE_SPEEDWAY_MAP.gtr", out)
         self.assertNotIn("SearchPath=.", out)
 
+    def test_scn_to_trk_comments_out_includefile(self):
+        src = (
+            "CUBEASF\r\n"
+            "SearchPath=.\r\n"
+            "MASFile=IRP.mas\r\n"
+            "IncludeFile=GAMEDATA\\TRACKS\\IRP\\RACEDIRECTOR.SCI\r\n"
+            "IncludeFile=GAMEDATA\\TRACKS\\PITBOX.SCI\r\n"
+        )
+        out = tc.scn_to_trk(src, "Kroger_200")
+        self.assertIn("//IncludeFile=GAMEDATA\\TRACKS\\IRP\\RACEDIRECTOR.SCI", out)
+        self.assertIn("//IncludeFile=GAMEDATA\\TRACKS\\PITBOX.SCI", out)
+        self.assertFalse(any(line.lstrip().lower().startswith("includefile=")
+                             for line in out.splitlines()))
+
     def test_gtl_trk_extensions(self):
         src = "MASFile=Anderstorp.gtl\nMASFile=skies_north.gtl\nSearchPath=GameData\\Locations\n"
         out = tc.trk_extensions_to_gtr2(src)

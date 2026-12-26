@@ -418,6 +418,13 @@ def scn_to_trk(data: str, track_name: str = "") -> str:
             ext = ".gtr"  # GTR2 ships 16/16 map archives with this extension
             out.append(f"{indent}MASFile={base}{ext}{newline}")
             continue
+        if key_l == "includefile":
+            # Source scene fragments (e.g. NSR GAMEDATA\TRACKS\*.SCI) do not
+            # exist under GTR2's GameData\Locations layout and abort TRK load
+            # with "Error opening scene file name ...".  Comment them out so
+            # provenance stays visible in the emitted TRK.
+            out.append(f"//{line}")
+            continue
         out.append(line)
     # All 34 local GTR2 TRKs reference Misc.gtr; insert it after the last
     # MASFile line when the source SCN has no equivalent.
