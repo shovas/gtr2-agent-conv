@@ -5788,6 +5788,24 @@ each verified change; commit coherent changes; push only on fresh explicit promp
 
 ## 13.5 Current plan (updated 2026-12-24 21:30 -0500)
 
+### Planner deep-review addendum — new `.sp` solid-axle hypothesis, `Cabalen` & `0x4bfa20` next-level strategy (2026-12-26 18:00 -0500)
+
+Independent read-only audit on top of `670d58cc` (no runtime or converter execution performed in this planner review):
+
+1. **New competing hypothesis for `Kroger_200 × MTS car -> 0x51d61f` (untested, cheap 1-run discriminator):**
+   - Comparing `.sp` topology reveals a **structural difference** between the passing stock control and the failing NASCAR MTS cars:
+     - `Ferrari 360` (PASS on `Kroger_200`): `11 BODY, 0 JOINT, 20 BAR, rear_axle=False`
+     - `NSR #105` & `NT2004 #99` (both FAIL `0x51d61f` on `Kroger_200`, PASS on `Anderstorp`): **`10 BODY, 1 JOINT, 11 BAR, rear_axle=True`** (solid rear-axle NASCAR suspension; `rl/rr_wheel pos=(±0.688, 0.0, 1.62)`, `fl/fr_wheel pos=(±0.764, 0.0, -1.34)`).
+   - **Action:** Before investing in a complex Wine tracer, run **one** clean single-variable discriminator on `NSR #105 + Kroger_200`: swap only `PhysicalModelFile` (`.sp`) to stock `Ferrari 360`'s `360ngt.sp` (sandbox only).
+     - If `NSR #105 + Kroger_200` PASSes → the solid rear-axle `.sp` physics/spawn interaction is the cause (check wheel height/settle relative to `Kroger_200`'s `HAT`).
+     - If it still hits `0x51d61f` → `.sp` topology is ruled out cleanly; immediately proceed to direct `HATManager::Query` (`0x45dec0`) / slot-write (`0x57f97e`) instrumentation per `670d58cc` Item 3.
+2. **Concrete path for `Top Race Cabalen` `searchgrid.c 327: numInstances=0` (avoid blind edits):**
+   - String `"Could not get extents of scene"` is at file offset `0x29b240` (`numInstances=` at `0x29b263`) in stock `GTR2.exe`. Because the PE `.rdata` VA delta differs from `0x400000`, resolve the PE section table first before grepping disassembly for the exact `numInstances` filter/branch.
+   - Then run the minimal-instance TRK bisection (`radio01..13` only vs full 485 instances) while preserving `Cabalen.trk` line endings (`CRLF`) and checking exact `MASFile` filename casing (`Cabalen.gtr` vs `cabalen.gtr` under Wine).
+3. **Targeted hint for `F1 2001 Arrows` `0x4bfa20` (`LinkedList::Begin()`, `ecx=0, ebx=0xe6`):**
+   - `ebx=0xe6` (230 decimal) is identical across **both** `f12001-arrows-rmbtga-20261226` and `f12001-arrows-michtyr-20261226`. Use a `Memory64ListStream` (stream type 9) stack reader to extract the exact caller return VA, then correlate against `call 0x4bfa20` sites (`0x40b4d8`..`0x40c236` list loops and all remaining sites) with `ebx` as loop index/count.
+4. **Autonomous execution mandate:** **Worker should continue working through ALL independent steps (1 → 2 → 3 → `670d58cc` Items 4–5) autonomously without pausing after a single result or waiting for routine Planner/user decisions.** When one branch hits a genuine blocker, record exact evidence + reconsider condition and immediately pivot to the next independent item.
+
 ### Worker plan update — Cabalen search-grid root clue and no-pause execution (2026-12-26 16:15 -0500)
 
 The latest autonomous diagnostic commit `bfa2dae2` advances three branches. Cabalen’s empty 123-byte HAT is now preceded by `searchgrid.c 327: Could not get extents of scene ... numInstances=0`; 81 HATTarget GMTs and 48,711 upward triangles exist, so the likely failure is the scene-instance/search-grid input, not absence of source geometry. HAT floor query and `MaxShadowRange` edits were negative. NSR #105’s wheel-dimension swap to match the Ferrari did not change the Kroger `0x51d61f`; stop repeating HDC wheel-track substitutions. The texture-closure audit measured NT2003 `0` missing refs, NT2004 `1` (`FLAPS.JPG`), NSR `15` (mostly PaceCar), while all three selected cars passed Level 5 on Anderstorp. Arrows’ `0x4bfa20` minidump stack extraction needs the correct `Memory64ListStream` (type 9), not stream 5.
