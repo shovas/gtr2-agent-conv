@@ -740,7 +740,16 @@ def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
             continue
         if max(max(face) for face in triangles) >= len(verts):
             continue
-        record = template_record[:27]
+        record = template_record[:27] + [0] * max(0, 27 - len(template_record))
+        record = record[:27]
+        # Match vrl_to_gmt.build_gmt: emit base vertices + one UV stream
+        # (single-stream 64-byte layout).  Templates such as M-FPDriver2 carry
+        # multi-stream flags (0x20004035 = bits 0x04/0x20 for extra raw[7]/
+        # raw[8] streams); preserving them made GTR2 parse UV/index bytes as
+        # extra streams and crash during model cleanup at static 0x5e7036
+        # (observed identically on NT2004 Chevy and NSR 2004 CTS reading the
+        # float word 0xbe10fb9e from NASCAR.gmt).
+        record[1] = (record[1] & ~0x2F) | 0x11
         record[2] = (sub["submesh"]["material"] if use_source_materials
                      else template_record[2])
         record[3] = len(verts)

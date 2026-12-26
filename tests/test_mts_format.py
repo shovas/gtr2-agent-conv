@@ -316,6 +316,12 @@ class MtsFormatTest(unittest.TestCase):
                          list(range(15)))
         self.assertIn("STEERING", parsed.materials[0].strings)
         self.assertIn("STEERING.BMP", parsed.materials[0].strings)
+        # Single-stream layout must clear template multi-stream bits (0x24)
+        # from M-FPDriver2 (0x20004035 -> 0x20004011) so GTR2 does not read
+        # UV/index bytes as extra streams and crash at static 0x5e7036.
+        for mesh in parsed.meshes:
+            self.assertEqual(mesh.record.raw[1] & 0x3F, 0x11)
+            self.assertEqual(mesh.record.raw[1] & 0x24, 0)
 
     def test_4_20_and_variable_material_entries(self):
         """4.20 (84-byte entries) and glow (112-byte) material tables parse."""
