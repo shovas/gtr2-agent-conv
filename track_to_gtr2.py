@@ -231,6 +231,50 @@ def _rewrite_trk_meshfiles(trk_text: str) -> str:
     return "".join(out)
 
 
+
+
+_X_MARKER_INSTANCES = frozenset(
+    ("xfinish", "xpitin", "xpitout", "xsector1", "xsector2"))
+
+
+def _strip_x_marker_instances(trk_text: str) -> tuple[str, dict]:
+    """Drop invisible X-marker TRK instances (XFINISH, XPITIN, XPITOUT,
+    XSECTOR1, XSECTOR2).
+
+    These instances are ``Render=False`` timing/collision helpers whose GMTs
+    trigger a GTR2 ``"Error loading global material <name>"`` abort when the
+    package's ``.gtr`` is large (runtime-verified 2026-12-25, Top Race 2009:
+    1407 entries / 66 MB).  Removing them is the only converter change that
+    makes such tracks load at Level 5.  Timing is handled by GTR2's built-in
+    waypoint system, so no functionality is lost.
+    """
+    lines = trk_text.splitlines(keepends=True)
+    out: list[str] = []
+    skip = False
+    depth = 0
+    stripped: list[str] = []
+    i = 0
+    n = len(lines)
+    while i < n:
+        line = lines[i]
+        m = re.match(r"^\s*Instance\s*=\s*(\S+)\s*$", line.rstrip("\r\n"), re.I)
+        if m and m.group(1).lower() in _X_MARKER_INSTANCES:
+            stripped.append(m.group(1))
+            depth = 0
+            i += 1
+            while i < n and "{" not in lines[i]:
+                i += 1
+            if i < n:
+                depth = 1
+                i += 1
+            while i < n and depth > 0:
+                depth += lines[i].count("{") - lines[i].count("}")
+                i += 1
+            continue
+        out.append(line)
+        i += 1
+    return "".join(out), {"stripped": stripped}
+
 def _cube_mts_scene(data: bytes) -> dict | None:
     """Return the MTS scene when ``data`` holds a CUBE MTS payload.
 
@@ -2256,6 +2300,9 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     if skybox_normalized:
         report["skybox_normalization"] = {
             "normalized": True, "skies_archive": "skies_north.gtr"}
+    trk, x_strip = _strip_x_marker_instances(trk)
+    if x_strip["stripped"]:
+        report["x_marker_instances_stripped"] = x_strip["stripped"]
     trk, view_norm = _normalize_trk_view(trk)
     if view_norm["clear_fixed"] or view_norm["clip_clamped"]:
         report["view_normalization"] = view_norm
