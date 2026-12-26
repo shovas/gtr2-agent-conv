@@ -545,3 +545,26 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
   - Next pin: bisect `Cabalen.trk` (e.g. minimal 13-instance TRK with `radio01..13` vs full 485-instance TRK) to find why `VidMan::Init()` logs `numInstances=0`.
 - **F1 2001 Arrows `0x4bfa20`:** static disassembly = `LinkedList::Begin()` with `ecx=0, ebx=0xe6`. Minidump capture ran and deleted dump cleanly; extractor needs `Memory64ListStream` (stream type 9) rather than `MemoryListStream` (type 5) to read `ESP`.
 - **Next concrete steps for planner/next cycle:** (1) `Memory64ListStream` (type 9) stack extractor for Arrows `0x4bfa20`; (2) `Cabalen.trk` minimal-instance test for `searchgrid.c 327: numInstances=0`; (3) live `HATManager::Query` (`0x45dec0`) tracer for `Ferrari 360 + Kroger_200` vs `NSR #105 + Kroger_200`.
+
+## Update 2026-12-26 (session 10, responding to planner `11bd74de`) — Cabalen `skyboxi` root cause, F1 2001 Arrows `ARMS`/`CATSTEER` + `GearFile` fix, `.sp` & closure residuals
+- **Top Race 2009 `Cabalen` `searchgrid.c 327: numInstances=0` + 123 B HAT (`0x45c793`) — ROOT CAUSE ISOLATED:**
+  - PE `.rdata` delta confirmed (`raw=0x26a400 -> VA=0x66b000`, file offset `0x29b240 -> static VA 0x69be40`). Consumer `0x5361e0` calls `0x5d5aa0` (sums `scene+0x1b4` and `scene+0x1c4`); `numInstances=0` means both scene instance lists are empty.
+  - Controlled TRK bisection (`../gtr2-project-archive/runtime-evidence/cabalen-skyboxi-bisection-20261226/`):
+    - `cabalen_radio_only` (13 radio instances, no `skyboxi`): cleared `searchgrid.c 327` completely (stopped later at `SpecialFX::Init()` `0x45bc20`).
+    - `cabalen_nosky` (474 instances, `Instance=skyboxi` removed): **built 2,270,517 B `Cabalen.hat`** (up from 123 B!), cleared `0x45c793`, reached `PlayerFile::Restart`, 0 minidumps, 0 CUBE errors, `monitor=88.4%`, `drive=0.55%` (black sky), `tel=Ferrari 360 rpm=1190.9`.
+    - `cabalen_spfix_with_sky` (with `skyboxi`, reusing the 2,270,517 B `Cabalen.hat`): **`[PASS]` `restart=True, dmps=0, cube_err=0, monitor=91.52%, drive=29.32% (sky rendered!), tel=Ferrari 360 rpm=1190.9, pos=[-474.11, -0.51, -27.51]`** (distinct from Anderstorp `[-350.01, -2.53, -35.15]` and Kroger_200 `[-173.96, 0.30, 10.87]`).
+    - Negative controls (all fresh HAT -> 123 B, `numInstances=0`, `0x45c793`): `toprace_cabalen_zeroedit`, `cabalen_lf_only` (CRLF->LF only), `cabalen_sky_end` (`skyboxi` moved to end of TRK), `cabalen_sky_flat` (nested `day..sunsetR` removed), `cabalen_stock_sky_gmt` (`Cabalen.gtr:SKYBOXI.GMT` replaced with stock `Anderstorp.gtr::SKYBOXI.GMT`).
+  - **Finding:** `Instance=skyboxi` itself prevents HAT/searchgrid build on `Cabalen` (even with stock `SKYBOXI.GMT`, flattened, or moved to end), while rendering fine once a valid `Cabalen.hat` exists.
+- **F1 2001 `Arrows Bo14gpxa.car` `0x4bfa20` — ROOT CAUSE FOUND & CLEARED (`../gtr2-project-archive/runtime-evidence/f12001-arrows-arms-20261226/`):**
+  - Built and synthetically tested `/tmp/opencode/read_dmp_stack64.py` (MDMP `Memory64ListStream`, stream type 9).
+  - Extracted exact stack from fresh retained dump (deleted after extraction): `0x4bfa20` (`ecx=0, ebx=0xe6`) <- **`0x5f08f3`** (`0x5f08e0`: searches `this+0x18c` for named material) <- **`0x4a4c8d`**.
+  - `.rdata` strings in `GTR2.exe`: `0x67b308 = b'ARMS'`, `0x67b2fc = b'CATSTEER'`.
+  - Renaming `Instance=ARMS -> Instance=F1_ARMS` in `f1car__Bo14gpxa.cas` **completely cleared `0x4bfa20`**, advancing Arrows through `LensFlare::Init`, `CamMan::Init`, `Sound::Init`, `Render::Init`, `OnScreen::Init`, `Game::Restart`, `Sound::Restart`, `Steward::Restart`, `SpecialFX::Restart`, `HWInput::Restart`, and `DynMan::Restart` (zero CUBE errors; stopped at `setup.cpp 1268: Could not find GEAR_RATIOS.INI`).
+  - **Converter fix committed (`bbc54f4f`):** `race07_vehicle_to_gtr2.py` line 649 regex now matches `GearFile=` lines with inline `//` comments (unit test `test_gearfile_inline_double_slash_comment_resolved` OK 0.004s).
+  - Adding `Season01/Vehicles/gear_ratios.ini` + `Instance=F1_ARMS` cleared `Could not find GEAR_RATIOS.INI` and reached a new static VA crash **`0x44b748`** (`fstl 0xb0(%eax)` with `eax=0` inside `DynMan::Restart()`).
+- **`NSR #105 + Kroger_200` `360ngt.sp` discriminator (`../gtr2-project-archive/runtime-evidence/nsr-pair-sp360-20261226/`):**
+  - Swapping only `PhysicalModelFile=2004_CTS.sp -> 360ngt.sp` (with `360ngt.sp` copied into sandbox car dir) crashed earlier before `PlayerFile::Restart` at **`0x40416d`** (`SpecialFX::Init()`, null `0x13c(%edi)`) — an `.sp`/`.hdc` mismatch, not `0x51d61f`.
+- **MTS vehicle texture-closure residuals (Item 5, verified offline via `gmt_format.material_texture_records`):**
+  - `NT2004 Aarons99`: 65 active tex refs, 168 avail, **1 missing** (`FLAPS.JPG`, 2 uses in `Chevy.gtr:CHEVFLAPSMID.gmt`/`CHEVFLAPSUP.gmt`). Confirmed absent everywhere in `NT2004/` (loose and all `.mas` archives).
+  - `NSR 2004 CTS`: 33 active tex refs, 787 avail, **15 missing** (`BLACK.BMP`, `CHEVY.TGA`, `DRIVER.BMP`, `ENGINE.BMP`, `FORD.TGA`, `PACECAR.TGA`, `RAINGLOW.TGA`, `TRUC.BMP`, `VIEWSHAD.TGA`, `WC_PCREW_{ARM,PANTS,TORSOFRONT}.{BMP,TGA}` across `2004_CTS.gtr`, `2004_CTS_Common.gtr`, `Drivers.gtr`, and `pacecar.gtr`).
+- **Archive synced:** `3,353 files / 3,934,451,778 B`.
