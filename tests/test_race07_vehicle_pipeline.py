@@ -1687,6 +1687,22 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertAlmostEqual(rr_c[0], -0.81, places=3)
             self.assertAlmostEqual(rr_c[2], 1.35, places=3)
 
+    def test_normalize_tbc_compounds_for_gtr2(self):
+        src = (
+            "// comment\r\n"
+            "[SLIPCURVE]\r\nName=\"Lateral\"\r\n"
+            "[Soft Compound]\r\nFront:\r\nRadius=0.325\r\n"
+            "[Hard Compound]\r\nFront:\r\nRadius=0.325\r\n"
+        )
+        out = pipeline._normalize_tbc_compounds_for_gtr2(src)
+        self.assertIn('[COMPOUND]\r\nName="Soft Compound"\r\n', out)
+        self.assertIn('[COMPOUND]\r\nName="Hard Compound"\r\n', out)
+        self.assertIn("[SLIPCURVE]\r\n", out)
+        self.assertNotIn("[Soft Compound]", out)
+        # Already GTR2-shaped input is left untouched.
+        already = '[COMPOUND]\r\nName="Soft Compound"\r\n'
+        self.assertEqual(pipeline._normalize_tbc_compounds_for_gtr2(already), already)
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl

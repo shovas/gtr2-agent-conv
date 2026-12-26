@@ -963,6 +963,32 @@ def _order_teamdir_searchpaths(text: str) -> str:
     return "".join(lines)
 
 
+def _normalize_tbc_compounds_for_gtr2(text: str) -> str:
+    """Convert F1-era/rF1 ``[Soft Compound]`` headers to GTR2 ``[COMPOUND]``.
+
+    GTR2's ``tire_manager`` only recognises ``[COMPOUND]`` sections carrying a
+    ``Name="..."`` key (matching stock ``Michelin_GT.tyr``).  F1 2001's
+    ``generic.tbc`` uses ``[Soft Compound]`` / ``[Hard Compound]`` / ... which
+    logs ``No compounds found in ...generic.tyr`` when copied verbatim.
+    """
+    if re.search(r"(?im)^\s*\[COMPOUND\]\s*$", text):
+        return text
+    out = []
+    changed = False
+    for line in text.splitlines(keepends=True):
+        body = line.rstrip("\r\n")
+        nl = line[len(body):]
+        m = re.match(r"^\s*\[([^\]]+)\]\s*$", body)
+        if m:
+            sec = m.group(1).strip()
+            if sec.upper() not in ("SLIPCURVE", "COMPOUND"):
+                out.append(f'[COMPOUND]{nl}Name="{sec}"{nl}')
+                changed = True
+                continue
+        out.append(line)
+    return "".join(out) if changed else text
+
+
 def _ancestor_tire_brand_configs(configs: dict[Path, bytes],
                                  src: Path,
                                  levels: int = 2) -> dict[Path, bytes]:
@@ -2868,6 +2894,11 @@ def convert_car(source: str | Path, target: str | Path,
             report["converted_formats"][".sfx->.aud"] = \
                 report["converted_formats"].get(".sfx->.aud", 0) + 1
             continue
+        if suffix == ".tbc":
+            text = data.decode("latin-1", errors="replace")
+            norm = _normalize_tbc_compounds_for_gtr2(text)
+            if norm != text:
+                data = norm.encode("latin-1", errors="replace")
         try:
             out, change = _adapt_config(
                 target_rel.name, data, templates.get(target_rel.suffix.lower()))
