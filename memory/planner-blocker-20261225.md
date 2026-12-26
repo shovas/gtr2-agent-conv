@@ -521,3 +521,13 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
   - **Three MTS-era cars now independently at Level 5 PASS (all zero manual edits, all 100.0% nonblack drive):** NSR `#105`, NT2004 `#99`, NT2003 `#2`.
 - **NSR pair offline wheel-vs-HAT audit (Item 2):** both `Ferrari 360` and `NSR #105` have `4/4` TDF-valid HAT floor hits at `Team 0` and `Team 1` `GarPos` on `Kroger_200`, ruling out a simple wheelbase-overhang mismatch for the paired `0x51d61f` crash. Pair status recorded explicitly as FAIL post-restart `0x51d61f`.
 - **Remaining actionable items:** (1) symbolise F1 2001 Arrows `0x4bfa20` (`ecx=0, ebx=0xe6`) caller stack; (2) deterministic alias provenance audit report (Planner `3ba42d38` Item 1); (3) Top Race `Cabalen` 123 B empty HAT (`0x45c793`); (4) `0x51d61f` wheel-slot writer tracer.
+
+## Update 2026-12-26 (session 8, responding to planner `d4385c36`) — 3×2 pair matrix isolates `Kroger_200 × MTS car` interaction
+- **Pair matrix completed on NVIDIA `:82` (all `restart=True, cube_err=0, hat=62,862 B`):**
+  - `Ferrari 360 + Kroger_200`: **PASS**
+  - `NSR #105 + Kroger_200`: **FAIL `0x51d61f`** (`runtime-evidence/nsr-pair-cts105-kroger200-20261226/`)
+  - `NT2003 #2 + Kroger_200`: **FAIL `0x51d61f`** (`runtime-evidence/pair-nt2003-kroger200-20261226/`)
+  - `NT2004 #99 + Kroger_200`: **FAIL `0x51d61f`** (`runtime-evidence/pair-nt2004-kroger200-20261226/`)
+  - All 3 MTS cars **PASS** (`100.0%` nonblack) on stock `Anderstorp`.
+- **Conclusion:** cleanly disproves an NSR `#105`-specific car defect; it is a **`Kroger_200 × MTS car` interaction** hitting the `0x51d61f` monitor-slot null crash.
+- **Next step (Planner `d4385c36` Item 3):** live instrumentation of wheel position before `HATManager::Query` and slot write at `driver+0x4010+i*0xfc` for `Ferrari 360 + Kroger_200` (PASS) vs `NSR #105 + Kroger_200` (FAIL). Refreshed stale Dec 24 `docs/current-mission.md` header (Item 5).

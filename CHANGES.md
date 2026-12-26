@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 15:52:00 -0500
+
+- Compact 3×2 MTS car×track pair matrix completed on NVIDIA `:82` (Planner `d4385c36` Item 2): `Ferrari 360` PASSes on both `Anderstorp` and `Kroger_200`; all 3 MTS cars (`NSR #105`, `NT2003 #2`, `NT2004 #99`) PASS on `Anderstorp` (`100.0%` nonblack) and **all 3 FAIL post-restart `0x51d61f` (`cube_err=0`, fresh 62,862 B `Kroger_200.hat`) on `Kroger_200`**. Proves a `Kroger_200 × MTS car` interaction rather than an NSR-specific car defect. Evidence: `../gtr2-project-archive/runtime-evidence/pair-nt2003-kroger200-20261226/`, `pair-nt2004-kroger200-20261226/`.
+- Refreshed stale Dec 24 header in `docs/current-mission.md` to current Wave 2 / 3×2 pair-matrix status.
+
 ## 2026-12-26 15:29:00 -0500
 
 - **Third CUBE MTS-era car Level 5 PASS (zero manual edits):** **NASCAR Thunder 2003 `Chevy/ACDelco2` (`#2 Richard Childress Racing`)** regenerated cleanly with current `HEAD` (`27` cars, `237` meshes, `623` mats, `0` stale `DRIVER_ARMS_*.DDS`, `0` empty stages, `624/624` `0x20004011`, `audit problems=0`, `unresolved_texture_names=0`, `RAINGLOW.TGA` + `RMBLA.TGA` auto-resolved) PASSes on NVIDIA `:82` (`PlayerFile::Restart=True`, `0` minidumps, `0` CUBE errors, `3ANDERSTORP.hat` 1,896,710 B, monitor `99.02%` / `37,206` colors, drive **`100.0%`** / `14,633` colors, live telemetry `#2 Richard Childress Racing`, `rpm=1670.0`). Evidence: `../gtr2-project-archive/runtime-evidence/nt2003-car-pass-20261226/`.
