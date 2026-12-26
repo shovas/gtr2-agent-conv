@@ -58,10 +58,10 @@ failures, not harness failures. Full attempt-by-attempt evidence:
 | NT2004 | track | FAIL | With converted series tyres installed (converter `convert_series_tyres`, 7 tyres from the RAR overlay; fixes the `Speedway_G3` TireBrandOverride gap): `PlayerFile::Restart` reached, then `0x51d61f`. Same rejected-variable list as NT2003. |
 | NT2004 | car | FAIL | Menu-stage crash at static `0x5e7036` (AV read of a garbage-derived address) before `PlayerFile::Restart`, 0 CUBE errors — same signature as NSR 2004 CTS car; joins the F1 2001/NSR menu-stage class (control GTR1 car PASSes on the same harness/track). |
 | NASCAR SimRacing (2004 CTS, car 105) | car | FAIL | Menu-stage `ntdll` crash before `PlayerFile::Restart` (`0x5e7036` with the fixed package; missing-`.tyr` defect fixed but not the runtime cause). Track half not run. |
+| F1 2001 | track | FAIL | `Error loading global material BKA` at TRK load (`vidman.cpp 1354`), before `PlayerFile::Restart`, control car. Fresh Austria conversion (531/266/0/797, audit 0 problems, full closure 966/966) — offline-clean but runtime global-material failure. `BKA` is confined to the converted `SKYBOXI.gmt`; stock-skybox substitution is the recorded candidate variable. |
 | F1 2001 (Arrows Bo14) | car | FAIL | Menu-stage `ntdll` crash before `PlayerFile::Restart`; CDB SearchPath order defect fixed (CUBE error gone) but crash remains — mesh-loader error path frees an invalid pointer (`HeapFree`), owner unidentified. Track half not run. |
 
-Not yet run at Level 5: F1 2001 track, NSR track, F1C (not in
-the 12-simulator queue). No converter change is claimed for the
+Not yet run at Level 5: NSR track, F1C (not in the 12-simulator queue). No converter change is claimed for the
 global-material class beyond the Top Race X-marker strip above.
 
 | Simulator | Tracks | Cars | Evidence notes |

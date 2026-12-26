@@ -450,3 +450,14 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Significance: NT2004 car joins the menu-stage crash class. NSR's final package crashed at the same static `0x5e7036`; F1 2001 Arrows crashed in ntdll HeapFree on the mesh-loader error path (`0x5d68d0`). Three RAR/MTS-era car families, control GTR1 car passes on the same harness/track. Shared factor still unidentified; owner of the bad pointer at `0x5e7036` (eax=`0xbe10fb9e` garbage-derived) is the next RE pin.
 - Sandbox restored: `Teams/NT2004_Chevy/` removed, PLR restored to control car (grep verified), no GTR2 process left.
 - NT2004 car half is now RUN/FAIL (not "not run"). Remaining unrun Level 5 halves: F1 2001 track, NSR track.
+
+## F1 2001 Austria track Level 5 smoke (pre-registered 2026-12-26, run pending at record time)
+- Package regenerated fresh (v6 binaries were reclaimed scratch): `track_to_gtr2` Austria, --jobs 4 --resolve-textures (root `../isimotor/F12001`), 531 converted / 266 copied / 0 failed / 797 written / skipped_by_limit=0 — identical totals to archived v6 Austria report. Audit (`track_package_report --audit --full-material-closure`): 1 package, 0 problems, 340 TRK MeshFile refs, full closure 329 GMTs, 966/966 active textures, 0 unresolved/unproven.
+- Pre-registered pass: `PlayerFile::Restart`, 0 minidumps, 0 CUBE errors, drive nonblack >10%, live non-SafetyCar telemetry. Car = control GTR1 Ferrari 360 (`Teams/GTR1_NGT_Ferrari_360/JMB Racing/052_SIM_NGT_FERRARI_360.CAR`, same as NT2004-track runs). Track installed as sandbox `Locations/Austria/` (removed after run). Result appended after the run.
+
+## F1 2001 Austria track Level 5 smoke — RESULT FAIL (2026-12-26, pre-registered criteria above)
+- `[FAIL] f12001_austria_ctrlcar | restart=False dmps=0 crash=[] cube_err=1 t=31.2s`
+- Error: `CUBE error loading TRK file UserData\Log\tmp.TRK: Error loading global material BKA` at `vidman.cpp 1354`, before `PlayerFile::Restart`. Same global-material class as Top Race `ROAD_v2` / F1 2000 `WC_DRIVER_ARMS` / NT2003 `UNIVERSAL` (0x40000 local-bit fix empirically invalidated there).
+- Offline pin: material `BKA` occurs in exactly ONE converted GMT — `SKYBOXI.gmt` in `Austria.gtr`. Candidate next single variable (not yet run): substitute the stock GTR2 skybox GMT/material for the converted skybox instance (other families already mount stock sky archives; the F1 2001 MTS path emits the source `BKA` name). Renaming alone moved the error in Top Race tests, so substitution (not rename) is the candidate; needs its own pre-registered run.
+- Evidence: `../gtr2-project-archive/runtime-evidence/f12001-austria-track-20261226/` (summary.json, trace.txt, package_report.json; archive manifest synced, 3184 files). Sandbox `Locations/Austria` removed, PLR restored, no GTR2 process.
+- F1 2001 track half is now RUN/FAIL. Remaining unrun Level 5 half: NSR track only.
