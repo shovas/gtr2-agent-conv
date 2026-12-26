@@ -161,6 +161,38 @@ class AmsTrackPackageTest(unittest.TestCase):
                 self.assertTrue(parsed.meshes)
                 self.assertEqual(parsed.materials[0].name, "TREEC")
 
+    def test_convert_mas_limit_reports_skipped_by_limit(self):
+        """A bounded --limit run must account for omitted members.
+
+        Members past the limit were previously dropped silently, so a
+        limited archive looked like a complete package in audits.
+        """
+        malaysia = CORPUS_ROOT / "F12002" / "Season02" / "Tracks" / "Malaysia" / "Malaysia.mas"
+        if not malaysia.is_file():
+            self.skipTest("F1 2002 Malaysia.mas corpus not present")
+        import mas_tool as _mas_tool
+        entries = mas_tool.read_archive(malaysia)[1]
+        sample = next(e for e in entries if e.name.upper() == "PLANE53.MTS" and e.data)
+        import tempfile
+        triple = [_mas_tool.Entry(name=f"P{i}.mts", offset=0,
+                                  size=len(sample.data), zsize=0,
+                                  type=sample.type, flags=sample.flags,
+                                  data=sample.data) for i in range(3)]
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            src = Path(td) / "triple.mas"
+            mas_tool.write_archive(src, triple, mas_type=0)
+            for jobs in (1, 2):
+                out = Path(td) / f"lim{jobs}.gtr"
+                rep = track_to_gtr2.convert_mas(src, out, limit=1, jobs=jobs)
+                self.assertEqual(rep["converted"], 1)
+                self.assertEqual(rep["skipped_by_limit"], 2)
+                self.assertEqual(rep["written"], 1)
+            out = Path(td) / "full.gtr"
+            rep = track_to_gtr2.convert_mas(src, out, jobs=1)
+            self.assertEqual(rep["converted"], 3)
+            self.assertEqual(rep["skipped_by_limit"], 0)
+
     def test_gtr1_shared_trk_names_rewritten(self):
         """GTR1 Skies/TeamMaps shared names become GTR2 conventions."""
         src = ("CUBEASF\r\n"

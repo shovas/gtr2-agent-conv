@@ -274,13 +274,14 @@ MAT_T2_OFF = 0x198
 MAT_T3_OFF = 0x2A0
 
 # rFactor/RaceRoom-era material flag bits with no GTR2 target equivalent.
-# 0x40000 is the rF1 "local material" bit: GTR2's global material lookup
-# excludes entries carrying 0x40000 (`0x5e67f0` mask). Stock GTR2 never uses
-# 0x40000 (0/5009 stock material names carry it), so it is cleared by
-# default to keep converted entries global-consistent. For material names
-# that are NOT in the stock global set, 0x40000 is SET instead, so GTR2
-# treats them as local and does not look them up in the global table
-# (which would throw "Error loading global material <name>").
+# Empirical correction (2026-12-25): 0x40000 was hypothesised to be an rF1
+# "local material" bit that would exempt a name from GTR2's global lookup,
+# but setting it — on a stock material (RMBL8 in stock Anderstorp) or on
+# ROAD_v2/WC_DRIVER_ARMS/UNIVERSAL — instead throws "Material global/local
+# mismatch." The earlier static reading of the `0x5e67f0` mask was wrong;
+# 0x40000 is NOT a usable local marker and is cleared like the other
+# unsupported bits below. Stock GTR2 never uses 0x40000 (0/5009 stock
+# material names carry it).
 # 0x2000/0x200 are the rF2 carbody and unique-local flags; cleared.
 # 0x20000 is observed on RaceRoom/Race07-converted grass-blend materials
 # (101 in RR2 Imola 2008) but absent from sampled stock GTR2 track

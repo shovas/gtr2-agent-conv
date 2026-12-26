@@ -1698,7 +1698,7 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
     _mtype, entries = mas_tool.read_archive(source)
     out_entries = []
     report = {"converted": 0, "copied": 0, "failed": 0, "extracted": 0,
-              "decrypted": 0}
+              "decrypted": 0, "skipped_by_limit": 0}
     if jobs > 1:
         gmt_entries = [e for e in entries
                        if e.data is not None
@@ -1715,11 +1715,13 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                  for e in gmt_entries]))
         by_name = {e.name: out for e, out in zip(gmt_entries, outcomes)}
         converted_count = 0
-        for entry in entries:
+        for idx, entry in enumerate(entries):
             if entry.data is None:
                 continue
             # Same semantics as the serial path: stop once the limit is hit.
             if limit and converted_count >= limit:
+                report["skipped_by_limit"] = sum(
+                    1 for e in entries[idx:] if e.data is not None)
                 break
             if _is_isi_encrypted(entry.data):
                 report["decrypted"] += 1
@@ -1750,10 +1752,12 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
         _mtype, written = mas_tool.read_archive(target)
         report["written"] = len(written)
         return report
-    for entry in entries:
+    for idx, entry in enumerate(entries):
         if entry.data is None:
             continue
         if limit and report["converted"] >= limit:
+            report["skipped_by_limit"] = sum(
+                1 for e in entries[idx:] if e.data is not None)
             break
         if _is_isi_encrypted(entry.data):
             report["decrypted"] += 1
@@ -2377,10 +2381,13 @@ def main(argv=None) -> int:
     if args.report:
         Path(args.report).write_text(json.dumps(report, indent=2))
     total = {k: sum(m.get(k, 0) for m in report["mas"].values())
-             for k in ("converted", "copied", "failed", "written")}
+             for k in ("converted", "copied", "failed", "written",
+                       "skipped_by_limit")}
     print(f"archives={len(report['mas'])} converted={total['converted']} "
           f"copied={total['copied']} failed={total['failed']} "
-          f"written={total['written']} configs={len(report['configs'])} "
+          f"written={total['written']} "
+          f"skipped_by_limit={total['skipped_by_limit']} "
+          f"configs={len(report['configs'])} "
           f"trk={report['trk']}")
     return 0
 
