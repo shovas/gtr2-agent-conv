@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 23:44:47 -0500
+
+- Recorded the worker's verified GearFile/report safeguards and the continuing
+  missing-mount blocker in the rolling mission queue. Added a source-semantics
+  investigation for a possible adjacent `.hdv` `TireBrand=` gap, with synthetic
+  producer/consumer and target-placement criteria before any resolver change,
+  then the remount-gated F1 2001, report-refresh and HAT-query work.
+
 ## 2026-12-26 23:42:31 -0500
 
 - Refreshed the rolling queue after `f64cba5a` added distinct vehicle-ratio

@@ -5937,7 +5937,54 @@ repair regressions, commit verified work, and pivot immediately when a dependenc
 is genuinely unavailable. Preserve runtime attempt accounting and all existing
 no-push rules.
 
-#### Rolling worker queue — refresh after `f64cba5a` (2026-12-26 23:42 -0500)
+#### Rolling worker queue — refresh after `6ba9db3a` (2026-12-26 23:44 -0500)
+
+The worker verified the previous synthetic suite: vehicle pipeline 41 passed / 29
+environment skips, progress 12/12 passed, and the 3,058/3,058 comparable ratio
+was checked. The runtime/source/archive mounts remain unavailable. The blocker
+report identified one further mount-independent opportunity:
+`_resolve_shared_tires()` only scans `.hdc` configs even though the conversion
+pipeline also retains `.hdv` source configs, paralleling the `.hdv` omission
+just fixed for `GearFile=`. This is a hypothesis to validate against the
+converter's source/target config semantics before changing it; tire provenance
+and target placement affect physics and must not be guessed.
+
+1. **Validate and, if supported, close `.hdv` TireBrand resolution (P0, synthetic
+   first).** Trace `_resolve_shared_tires()` callers and config construction to
+   establish whether `TireBrand=` can live only in source `.hdv`, is always
+   copied into generated `.hdc`, or both. Build a paired synthetic test where
+   the source `.hdv` names a shared tire and generated HDC omits it, plus a
+   control where HDC names the brand. Verify VFS, nearest ancestor, unique
+   corpus fallback, and ambiguous same-basename behavior. Check the documented
+   dual output locations (car folder and Teams root) against GTR2 lookup and
+   physics-validation expectations. **Done when:** supported source locations
+   are explicit, only unique/proven tire payloads are emitted, unresolved or
+   ambiguous cases are reported, and source bytes remain unchanged. If source
+   evidence says HDC is canonical after conversion, document that and close the
+   hypothesis without broadening the resolver.
+2. **Run the newly committed synthetic guards and report check** if the worker's
+   next session has not already done so; do not repeat verified suite work.
+   Preserve the environment skip count and reason. Keep `car-native` versus
+   `missing denominator` exclusions distinct in text and JSON.
+3. **When mounts return, execute real-data gates:** focused tests first; then
+   F1 2001 29-car batch with HDC/gear closure, archive-backed progress refresh
+   with source hashes and exclusions, then the registered unconditional
+   Kroger HAT-query discriminator. Do not interpret synthetic coverage as a
+   real-family pass.
+4. **Continue cross-family breadth:** after any mount-independent fix, inspect
+   adjacent reference fields with the same source/target split (gear, tire,
+   damage, engine, sound, and suspension refs), but only promote a generic
+   resolver if a synthetic producer/consumer test demonstrates the semantics.
+   Prioritize dependency classes that currently block whole vehicle packages
+   across several `.hdv` families; avoid broad suffix inclusion without proving
+   key meaning and destination rules.
+
+The worker should continue through every unblocked step autonomously, including
+source-independent consumer tests and adjacent cross-family audits, and should
+return to mount-dependent work as soon as the sources are available. A blocked
+runtime capture must not halt offline breadth work.
+
+#### Rolling worker queue — refresh after `7616a1d6` (2026-12-26 23:43 -0500; historical)
 
 `f64cba5a` closes the two concrete review asks from `1cec8b53`: the progress
 ratio now carries separate `excluded_car_native` and `excluded_no_denominator`
