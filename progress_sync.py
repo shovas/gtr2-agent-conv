@@ -92,6 +92,7 @@ ARCHIVE_NATIVE_TRACK_REPORTS = {
     "nt2004": ("tracks/nt2004_track_config_overlay_20261216.json", "RAR-overlay event layouts"),
 }
 SCGT_SELECTOR_TRACK_REPORT = "tracks/scgt_track_selector_sweep_20261227.json"
+AMS_TRACK_RECONCILIATION_REPORT = "tracks/reiza_track_regen_reconciliation_20261217.json"
 
 
 def _json(path: Path) -> Any:
@@ -288,6 +289,42 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
             warnings.append(
                 "invalid SCGT selector track report in "
                 f"conversion-reports/{SCGT_SELECTOR_TRACK_REPORT}")
+    # AMS's original 122-layout conversion aggregate predates embedded-scene
+    # recovery and the seven no-AIW scenic packages. The reconciliation report
+    # has authoritative package/layout counts, but not comparable mesh-member
+    # conversion counters; clear those stale counters instead of relabeling
+    # TRK mesh-reference counts as converted GMTs.
+    ams_data = read(AMS_TRACK_RECONCILIATION_REPORT)
+    if ams_data:
+        ams = ams_data.get("summary", {}).get("by_title", {}).get(
+            "Automobilista", {})
+        count_fields = (
+            "source_layout_dirs", "regenerated_layouts", "clean_layouts",
+            "no_aiw_regenerated_layouts", "no_aiw_remaining",
+        )
+        counts = [ams.get(field) for field in count_fields]
+        if all(isinstance(value, int) and not isinstance(value, bool) and value >= 0
+               for value in counts):
+            track = games["ams"]["categories"].setdefault("tracks", {})
+            track.update({
+                "source_layouts": ams["source_layout_dirs"],
+                "generated_layout_report_entries": ams["regenerated_layouts"],
+                "converted_mesh_members": None,
+                "copied_members": None,
+                "written_members": None,
+                "failed_mesh_members": None,
+                "conversion_report": sources.get(
+                    f"conversion-reports/{AMS_TRACK_RECONCILIATION_REPORT}"),
+                "conversion_report_status": {
+                    "clean": ams["clean_layouts"],
+                    "source_layouts_without_aiw_remaining": ams["no_aiw_remaining"],
+                    "no_aiw_layouts_regenerated": ams["no_aiw_regenerated_layouts"],
+                },
+            })
+        else:
+            warnings.append(
+                "invalid AMS track reconciliation report in "
+                f"conversion-reports/{AMS_TRACK_RECONCILIATION_REPORT}")
     # Formula Truck's post-inventory track closure is newer than the broad source-gap sweep.
     ft_track_rel = "tracks/formula_truck_track_regen_aggregate_20261218.json"
     ft_track = read(ft_track_rel)

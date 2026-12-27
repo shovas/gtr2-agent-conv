@@ -238,6 +238,39 @@ class ProgressReportTest(unittest.TestCase):
             tracks["conversion_report"]["path"],
             "conversion-reports/tracks/scgt_track_selector_sweep_20261227.json")
 
+    def test_ams_reconciliation_replaces_stale_pre_embedded_scene_totals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reports = root / "conversion-reports" / "tracks"
+            reports.mkdir(parents=True)
+            old = root / "conversion-reports" / "coverage" / "track_coverage_archived_20261216.json"
+            old.parent.mkdir(exist_ok=True)
+            old.write_text(json.dumps({"suites": [{
+                "title": "Automobilista", "layouts": 122,
+                "converted": 50873, "copied": 8551, "failed": 2445,
+            }]}), encoding="utf-8")
+            (reports / "reiza_track_regen_reconciliation_20261217.json").write_text(
+                json.dumps({"summary": {"by_title": {"Automobilista": {
+                    "source_layout_dirs": 150, "regenerated_layouts": 129,
+                    "clean_layouts": 129, "no_aiw_regenerated_layouts": 7,
+                    "no_aiw_remaining": 21, "mesh_refs_total": 150060,
+                }}}}), encoding="utf-8")
+
+            snapshot = progress_sync.build_snapshot(root)
+            tracks = snapshot["games"]["ams"]["categories"]["tracks"]
+
+        self.assertEqual(tracks["source_layouts"], 150)
+        self.assertEqual(tracks["generated_layout_report_entries"], 129)
+        self.assertIsNone(tracks["converted_mesh_members"])
+        self.assertIsNone(tracks["failed_mesh_members"])
+        self.assertEqual(tracks["conversion_report_status"]["clean"], 129)
+        self.assertEqual(
+            tracks["conversion_report_status"]["source_layouts_without_aiw_remaining"],
+            21)
+        self.assertEqual(
+            tracks["conversion_report"]["path"],
+            "conversion-reports/tracks/reiza_track_regen_reconciliation_20261217.json")
+
     def test_newest_track_harness_aggregate_overrides_historical_suite(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -8651,3 +8651,19 @@ score. The project maturity proxy remains 16/35 (45.71%). Verification:
 `tests.test_progress_report` passed 17/17 and `progress_report.py --check`
 passed; the archived reports refreshed with zero warnings. No conversion or
 runtime run was made.
+
+#### Worker result — AMS track progress uses the embedded-scene reconciliation (2026-12-27)
+
+The category snapshot still selected the 2026-12-16 AMS track aggregate:
+122 generated layouts, 50,873 converted mesh members, and 2,445 failures. That
+report predates embedded-scene recovery. `reiza_track_regen_reconciliation_20261217.json`
+records 150 source layout directories, 129 regenerated clean packages (122
+AIW-bearing plus seven no-AIW scenic layouts), and 21 no-AIW layouts still
+without regenerated packages. `progress_sync.py` now imports those counts and
+clears the old converted/copied/failed mesh-member figures, because the newer
+report's 150,060 TRK mesh references are a different unit from converted GMT
+members. The source-gap fields still show 28 layouts without source AIW; the
+reconciliation separately records seven of those regenerated and 21 remaining.
+Verification: `tests.test_progress_report` passed 18/18; `progress_report.py
+--check` passed and the snapshot refreshed with zero warnings. Overall maturity
+remains 16/35 (45.71%); runtime acceptance remains separate.
