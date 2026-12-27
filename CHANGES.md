@@ -4,6 +4,16 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 
 ## 2026-12-26 23:34:29 -0500
 
+- Updated the rolling queue after `1121e294` added a synthetic full-pipeline
+  F1 2001 test and found a shared `.hdv` gear-reference omission affecting
+  multiple simulator families. The new queue focuses on resolver-shape
+  coverage, report-ratio semantics, remount-gated real-batch verification, and
+  mount-independent cross-family work. Focused results recorded by the worker:
+  67 vehicle tests passed with 29 corpus-dependent skips; 12 progress tests
+  passed.
+
+## 2026-12-26 23:34:29 -0500
+
 - Updated the worker queue after `d1f30899` and `4e4797a4` landed with passing
   focused tests and a corrected 3,058/3,058 comparable vehicle subset. The
   remaining F1 2001 batch and report refresh depend on sibling corpus/archive

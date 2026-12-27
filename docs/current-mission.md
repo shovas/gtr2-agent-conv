@@ -5937,6 +5937,80 @@ repair regressions, commit verified work, and pivot immediately when a dependenc
 is genuinely unavailable. Preserve runtime attempt accounting and all existing
 no-push rules.
 
+#### Rolling worker queue — refresh after `1121e294` (2026-12-26 23:37 -0500; supersedes items 1 and 4 above)
+
+New work has cleared a meaningful mount-independent blocker. Commit `1121e294`
+found `_resolve_shared_gear_files()` was scanning `.hdc/.eng/.car` but not `.hdv`
+even though `convert_car()` stores source configs by their `.hdv` paths. This
+made inline-engine F1 2001 `GearFile=` dependencies disappear and affects the
+same `.hdv` adapter family (F1 2001/2002/F1C, NT2003/2004/NSR, rFactor 1, GSC,
+AMS, SCE, Copa, Top Race, TC2000). A synthetic full-`convert_car()` test now
+proves the Arrows-shaped case and ambiguity behavior without the sibling source
+mounts. Report ratio guards also have a checked-in-data invariant. Focused
+results are 67/67 vehicle tests with 29 corpus-dependent skips and 12/12
+progress tests. The current limitation remains that no post-fix real F1 2001
+batch or archive-backed progress refresh can be inspected until mounts return.
+
+1. **Close local integration coverage for the shared `.hdv` dependency fix
+   (P0, mount-independent).** Audit every call path to
+   `_resolve_shared_gear_files()` and its caller contract: determine whether all
+   source configs are available before resolution, whether RAR/embedded VFS
+   overlays use the same key semantics, and whether archive-member `.hdv` refs
+   are represented with a source-relative path. Add compact synthetic cases for
+   (a) direct same-directory `GearFile`, (b) ancestor/series `GearFile`,
+   (c) case/slash normalization, (d) absent target, (e) duplicate basenames in
+   sibling families, and (f) `.hdv` plus `.car` callers. Require no cross-family
+   leakage, deterministic selection only when unique, and exact preservation of
+   source bytes. Run quick tests and the relevant batch-adapter tests. **Done
+   when:** each supported resolver input shape has a regression, ambiguous
+   refs remain unresolved rather than guessed, and the resolver's coverage is
+   documented as synthetic versus real-corpus evidence.
+
+2. **Prove ratio integrity from the normalized snapshot (P0, mount-independent
+   until refresh).** The checked-in snapshot currently validates 3,058/3,058
+   across 19 comparable products and excludes seven incompatible/no-denominator
+   rows. Keep this separate from the 15/35 coarse maturity proxy. Add or retain
+   a machine-readable assertion that excluded IDs and numerator/denominator
+   values are stable, and make the report text identify the subset as only
+   products with comparable `.veh` batch counters. Inspect whether zero-valued
+   legitimate `.veh` results can be distinguished from legacy `.car` batches by
+   schema metadata; do not infer car-native solely from a zero if producer
+   metadata can provide a stronger discriminator. **Done when:** schema typing
+   follows producer semantics, the subset denominator is explicit in text/JSON,
+   and no raw integer totals imply cross-family comparability.
+
+3. **When mounts return, close the high-value real-data gates in this order.**
+   First run the focused test gate, then regenerate F1 2001 and inspect all 29
+   cars for `Normal=` and `gear_ratios.ini` package closure; next run
+   `progress_sync.py` from the archived reports and compare all source hashes,
+   schema classifications, counts, and bins. Only after those pass, resume the
+   unconditional `0x580537`/`0x580542` matched Kroger capture. **Done when:**
+   fresh outputs and reports are preserved, archive manifests synchronized, and
+   matrix/progress data reflect verified reality. Until then state clearly that
+   the synthetic integration fix is tested but the 29-car family output remains
+   unverified.
+
+4. **Keep moving toward broad simulator coverage while runtime is gated (P1).**
+   Review the existing §13.4.1–§13.4.3 cards for mount-independent work that
+   increases support across more than one family: shared parser/converter
+   contracts, fixture-driven dependency closure, schema-specific audit gaps, or
+   deterministic package installation. For each candidate, estimate title and
+   content reach, identify a representative source fixture already in the repo,
+   and verify against an independent structural/semantic invariant. Prefer the
+   highest reach per session over adding a narrow report field or repeating
+   runtime RE. If all useful local fixtures are exhausted, document that finite
+   boundary and wait only on the corpus-dependent portion while preserving the
+   remaining queue.
+
+5. **Worker continuation rule.** Execute all mount-independent items above
+   without waiting for remounts, then resume item 3 immediately when its exact
+   dependencies return. Do not stop at the first passing test: follow through
+   code inspection, integration fixtures, consumer validation, and documentation
+   for each work package. If a branch is genuinely blocked, write down its
+   reconsider condition and continue with the next independent breadth item.
+   Keep commits coherent and the working tree committed; never push without a
+   fresh explicit prompt.
+
 #### 13.4.4 Guards and no-go list
 
   Reserve attempts against the
