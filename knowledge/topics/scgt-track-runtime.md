@@ -588,3 +588,17 @@ materials; the top-level count and each mesh's `raw[2]` would need to agree.
 No writer currently serializes a material list. The template evidence does not
 establish that the game resolves `.BMP` from the SCGT converted map archive,
 so file-extension/runtime resolution remains a separate acceptance gate.
+
+## 2026-12-27 texture-name slot width and selectorless residuals
+
+For the 451 VRLs with recognized map stems, each name occurrence is aligned
+at a 12-byte boundary relative to the first slot in the tail after the
+selector array. The 14 files without names split into 13 small X-marker
+VRLs (`XPIT*`, `XCHK*`, `XSTFN`; 4/8 vertices) with zero selectors and no
+bytes after their selector arrays, and `CONE10.VRL` (239 vertices, 414 face
+selectors), whose selectors are all zero and whose file ends exactly after
+that array. An implicit single-material/default case is plausible for these
+files, but the data does not identify a texture name. X-marker instances are
+non-rendered SCN helpers; CONE10's rendered/texture role must be checked in
+SCN before choosing fallback behavior. Do not treat missing names as a
+parse error without that context.

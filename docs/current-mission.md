@@ -7806,3 +7806,14 @@ selector implementation a concrete stock record to clone and patch, with the
 material count and each mesh's `raw[2]` kept consistent. The writer has no
 material-list serializer; `.BMP` texture resolution remains unverified and
 needs an isolated runtime gate. Details in the SCGT topic. No code/tests.
+
+#### Worker follow-up — selector name slots and residual VRLs (2026-12-27)
+
+All 451 named VRLs have texture-name occurrences aligned to 12-byte slots
+relative to the first tail name. The remaining 14 comprise 13 tiny X-marker
+meshes (XPIT/XCHK/XSTFN, 4 or 8 vertices) with zero selectors and no trailing
+name bytes, plus `CONE10.VRL` (239 vertices/414 faces) whose selectors are all
+zero and whose file ends directly after the selector array. A default single
+material is plausible but not proven; X-markers are non-rendered SCN helpers,
+while CONE10's SCN role needs checking before fallback choice. Preserve this
+case distinction in the selector implementation. No code changed.
