@@ -8936,3 +8936,20 @@ The archive classification output was present and no inventory writer was active
 agree at **7,240 files / 5,609,821,357 bytes**. This closes the N22 sync step for
 the report. The related source and test edits remain uncommitted and were not
 staged; N19 count publication still awaits their owner or a settled handoff.
+
+#### Worker blocker report — next independent unit is gated (2026-12-27)
+
+Re-read the current §13 queue and latest worker records. N22 manifest/README sync
+for the completed inventory report is done. The N19 inventory implementation and
+its tests remain modified but uncommitted in the shared worktree; the separate
+progress-reporting hierarchy document is also being edited there. No related
+writer is currently running, but ownership/acceptance is not established, so this
+worker did not stage, alter, or test those files. N26 scratch cleanup remains in
+user-review staging and must not be deleted here. N32 SCGT AIW mapping remains
+blocked by absent runnable-editor/semantic evidence; the plan expressly forbids
+fabricating old-schema fields. Remaining runtime work requires a specific fresh
+registration and must not retry the three closed ATLN4 conditions. Reconsider N19
+when its owner commits or abandons the patch; N26 after user disposition; N32
+only with new semantic evidence; runtime only with a fresh condition and
+pre-registration. These are scoped gates, not a project-wide blocker; no further
+independent work unit was available in this worker session.
