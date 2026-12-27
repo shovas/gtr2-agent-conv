@@ -7927,3 +7927,15 @@ eight-corner polygon. This supports a per-face fan-triangulation path without
 corner reordering; material selectors can stay aligned one-to-one with face
 records. The previous regression-test gate still applies before changing
 converter output.
+
+#### Worker follow-up — n-gon fan orientation and degeneracy check (2026-12-27)
+
+Checked the 69 polygons with >4 corners against each face's stored unit
+direction. Fan triangles have consistent positive orientation wherever
+nondegenerate. Two SIDA08 faces have collinear corner runs, producing zero-area
+fan triangles (one size-8 face and one size-5 face); their corner indices and
+UVs are still distinct/source-aligned. Therefore a future fan triangulator
+should skip or explicitly handle zero-area triangles and preserve the
+remaining source-order corners/UVs. Do not blindly emit all `n-2` triangles.
+This is source-geometry evidence, not a runtime test; conversion output remains
+unchanged pending structural regression coverage.

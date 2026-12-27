@@ -722,3 +722,15 @@ quads, 66 six-corner, two five-corner, one eight-corner. This confirms the
 face-table ranges are a safe partition input for a converter rewrite, while
 the actual polygon triangulation/geometry output remains unimplemented and
 must pass structural regressions first.
+
+## 2026-12-27 n-gon winding and degenerate fan triangles
+
+For the 69 faces with 5, 6, or 8 corners, compared fan-triangle cross products
+to the stored face direction (`table[18]` -> direction table). All
+nondegenerate fan triangles align with the stored direction; two SIDA08 faces
+have collinear runs and produce zero-area fan triangles (one 8-corner, one
+5-corner). Their source corner/UV records are distinct, so the degeneracy is
+geometric rather than a repeated index. A future fan path should reject or
+skip zero-area output triangles under an explicit structural rule while
+keeping selector and UV alignment. This does not establish GTR2 runtime
+acceptance; no converter change was made.

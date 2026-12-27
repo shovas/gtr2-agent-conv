@@ -2556,3 +2556,8 @@ Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed c
   ranges covering every index/UV corner exactly once. This supports ordered
   per-face fan triangulation with UV preservation; converter output remains
   unchanged pending structural regression coverage.
+- **SCGT n-gon fan behavior (2026-12-27):** all nondegenerate fan triangles
+  across 69 faces with 5/6/8 corners align with the stored face direction;
+  two SIDA08 faces contain collinear runs and yield zero-area fan triangles.
+  A converter must handle degenerate triangles explicitly and preserve corner
+  UV/selector alignment; no runtime acceptance is inferred.
