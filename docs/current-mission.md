@@ -152,7 +152,10 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 - **BMW M3 Challenge**: 26/26 same-name GMTs byte-identical to GTR2; `.bmw` = GMOTORMAS10
   (identical to `.gtr`); GSM discovery blocked by `.scn`-only discovery (see §3 WS8).
 - **Superleague F2009**: 6 locations, 19 `.veh` (27 keys), 18 `.rcd` (talent, 15 values),
-  3 `.cam`, 6 `.scn` — all parse successfully.
+  3 `.cam`, 6 `.scn` — all parse successfully. Fresh 2026-12-27 N28 regeneration +
+  audit: 6/6 layouts, 3,636 converted, 0 failed, 5,961 members written, 0 package-audit
+  problems; all six metadata deltas clean (five GMTs sampled/layout). Runtime remains
+  separate; see `superleague_track_harness_aggregate_20261227.json` in the project archive.
 - **TC 2000**: 34 `.mas`, 36 `.veh`, 35 `.rcd` with distinct 12-key talent family; parser implemented; full corpus 18,574/18,888 written. Fresh 2026-12-27 N28 regeneration + audit completed 24/24 layouts: 38,245 converted, 0 failed, 52,855 members written, 0 package-audit problems (5 GMTs sampled/layout); all 24 metadata deltas are clean under the alias-aware GDB comparator. Both Baires layouts pass with 0 failed. Runtime acceptance remains separate. Evidence: `../gtr2-project-archive/conversion-reports/tracks/tc2000_track_harness_aggregate_20261227.json` and 24 per-layout reports.
 - **F1 2000/2001/2002**: MAS type-2/5/6 readers verified (118/80/63 archives); MTS
   fully decoded (the 2026-12-12 "nested MAS" reading of prefixed `.mts` was wrong:
@@ -8489,3 +8492,16 @@ Evidence: `../gtr2-project-archive/conversion-reports/tracks/`
 Runtime acceptance remains separate.
 
 The project archive manifest was synchronized after this sweep: **7,194 files / 5,566,379,341 bytes**.
+
+#### Worker result — refreshed Superleague six-layout track sweep (2026-12-27)
+
+The N28 harness regenerated all six AIW-bearing Superleague layouts serially
+(`jobs=1`, full conversion, five GMTs sampled per audit). All **6/6 cases are
+clean**: **3,636 GMTs converted, 0 failed, 5,961 members written, 0 harness
+errors, 0 package-audit problems**, and zero unexplained AIW/GDB/TRK metadata
+drops. Scratch packages were removed after each audit. This is offline package
+evidence only; runtime acceptance remains separate. The aggregate and six
+per-layout JSON reports are in `../gtr2-project-archive/conversion-reports/tracks/superleague_track_harness_aggregate_20261227.json` and the matching
+`superleague_track_harness_*_20261227.json` files.
+
+The project archive manifest was synchronized after this sweep: **7,201 files / 5,566,429,618 bytes**.
