@@ -734,3 +734,24 @@ geometric rather than a repeated index. A future fan path should reject or
 skip zero-area output triangles under an explicit structural rule while
 keeping selector and UV alignment. This does not establish GTR2 runtime
 acceptance; no converter change was made.
+
+## 2026-12-27 ATLN4 selector and texture-use inventory
+
+Read-only aggregation of the exposed selector/name fields across all 465
+`atln.mas` VRLs and the BMP stems in `ATLNMAP.MAS` found 451 VRLs with names
+and 14 without them (the 13 X-marker helpers plus unreferenced `CONE10.VRL`,
+as classified above). The named VRLs use 15 selector IDs (`0..14`) and assign
+14,205 face records to named textures. All 102 distinct referenced names have
+matching BMP stems in the archive; the remaining 27 of 129 BMP stems are not
+referenced by these VRL face selectors.
+
+Named VRL material counts per mesh are: 1 selector/120 files, 2/98, 3/49,
+4/35, 5/38, 6/45, 7/21, 8/15, 9/6, 10/8, 11/3, 12/9, 14/2, and 15/2.
+There are no named meshes with exactly 13 distinct selectors. The 15 selector
+IDs are local to each VRL's ordered name table, so they must be remapped when
+packing material-specific output meshes; they are not global material IDs.
+The 27 unused map files need not receive generated material records for this
+ATLN4 VRL set, though keeping them in the copied archive is harmless and may
+serve other content. This is an inventory result, not proof that GTR2 resolves
+the converted `.BMP` stages or that a cloned stock shader renders the source
+textures faithfully. No converter/output behavior changed.

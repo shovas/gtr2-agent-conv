@@ -7939,3 +7939,17 @@ should skip or explicitly handle zero-area triangles and preserve the
 remaining source-order corners/UVs. Do not blindly emit all `n-2` triangles.
 This is source-geometry evidence, not a runtime test; conversion output remains
 unchanged pending structural regression coverage.
+
+#### Worker result — ATLN4 selector/texture-use counts (2026-12-27)
+
+Read-only aggregate across all 465 ATLN4 VRLs and the `ATLNMAP.MAS` BMP stems:
+451 named VRLs use selector IDs 0–14 and assign 14,205 faces to 102 distinct
+texture names; all 102 names have matching archive BMPs. The other 14 VRLs are
+the previously classified 13 X-marker helpers and unreferenced `CONE10.VRL`.
+Of 129 BMP stems, 27 are not referenced by these face selectors. Named mesh
+material-count distribution: 1/120, 2/98, 3/49, 4/35, 5/38, 6/45, 7/21, 8/15,
+9/6, 10/8, 11/3, 12/9, 14/2, 15/2 (selector-count/files); no named mesh has
+exactly 13. IDs are per-VRL and must be remapped to a packed output material
+table. This narrows material generation to 102 used textures but does not prove
+`.BMP` stage resolution or shader fidelity. No code/output change. Full note:
+`knowledge/topics/scgt-track-runtime.md`.
