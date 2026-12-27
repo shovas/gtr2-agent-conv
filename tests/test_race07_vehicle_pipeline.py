@@ -2134,6 +2134,41 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual([r["brand"] for r in rep["resolved_tires"]], ["BrandA"])
             self.assertEqual(sorted(p.stem for p in dst.glob("*.tyr")), ["BrandA"])
 
+    def test_resolve_shared_tires_multi_variant_case_norm_and_missing_mapping(self):
+        # Two renamed variants + case-insensitive target key + missing mapping:
+        # - src1.hdv -> out1.HDC matches OUT1.hdc (BrandA suppresses stale BrandX)
+        # - src2.hdv -> out2.hdc (empty) falls back to src2.hdv BrandB
+        # - src3.hdv (no target_rel_of entry) falls back to own stem -> BrandC
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            src = Path(td) / "Teams" / "SeriesA" / "CarA"
+            src.mkdir(parents=True)
+            for name in ("BrandA", "BrandB", "BrandC", "BrandX"):
+                (src / f"{name}.tyr").write_bytes(f"[COMPOUND]\r\nName=\"{name}\"\r\n".encode("latin-1"))
+            dst = Path(td) / "out" / "CarA"
+            dst.mkdir(parents=True)
+            rep = {"resolved_tires": []}
+            pipeline._resolve_shared_tires(
+                src, dst,
+                {
+                    Path("OUT1.hdc"): b"TireBrand=BrandA\r\n",
+                    Path("src1.hdv"): b"TireBrand=BrandX\r\n",
+                    Path("out2.hdc"): b"[GENERAL]\r\n",
+                    Path("src2.hdv"): b"TireBrand=BrandB\r\n",
+                    Path("src3.hdv"): b"TireBrand=BrandC\r\n",
+                },
+                rep,
+                target_rel_of={
+                    Path("OUT1.hdc"): Path("OUT1.hdc"),
+                    Path("src1.hdv"): Path("out1.HDC"),
+                    Path("out2.hdc"): Path("out2.hdc"),
+                    Path("src2.hdv"): Path("out2.hdc"),
+                },
+            )
+            self.assertEqual([r["brand"] for r in rep["resolved_tires"]], ["BrandA", "BrandB", "BrandC"])
+            self.assertEqual(sorted(p.stem for p in dst.glob("*.tyr")), ["BrandA", "BrandB", "BrandC"])
+            self.assertFalse((dst / "BrandX.tyr").exists())
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl
