@@ -3,6 +3,13 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 17:48:41 -0500
+
+- Added identity-linked physical-file outcome validation and verified the ATLN
+  geometry pilot end to end: 465/465 census records joined to read-back,
+  structurally parsed GMT outputs. Wider-root persistence remains open.
+
+
 ## 2026-12-27 17:34:30 -0500
 
 - MAS track conversion reports now preserve per-source-member dispositions and stable optional census identities; a full 465-member ATLN archive pilot joined to the census and verified converted outputs.

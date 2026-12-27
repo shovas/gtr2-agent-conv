@@ -1,9 +1,9 @@
 # Category completion tracking plan
 
-Status: **CT2 geometry identity pilot in progress (2026-12-27); full conversion
-of one ATLN MAS archive joined 465/465 member outcomes to the physical census,
-but normalized report storage and broader root coverage are not yet
-implemented.** This is a
+Status: **CT2 geometry identity pilot complete for one ATLN MAS archive
+(2026-12-27); 465/465 member outcomes joined through the normalized validator,
+all 465 converted outputs read back and parsed with nonempty meshes. Normalized
+report storage and broader root coverage remain open under CT3/CT5.** This is a
 reporting side project. C1–C3 file discovery,
 classification, and category inventory are already complete for the readable
 census; this plan covers C4 outcome measurement and reporting only.
@@ -118,6 +118,24 @@ completion. The remaining gate is a normalized exact-join conservation
 validator with duplicate, unknown-ID, category/root mismatch, missing-outcome,
 and output-evidence regressions before reporting category completion.
 
+CT2 result 2026-12-27: `progress_outcomes.validate_exact_join()` now validates
+normalized outcome rows against census `record_id`s, accepting the census's
+`primary_category` field directly. It rejects duplicate/unknown IDs, census and
+outcome root/category mismatches, gate mismatches, stale inventory/source
+report hashes, missing rows, invalid provenance/timestamps, mixed contract versions, and
+complete rows whose target outputs are absent from the archive manifest or
+lack category-gate validation evidence. It conserves disposition counts and
+recomputes assessment coverage plus complete/applicable-assessed counts without
+turning `not_assessed` into a failed conversion. The real ATLN pilot used the
+2026-12-27 classified census SHA-256
+`b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c`: 465 census
+rows, 465 current conversion outcomes, 465/465 output members read back, and
+465/465 output GMTs parsed with nonempty mesh arrays. The exact-join result is
+100% assessed and 465/465 complete at `offline_structural_validation` for this
+archive only. The raw run report and converted archive were temporary; no
+normalized snapshot has been persisted and no wider-root or project-wide
+completion claim follows.
+
 - Start with `geometry_mesh` in one fully inventoried, bounded source root with
   recent conversion evidence. SCGT ATLN4 is a candidate because the package has
   detailed conversion and closure reports; first verify that its source inputs
@@ -220,15 +238,14 @@ Required checks:
 
 ## Current constraint
 
-The latest report shows 908,189 physical census records and 0% outcome
-assessment coverage for every category. Existing conversion evidence includes
-package counts and reference closure counts, but the inspected SCGT selector
-report records aggregate values such as converted meshes and copied members,
-not a source census ID on each input. Those totals are useful conversion
-evidence at their own unit; they are not yet a safe physical-file join. The
-first implementation task is therefore CT1's schema audit followed by CT2's
-identity-export pilot, not changing the percentage formula or reclassifying the
-census.
+The published report still shows 908,189 physical census records and 0% outcome
+assessment coverage for every category because normalized outcomes are not yet
+persisted by CT3. The CT2 ATLN pilot now proves one exact physical-file join;
+other archived conversion evidence still includes aggregate package counts and
+reference-closure counts that cannot be promoted to per-file evidence without
+producer-side identity mapping. The next implementation task is CT3's versioned
+outcome snapshot/adapter and recomputed report integration, not changing the
+percentage formula or reclassifying the census.
 
 ## Links
 

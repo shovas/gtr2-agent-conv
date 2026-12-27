@@ -80,7 +80,7 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 | RaceRoom conversion | `raceroom_to_gtr2.py` | 60/60 sampled GMTs across both RaceRoom games |
 | Validation | `validate_conversion.py`/`validate_materials.py`/`validate_runtime_safety.py` | Structural + semantic validators |
 | Status dashboard | `conversion_status.py` | Per-family report refreshed 2026-12-14 (stale-claim guards in `tests/test_conversion_status.py`) |
-| Progress report | `progress_report.py`, `progress_sync.py`, `progress/catalog.json`, `progress/conversion_maturity.json`, `progress/measurements.json`, `progress/ledger.json` | Known source-game scope, track/car maturity proxy, per-product completion bins, category-specific inventories, explicit sample boundaries, work states, and runtime cells |
+| Progress report | `progress_report.py`, `progress_sync.py`, `progress_outcomes.py`, `progress/catalog.json`, `progress/conversion_maturity.json`, `progress/measurements.json`, `progress/ledger.json` | Known source-game scope, track/car maturity proxy, per-product completion bins, category-specific inventories, exact-join physical-file outcome validation, explicit sample boundaries, work states, and runtime cells |
 
 ### 2.2 Per-family verified milestones
 
@@ -9659,3 +9659,30 @@ Normal passed **846/846, 0 failures, 3 skips** in **909.9 s** (609.9 s over
 The remaining CT2 gate is normalized exact-join conservation validation with
 duplicate/unknown ID, root/category mismatch, missing outcome, and target-output
 evidence regressions.
+
+#### Worker result — CT2 exact-join conservation validator (2026-12-27 17:48 -0500)
+
+- Added `progress_outcomes.validate_exact_join()` for normalized per-record rows.
+  It accepts the census's actual `primary_category` key; enforces exact IDs,
+  one scope/category/gate/inventory hash and contract version; requires explicit
+  `not_assessed` rows for denominator conservation; and recomputes assessment
+  coverage and completion only over applicable assessed rows. A `complete`
+  record also needs a target output present in the readback manifest and the
+  category-gate validated-output set.
+- Real ATLN rerun against the retained 2026-12-27 classified census
+  (`b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c`):
+  **465 census rows = 465 unique outcomes**, **465/465** output members read
+  back, **465/465** GMT outputs parsed with nonempty mesh arrays; recomputed
+  assessment **465/465 (100%)** and completion **465/465 (100%)** at the named
+  offline structural gate. This remains one archive's result; no physical-file
+  snapshot was persisted and the global dashboard remains unassessed until CT3.
+- Added eleven focused regressions for conservation, duplicates, unknown IDs,
+  census/outcome scope mismatch, missing rows, output manifest/gate evidence,
+  stale inventory hashes, and mixed contract versions. Direct suite:
+  **11/11 passed**; `run_tests.py --list --count` now reports quick **627/627**,
+  normal **846/846**, full **1,535**. Only the focused tests ran; full remains
+  explicit-only. The test module is full-tier-only in the configured runner.
+- First real join attempt was rejected because the census stores
+  `primary_category`, not normalized `category`; the validator now handles the
+  actual census schema and the rerun passed. CT2's pilot gate is closed. CT3
+  normalized persistence/adaptation and broader root coverage remain open.
