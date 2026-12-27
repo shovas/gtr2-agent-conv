@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T06:39:38Z",
+  "generated_at_utc": "2026-12-27T10:24:41Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -12,6 +12,14 @@
     "conversion-reports/coverage/track_coverage_archived_20261216.json": {
       "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
       "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+    },
+    "conversion-reports/tracks/scgt_track_all_layouts_20261216.json": {
+      "path": "conversion-reports/tracks/scgt_track_all_layouts_20261216.json",
+      "sha256": "93cce7e6f7b30624d11bceb38ed00a9a5e4216c327313f2ff1bf4a41ed596708"
+    },
+    "conversion-reports/tracks/nt2004_track_config_overlay_20261216.json": {
+      "path": "conversion-reports/tracks/nt2004_track_config_overlay_20261216.json",
+      "sha256": "f265892d4c8b44a93ea463876f47712fb858de9abc20ee6b301ae33e9dfcad77"
     },
     "conversion-reports/tracks/formula_truck_track_regen_aggregate_20261218.json": {
       "path": "conversion-reports/tracks/formula_truck_track_regen_aggregate_20261218.json",
@@ -139,23 +147,24 @@
       "corpus_id": "scgt",
       "categories": {
         "tracks": {
-          "source_layouts": 0,
-          "inventory_status": "measured",
-          "layout_configs_directly_convertible": 0,
-          "layout_configs_parent_fallback": 0,
-          "layouts_missing_aiw": 0,
+          "source_layouts": 40,
+          "inventory_status": "verified_reported",
+          "layout_configs_directly_convertible": null,
+          "layout_configs_parent_fallback": null,
+          "layouts_missing_aiw": null,
           "generated_layout_report_entries": 61,
           "converted_mesh_members": 13292,
           "copied_members": 2588,
           "failed_mesh_members": 1,
           "source_report": {
-            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
-            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+            "path": "conversion-reports/tracks/scgt_track_all_layouts_20261216.json",
+            "sha256": "93cce7e6f7b30624d11bceb38ed00a9a5e4216c327313f2ff1bf4a41ed596708"
           },
           "conversion_report": {
             "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
             "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
-          }
+          },
+          "source_inventory_basis": "SCN4 source layouts"
         },
         "cars": {
           "source_veh_files": 56,
@@ -1201,23 +1210,24 @@
       "corpus_id": "nt2004",
       "categories": {
         "tracks": {
-          "source_layouts": 0,
-          "inventory_status": "measured",
-          "layout_configs_directly_convertible": 0,
-          "layout_configs_parent_fallback": 0,
-          "layouts_missing_aiw": 0,
+          "source_layouts": 37,
+          "inventory_status": "verified_reported",
+          "layout_configs_directly_convertible": null,
+          "layout_configs_parent_fallback": null,
+          "layouts_missing_aiw": null,
           "generated_layout_report_entries": 26,
           "converted_mesh_members": 14095,
           "copied_members": 4447,
           "failed_mesh_members": 0,
           "source_report": {
-            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
-            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+            "path": "conversion-reports/tracks/nt2004_track_config_overlay_20261216.json",
+            "sha256": "f265892d4c8b44a93ea463876f47712fb858de9abc20ee6b301ae33e9dfcad77"
           },
           "conversion_report": {
             "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
             "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
-          }
+          },
+          "source_inventory_basis": "RAR-overlay event layouts"
         },
         "cars": {
           "source_veh_files": null,

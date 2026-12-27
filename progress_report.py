@@ -341,7 +341,9 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
             if row.get("inventory_status") == "sampled_archives":
                 lines.append(f"    Inventory status: {row['inventory_status']} — {row.get('classification_basis', 'see source report')}; archives {row.get('archive_containers_scanned', '?')}/{row.get('archive_containers_total', '?')}, {row.get('archive_members_sampled', '?')} members sampled.")
             elif row.get("inventory_status"):
-                lines.append(f"    Inventory status: {row['inventory_status']}.")
+                basis = row.get("source_inventory_basis")
+                detail = f" — {basis}" if basis else ""
+                lines.append(f"    Inventory status: {row['inventory_status']}{detail}.")
             if cid == "tracks":
                 lines.append("    Mesh-member totals are conversion workload/results, not counts of successfully converted layouts.")
         if not detail_defs:

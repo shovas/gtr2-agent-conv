@@ -87,6 +87,10 @@ TRACK_TITLE_TO_GAME = {
     "lexus is f track time": "lexus", "superleague formula 2009": "superleague",
     "top race 2009": "toprace", "tc 2000": "tc2000",
 }
+ARCHIVE_NATIVE_TRACK_REPORTS = {
+    "scgt": ("tracks/scgt_track_all_layouts_20261216.json", "SCN4 source layouts"),
+    "nt2004": ("tracks/nt2004_track_config_overlay_20261216.json", "RAR-overlay event layouts"),
+}
 
 
 def _json(path: Path) -> Any:
@@ -180,6 +184,28 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
                 "source_report": sources.get("conversion-reports/tracks/track_source_gap_20261215.json") if source else None,
                 "conversion_report": sources.get("conversion-reports/coverage/track_coverage_archived_20261216.json") if converted else None,
             }
+    # The broad source-gap sweep counts loose config directories only. SCGT
+    # stores scene configs in Scene.mas and NT2004 stores them in RAR overlays,
+    # so those measured loose counts (zero) are not full source denominators.
+    for game_id, (rel, basis) in ARCHIVE_NATIVE_TRACK_REPORTS.items():
+        data = read(rel)
+        if not data:
+            continue
+        report_summary = data.get("summary", {})
+        layout_count = report_summary.get("layouts", data.get("layout_count"))
+        if not isinstance(layout_count, int) or isinstance(layout_count, bool) or layout_count < 0:
+            warnings.append(f"invalid archive-native layout count in conversion-reports/{rel}")
+            continue
+        track = games[game_id]["categories"].setdefault("tracks", {})
+        track.update({
+            "source_layouts": layout_count,
+            "inventory_status": "verified_reported",
+            "source_inventory_basis": basis,
+            "layout_configs_directly_convertible": None,
+            "layout_configs_parent_fallback": None,
+            "layouts_missing_aiw": None,
+            "source_report": sources.get(f"conversion-reports/{rel}"),
+        })
     # Formula Truck's post-inventory track closure is newer than the broad source-gap sweep.
     ft_track_rel = "tracks/formula_truck_track_regen_aggregate_20261218.json"
     ft_track = read(ft_track_rel)

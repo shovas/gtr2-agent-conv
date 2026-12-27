@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 05:24:57 -0500
+
+- Progress reporting now counts SCGT's 40 SCN4 layouts and NT2004's 37
+  RAR-overlay event layouts from their title-specific inventories instead of
+  reporting zero from the loose-config scan. Archive-native inventory basis
+  and provenance are shown; unmeasured direct/fallback readiness remains
+  unknown. The 15/35 conversion proxy is unchanged.
+
 ## 2026-12-27 03:55:05 -0500
 
 - Reran the complete NSR vehicle family after shared MAS SearchPath and

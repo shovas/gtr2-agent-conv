@@ -68,7 +68,12 @@ matrix maturity changes.
   second unique asset corpus in future aggregate metrics.
 - **Tracks** distinguish source layout counts and config readiness from
   generated layout report entries and converted/copied/failed mesh-member
-  counts. A failed mesh member is not a failed layout.
+  counts. Archive-native source configs are counted from their title-specific
+  conversion inventories when the broad loose-config scan cannot see them:
+  SCGT uses SCN4 layouts and NT2004 uses RAR-overlay event layouts. Their
+  direct/fallback config-readiness fields remain unknown because the loose
+  source-gap report does not measure those archive-backed paths. A failed mesh
+  member is not a failed layout.
 - **Cars** retain source `.veh` counts, batch-seen and converted descriptors,
   package/mesh failures, and unresolved references as separately named fields.
   The report computes converted/seen only within matching archived batch

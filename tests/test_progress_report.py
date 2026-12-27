@@ -182,6 +182,30 @@ class ProgressReportTest(unittest.TestCase):
             },
         )
 
+    def test_archive_native_track_reports_override_loose_config_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scgt = root / "conversion-reports/tracks/scgt_track_all_layouts_20261216.json"
+            nt2004 = root / "conversion-reports/tracks/nt2004_track_config_overlay_20261216.json"
+            scgt.parent.mkdir(parents=True)
+            scgt.write_text(json.dumps({"summary": {"layouts": 40}}), encoding="utf-8")
+            nt2004.write_text(json.dumps({"layout_count": 37}), encoding="utf-8")
+
+            snapshot = progress_sync.build_snapshot(root)
+            scgt_tracks = snapshot["games"]["scgt"]["categories"]["tracks"]
+            nt2004_tracks = snapshot["games"]["nt2004"]["categories"]["tracks"]
+
+        self.assertEqual(scgt_tracks["source_layouts"], 40)
+        self.assertEqual(scgt_tracks["inventory_status"], "verified_reported")
+        self.assertEqual(scgt_tracks["source_inventory_basis"], "SCN4 source layouts")
+        self.assertIsNone(scgt_tracks["layout_configs_directly_convertible"])
+        self.assertEqual(scgt_tracks["source_report"]["path"], "conversion-reports/tracks/scgt_track_all_layouts_20261216.json")
+        self.assertEqual(nt2004_tracks["source_layouts"], 37)
+        self.assertEqual(nt2004_tracks["inventory_status"], "verified_reported")
+        self.assertEqual(nt2004_tracks["source_inventory_basis"], "RAR-overlay event layouts")
+        self.assertIsNone(nt2004_tracks["layout_configs_parent_fallback"])
+        self.assertEqual(nt2004_tracks["source_report"]["path"], "conversion-reports/tracks/nt2004_track_config_overlay_20261216.json")
+
     def test_checked_in_measurements_cars_ratio_has_no_mixed_schema(self):
         catalog = progress_report.load_catalog()
         measurements = progress_report.load_measurements()

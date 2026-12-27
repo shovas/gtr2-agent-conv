@@ -8124,3 +8124,18 @@ update `progress_sync.py` to prefer the newer archive-native source inventory
 reports for these two families, preserve source provenance per title, refresh
 the snapshot, and verify it with the progress-report test gate. No measurement
 files or completion proxy were changed in this review.
+
+#### Worker result — archive-native track denominators corrected (2026-12-27)
+
+Updated the progress importer to take SCGT's source-layout count from the
+SCN4 all-layout report (40) and NT2004's count from the RAR-overlay event
+report (37). Both rows now record `verified_reported` with a title-specific
+inventory basis and report hash. Direct/fallback config-readiness fields are
+unknown because those archive-native reports do not measure the loose-config
+scan's readiness categories; the old zeroes are no longer presented as full
+source counts. Refreshed `progress/measurements.json`; it contains 34 source
+reports, zero warnings, and preserves the **15/35 (42.86%)** completion proxy.
+Focused progress tests passed **15/15** and `progress_report.py --check`
+passed. Filtered reports show SCGT 40 layouts and NT2004 37 layouts. The
+regression fixture covers report provenance, inventory basis, and unknown
+readiness counts.
