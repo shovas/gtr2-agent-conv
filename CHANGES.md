@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 23:52:50 -0500
+
+- Updated the rolling queue after `1d1889ce` wired explicit source-to-target
+  config pairing into shared tire resolution and added renamed-HDC coverage.
+  The worker reports 45 vehicle tests passing with 29 environment skips. The
+  plan now targets multi-variant and duplicate-target pairing semantics before
+  mount-gated package validation, then resumes broader conversion work.
+
 ## 2026-12-26 23:51:15 -0500
 
 - Updated the rolling worker queue after `9a93c89d` introduced pair-local HDC

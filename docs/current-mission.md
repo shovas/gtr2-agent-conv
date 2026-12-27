@@ -5937,7 +5937,54 @@ repair regressions, commit verified work, and pivot immediately when a dependenc
 is genuinely unavailable. Preserve runtime attempt accounting and all existing
 no-push rules.
 
-#### Rolling worker queue — refresh after `9a93c89d` (2026-12-26 23:51 -0500)
+#### Rolling worker queue — refresh after `1d1889ce` (2026-12-26 23:52 -0500)
+
+`1d1889ce` closes the prior source/target pair-identity concern by passing
+`target_rel_of` into `_resolve_shared_tires()`. Pair identity now follows the
+explicit target mapping when present and falls back to same-parent/stem only
+for direct callers. A synthetic renamed HDC test proves that its paired HDV's
+stale brand is suppressed. The worker reports **45 vehicle tests passed / 29
+environment-dependent skips**. This is a better abstraction than assuming the
+source HDV and target HDC filenames match, and it matches the resolver's
+consumer-facing output model. Still unproven is multi-variant behavior when
+several source HDVs map to upgrade-specific HDCs or one source has no target
+mapping.
+
+1. **Exercise the explicit pairing map across variants (P0, mount-independent).**
+   Add a synthetic case with two source HDVs mapping to two renamed HDCs and
+   distinct TireBrand values; verify each pair chooses its own HDC brand and
+   one pair's HDC does not suppress the other HDV fallback. Add a missing
+   `target_rel_of` mapping case to verify the documented fallback behavior is
+   conservative. Confirm same-stem upgrade variants and case-insensitive
+   target-key normalization. **Done when:** all pairings are deterministic,
+   no brand leaks across upgrades, and unresolved/missing mapping cases are
+   visible rather than silently skipped.
+2. **Review pair map production, not only consumption.** Trace where
+   `target_rel_of` is built for base cars and upgrade cars, confirm every
+   generated HDC has exactly one source HDV association, and test duplicate
+   target values explicitly. If two source configs map to the same target HDC,
+   establish whether this is a supported merge or a data error; do not let
+   sorting order pick one brand. Preserve provenance in `resolved_tires` so
+   real batch audits can explain each selected dependency.
+3. **When source mounts return, run consumer-level closure.** First run the
+   focused test gate, then F1 2001 all 29 packages and inspect `Normal=ARROWS`,
+   `gear_ratios.ini`, and TireBrand closure. Follow with one other family whose
+   package includes virtual/upgrade HDCs, then refresh the archived progress
+   snapshot. Treat synthetic tests as semantic contract evidence, not batch
+   completion or client acceptance.
+4. **Maintain the broader project queue.** Keep the Kroger HAT investigation
+   behind its source/runtime prerequisites. If those remain unavailable, select
+   the next shared conversion bottleneck in §13.4 with a concrete multi-title
+   reach estimate and a checked-in fixture path. Focus on converting content or
+   eliminating dependency classes, not accumulating resolver branches without
+   measured corpus benefit.
+
+Worker should continue through every unblocked step autonomously, then return
+to mount-dependent package and runtime work as soon as the dependencies are
+available. After tests pass, continue through package audit, reporting, matrix
+updates, and the next breadth task; do not stop at a green test result.
+
+#### Rolling worker queue — refresh after `9a93c89d` (2026-12-26 23:51 -0500; historical)
 
 `9a93c89d` implements the pair-local TireBrand policy proposed below the
 previous queue: a generated `.hdc` suppresses only its own same-parent/stem
