@@ -2044,6 +2044,41 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                 self.assertEqual(rep["resolved_tires"][0]["brand"], "SharedTire")
             self.assertEqual(near_path.read_bytes(), near_tyr)
 
+    def test_resolve_shared_tires_hdc_precedes_hdv_regardless_of_order(self):
+        # Deterministic precedence: when both .hdc and .hdv define the same
+        # TireBrand from distinct source directories, .hdc must win in both
+        # insertion orders.
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            teams = Path(td) / "Teams"
+            series = teams / "SeriesA"
+            dir_hdc = series / "SubHDC"
+            dir_hdv = series / "SubHDV"
+            dir_hdc.mkdir(parents=True)
+            dir_hdv.mkdir(parents=True)
+            hdc_bytes = b"[COMPOUND]\r\nName=\"FromHDC\"\r\n"
+            hdv_bytes = b"[COMPOUND]\r\nName=\"FromHDV\"\r\n"
+            (dir_hdc / "SameBrand.tyr").write_bytes(hdc_bytes)
+            (dir_hdv / "SameBrand.tyr").write_bytes(hdv_bytes)
+            hdc_rel = Path("SubHDC/car.hdc")
+            hdv_rel = Path("SubHDV/car.hdv")
+            source_paths = {
+                hdc_rel: dir_hdc / "car.hdc",
+                hdv_rel: dir_hdv / "car.hdv",
+            }
+            for order in (
+                [(hdc_rel, b"TireBrand=SameBrand\r\n"), (hdv_rel, b"TireBrand=SameBrand\r\n")],
+                [(hdv_rel, b"TireBrand=SameBrand\r\n"), (hdc_rel, b"TireBrand=SameBrand\r\n")],
+            ):
+                dst = Path(td) / f"out_{order[0][0].suffix}" / "CarA"
+                dst.mkdir(parents=True)
+                rep = {"resolved_tires": []}
+                pipeline._resolve_shared_tires(
+                    series, dst, dict(order), rep, source_paths=source_paths
+                )
+                self.assertEqual((dst / "SameBrand.tyr").read_bytes(), hdc_bytes)
+                self.assertEqual(rep["resolved_tires"][0]["source"], str(dir_hdc / "SameBrand.tyr"))
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl

@@ -757,9 +757,16 @@ def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
     ancestor chain are checked first, then a unique corpus payload by basename.
     """
     brand_sources: dict[str, Path] = {}
-    for rel, data in configs.items():
-        if rel.suffix.lower() not in (".hdc", ".hdv"):
-            continue
+    # Deterministic precedence: .hdc (runtime consumer) always beats .hdv
+    # (source fallback), with ties broken by sorted posix path rather than
+    # dict insertion order.
+    ordered = sorted(
+        ((rel, data) for rel, data in configs.items()
+         if rel.suffix.lower() in (".hdc", ".hdv")),
+        key=lambda item: (0 if item[0].suffix.lower() == ".hdc" else 1,
+                          item[0].as_posix().lower()),
+    )
+    for rel, data in ordered:
         text = data.decode("latin-1")
         for raw in re.findall(r"(?im)^\s*TireBrand\s*=\s*(.+)$", text):
             token = re.match(r"[\w\-.]+", raw.split("//")[0].strip())
