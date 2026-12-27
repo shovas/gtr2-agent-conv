@@ -601,20 +601,20 @@ that array. An implicit single-material/default case is plausible for these
 files, but the data does not identify a texture name. X-marker instances are
 non-rendered SCN helpers; CONE10's rendered/texture role must be checked in
 SCN before choosing fallback behavior. Do not treat missing names as a
-parse error without that context.
+parse error without that context. **The CONE10/SCN association in this
+paragraph was later disproved by exact-name matching; see the correction
+below.**
 
-## 2026-12-27 CONE10 SCN role resolved
+## 2026-12-27 correction: CONE010 versus CONE10
 
-`../isimotor/SportsCarGtUsa/dat/Scene.mas` ATLN4 SCN references
-`cone010.vrl` as the `cone010` instance in group `~atlndbx`, with
-`Response=Vehicle,Cone`, `HatTarget=False`, `SphereTarget=True`, and no
-explicit `Render=False`. This distinguishes it from the XCHK/XPIT marker
-helpers. `CONE10.VRL` has 414 face selectors, all zero, and no trailing
-texture-name slots. It is a referenced cone object with collision response;
-its appearance/fallback material cannot be safely inferred from the SCN
-flags. The multi-material converter should preserve a one-material fallback
-for this zero-only/no-name case and keep the output texture/material choice
-explicitly unresolved until runtime or sibling cone-material evidence is
-available. The other 13 tiny X-marker cases are likewise zero-only/no-name,
-but their instances are non-rendered timing/collision helpers per prior SCN
-classification.
+The preceding CONE10 classification was wrong because a substring search
+matched SCN `cone010.vrl` to archive member `CONE10.VRL`. Exact
+case-insensitive basename matching shows the SCN instance uses
+`CONE010.VRL`; `CONE10.VRL` is a separate, unreferenced archive member.
+`CONE010.VRL` has 20 vertices, 16 face selectors (all zero), and one ordered
+texture name, `CONEA`, which exists in ATLNMAP.MAS. Its SCN instance is
+`cone010` in `~atlndbx` with `SphereTarget=True`, `HatTarget=False`, and
+`Response=Vehicle,Cone`. This resolves the referenced cone's single-material
+choice to `CONEA`; the unreferenced 239-vertex `CONE10.VRL` remains an
+unclassified archive member and does not require a track-instance fallback.
+The 13 small X-marker VRLs remain the zero-selector/no-name helpers.
