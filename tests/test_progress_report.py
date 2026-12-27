@@ -178,7 +178,7 @@ class ProgressReportTest(unittest.TestCase):
                 "f1c": "vehicles/f1c_post_hdc_fix_20261227.json",
                 "nt2003": "vehicles/nt2003_post_hdc_fix_20261227.json",
                 "nt2004": "vehicles/nt2004_post_hdc_fix_20261227.json",
-                "nsr": "vehicles/nsr_full_material_tail_20261227.json",
+                "nsr": "vehicles/nsr_full_shared_mas_20261227.json",
             },
         )
 

@@ -28,7 +28,7 @@ VEHICLE_REPORTS = {
     "f1c": "vehicles/f1c_post_hdc_fix_20261227.json",
     "nt2003": "vehicles/nt2003_post_hdc_fix_20261227.json",
     "nt2004": "vehicles/nt2004_post_hdc_fix_20261227.json",
-    "nsr": "vehicles/nsr_full_material_tail_20261227.json",
+    "nsr": "vehicles/nsr_full_shared_mas_20261227.json",
     "gtr1": "vehicles/rf1_post_damage_fallback_20261215.json",
     "gtl": "vehicles/gtl_full_batch_20261215.json",
     "race07": "vehicles/race07_full_batch_20261216.json",

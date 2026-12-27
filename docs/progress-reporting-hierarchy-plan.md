@@ -14,7 +14,7 @@ Its deliberate limitations are documented in `docs/progress-reporting.md`.
 Implemented files: `progress/catalog.json`, `progress/conversion_maturity.json`,
 `progress/measurements.json`, `progress/ledger.json`, `progress_sync.py`, and
 `progress_report.py`. `python3 progress_report.py --check` validates the
-committed inputs. The maturity proxy is 15/35 products (42.86%) at 100%; 16
+committed inputs. The maturity proxy is 16/35 products (45.71%) at 100%; 15
 products are in the 75–99% bin and four absent-corpus titles are at 0%.
 
 ## Implementation record and remaining work

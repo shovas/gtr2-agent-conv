@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 06:28:00 -0500
+
+- Promoted NASCAR SimRacing car conversion to offline Level 4 after the full
+  181-car audit and combined CTS+NNS install preflight verified the PaceCar's
+  two sibling HDC/AUD references. Runtime acceptance remains separate.
+
 ## 2026-12-27 06:11:34 -0500
 
 - Fixed type-0 MAS writing when zlib output equals the source byte length.
