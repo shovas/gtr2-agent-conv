@@ -1912,6 +1912,55 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual((dst / "gear_ratios.ini").read_bytes(), gear_bytes)
             self.assertIn("ARROWS.hdc", {x["file"] for x in rep.get("derived_hdc_keys", [])})
 
+    def test_resolve_shared_gear_files_input_shapes_and_isolation(self):
+        # Covers (a) same-dir, (b) ancestor/series, (c) case/slash normalization,
+        # (d) absent target, (e) duplicate basename in sibling family (no leak),
+        # and (f) .hdv + .car callers with exact byte preservation.
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            teams = Path(td) / "Teams"
+            src = teams / "SeriesA" / "CarA"
+            sibling = teams / "SeriesB" / "CarB"
+            src.mkdir(parents=True)
+            sibling.mkdir(parents=True)
+            local_bytes = b"[GEAR_RATIOS]\r\nlocal=1\r\n"
+            series_bytes = b"[GEAR_RATIOS]\r\nseries=1\r\n"
+            sib_bytes = b"[GEAR_RATIOS]\r\nsibling=1\r\n"
+            local_file = src / "Local.grb"
+            series_file = teams / "SeriesA" / "SeriesGear.grb"
+            sib_file = sibling / "dup.grb"
+            src_dup_file = src / "dup.grb"
+            local_file.write_bytes(local_bytes)
+            series_file.write_bytes(series_bytes)
+            sib_file.write_bytes(sib_bytes)
+            src_dup_file.write_bytes(local_bytes)
+            configs = {
+                Path("car.hdv"): (
+                    b"GearFile=local.grb // same-dir case mismatch\r\n"
+                    b"GearFile=..\\SERIESGEAR.GRB\r\n"
+                    b"GearFile=dup.grb\r\n"
+                    b"GearFile=missing_gear.ini\r\n"
+                ),
+                Path("team.car"): b'GearFile="..\\SeriesA\\SeriesGear.grb"\r\n',
+            }
+            dst = Path(td) / "out" / "CarA"
+            dst.mkdir(parents=True)
+            rep = {"resolved_shared_refs": [], "unresolved_shared_refs": []}
+            pipeline._resolve_shared_gear_files(src, dst, configs, rep)
+            # (a) same-dir case-insensitive
+            self.assertEqual((dst / "local.grb").read_bytes(), local_bytes)
+            # (b)+(c) ancestor/series relative path + case/slash normalization
+            self.assertEqual((Path(td) / "out" / "SERIESGEAR.GRB").read_bytes(), series_bytes)
+            # (d) absent target stays unresolved
+            self.assertEqual(rep["unresolved_shared_refs"], ["missing_gear.ini"])
+            # (e) local dup.grb wins; sibling family bytes never leak
+            self.assertEqual((dst / "dup.grb").read_bytes(), local_bytes)
+            self.assertNotEqual((dst / "dup.grb").read_bytes(), sib_bytes)
+            # Exact source byte preservation
+            self.assertEqual(local_file.read_bytes(), local_bytes)
+            self.assertEqual(series_file.read_bytes(), series_bytes)
+            self.assertEqual(sib_file.read_bytes(), sib_bytes)
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl

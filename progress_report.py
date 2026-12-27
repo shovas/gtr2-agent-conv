@@ -303,7 +303,17 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
         lines.append(f"- {definition['label']}: measured for {summary['products_with_measurement']}/{summary['products_in_scope']} products; {values or 'no comparable counts yet'}. Named fields retain their own units.{sample_note}")
         ratio = summary.get("batch_conversion_ratio")
         if ratio:
-            lines.append(f"  Batch descriptor conversion: {ratio['converted']}/{ratio['seen']} ({ratio['percent']:.2f}%) across {ratio['games_reporting']} reporting products; this is the archived batch subset, not whole-project completion.")
+            excl = ratio.get("excluded_incompatible_schema") or []
+            excl_note = (
+                f"; excluded {len(excl)} incompatible/no-denominator products: "
+                + ", ".join(excl)
+                if excl else ""
+            )
+            lines.append(
+                f"  Batch descriptor conversion: {ratio['converted']}/{ratio['seen']} "
+                f"({ratio['percent']:.2f}%) across {ratio['games_reporting']} comparable .veh reporting products"
+                f"{excl_note}; this is the archived batch subset, not whole-project completion."
+            )
     lines += ["", "GAME DETAIL"]
     detail_defs = defs if category_filter or game_filter else [c for c in defs if c.get("major")]
     for product in products:
