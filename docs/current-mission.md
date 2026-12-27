@@ -9192,6 +9192,9 @@ gate; whole-project conversion acceptance remains open.
 The C6 importer now rejects empty and duplicate root IDs in the scan summary
 instead of silently overwriting a prior result while building its status map.
 This protects complete-root count checks and per-product completeness labels.
+The importer also rejects duplicate scope-root IDs and scan/classification roots
+outside the declared source-root scope.
 Verification: the focused importer fixture passed **1/1** and
-`git diff --check` passed. No snapshot refresh was needed because the valid
-summary data was unchanged; broader census-to-corpus acceptance remains open.
+`tests.test_progress_report` passed **23/23**; `progress_report.py --check`
+passed. No snapshot refresh was needed because valid source-root data was
+unchanged; broader census-to-corpus acceptance remains open.

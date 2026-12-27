@@ -509,7 +509,9 @@ subsets/annotations of loose files and are not added again. All 24 complete
 roots reconcile; Automobilista, F12002 and Race07Complete remain partial because
 opaque nested packages prevent complete member enumeration.
 The scan-summary importer also rejects empty or duplicate root IDs so one row
-cannot silently replace another root's status or counts.
+cannot silently replace another root's status or counts. Scope roots are also
+unique, and scan/classification root IDs outside the declared scope are rejected
+instead of silently ignored or detached from the census.
 
 - Add quick-tier guards for: unique canonical title IDs; target exclusion;
   shared-root de-duplication; every physical census row classified once;

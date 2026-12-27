@@ -175,7 +175,22 @@ def _attach_file_inventory(games: dict[str, Any], catalog: dict[str, Any]) -> di
                 f"complete inventory root count mismatch for {root_id}: "
                 f"scan={discovered}, classified={classified}"
             )
-    roots = {row["root_id"]: row for row in scope.get("source_roots", [])}
+    roots = {}
+    for row in scope.get("source_roots", []):
+        root_id = row.get("root_id")
+        if not isinstance(root_id, str) or not root_id:
+            raise ValueError("inventory scope root needs a root ID")
+        if root_id in roots:
+            raise ValueError(f"duplicate inventory scope root: {root_id}")
+        roots[root_id] = row
+    unknown_scan_roots = sorted(set(scan_roots) - set(roots))
+    if unknown_scan_roots:
+        raise ValueError(f"unknown inventory scan roots: {unknown_scan_roots}")
+    unknown_count_roots = sorted(
+        set(inventory.get("source_root_category_counts", {})) - set(roots)
+    )
+    if unknown_count_roots:
+        raise ValueError(f"unknown classified inventory roots: {unknown_count_roots}")
     product_roots = {}
     for product in scope.get("products", []):
         product_id = product["id"]

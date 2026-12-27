@@ -219,7 +219,28 @@ class ProgressReportTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "duplicate inventory scan root"):
                     progress_sync._attach_file_inventory({"one": {"categories": {}}}, catalog)
             (project / "progress" / "file_inventory_summary.json").write_text(json.dumps({
+                "root_results": [{"root_id": "Ghost", "scan_status": "partial"}],
+            }), encoding="utf-8")
+            with patch.object(progress_sync, "PROJECT", project):
+                with self.assertRaisesRegex(ValueError, "unknown inventory scan roots"):
+                    progress_sync._attach_file_inventory({"one": {"categories": {}}}, catalog)
+            (project / "progress" / "file_inventory_summary.json").write_text(json.dumps({
                 "root_results": [],
+            }), encoding="utf-8")
+            (project / "progress" / "file_inventory_classification.json").write_text(json.dumps({
+                "status": "classified_with_unresolved", "rows": 11,
+                "primary_category_counts": {"geometry_mesh": 8, "other_unclassified": 3},
+                "source_root_category_counts": {"Ghost": {"geometry_mesh": 8}},
+                "output_sha256": "abc", "rules_sha256": "def",
+            }), encoding="utf-8")
+            with patch.object(progress_sync, "PROJECT", project):
+                with self.assertRaisesRegex(ValueError, "unknown classified inventory roots"):
+                    progress_sync._attach_file_inventory({"one": {"categories": {}}}, catalog)
+            (project / "progress" / "file_inventory_classification.json").write_text(json.dumps({
+                "status": "classified_with_unresolved", "rows": 11,
+                "primary_category_counts": {"geometry_mesh": 8, "other_unclassified": 3},
+                "source_root_category_counts": {"Shared": {"geometry_mesh": 8}},
+                "output_sha256": "abc", "rules_sha256": "def",
             }), encoding="utf-8")
             (project / "progress" / "file_inventory_scope.json").write_text(json.dumps({
                 "source_roots": [{"root_id": "Shared", "shared_product_root": True}],
