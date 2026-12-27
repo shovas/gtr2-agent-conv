@@ -739,12 +739,13 @@ long-term; bounded investigation budgets per step).
   remain the verified truth (177,599/182,709 = 97.2% of the four original roots, each
   written mesh UV-verified against its decoded source). A full corrected survey
   (~3.6 h) is optional.
-  Track packages (2026-12-13, `track_to_gtr2.py`): Top Race 24/24 layouts
-  (36,588 converted), TC 2000 24/24 (30,332), Superleague 6/6 (3,636), Lexus 3/3
-  (1,603), Copa 6/6 (12,038 converted, 28 failed). The 2 failed members reported for
-  each of Top Race 2009 and TC 2000 were the same Baires `JET.GMT` member reused by
-  dry/wet layouts; resolved 2026-12-16 (Baires archive 2,142/2,142 converted per
-  title, 0 failed; full 24-layout packages not rerun in that pass).
+  Track packages (2026-12-13, `track_to_gtr2.py`; historical totals now superseded for
+  Top Race, TC 2000, Superleague, and Copa by the 2026-12-27 N28 refresh below): Top
+  Race 24/24 layouts (36,588 converted), TC 2000 24/24 (30,332), Superleague 6/6
+  (3,636), Lexus 3/3 (1,603), Copa 6/6 (12,038 converted, 28 failed). The 2 failed
+  members reported for each of Top Race 2009 and TC 2000 were the same Baires `JET.GMT`
+  member reused by dry/wet layouts; resolved 2026-12-16 (Baires archive 2,142/2,142
+  converted per title, 0 failed; full 24-layout packages not rerun in that pass).
   **Failed-archive re-audit/resolution 2026-12-16**: current decoder resolved **all 46
   archived AMS failed track archives** by regenerating **all 36 AMS layouts with old
   failures**: 53,309 converted / 8,549 copied / **0 failed** / 61,858 written (old
@@ -8505,3 +8506,17 @@ per-layout JSON reports are in `../gtr2-project-archive/conversion-reports/track
 `superleague_track_harness_*_20261227.json` files.
 
 The project archive manifest was synchronized after this sweep: **7,201 files / 5,566,429,618 bytes**.
+
+#### Worker result — refreshed Copa six-layout track sweep (2026-12-27)
+
+The N28 harness regenerated all six AIW-bearing Copa layouts serially (`jobs=1`,
+full conversion, five GMTs sampled per audit). All **6/6 cases are clean**:
+**12,072 GMTs converted, 0 failed, 14,691 members written, 0 harness errors,
+0 package-audit problems**, and zero unexplained AIW/GDB/TRK metadata drops.
+This supersedes the historical 28-failure aggregate and includes the full
+Taruma package (2,570 converted, 0 failed), beyond the earlier member-targeted
+Taruma audit. Scratch packages were removed after each audit. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/copa_track_harness_aggregate_20261227.json`
+and six per-layout reports. Runtime acceptance remains separate.
+
+The project archive manifest was synchronized after this sweep: **7,208 files / 5,566,477,457 bytes**.
