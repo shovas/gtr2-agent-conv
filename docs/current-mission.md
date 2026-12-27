@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. The Cabalen stale-`Cabalen2` empty-HAT diagnosis is superseded by the clean zero-edit Level 5 run (2,270,517-byte HAT; see §13.5); full-lap acceptance remains open. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger capture observed one wheel query in the NSR-run scene returning/storing NULL at `0x58053c`; disassembly shows the first captured query pointer does not map to the faulting reader driver, so selected-player identity, wheel-to-reader mapping, and miss geometry remain open. Archive manifest synchronized (**5,082 files; 4,556,098,638 bytes**); broader simulator maturity remains open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. Cabalen passed clean Level 5; the converted GTR1 Ferrari stalled in its box on the registered lap attempt, while the stock GTR2 Ferrari reached the main route but failed the driver corridor check at waypoint 486. Neither reached `LAP COMPLETE`; see §13.5 and the matrix. Do not retry either pair under its spent registration. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger capture observed one wheel query in the NSR-run scene returning/storing NULL at `0x58053c`; disassembly shows the first captured query pointer does not map to the faulting reader driver, so selected-player identity, wheel-to-reader mapping, and miss geometry remain open. Archive manifest synchronized (**5,124 files; 4,562,108,625 bytes**); broader simulator maturity remains open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -7404,3 +7404,34 @@ are in `knowledge/topics/gtr2-runtime-re.md` and the sibling archive directory
 `runtime-evidence/kroger-query-capture-20261227/`. Next runtime step is a
 debugger-safe selected-player trace plus wheel-index mapping and matched control; meanwhile the ordered
 §13.4.3 breadth queue remains actionable and must continue independently.
+
+#### Worker update — Cabalen Level 6 qualification (2026-12-27)
+
+Followed the Cabalen branch in §13.5 after rechecking the current mission and
+runtime harness rules. The previously clean zero-edit Cabalen Level 5 package
+passed its Level 5 gate again in both valid lap registrations on Wine 11.22 +
+DXVK / NVIDIA `:82`: fresh 2,270,517-byte HAT, rendered drive, zero CUBE errors
+and zero minidumps. Two preliminary registrations ended before driver input and
+are setup diagnostics only: v1 rejected a PLR preset mismatch; v2 opened the
+driver on `:79` while GTR2 was on `:82`. They do not count as lap results.
+
+The converted GTR1 NGT Ferrari #068 ARCADE reached the driver box phase but
+stalled at `(-474.1,-27.5)` after two bounded UNSTICKs; it never merged onto
+the track. The stock GTR2 NGT Ferrari 360 Modena #03052 left the box, merged
+through pit to main, and failed the driver's corridor check at waypoint 486
+(`t=161.4s`, lateral offset 10.63m, half-width 3.83m, 2m margin). It did not
+complete a lap. Both runs had zero minidumps; the latter also had zero CUBE
+errors, and both had `FROZEN_EVENTS=0`, `UNRESOLVED=0`. These are two different
+runtime/controller outcomes; neither demonstrates missing track assets or
+general Cabalen impossibility. No retry is authorized by these registrations.
+Runtime evidence is Wine-only, not native-Windows acceptance.
+
+Evidence and the four-registration ledger are in
+`../gtr2-project-archive/runtime-evidence/toprace-cabalen-full-lap-20261227/`.
+The conversion matrix and simulator coverage now distinguish the clean Level 5
+track pass, representative car failure, and both failed lap candidates. Archive
+manifest sync after adding the evidence reports **5,124 files / 4,562,108,625
+bytes**. The Cabalen candidate branch is closed for these pairs; next work stays
+on the ordered §13.4.3 breadth queue or a separately preregistered different
+qualified pair. Do not treat the local driver-corridor failure as a project-wide
+blocker.

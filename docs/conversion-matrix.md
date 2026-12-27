@@ -38,10 +38,10 @@ render / telemetry only; it is not a lap or playability claim (Level 6 is separa
 
 Measured Level 5 status by simulator: Volvo (car+track PASS), Copa (car+track PASS),
 TC 2000 (car+track PASS), Lexus (car+track PASS), Superleague (car+track PASS),
-Top Race 2009 (car FAIL minidump; track FAIL `ROAD_v2` global-material error).
+Top Race 2009 (representative car FAIL minidump; clean Cabalen track PASS).
 Level 5 is not claimed for any title without a PASS row above.
 
-## Level 5 breadth sweep — Wave 2 (2026-12-25, measured, all FAIL)
+## Level 5 breadth sweep — Wave 2 (2026-12-25, mixed results)
 
 Same harness/pass criteria as Wave 1. Control (stock GTR1 Ferrari 360 on
 Anderstorp, same harness/PLR path) PASSes, so these are package-specific
@@ -94,6 +94,26 @@ global-material class beyond the Top Race X-marker strip above.
 | NASCAR Thunder 2003 | 4 - 60/60 layouts v3: 25,968 converted, 0 failed, 56,692 written; `.mts`→`.gmt`; audit 0 missing (2 source-side AIW bitfield warnings) | 3 partial - latest full batch: **5 roots/69 cars, 1,163 meshes, 2,455 members**, 0 errors/invalid/audit problems/failed/unresolved refs, 5/5 source comparisons (0 differences); 10 physics warnings (`nt2003_post_hdc_fix_20261227.json`) | `.hdv`→`.hdc` 69/69; fixed multi-token/no-space CAS `.mts` rewrite. |
 | NASCAR Thunder 2004 | 4 - **37/37 RAR-overlay event layouts (24 locations)**: 172 archives, 19,079 converted/10,146 copied/29,225 written, 37 TRK/AIW/GDB/CAM/CIN, 34,322 AIW waypoints, 17,701 TRK mesh refs, 37/37 audit-clean/0 problems; 2 advisory material warnings (`nt2004_track_config_overlay_20261216.json`) | 4 partial - latest full batch: **68 roots/68 cars, 9,540 meshes, 18,279 members, 1,058 textures**, 0 errors/invalid/audit problems/failed/unresolved refs, 68/68 source comparisons (0 differences); 68 physics warnings (`nt2004_post_hdc_fix_20261227.json`) | 81 `.skn` skins parse; source `.veh/.hdv/.ini/.gen/.tbc` and event SCN/GDB/CIN + location AIW/CAM live in `NT2004/main.dmp` RAR. |
 | NASCAR SimRacing | 4 - 125/125 layouts v3: 120,939 converted, 0 failed, 167,295 written; `.mts`→`.gmt`; audit 0 missing; MTS batch 90,419/90,419 | 3 partial - latest full batch: **2 roots/181 cars, 594 meshes, 4,063 members, 1,529 textures**, 0 errors/failed meshes, but 2 invalid PaceCar roots/8 audit problems and 6 unresolved refs (`nsr_full_material_tail_20261227.json`). Full GMT audit found 0 driver-arm bump/mask refs across 588 parsed GMTs; this does not close the separate PaceCar dependencies. | Fixed multi-token/no-space CAS `.mts` rewrite, loose `.mts` conversion, cross-dir `Graphics=` path; MTS 4.20 skinned vertex/bone decoding added 2026-12-13. |
+
+## Level 6 lap qualification — Top Race Cabalen (2026-12-27)
+
+Both registered runs used the clean Cabalen package that passed Level 5,
+Wine 11.22 + DXVK on NVIDIA `:82`, and the Level 5 gate passed again in each
+run (fresh 2,270,517-byte HAT, rendered drive, zero minidumps/CUBE errors).
+The first two registrations were setup aborts before driver input (PLR preset
+mismatch; then a driver display mismatch) and are not lap outcomes. The two
+valid lap registrations each fail Level 6:
+
+| Pair | Level 5 | Level 6 result | Evidence |
+|---|---|---|---|
+| Cabalen + converted GTR1 NGT Ferrari #068 ARCADE | PASS | FAIL: stalled in box at `(-474.1,-27.5)` after two bounded UNSTICKs; no merge/main movement. 0 minidumps, `FROZEN_EVENTS=0`, `UNRESOLVED=0`. | `runtime-evidence/toprace-cabalen-full-lap-20261227/attempt3/` |
+| Cabalen + stock GTR2 NGT Ferrari 360 Modena #03052 | PASS | FAIL: driver reached main, then its corridor check failed at waypoint 486, `t=161.4s`, `lat=10.63m`, half-width `3.83m`, margin `2m`; no `LAP COMPLETE`. 0 minidumps/CUBE errors, `FROZEN_EVENTS=0`, `UNRESOLVED=0`. | `runtime-evidence/toprace-cabalen-full-lap-20261227/attempt4/` |
+
+Neither result establishes a missing track asset or general track impossibility;
+the converted-car stall is box/car-specific, and the stock-car result is a
+driver-corridor failure. Do not retry these pairs under the spent registrations.
+Runtime evidence is Wine evidence, not native-Windows acceptance. Full
+registration ledger: `runtime-evidence/toprace-cabalen-full-lap-20261227/attempt_ledger.json`.
 
 ## Declared simulators without a local corpus
 
