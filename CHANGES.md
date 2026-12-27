@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 05:31:33 -0500
+
+- SCGT VRL parsing now exposes face size/offset/direction arrays, and a tested
+  preparation helper fan-triangulates faces into selector groups while
+  preserving corner UVs and skipping zero-area wedges. All 465 ATLN4 VRLs
+  passed structural partition checks; 451 named meshes prepared with no
+  structural failures. GMT output is unchanged pending material-tail wiring
+  and BMP-stage/runtime validation.
+
 ## 2026-12-27 05:24:57 -0500
 
 - Progress reporting now counts SCGT's 40 SCN4 layouts and NT2004's 37

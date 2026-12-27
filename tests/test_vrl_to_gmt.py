@@ -30,6 +30,53 @@ def _stock_template():
 
 
 class VrlToGmtTest(unittest.TestCase):
+    def test_scgt_mixed_faces_group_by_selector_preserving_corner_uvs(self):
+        # 3+4+5 corners totals 12, which the old whole-buffer modulo heuristic
+        # misread as three quads. Per-face metadata must retain the actual
+        # polygons and selector grouping. The final pentagon's last fan wedge
+        # is collinear and must be skipped without shifting earlier UVs.
+        positions = [
+            (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0),
+            (1.0, 1.0, 0.0), (2.0, 2.0, 0.0), (2.0, 0.0, 0.0),
+            (3.0, 0.0, 0.0), (3.0, 1.0, 0.0),
+        ]
+        corner_ids = [0, 1, 2, 0, 1, 3, 2, 0, 1, 2, 3, 4]
+        corner_uvs = [(float(i), float(i + 100)) for i in range(12)]
+        vrl = {
+            "vertices": [(*point, 0.0) for point in positions],
+            "indices": corner_ids,
+            "coords": corner_uvs,
+            "face_sizes": (3, 4, 5),
+            "face_offsets": (0, 3, 7),
+            "face_material_indices": (1, 0, 1),
+            "material_names": ("ROAD", "GRASS"),
+        }
+        groups = vrl_to_gmt.prepare_material_submeshes(vrl)
+        self.assertEqual(set(groups), {0, 1})
+        self.assertEqual(groups[0]["name"], "ROAD")
+        self.assertEqual(groups[1]["name"], "GRASS")
+        self.assertEqual(len(groups[0]["triangles"]), 2)
+        self.assertEqual(len(groups[1]["triangles"]), 3)
+        self.assertEqual(groups[1]["skipped_degenerate"], 1)
+        self.assertEqual(
+            groups[0]["uvs"],
+            [corner_uvs[i] for i in (3, 4, 5, 3, 5, 6)])
+        self.assertEqual(
+            groups[1]["uvs"],
+            [corner_uvs[i] for i in (0, 1, 2, 7, 8, 9, 7, 9, 10)])
+        self.assertEqual(
+            groups[1]["positions"][:3],
+            [positions[i] for i in corner_ids[:3]])
+
+    def test_scgt_face_group_rejects_non_partitioning_offsets(self):
+        with self.assertRaisesRegex(ValueError, "partition"):
+            vrl_to_gmt.prepare_material_submeshes({
+                "vertices": [(0.0, 0.0, 0.0, 0.0)] * 3,
+                "indices": (0, 1, 2), "coords": ((0, 0),) * 3,
+                "face_sizes": (3,), "face_offsets": (1,),
+                "face_material_indices": (0,), "material_names": ("ROAD",),
+            })
+
     def test_build_gmt_keeps_stock_layout_header(self):
         # The old compact layout (mesh_first=0x174) overwrote header pairs 2-4
         # with the mesh record; the loader requires the stock layout base.

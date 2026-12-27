@@ -79,6 +79,69 @@ def prepare_geometry_with_uvs(vrl: dict):
     return positions, valid, uvs
 
 
+def prepare_material_submeshes(vrl: dict) -> dict[int, dict]:
+    """Fan-triangulate SCGT faces into selector-grouped, UV-preserving meshes.
+
+    The decoded VRL face offsets address the shared corner/index stream, whose
+    UVs are also per corner. Every emitted triangle gets three fresh vertices
+    so grouping by selector cannot detach a UV from its source corner. Faces
+    retain source order within each selector. Degenerate fan triangles are
+    skipped; malformed or incomplete face metadata raises ``ValueError``.
+    """
+    shared = [tuple(vertex[:3]) for vertex in vrl["vertices"]]
+    corners = list(vrl["indices"])
+    uvs = list(vrl.get("coords") or ())
+    sizes = list(vrl.get("face_sizes") or ())
+    offsets = list(vrl.get("face_offsets") or ())
+    selectors = list(vrl.get("face_material_indices") or ())
+    names = list(vrl.get("material_names") or ())
+    face_count = len(sizes)
+    if (not face_count or len(offsets) != face_count
+            or len(selectors) != face_count):
+        raise ValueError("VRL has no complete face size/offset/selector arrays")
+    if len(corners) != len(uvs):
+        raise ValueError("VRL corner index and UV counts differ")
+    if names and any(selector < 0 or selector >= len(names)
+                     for selector in selectors):
+        raise ValueError("VRL face selector is outside the material-name table")
+
+    groups: dict[int, dict] = {}
+    expected_offset = 0
+    for size, offset, selector in zip(sizes, offsets, selectors):
+        if (size < 3 or offset < 0 or offset != expected_offset
+                or offset + size > len(corners)):
+            raise ValueError("VRL face ranges do not partition the corner stream")
+        source = corners[offset:offset + size]
+        if any(index < 0 or index >= len(shared) for index in source):
+            raise ValueError("VRL face references a missing shared vertex")
+        group = groups.setdefault(selector, {
+            "name": names[selector] if names else None,
+            "positions": [], "triangles": [], "uvs": [],
+            "source_faces": 0, "skipped_degenerate": 0,
+        })
+        group["source_faces"] += 1
+        for fan in range(1, size - 1):
+            source_corners = (offset, offset + fan, offset + fan + 1)
+            triangle_positions = [shared[corners[i]] for i in source_corners]
+            p, q, r = triangle_positions
+            u = tuple(q[k] - p[k] for k in range(3))
+            v = tuple(r[k] - p[k] for k in range(3))
+            cross = (u[1] * v[2] - u[2] * v[1],
+                     u[2] * v[0] - u[0] * v[2],
+                     u[0] * v[1] - u[1] * v[0])
+            if sum(component * component for component in cross) <= 1e-20:
+                group["skipped_degenerate"] += 1
+                continue
+            first = len(group["positions"])
+            group["positions"].extend(triangle_positions)
+            group["uvs"].extend(uvs[i] for i in source_corners)
+            group["triangles"].append((first, first + 1, first + 2))
+        expected_offset += size
+    if expected_offset != len(corners):
+        raise ValueError("VRL face ranges leave corners unassigned")
+    return groups
+
+
 def _normals(positions: list[tuple[float, float, float]],
              triangles: list[tuple[int, int, int]]) -> list[tuple[float, float, float]]:
     accum = [[0.0, 0.0, 0.0] for _ in positions]

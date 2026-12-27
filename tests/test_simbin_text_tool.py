@@ -44,6 +44,65 @@ def _files(root: str, ext: str):
 
 
 class SimbinTextToolTest(unittest.TestCase):
+    def test_scgt_vrl_face_material_tail_names_and_selectors(self):
+        import struct
+        table = [0] * 24
+        table[15] = 3
+        table[23] = 12
+        payload = (bytes(24) + struct.pack("<3I", 1, 0, 1)
+                   + b"ROAD".ljust(12, b"\x00")
+                   + b"GRASS".ljust(12, b"\x00"))
+        selectors, names = stt._read_vrl_face_materials(payload, tuple(table))
+        self.assertEqual(selectors, (1, 0, 1))
+        self.assertEqual(names, ("ROAD", "GRASS"))
+
+    def test_scgt_vrl_face_material_tail_accepts_selector_only(self):
+        import struct
+        table = [0] * 24
+        table[15] = 2
+        table[23] = 8
+        selectors, names = stt._read_vrl_face_materials(
+            bytes(16) + struct.pack("<2I", 0, 0), tuple(table))
+        self.assertEqual(selectors, (0, 0))
+        self.assertEqual(names, ())
+
+    def test_scgt_vrl_face_material_tail_rejects_bad_name_extent(self):
+        import struct
+        table = [0] * 24
+        table[15] = 1
+        table[23] = 4
+        selectors, names = stt._read_vrl_face_materials(
+            bytes(8) + struct.pack("<I", 0) + b"ROAD", tuple(table))
+        self.assertEqual((selectors, names), ((), ()))
+
+    def test_scgt_atln_vrl_face_arrays_partition_corners(self):
+        import mas_tool
+        archive = CORPUS_ROOT / "SportsCarGtUsa" / "Mas" / "atln.mas"
+        if not archive.is_file():
+            self.skipTest("SCGT ATLN archive not present")
+        _kind, entries = mas_tool.read_archive(archive)
+        vrls = [entry for entry in entries
+                if entry.name.lower().endswith(".vrl") and entry.data is not None]
+        self.assertEqual(len(vrls), 465)
+        named = 0
+        for entry in vrls:
+            decoded = stt.read_vrl(entry.data)
+            self.assertIsNotNone(decoded, entry.name)
+            sizes = decoded["face_sizes"]
+            offsets = decoded["face_offsets"]
+            selectors = decoded["face_material_indices"]
+            self.assertEqual(len(sizes), len(offsets), entry.name)
+            self.assertEqual(len(sizes), len(decoded["face_directions"]), entry.name)
+            self.assertEqual(len(sizes), len(selectors), entry.name)
+            self.assertEqual(sum(sizes), len(decoded["indices"]), entry.name)
+            self.assertEqual(offsets, tuple(
+                sum(sizes[:index]) for index in range(len(sizes))), entry.name)
+            if decoded["material_names"]:
+                named += 1
+                self.assertTrue(all(selector < len(decoded["material_names"])
+                                    for selector in selectors), entry.name)
+        self.assertEqual(named, 451)
+
     def test_aiw_parse_from_reference_corpus(self):
         aiws = _files("GTR2Steam", ".aiw") + _files("GTLSteam", ".aiw")
         if not aiws:

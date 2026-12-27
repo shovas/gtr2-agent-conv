@@ -2600,12 +2600,19 @@ def read_vrl(data: bytes) -> dict | None:
     second = table[9]
     indices = struct.unpack_from(f"<{second}I", data, table[10])
     coords = struct.unpack_from(f"<{second * 2}f", data, table[11])
+    face_count = table[15]
+    face_sizes = struct.unpack_from(f"<{face_count}I", data, table[16])
+    face_offsets = struct.unpack_from(f"<{face_count}I", data, table[17])
+    face_directions = struct.unpack_from(f"<{face_count}I", data, table[18])
     blocks = [struct.unpack_from(f"<{count}I", data, table[2] + i * count * 4)
               for i in range(13)]
     face_material_indices, material_names = _read_vrl_face_materials(data, table)
     return {"vertex_count": count, "vertices": vertices, "table": table,
             "sections": sections, "index_count": second, "indices": indices,
             "coords": list(zip(coords[:second], coords[second:])),
+            "face_sizes": tuple(face_sizes),
+            "face_offsets": tuple(face_offsets),
+            "face_directions": tuple(face_directions),
             "vertex_map": blocks[11], "group_ids": blocks[12],
             "face_material_indices": face_material_indices,
             "material_names": material_names,

@@ -767,3 +767,28 @@ missing, and no other referenced map needs a new decoder path in this
 archive. This is source-payload evidence only: it does not verify converted
 archive mounting, GMT material stages, GTR2 BMP resolution, or visual fidelity.
 No code or generated output changed in this probe.
+
+## 2026-12-27 VRL face-array decoding and selector-group preparation
+
+`read_vrl()` now exposes the observed face-sized arrays at table entries 15–18
+as `face_sizes`, `face_offsets`, and `face_directions`, in addition to the
+existing `face_material_indices` and `material_names`. The SCGT parse-path
+invariants bound these arrays by the declared face count. A separate
+`vrl_to_gmt.prepare_material_submeshes()` helper uses the per-face size and
+offset arrays to fan-triangulate in source order, groups by each VRL-local
+selector, duplicates each emitted triangle's source corners to retain its
+position/UV pairing, and skips zero-area fan wedges. It rejects ranges that do
+not form a contiguous partition of the full corner stream. The helper is not
+yet called by the GMT writer, so generated output is unchanged.
+
+Verification on 2026-12-27: parsed all 465 VRLs from
+`../isimotor/SportsCarGtUsa/Mas/atln.mas`; every file exposed face metadata,
+and every face range partitioned the index/UV corner stream without a
+structural failure. All 451 named VRLs prepared successfully, covering 14,205
+faces and producing 24,292 nondegenerate fan triangles after skipping four
+zero-area wedges. The 14 no-name members remain unprepared pending the
+documented marker/helper and unreferenced-member fallback policy. Five focused
+synthetic tests and the complete `tests.test_simbin_text_tool` plus
+`tests.test_vrl_to_gmt` modules passed (42 tests total, 14.503 s). This is
+structural offline evidence only; selector material-tail construction, BMP
+stage resolution, shader suitability, and client rendering remain unverified.

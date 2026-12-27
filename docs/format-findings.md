@@ -2572,3 +2572,24 @@ invalid (`0xbe0000` vs minidump module base `0x230000`) because it subtracted
 PE file offsets as if they were RVAs. The NSR breakpoint no-hit is inconclusive;
 do not infer wheel-updater non-execution. Details and evidence are indexed in
 [`knowledge/topics/gtr2-runtime-re.md`](../knowledge/topics/gtr2-runtime-re.md).
+
+### 2026-12-27 SCGT VRL face records exposed for structural preparation
+
+`simbin_text_tool.read_vrl()` exposes SCGT face sizes, corner offsets, face
+direction indices, texture selectors, and material-name slots from the
+observed post-array tail. `vrl_to_gmt.prepare_material_submeshes()` now
+consumes face sizes/offsets/selectors to fan-triangulate by source face and
+group by VRL-local selector, carrying the source corner position and UV into
+each emitted triangle. Zero-area fan wedges are skipped; malformed/non-
+partitioning ranges raise an error. The GMT writer does not yet consume this
+helper, so converted output is unchanged.
+
+Read-only corpus verification: all 465 ATLN4 VRLs expose face metadata and
+partition the complete index/UV corner stream; all 451 named VRLs prepare
+successfully (14,205 faces, 24,292 emitted triangles, four zero-area wedges
+skipped, zero structural failures). The 14 unnamed selector-only/helper
+members are not yet included in output preparation. Focused structural cases
+and both affected test modules passed, 42 tests in 14.503 s. These findings do
+not establish material-tail generation, BMP stage resolution, shader
+suitability, or runtime rendering; details and evidence boundaries are in
+[`knowledge/topics/scgt-track-runtime.md`](../knowledge/topics/scgt-track-runtime.md).
