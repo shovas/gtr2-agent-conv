@@ -8762,3 +8762,20 @@ unclassified scope, and do not promote whole-category maturity until the
 option's role/package semantics are classified. This refines the earlier
 "source denominator null" note: the regular Vehicles denominator is now
 independently counted, while whole-title option coverage remains unresolved.
+
+#### Worker result — NT2003 Earnhardt3 option conversion remains invalid (2026-12-27)
+
+Attempted a bounded standalone conversion of
+`NT2003/Options/Earnhardt3/Earnhardt3.veh` using the existing shared facade,
+with outputs isolated under randomized `/tmp` directories. With
+`--content-root ../isimotor/NT2003`, and then with only that variable changed
+to `../isimotor/NT2003/Vehicles`, both runs returned exit 1 and reported
+`meshes=0 failed=0 archives=12 textures=12 validation_ok=False problems=3`.
+Each wrote a small invalid package, so the option descriptor is not converted
+or countable as a successful car package. The content-root change did not
+discriminate the failure; do not retry with another guessed root. Next useful
+step is to trace the batch converter's VFS/MAS provenance and compare the
+option's resolved `Chevy\chevy.gen` dependency chain against a clean main
+Chevy package, then rerun only if a specific resolution difference is found.
+The main `Vehicles/` denominator remains 69/69; the separate option path is
+still an actionable, local package blocker, not a project-wide blocker.
