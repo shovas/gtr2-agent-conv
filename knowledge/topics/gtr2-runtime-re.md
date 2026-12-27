@@ -607,6 +607,29 @@ acceptance only (no full-lap / `LAP COMPLETE` claim).
   static GarPos/HDC swaps. No new converter code or game binary changes were
   made.
 
+### 2026-12-27 next-capture refinement: correlate all query parents in-run
+
+Inspection of the retained `nsr-105-v4/capture.gdb` confirms it sets a
+one-shot hardware breakpoint at the post-call store (`0x8c053c` for that
+run), prints `esi`, `eax`, and `[esi+0xec]`, then detaches and quits. It was
+intentionally safe, but cannot identify which driver/wheel produced the NULL
+because it records only the first query. The earlier `nsr-105` script does
+not fill this gap: its old `0x57f977/0x57f984` breakpoints did not execute.
+
+For the next registered capture, derive runtime breakpoint addresses from the
+loaded module base and use the post-call site to log a bounded sequence of
+`esi`, `esi-0x3f24` (query-parent candidate), `eax`, and `[esi+0xec]` on every
+query. At the reader breakpoint, log `edi` and `edi-0x4010` (reader-parent
+candidate), then detach/quit as soon as the comparison is possible. Compare
+the two parent values within that same process; do not reuse absolute pointers
+from the earlier run. A parent match identifies the query record associated
+with the faulting reader, without assuming the first vehicle or wheel is the
+selected player. If a
+matching parent is found, a subsequent capture can add the corresponding
+query coordinates and compare that wheel against the exact Kroger HAT. This
+script design is untested and should remain bounded so debugger overhead does
+not turn into a runtime result.
+
 ## 2026-12-24 Root cause of `VidMan::Init()` static `0x616146` crash (`tier_count > gfx.gtr Pass(0) stages`)
 
 - **Target identity / ASLR caveat:** Unpatched stock `GTR2.exe` SHA-256

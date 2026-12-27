@@ -7953,3 +7953,17 @@ exactly 13. IDs are per-VRL and must be remapped to a packed output material
 table. This narrows material generation to 102 used textures but does not prove
 `.BMP` stage resolution or shader fidelity. No code/output change. Full note:
 `knowledge/topics/scgt-track-runtime.md`.
+
+#### Worker follow-up — Kroger HAT-query capture refinement (2026-12-27)
+
+Reviewed the live §13.5 `0x51d61f` discriminator and the retained v4 GDB
+artifact. `nsr-105-v4/capture.gdb` breaks once at the post-call query/store,
+prints one `esi`/`eax`/slot tuple, then detaches; it cannot establish which
+vehicle or wheel produced the NULL. Refined the next registered capture to
+log a bounded sequence of post-call query records (`esi`, `esi-0x3f24`, `eax`,
+`[esi+0xec]`) and the reader base (`edi-0x4010`) in the same process, deriving
+runtime breakpoint addresses from that process's loaded module base. Match
+query and reader parent values in-run before adding coordinate/HAT analysis;
+do not assume vehicle ordering or compare raw pointers across runs. This is
+an untested capture design, not new runtime evidence. Full details:
+`knowledge/topics/gtr2-runtime-re.md`.
