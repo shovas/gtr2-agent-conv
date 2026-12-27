@@ -329,6 +329,13 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 | Normal | 843 cases in 88 modules | 300 s | loader-authoritative count; no normal run after track-harness regression. |
 | Full | 1,518 tests in 122 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after ASAR member-index coverage. Full rerun explicit-only. **Explicit prompt only** |
 
+Side project `docs/progress-reporting-hierarchy-plan.md`: the 908,189-row
+physical census and exclusive category view now reconcile with 206 unresolved
+records; ASAR names are indexed, while `.pak`, `.gpk`, and InstallShield
+packages keep three roots partial. The report snapshot passes `--check` and
+physical-file conversion states remain `not_assessed`. Latest quick run passed
+624 tests with one optional skip in 163.1 s.
+
 ---
 
 ## 3. Workstream plan (detailed, prioritized)
