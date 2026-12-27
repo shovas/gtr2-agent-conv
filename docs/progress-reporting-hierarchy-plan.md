@@ -445,7 +445,9 @@ completeness status. JSON now applies `--game` and `--category` to detailed
 measurement rows while retaining aggregate census totals and records its filters.
 The focused progress-report test checks partial/shared-root text detail and JSON
 filter preservation; report input validation and live filtered text/JSON output
-were checked. Broader C5 drill-down/JSON agreement remains open.
+were checked. The default text report also labels the 481 `other_unclassified`
+records as inventory debt and points to the dated census for review. Broader C5
+coverage/JSON agreement remains open.
 
 - Extend `progress/catalog.json` with canonical category definitions and
   per-title applicability. Extend `progress/measurements.json` with inventory

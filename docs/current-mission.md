@@ -9018,3 +9018,13 @@ metadata. Unknown game/category filters are rejected consistently. A live
 passed. Loader-authoritative counts are quick 624/65, normal 843/88, full
 **1,515/122**; the full-tier test file was not run as a tier. `docs/testing-protocol.md`
 was updated; broader C5/C6 requirements remain open.
+
+#### Worker result — default progress report labels unresolved inventory debt (2026-12-27)
+
+C5 default reporting now explicitly identifies the **481** `other_unclassified`
+physical records as inventory debt and directs readers to the dated census for
+rule review. It does not dump individual records or present them as converted
+assets. The default text output showed this line alongside the reconciled
+908,079-record census and separate 560 directory entries. Verification:
+`tests.test_progress_report` passed **21/21** and `progress_report.py --check`
+passed. No test count changed; this extends the existing regression case.

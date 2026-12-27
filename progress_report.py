@@ -311,6 +311,9 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
             if definition.get("inventory_view") == "physical_file_records"
             and (category_filter is None or definition["id"] == category_filter)
         ) + ".")
+        unclassified = inventory_snapshot.get("primary_category_counts", {}).get("other_unclassified", 0)
+        if unclassified:
+            lines.append(f"  Inventory debt: {unclassified} physical records remain other/unclassified; inspect the dated census before extending rules.")
         lines.append("  Per-product category rows may reuse shared roots; do not sum them as unique project-wide files.")
     lines += ["", "CATEGORY COVERAGE"]
     for definition in defs:

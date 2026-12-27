@@ -108,6 +108,7 @@ class ProgressReportTest(unittest.TestCase):
         self.assertIn("geometry_mesh=70", text)
         self.assertIn("100 census records", text)
         self.assertIn("shared roots", text)
+        self.assertIn("Inventory debt: 28 physical records remain other/unclassified", text)
         measurements["games"]["f12001"]["categories"]["geometry_mesh"] = {
             "inventory_file_records": 70,
             "inventory_status": "partial_nested_opaque",
