@@ -594,3 +594,15 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
   - Process state: **`state=R`, `wchan=0`, `utime=3377`, `stime=1754`** — confirmed **CPU busy-spin loop** (not a blocked wait or dialog) inside `DynMan::Restart()` before `CamMan::Restart()` (`0x413ecd`, `.rdata 0x66c7cc`).
   - Next concrete pin: sample guest `EIP` / stack of the busy-spinning `GTR2.exe` thread inside `DynMan::Restart()` (comparing `F1_ARMS` / `F1SUSP.sp` appended `fuel_tank`+`driver_head` vs passing MTS car) to identify the exact spinning loop condition.
 - **Docs reconciled (Item 6):** marked the 18:45 `Cabalen` two-phase entry in `docs/current-mission.md` superseded, and updated `docs/conversion-matrix.md` + `docs/simulator-coverage.md` with the zero-edit `Cabalen` Level 5 PASS and current F1 2001 Arrows status.
+
+## Update 2026-12-26 (session 13, continuing `b96f054d`) — Live `gdb` works on Wine `GTR2.exe`; Arrows spin pinned to `0x446f0e..0x447688` with `NaN`
+- **Live `gdb` verified on Wine `GTR2.exe` (`ptrace_scope=0`, `/bin/gdb`):**
+  - `gdb -batch -p <pid> -ex "info reg rip ..." -ex "x/24wx $rsp"` attaches cleanly to `GTR2.exe` under Wine 11.22 (`GTR2 base: 0xa50000`, delta `0x650000`). This also unlocks live `gdb` breakpoint/register inspection for `0x51d61f` (`Kroger_200 × MTS car`).
+- **F1 2001 `Arrows Bo14gpxa.car` busy-spin loop pinned:**
+  - 3 consecutive samples (1 s apart, `Michelin_GT.tyr` control):
+    - Sample 1: `rip=0xa97688` → static VA **`0x447688`** (`fxch %st(1); fstpl 0x150(%eax)`)
+    - Sample 2: `rip=0xa975a0` → static VA **`0x4475a0`** (`fstpl 0x150(%eax)`)
+    - Sample 3: `rip=0xa96f0e` → static VA **`0x446f0e`** (`fldl 0x2c8(%esp); faddl 0x2c0(%esp); fmul %st(1),%st`)
+  - Stack frame: return/caller `0x00c9466d` → static VA **`0x64466d`**; quiet NaNs on stack at `[rsp+0x4c]=0x7ff80000` and `[rsp+0x54]=0xfff80000`.
+  - **Diagnosis:** `0x446f0e..0x447688` is GTR2's chassis/suspension static-settle solver (`DynMan::Restart()`); quiet `NaN` in the solver state causes convergence checks to stay false forever (spinning at ~96% CPU).
+  - **Next concrete step:** break once at `0x446f0e` (or `0x446eeb`) with `gdb` to identify which body/suspension field (`0x1288(%esi)` / `0xd88(%esi)` / `rr_wheel` / `fuel_tank`) first turns `NaN`, and compare `F1SUSP.sp` + `ARROWS.hdc` (e.g. `PushrodBody` / `SpringMult` / `fuel_tank` constraint / missing `ARROWS.hdc` key) against a passing car.
