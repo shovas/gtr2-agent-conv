@@ -1283,7 +1283,7 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
     }
     text = data.decode("latin-1")
     out: list[str] = []
-    saw_normal = False
+    emitted_normal = False
     for line in text.splitlines(keepends=True):
         body = line.rstrip("\r\n")
         ending = line[len(body):]
@@ -1293,8 +1293,6 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
             continue
         indent, key, eq, rest = match.groups()
         lk = key.lower()
-        if lk == "normal":
-            saw_normal = True
         expected_role, stem_only = ref_roles[lk]
         _old, trailing = _split_gdb_parts(rest)
         raw = src_clean.get(lk)
@@ -1312,6 +1310,8 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
                     newval = (new_target.stem if stem_only
                               else new_target.name)
                     out.append(f"{indent}{key}{eq}{newval}{trailing}{ending}")
+                    if lk == "normal":
+                        emitted_normal = True
                     continue
             # Stock-shared fallback: rFactor/GSC HDVs commonly name the
             # generic ``DamageFile=damage`` (source Vehicles/damage.ini); GTR2
@@ -1327,25 +1327,37 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
             report["unresolved_hdc_refs"].append(
                 {"file": target_rel.name, "key": key, "ref": raw})
             out.append(line)
+            if lk == "normal":
+                emitted_normal = True
             continue
         # The source HDV omitted the file reference; recover it from the
-        # same source directory when unambiguous (e.g. Formula One HDVs
-        # embed [ENGINE] blocks and one synthesized .eng accompanies each
-        # team HDV), otherwise from a unique converted companion.
+        # same stem or same source directory when unambiguous (e.g. Formula
+        # One HDVs embed [ENGINE] blocks and one synthesized .eng accompanies
+        # each team HDV), otherwise from a unique converted companion.
         matches = [r for r in configs
                    if config_roles.get(r) == expected_role]
         if len(matches) > 1:
-            same_dir = [r for r in matches
-                        if r.parent.as_posix().lower()
-                        == source_rel.parent.as_posix().lower()]
-            if len(same_dir) == 1:
-                matches = same_dir
+            same_stem = [
+                r for r in matches
+                if target_rel_of.get(r) is not None
+                and target_rel_of[r].stem.lower() == target_rel.stem.lower()
+            ]
+            if len(same_stem) == 1:
+                matches = same_stem
+            else:
+                same_dir = [r for r in matches
+                            if r.parent.as_posix().lower()
+                            == source_rel.parent.as_posix().lower()]
+                if len(same_dir) == 1:
+                    matches = same_dir
         if len(matches) == 1 and target_rel_of.get(matches[0]) is not None:
             new_target = target_rel_of[matches[0]]
             newval = new_target.stem if stem_only else new_target.name
             report["derived_hdc_keys"].append(
                 {"file": target_rel.name, "key": key, "ref": new_target.name})
             out.append(f"{indent}{key}{eq}{newval}{trailing}{ending}")
+            if lk == "normal":
+                emitted_normal = True
         else:
             # Never leave a stock template reference pointing at a file the
             # converted package does not ship.
@@ -1354,7 +1366,7 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
     # If an HDV embedded [ENGINE] inline without a Normal= line (e.g. F1 2001),
     # link the unambiguous synthesized/companion .eng so GTR2 loads
     # EngineInertia instead of leaving it 0.0 (1/0.0 -> inf -> NaN settle loop).
-    if not saw_normal:
+    if not emitted_normal:
         eng_matches = [r for r in configs if config_roles.get(r) == ".eng"]
         same_stem = [
             r for r in eng_matches

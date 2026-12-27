@@ -1818,6 +1818,29 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             [{"file": "ARROWS.hdc", "key": "Normal", "ref": "ARROWS.eng"}],
         )
 
+    def test_hdc_normal_prefers_same_stem_over_multiple_same_dir_engines(self):
+        # Replicates F1 2001 Arrows: stock .hdc template contains Normal=STOCK,
+        # source HDV omits Normal=, and two .eng files sit in the same dir.
+        tpl_out = b"[GENERAL]\r\nMass=600.0\r\n[ENGINE]\r\nNormal=STOCK_ENG\r\nClutchInertia=0.0143\r\n"
+        src_hdv = b"[GENERAL]\r\nMass=600.0\r\n[ENGINE]\r\nClutchInertia=0.0143\r\n"
+        e1 = Path("ARROWS.eng")
+        e2 = Path("arrowsmon.eng")
+        configs = {Path("ARROWS.hdv"): src_hdv, e1: b"EngineInertia=0.109\r\n", e2: b"EngineInertia=0.109\r\n"}
+        config_roles = {Path("ARROWS.hdv"): ".hdc", e1: ".eng", e2: ".eng"}
+        target_rel_of = {Path("ARROWS.hdv"): Path("ARROWS.hdc"), e1: Path("ARROWS.eng"), e2: Path("arrowsmon.eng")}
+        report = {"unresolved_hdc_refs": [], "derived_hdc_keys": [], "dropped_hdc_keys": []}
+        out = pipeline._rewrite_hdc_file_refs(
+            tpl_out, src_hdv, Path("ARROWS.hdv"), Path("ARROWS.hdc"),
+            configs, config_roles, target_rel_of, report,
+        ).decode("latin-1")
+        self.assertIn("[ENGINE]\r\nNormal=ARROWS\r\n", out)
+        self.assertNotIn("STOCK_ENG", out)
+        self.assertEqual(report["dropped_hdc_keys"], [])
+        self.assertEqual(
+            report["derived_hdc_keys"],
+            [{"file": "ARROWS.hdc", "key": "Normal", "ref": "ARROWS.eng"}],
+        )
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl
