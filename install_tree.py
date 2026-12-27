@@ -774,13 +774,14 @@ def assemble_install(
 ) -> dict:
     """Validate and assemble car/track/talent metadata into GameData."""
     target = Path(target)
+    car_sources = tuple(Path(raw) for raw in cars)
     plan: list[dict] = []
     seen_dests: set[str] = set()
     conflicts: list[str] = []
     failure = False
 
     for kind, sources, dest_root in (
-            ("car", cars, "Teams"), ("track", tracks, "Locations")):
+            ("car", car_sources, "Teams"), ("track", tracks, "Locations")):
         for raw in sources:
             src = Path(raw)
             entry = {"kind": kind, "source": str(src),
@@ -794,13 +795,19 @@ def assemble_install(
                 plan.append(entry)
                 continue
             if kind == "car":
+                sibling_roots = tuple(
+                    other for other in car_sources
+                    if other.resolve() != src.resolve())
                 audit = audit_vehicle_package(
                     src, source=src if source_compare else None,
-                    sample_gmt=sample_gmt)
+                    sample_gmt=sample_gmt,
+                    content_roots=sibling_roots)
                 problems = _car_problem_count(audit)
                 entry["cars"] = audit.get("cars", 0)
                 entry["cas_files"] = audit.get("cas_files", 0)
                 entry["local_archives"] = audit.get("local_archives", 0)
+                entry["resolved_external_car_refs"] = audit.get(
+                    "resolved_external_car_refs", [])
             else:
                 audit = audit_track_package(src, sample_gmt=sample_gmt)
                 problems = _track_problem_count(audit)

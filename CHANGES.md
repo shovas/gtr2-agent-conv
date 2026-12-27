@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 03:49:05 -0500
+
+- Install preflight now resolves unique car config references from explicitly
+  supplied sibling packages while preserving missing and ambiguous references
+  as audit problems. Verified by assembling the NSR 2004 CTS and NNS packages
+  together; the NNS PaceCar's HDC/AUD references resolve to the CTS package.
+
 ## 2026-12-27 03:38:47 -0500
 
 - Vehicle CAS conversion now resolves shared source MAS archives through the

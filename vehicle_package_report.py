@@ -457,13 +457,15 @@ def summarize_audits(results: list[dict]) -> dict:
 
 def audit_vehicle_package(package: str | Path, *,
                           source: str | Path | None = None,
-                          sample_gmt: int = 5) -> dict:
-    """Audit one converted car tree; returns counters and problem lists."""
+                          sample_gmt: int = 5,
+                          content_roots: tuple[str | Path, ...] = ()) -> dict:
+    """Audit one converted car tree; optionally resolve unique sibling refs."""
     package = Path(package)
     result = {
         "package": str(package), "cars": 0, "cas_files": 0,
         "local_archives": 0, "archive_members": 0,
         "missing_car_keys": [], "missing_car_refs": [],
+        "resolved_external_car_refs": [],
         "missing_mas": [], "stale_mas": [], "invalid_mas": [],
         "external_mas": [], "unresolved_meshes": [], "external_meshes": [],
         "gmt_sampled": 0, "gmt_parse_errors": [], "material_warnings": 0,
@@ -485,6 +487,14 @@ def audit_vehicle_package(package: str | Path, *,
     basename_index: dict[str, list[Path]] = defaultdict(list)
     for p in local_files:
         basename_index[p.name.lower()].append(p)
+    package_resolved = package.resolve()
+    for raw_root in content_roots:
+        root = Path(raw_root)
+        if not root.is_dir():
+            continue
+        for p in root.rglob("*"):
+            if p.is_file() and package_resolved not in p.resolve().parents:
+                basename_index[p.name.lower()].append(p)
     local_gtrs = [p for p in local_files if p.suffix.lower() == ".gtr"]
     archive_member_cache: dict[str, set[str]] = {}
     all_archive_member_names: set[str] = set()
@@ -513,9 +523,15 @@ def audit_vehicle_package(package: str | Path, *,
             base = ref.rsplit("/", 1)[-1].lower()
             if base in _SHARED_CAR_FILES:
                 continue
-            if _resolve_file(package, car.parent, ref, basename_index) is None:
+            found = _resolve_file(package, car.parent, ref, basename_index)
+            if found is None:
                 result["missing_car_refs"].append(
                     f"{rel}: {key}={ref}")
+            elif package_resolved not in found.resolve().parents:
+                result["resolved_external_car_refs"].append({
+                    "file": rel, "key": key, "ref": ref,
+                    "source": str(found),
+                })
 
     local_archives_used: set[str] = set()
     cas_archives: dict[str, set[Path]] = {}
