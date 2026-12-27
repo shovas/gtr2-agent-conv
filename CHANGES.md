@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 21:43:58 -0500
+
+- Added a progress ledger and `progress_report.py` with text, Markdown, JSON,
+  and validation output. The initial snapshot records simulator inventory
+  reconciliation, current work states, 25 sampled runtime cells, and four
+  Kroger car-track pair checks; it keeps unknown corpus denominators separate
+  and does not calculate an overall project completion percentage. The current
+  16/25 runtime PASS share is explicitly labeled as a mixed-type sample summary.
+- Added the progress reporting protocol and indexed it for future sessions.
+
 ## 2026-12-26 16:02:00 -0500
 
 - Autonomous diagnostic pass (responding to Planner `94da4fce`):

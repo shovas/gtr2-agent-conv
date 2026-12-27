@@ -45,6 +45,10 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 ## 2. Verified state (updated 2026-12-15)
 
+Numeric tracked-work/runtime snapshot: `python3 progress_report.py`; update rules
+and interpretation limits: `docs/progress-reporting.md`. The ledger complements
+this mission and the conversion matrices; it does not replace their evidence.
+
 ### 2.1 Shared conversion infrastructure
 
 | Capability | Tool | Verified evidence |
@@ -65,6 +69,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | RaceRoom conversion | `raceroom_to_gtr2.py` | 60/60 sampled GMTs across both RaceRoom games |
 | Validation | `validate_conversion.py`/`validate_materials.py`/`validate_runtime_safety.py` | Structural + semantic validators |
 | Status dashboard | `conversion_status.py` | Per-family report refreshed 2026-12-14 (stale-claim guards in `tests/test_conversion_status.py`) |
+| Progress report | `progress_report.py` + `progress/ledger.json` | Scoped work-unit totals and latest sampled runtime-cell counts; unknown corpus denominators remain unknown |
 
 ### 2.2 Per-family verified milestones
 

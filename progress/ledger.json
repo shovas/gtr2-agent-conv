@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-26",
+  "note": "Initial explicit progress snapshot. Runtime records are latest outcomes from the cited matrix/evidence; they are samples, not corpus-wide acceptance. Unknown corpus denominators are deliberately omitted.",
+  "items": [
+    {
+      "id": "scope-inventory",
+      "title": "Reconcile declared simulator scope against local corpus, aliases, and absences",
+      "status": "done",
+      "scope": {"done": 35, "total": 35, "unit": "declared simulator entries"},
+      "evidence": ["docs/simulator-coverage.md", "knowledge/topics/simulator-inventory.md"]
+    },
+    {
+      "id": "offline-conversion-coverage",
+      "title": "Measure offline conversion maturity against every source corpus denominator",
+      "status": "in_progress",
+      "scope": null,
+      "evidence": ["docs/conversion-matrix.md", "docs/simulator-coverage.md"]
+    },
+    {
+      "id": "runtime-level6",
+      "title": "Establish playability and broad runtime coverage beyond Level 5 smoke samples",
+      "status": "in_progress",
+      "scope": null,
+      "evidence": ["docs/conversion-matrix.md", "docs/current-mission.md"]
+    },
+    {
+      "id": "blocker-wheel-query",
+      "title": "Resolve the post-restart 0x51d61f monitor-slot failure across vehicle/track pairs",
+      "status": "in_progress",
+      "scope": null,
+      "evidence": ["docs/current-mission.md", "docs/conversion-matrix.md"]
+    },
+    {
+      "id": "blocker-arrows-hang",
+      "title": "Diagnose the F1 2001 Arrows 123-second post-driver.cpp hang",
+      "status": "in_progress",
+      "scope": null,
+      "evidence": ["docs/current-mission.md", "docs/conversion-matrix.md"]
+    },
+    {
+      "id": "scgt-aiw-semantics",
+      "title": "Resolve SCGT old-schema AIW semantics or close synthesis as evidence-backed blocked",
+      "status": "blocked",
+      "scope": null,
+      "evidence": ["docs/current-mission.md", "knowledge/topics/aiw-waypoint-semantics.md"]
+    }
+  ],
+  "runtime_cells": [
+    {"id":"w1-volvo-car","simulator":"Volvo – The Game","kind":"car","result":"PASS","evidence":["runtime-evidence/l5-breadth-20261224/w1_volvo_car/"]},
+    {"id":"w1-copa-car","simulator":"Copa Petrobras de Marcas","kind":"car","result":"PASS","evidence":["runtime-evidence/l5-breadth-20261224/w1_copa_car/"]},
+    {"id":"w1-tc2000-car","simulator":"TC 2000","kind":"car","result":"PASS","evidence":["runtime-evidence/l5-breadth-20261224/w1_tc2000_car/"]},
+    {"id":"w1-lexus-car","simulator":"Lexus IS F Track Time","kind":"car","result":"PASS","evidence":["runtime-evidence/l5-breadth-20261224/w1_lexus_car/"]},
+    {"id":"w1-toprace-car","simulator":"Top Race 2009","kind":"car","result":"FAIL","evidence":["runtime-evidence/l5-breadth-20261224/w1_toprace_car/"]},
+    {"id":"w1-superleague-car","simulator":"Superleague Formula 2009","kind":"car","result":"PASS","evidence":["runtime-evidence/l5-breadth-20261224/w1_superleague_car/"]},
+    {"id":"w1-volvo-track","simulator":"Volvo – The Game","kind":"track","result":"PASS","evidence":["runtime-evidence/l5-breadth-20261224/w1_volvo_track/"]},
+    {"id":"w1-copa-track","simulator":"Copa Petrobras de Marcas","kind":"track","result":"PASS","evidence":["runtime-evidence/l5-breadth-20261224/w1_copa_track/"]},
+    {"id":"toprace-cabalen-track","simulator":"Top Race 2009","kind":"track","result":"PASS","evidence":["runtime-evidence/toprace-cabalen-zeroedit-pass-20261226/"]},
+    {"id":"w1-superleague-track","simulator":"Superleague Formula 2009","kind":"track","result":"PASS","evidence":["runtime-evidence/l5-breadth-20261224/w1_superleague_track/"]},
+    {"id":"w1-tc2000-track","simulator":"TC 2000","kind":"track","result":"PASS","evidence":["runtime-evidence/l5-breadth-20261224/w1_tc2000_track/"]},
+    {"id":"w1-lexus-track","simulator":"Lexus IS F Track Time","kind":"track","result":"PASS","evidence":["runtime-evidence/l5-breadth-20261224/w1_lexus_track/"]},
+    {"id":"f12000-car-track","simulator":"F1 2000","kind":"car + track","result":"FAIL","evidence":["memory/planner-blocker-20261225.md"]},
+    {"id":"nt2003-track","simulator":"NASCAR Thunder 2003","kind":"track","result":"FAIL","evidence":["memory/toprace-f12000-l5-findings.md"]},
+    {"id":"nt2003-car","simulator":"NASCAR Thunder 2003","kind":"car","result":"PASS","evidence":["runtime-evidence/nt2003-car-pass-20261226/"]},
+    {"id":"nt2004-track","simulator":"NASCAR Thunder 2004","kind":"track","result":"FAIL","evidence":["memory/planner-blocker-20261225.md"]},
+    {"id":"nt2004-car","simulator":"NASCAR Thunder 2004","kind":"car","result":"PASS","evidence":["runtime-evidence/nt2004-car-pass-20261226/"]},
+    {"id":"nsr-kroger-track","simulator":"NASCAR SimRacing","kind":"track","result":"PASS","evidence":["runtime-evidence/nsr-kroger200-track-20261226/"]},
+    {"id":"nsr-cts105-car","simulator":"NASCAR SimRacing","kind":"car","result":"PASS","evidence":["runtime-evidence/nsr-cts105-car-pass-20261226/"]},
+    {"id":"f12001-austria-track","simulator":"F1 2001","kind":"track","result":"FAIL","evidence":["runtime-evidence/f12001-austria-track-pass-20261226/"]},
+    {"id":"f12001-arrows-car","simulator":"F1 2001","kind":"car","result":"FAIL","evidence":["runtime-evidence/f12001-arrows-arms-20261226/","runtime-evidence/f12001-arrows-dynman-20261226/"]},
+    {"id":"kroger-ferrari360-pair","simulator":"NASCAR SimRacing + Ferrari 360 control","kind":"car-track pair","result":"PASS","evidence":["docs/conversion-matrix.md"]},
+    {"id":"kroger-nsr105-pair","simulator":"NASCAR SimRacing + CTS #105","kind":"car-track pair","result":"FAIL","evidence":["runtime-evidence/nsr-pair-cts105-kroger200-20261226/"]},
+    {"id":"kroger-nt2003-pair","simulator":"NASCAR Thunder 2003 + car #2","kind":"car-track pair","result":"FAIL","evidence":["runtime-evidence/pair-nt2003-kroger200-20261226/"]},
+    {"id":"kroger-nt2004-pair","simulator":"NASCAR Thunder 2004 + car #99","kind":"car-track pair","result":"FAIL","evidence":["runtime-evidence/pair-nt2004-kroger200-20261226/"]}
+  ]
+}

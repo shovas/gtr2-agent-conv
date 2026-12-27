@@ -2,6 +2,26 @@
 
 End-user guide to what you can ask an agent to do with this repository. This project is WIP; features marked **partial** have known gaps.
 
+## Report tracked project progress (partial)
+
+**What it does**: Summarizes explicitly tracked work-item states, scoped unit
+completion, and sampled runtime cell outcomes from `progress/ledger.json`.
+Unknown denominators remain unknown; the report does not claim one overall
+project completion percentage.
+
+**How to ask**:
+- "Give me a progress report."
+- "Show the progress report as Markdown."
+
+**Commands**:
+- `python3 progress_report.py`
+- `python3 progress_report.py --format markdown`
+- `python3 progress_report.py --format json`
+- `python3 progress_report.py --check`
+
+The protocol and metric boundaries are documented in
+[`docs/progress-reporting.md`](docs/progress-reporting.md).
+
 ## Convert ancestral SCGT track meshes to GTR2 GMT (partial)
 
 **What it does**: Converts decoded Sports Car GT `.vrl` meshes into GTR2-layout `.gmt` files. Positions come from the corpus-verified VRL vertex streams, normals are computed from triangulated geometry, and the result is re-parsed to verify vertex/index counts and data before writing.
