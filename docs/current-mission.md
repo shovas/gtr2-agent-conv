@@ -7490,3 +7490,11 @@ process. This registration remains **PENDING_UNSPENT**; no result or attempt
 was produced. Reconsider when the host has no active GTR2 runtime. The
 `No pit-spot assigned` warning remains a preregistered risk to observe, not a
 reason to silently discard the run. Independent project work remains open.
+
+#### Worker update — runtime slot remains occupied (2026-12-27)
+
+Rechecked after a 30-second interval: the unrelated GTR2 runtime remained
+active. The preregistered Volvo Level 6 attempt is still **PENDING_UNSPENT**;
+no launch was made and the runtime registration was not changed. This blocks
+only this single-instance runtime slot. Resume the existing registration once
+the host is clear; do not spend another attempt or touch the active process.
