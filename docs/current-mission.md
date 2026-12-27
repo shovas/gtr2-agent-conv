@@ -8520,3 +8520,19 @@ Taruma audit. Scratch packages were removed after each audit. Evidence:
 and six per-layout reports. Runtime acceptance remains separate.
 
 The project archive manifest was synchronized after this sweep: **7,208 files / 5,566,477,457 bytes**.
+
+#### Worker result — progress snapshot imports fresh N28 aggregates (2026-12-27)
+
+The project snapshot previously ignored newer `*_track_harness_aggregate_*.json`
+reports and continued showing the 2026-12-16 suite totals. `progress_sync.py`
+now selects the latest matching family aggregate, records its SHA-256 provenance,
+and imports layout count, converted/failed/written totals and harness status.
+Copied members are derived as `written - converted`, validated nonnegative, and
+source layout denominators remain sourced from the independent source-gap report.
+
+The archive-backed refresh imported 38 source reports with zero warnings.
+Updated track totals are Top Race 24 layouts / 36,590 converted / 0 failed / 49,208
+written; TC 2000 24 / 38,245 / 0 / 52,855; Superleague 6 / 3,636 / 0 / 5,961;
+and Copa 6 / 12,072 / 0 / 14,691. The 3,058/3,058 comparable `.veh` ratio and
+16/35 (45.71%) track/car completion proxy are unchanged. `progress_report.py
+--check` passes. Focused `tests.test_progress_report` passed 16/16.

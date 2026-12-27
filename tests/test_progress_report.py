@@ -206,6 +206,42 @@ class ProgressReportTest(unittest.TestCase):
         self.assertIsNone(nt2004_tracks["layout_configs_parent_fallback"])
         self.assertEqual(nt2004_tracks["source_report"]["path"], "conversion-reports/tracks/nt2004_track_config_overlay_20261216.json")
 
+    def test_newest_track_harness_aggregate_overrides_historical_suite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reports = root / "conversion-reports" / "tracks"
+            reports.mkdir(parents=True)
+            (reports / "track_source_gap_20261215.json").write_text(
+                json.dumps({"titles": [{"family": "toprace",
+                                         "layout_dirs": 24}]}),
+                encoding="utf-8")
+            for date, converted, failed in (
+                    ("20261226", 100, 2), ("20261227", 124, 0)):
+                (reports / f"toprace_track_harness_aggregate_{date}.json").write_text(
+                    json.dumps({
+                        "family": "toprace", "run_date": date,
+                        "layouts": 24, "clean": 24, "review": 0,
+                        "problems": 0, "errors": 0,
+                        "meshes_converted": converted,
+                        "failed_members": failed,
+                        "written_members": converted + 50,
+                        "audit_problem_count": 0,
+                    }), encoding="utf-8")
+
+            snapshot = progress_sync.build_snapshot(root)
+            tracks = snapshot["games"]["toprace"]["categories"]["tracks"]
+
+        self.assertEqual(tracks["source_layouts"], 24)
+        self.assertEqual(tracks["generated_layout_report_entries"], 24)
+        self.assertEqual(tracks["converted_mesh_members"], 124)
+        self.assertEqual(tracks["copied_members"], 50)
+        self.assertEqual(tracks["failed_mesh_members"], 0)
+        self.assertEqual(tracks["written_members"], 174)
+        self.assertEqual(tracks["conversion_report_status"]["clean"], 24)
+        self.assertEqual(
+            tracks["conversion_report"]["path"],
+            "conversion-reports/tracks/toprace_track_harness_aggregate_20261227.json")
+
     def test_checked_in_measurements_cars_ratio_has_no_mixed_schema(self):
         catalog = progress_report.load_catalog()
         measurements = progress_report.load_measurements()

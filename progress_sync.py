@@ -184,6 +184,52 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
                 "source_report": sources.get("conversion-reports/tracks/track_source_gap_20261215.json") if source else None,
                 "conversion_report": sources.get("conversion-reports/coverage/track_coverage_archived_20261216.json") if converted else None,
             }
+        # Newer N28 harness aggregates are authoritative for their family
+        # package totals. Keep the broad source inventory and other title
+        # baselines above, but don't let the older suite report overwrite a
+        # newer package regeneration.
+        harness_dir = archive_root / "conversion-reports" / "tracks"
+        harness_reports = sorted(harness_dir.glob(
+            f"{family}_track_harness_aggregate_*.json"))
+        if harness_reports:
+            harness_path = harness_reports[-1]
+            rel = harness_path.relative_to(
+                archive_root / "conversion-reports").as_posix()
+            harness = read(rel)
+            if harness:
+                layouts = harness.get("layouts")
+                converted_meshes = harness.get("meshes_converted")
+                failed_meshes = harness.get("failed_members")
+                written_members = harness.get("written_members")
+                required_counts = (layouts, converted_meshes, failed_meshes,
+                                   written_members)
+                valid_counts = all(
+                    isinstance(value, int) and not isinstance(value, bool)
+                    and value >= 0 for value in required_counts)
+                if (harness.get("family") == family and valid_counts
+                        and written_members >= converted_meshes):
+                    track = games[game_id]["categories"].setdefault(
+                        "tracks", {})
+                    track.update({
+                        "generated_layout_report_entries": layouts,
+                        "converted_mesh_members": converted_meshes,
+                        "copied_members": written_members - converted_meshes,
+                        "failed_mesh_members": failed_meshes,
+                        "written_members": written_members,
+                        "conversion_report": sources.get(
+                            f"conversion-reports/{rel}"),
+                        "conversion_report_status": {
+                            "clean": harness.get("clean"),
+                            "review": harness.get("review"),
+                            "problems": harness.get("problems"),
+                            "errors": harness.get("errors"),
+                            "audit_problem_count": harness.get(
+                                "audit_problem_count"),
+                        },
+                    })
+                else:
+                    warnings.append(
+                        f"invalid track harness report in conversion-reports/{rel}")
     # The broad source-gap sweep counts loose config directories only. SCGT
     # stores scene configs in Scene.mas and NT2004 stores them in RAR overlays,
     # so those measured loose counts (zero) are not full source denominators.

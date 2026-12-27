@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T11:27:44Z",
+  "generated_at_utc": "2026-12-27T14:16:55Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -12,6 +12,22 @@
     "conversion-reports/coverage/track_coverage_archived_20261216.json": {
       "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
       "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+    },
+    "conversion-reports/tracks/copa_track_harness_aggregate_20261227.json": {
+      "path": "conversion-reports/tracks/copa_track_harness_aggregate_20261227.json",
+      "sha256": "ea4ed382cb39fad7a3529490361e5d89ab9c2f6b9893489e1dfb65af3c04d070"
+    },
+    "conversion-reports/tracks/superleague_track_harness_aggregate_20261227.json": {
+      "path": "conversion-reports/tracks/superleague_track_harness_aggregate_20261227.json",
+      "sha256": "3cdcb99a22e8678c789bb3f2650687bb7a6cdc95f1243744657c5b7bfb84d831"
+    },
+    "conversion-reports/tracks/toprace_track_harness_aggregate_20261227.json": {
+      "path": "conversion-reports/tracks/toprace_track_harness_aggregate_20261227.json",
+      "sha256": "8b8ab5780bffe23aa7c941572515edb59287cf355e9cf2d416928d5467e0a2ce"
+    },
+    "conversion-reports/tracks/tc2000_track_harness_aggregate_20261227.json": {
+      "path": "conversion-reports/tracks/tc2000_track_harness_aggregate_20261227.json",
+      "sha256": "d7a1304735e000f41b0b2cb62dd72d4c914a5ad7b87ee810b34195cd1327bf0f"
     },
     "conversion-reports/tracks/scgt_track_all_layouts_20261216.json": {
       "path": "conversion-reports/tracks/scgt_track_all_layouts_20261216.json",
@@ -3333,16 +3349,24 @@
           "layout_configs_parent_fallback": 0,
           "layouts_missing_aiw": 0,
           "generated_layout_report_entries": 6,
-          "converted_mesh_members": 12038,
-          "copied_members": 1389,
-          "failed_mesh_members": 28,
+          "converted_mesh_members": 12072,
+          "copied_members": 2619,
+          "failed_mesh_members": 0,
           "source_report": {
             "path": "conversion-reports/tracks/track_source_gap_20261215.json",
             "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
           },
           "conversion_report": {
-            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
-            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+            "path": "conversion-reports/tracks/copa_track_harness_aggregate_20261227.json",
+            "sha256": "ea4ed382cb39fad7a3529490361e5d89ab9c2f6b9893489e1dfb65af3c04d070"
+          },
+          "written_members": 14691,
+          "conversion_report_status": {
+            "clean": 6,
+            "review": 0,
+            "problems": 0,
+            "errors": 0,
+            "audit_problem_count": 0
           }
         },
         "cars": {
@@ -3909,8 +3933,16 @@
             "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
           },
           "conversion_report": {
-            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
-            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+            "path": "conversion-reports/tracks/superleague_track_harness_aggregate_20261227.json",
+            "sha256": "3cdcb99a22e8678c789bb3f2650687bb7a6cdc95f1243744657c5b7bfb84d831"
+          },
+          "written_members": 5961,
+          "conversion_report_status": {
+            "clean": 6,
+            "review": 0,
+            "problems": 0,
+            "errors": 0,
+            "audit_problem_count": 0
           }
         },
         "cars": {
@@ -4078,16 +4110,24 @@
           "layout_configs_parent_fallback": 0,
           "layouts_missing_aiw": 0,
           "generated_layout_report_entries": 24,
-          "converted_mesh_members": 36588,
+          "converted_mesh_members": 36590,
           "copied_members": 12618,
-          "failed_mesh_members": 2,
+          "failed_mesh_members": 0,
           "source_report": {
             "path": "conversion-reports/tracks/track_source_gap_20261215.json",
             "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
           },
           "conversion_report": {
-            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
-            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+            "path": "conversion-reports/tracks/toprace_track_harness_aggregate_20261227.json",
+            "sha256": "8b8ab5780bffe23aa7c941572515edb59287cf355e9cf2d416928d5467e0a2ce"
+          },
+          "written_members": 49208,
+          "conversion_report_status": {
+            "clean": 0,
+            "review": 24,
+            "problems": 0,
+            "errors": 0,
+            "audit_problem_count": 0
           }
         },
         "cars": {
@@ -4255,17 +4295,25 @@
           "layout_configs_directly_convertible": 24,
           "layout_configs_parent_fallback": 0,
           "layouts_missing_aiw": 0,
-          "generated_layout_report_entries": 2,
-          "converted_mesh_members": 7917,
-          "copied_members": 1218,
+          "generated_layout_report_entries": 24,
+          "converted_mesh_members": 38245,
+          "copied_members": 14610,
           "failed_mesh_members": 0,
           "source_report": {
             "path": "conversion-reports/tracks/track_source_gap_20261215.json",
             "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
           },
           "conversion_report": {
-            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
-            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+            "path": "conversion-reports/tracks/tc2000_track_harness_aggregate_20261227.json",
+            "sha256": "d7a1304735e000f41b0b2cb62dd72d4c914a5ad7b87ee810b34195cd1327bf0f"
+          },
+          "written_members": 52855,
+          "conversion_report_status": {
+            "clean": 24,
+            "review": 0,
+            "problems": 0,
+            "errors": 0,
+            "audit_problem_count": 0
           }
         },
         "cars": {
