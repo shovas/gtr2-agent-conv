@@ -11,7 +11,13 @@ of catalogued products whose tracks and cars are both at Level 4 offline
 conversion maturity. Per-product scores and 100/75–99/50–74/25–49/1–24/0%
 bins make the unfinished titles visible. Runtime evidence and the detailed
 asset counts remain separate; the proxy excludes minor assets and runtime
-playability.
+playability. A read-only census now classifies loose files, readable archive
+members and listed embedded resources into geometry, texture/material,
+animation, audio, UI, video, replay/telemetry, documentation, configuration,
+archive, runtime and unclassified categories. It shows shared roots and opaque
+package limits, and keeps unresolved records visible as inventory debt.
+Observed file records remain explicitly `not_assessed` for conversion until
+category-specific evidence is connected; that state does not mean failed.
 
 **How to ask**:
 - "Give me a progress report."
@@ -23,10 +29,13 @@ playability.
 - `python3 progress_report.py --format json`
 - `python3 progress_report.py --game f12001`
 - `python3 progress_report.py --category tracks`
+- `python3 progress_report.py --category geometry_mesh`
 - `python3 progress_report.py --game f12001 --category cars`
+- `python3 progress_report.py --game ams --category other_unclassified`
 - `python3 progress_report.py --check`
 - `python3 progress_sync.py --dry-run` (preview normalized snapshot)
 - `python3 progress_sync.py` (refresh from archived reports)
+- `python3 file_inventory.py scope` / `scan` / `classify` (explicit census workflow)
 
 The protocol and metric boundaries are documented in
 [`docs/progress-reporting.md`](docs/progress-reporting.md).

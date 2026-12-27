@@ -403,12 +403,15 @@ Progress 2026-12-27: `progress_sync.py` now imports the exclusive physical-file
 classification into separate per-product inventory views keyed by source-root
 membership. It carries each view's source-root IDs, shared-root annotations,
 classification/rule hashes and completeness status (`complete` or
-`partial_nested_opaque`). Shared source roots are reused in product views and
-must not be summed as unique project assets. The top-level `file_inventory_snapshot`
-retains the whole-census totals separately from logical track/car/talent metrics.
-This is an initial physical-file view only; archive members, embedded resources,
-and linked logical entities are still separate units, and the broader C4
-normalization remains open.
+`partial_nested_opaque`). Every observed physical record is partitioned into
+`not_assessed` for conversion until category-specific converter evidence is
+connected. A zero-record category has `unknown` applicability with an
+explanation, not an assumed not-applicable state. Shared source roots are reused
+in product views and must not be summed as unique project assets. The top-level
+`file_inventory_snapshot` retains whole-census totals separately from logical
+track/car/talent metrics. Archive members, embedded resources and linked logical
+entities remain distinct units; normalization of other conversion evidence is
+still open.
 
 - For each category, define the progress unit and applicable title/root scope.
   Examples: selectable vehicle descriptor, layout, talent profile, session

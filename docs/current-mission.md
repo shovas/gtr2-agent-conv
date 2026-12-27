@@ -9125,3 +9125,15 @@ loader, and renderer fixtures passed **3/3** before refresh; then
 passed for 35 products, 35 game rows, and 6 work items. Snapshot refresh imported
 41 reports with zero warnings. No test cases were added; full tier remains
 explicit-only. Other C6 census-to-corpus acceptance checks remain open.
+
+#### Worker result — inventory reporting workflow is documented (2026-12-27)
+
+Completed the C7 publication step for the physical-file inventory. The user guide
+now documents the scope/scan/classify and refresh/review sequence, opaque package
+limits, shared-root interpretation, and the boundary between inventory and
+conversion acceptance. `FEATURES.md`, `CHANGES.md`, and `knowledge/INDEX.md` now
+expose the workflow and category filters. Added regressions for extensionless
+unknown files, unsupported package wrappers, Markdown headings, and filtered
+JSON census data. Verification: `tests.test_file_inventory` plus
+`tests.test_progress_report` passed **25/25**; the snapshot report check passed
+in the preceding C6 unit. Full tier was not run.

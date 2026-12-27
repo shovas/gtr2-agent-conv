@@ -342,6 +342,8 @@ def render_markdown(catalog: dict[str, Any], measurements: dict[str, Any], ledge
             lines.append("## Conversion progress by game")
         elif line == "CATEGORY COVERAGE":
             lines.append("## Category coverage")
+        elif line == "PHYSICAL FILE CENSUS":
+            lines.append("## Physical file census")
         elif line == "GAME DETAIL":
             lines.append("## Game detail")
         elif line == "WORK TRACKER":

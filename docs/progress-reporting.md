@@ -14,8 +14,13 @@ python3 progress_report.py --format json
 python3 progress_report.py --format json --game f12001
 python3 progress_report.py --game f12001
 python3 progress_report.py --category tracks
+python3 progress_report.py --category geometry_mesh
 python3 progress_report.py --game f12001 --category cars
+python3 progress_report.py --game ams --category other_unclassified
 python3 progress_report.py --check
+python3 file_inventory.py scope
+python3 file_inventory.py scan
+python3 file_inventory.py classify
 python3 progress_sync.py --dry-run
 python3 progress_sync.py
 ```
@@ -31,6 +36,51 @@ with low priority on the shared corpus mount. The committed baseline uses
 existing media evidence that completely counted loose files but sampled up to
 five archives per title (titles with fewer archives are complete). Each sampled
 result says `sampled_archives`; it is not a complete archive-member inventory.
+
+### Exhaustive physical-file census
+
+`file_inventory.py` adds a separate physical-file view for every present source
+root. It inventories loose files, readable archive member names, embedded
+resource records and unsupported package wrappers without extracting source
+payloads. `progress/file_category_rules.json` assigns one exclusive category
+and separate logical content-domain/source-role annotations. The 2026-12-27
+census contains 908,079 records across 27 roots; category counts include 481
+records that remain `other_unclassified`. Its status is
+`classified_with_unresolved`: discovered records reconcile, while taxonomy
+debt remains visible. ASAR, PAK, GPK and InstallShield package members remain
+opaque.
+
+Run a deliberate refresh in this order:
+
+```sh
+python3 file_inventory.py scope
+python3 file_inventory.py scan
+# Review progress/file_inventory_summary.json for all roots, errors, opaque
+# wrappers and count conservation before continuing.
+python3 file_inventory.py classify
+# Review progress/file_inventory_classification.json and the unclassified
+# extension/signature examples in the archived classified census.
+python3 run_tests.py --mode quick
+python3 progress_sync.py
+python3 progress_report.py --check
+python3 progress_report.py
+python3 progress_report.py --game ams --category other_unclassified
+python3 progress_report.py --format markdown --category geometry_mesh
+python3 progress_report.py --format json --game ams --category other_unclassified
+```
+
+Scope, scan and classify accept explicit output paths. Detailed JSONL evidence
+is stored under `../gtr2-project-archive/conversion-reports/inventory/`. The
+scan reads source roots and archive indexes without extraction. Review partial
+roots before interpreting a category as complete. Per-product measurements
+reuse shared source roots; those rows are title views and must not be summed as
+unique project-wide files. Physical file records are inventory units, not
+car/layout denominators or proof of conversion, installation or runtime
+acceptance. Until category-specific converter evidence is connected, each
+observed file record is placed in an explicit `not_assessed` conversion bucket;
+this reports assessment debt, not a failed conversion. A category with no
+observed records has unknown applicability and is not rendered as a zero
+denominator.
 
 ## What the report means
 

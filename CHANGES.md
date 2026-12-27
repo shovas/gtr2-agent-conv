@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 12:24:53 -0500
+
+- Added an exhaustive physical-file census for the 27 present isiMotor source
+  roots and classified 908,079 loose-file, readable archive-member, embedded
+  resource, and archive-directory records. The progress report now exposes
+  per-category file counts and per-product views with shared-root provenance;
+  481 unresolved records, three roots with opaque nested packages, and all
+  archive directory entries remain explicit. This inventory does not add to
+  car/layout conversion denominators or imply runtime acceptance.
+
 ## 2026-12-27 06:28:00 -0500
 
 - Promoted NASCAR SimRacing car conversion to offline Level 4 after the full

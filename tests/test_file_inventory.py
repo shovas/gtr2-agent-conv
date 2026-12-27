@@ -31,6 +31,12 @@ class FileInventoryTest(unittest.TestCase):
               "extension": ""}, None, None),
             ({"record_kind": "loose_file", "relative_path": "opaque.odd",
               "extension": ".odd"}, "other_unclassified", "unknown"),
+            ({"record_kind": "loose_file", "relative_path": "embedded/opaque-resource",
+              "extension": "", "format_hint": "extensionless_unknown"},
+             "other_unclassified", "unknown"),
+            ({"record_kind": "loose_file", "relative_path": "support/opaque.pak",
+              "extension": ".pak", "archive_kind": "unsupported_container"},
+             "archive_container", "unknown"),
             ({"record_kind": "loose_file", "relative_path": "legacy/image.256",
               "extension": ".256", "format_hint": "bmp"}, "texture_material", "unknown"),
             ({"record_kind": "archive_member", "relative_path": "GameData/Locations/Track/data.hat",
@@ -56,6 +62,11 @@ class FileInventoryTest(unittest.TestCase):
             "relative_path": "UserData/ReplayFridge/session.vcr", "extension": ".vcr",
         })
         self.assertEqual(replay["source_role"], "runtime_user_data")
+        opaque = file_inventory.classify_record({
+            "record_kind": "loose_file", "relative_path": "support/opaque.pak",
+            "extension": ".pak", "archive_kind": "unsupported_container",
+        })
+        self.assertIn("member_list_unavailable", opaque["classification_tags"])
 
     def test_scope_keeps_shared_alias_duplicate_and_absent_states(self):
         with tempfile.TemporaryDirectory() as tmp:
