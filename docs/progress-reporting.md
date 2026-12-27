@@ -93,6 +93,15 @@ this reports assessment debt, not a failed conversion. A category with no
 observed records has unknown applicability and is not rendered as a zero
 denominator.
 
+The physical-file census table includes `Records`, `Assessed`, `Assessment %`,
+and `Verified completion %` for each physical category. Assessment percentage
+counts records that have a linked conversion outcome. Verified completion is
+left as `Not measured` until category-specific evidence is connected; it is not
+calculated by treating unassessed records as incomplete. JSON output exposes
+the same per-category values under `category_progress`, with null completion
+values while the outcome mapping is absent. A zero-record category has no
+assessment denominator and displays a dash.
+
 ## What the report means
 
 ### Project completion proxy

@@ -191,6 +191,31 @@ def validate_file_inventory_snapshot(data: dict[str, Any]) -> None:
                 )
 
 
+def physical_category_progress(snapshot: dict[str, Any], catalog: dict[str, Any],
+                               category_filter: str | None = None) -> dict[str, dict[str, Any]]:
+    """Expose assessment coverage without treating missing outcomes as failures."""
+    counts = snapshot.get("primary_category_counts", {})
+    result: dict[str, dict[str, Any]] = {}
+    for definition in catalog["category_definitions"]:
+        category_id = definition["id"]
+        if definition.get("inventory_view") != "physical_file_records":
+            continue
+        if category_filter is not None and category_id != category_filter:
+            continue
+        records = int(counts.get(category_id, 0))
+        # Physical conversion evidence is not yet joined to census records.
+        assessed = 0
+        result[category_id] = {
+            "records": records,
+            "assessed_records": assessed,
+            "assessment_percent": round(100 * assessed / records, 2) if records else None,
+            "verified_complete_records": None,
+            "verified_completion_percent": None,
+            "conversion_status": "not_measured" if records else "no_records",
+        }
+    return result
+
+
 def load_measurements(path: Path = DEFAULT_MEASUREMENTS) -> dict[str, Any]:
     data = read_json(path)
     if not isinstance(data, dict) or data.get("schema_version") != 1 or not isinstance(data.get("games"), dict):
@@ -400,12 +425,24 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
             f"  {inventory_snapshot.get('rows', 0)} census records; status {inventory_snapshot.get('status', 'unknown')}; "
             f"{inventory_snapshot.get('non_file_directory_entries', 0)} archive directory entries are separate from files."
         )
-        lines.append("  Unique source-root file records by category: " + "; ".join(
-            f"{definition['id']}={inventory_snapshot.get('primary_category_counts', {}).get(definition['id'], 0)}"
-            for definition in all_defs
-            if definition.get("inventory_view") == "physical_file_records"
-            and (category_filter is None or definition["id"] == category_filter)
-        ) + ".")
+        category_progress = physical_category_progress(inventory_snapshot, catalog, category_filter)
+        lines += [
+            "  | Category | Records | Assessed | Assessment % | Verified completion % |",
+            "  |---|---:|---:|---:|---:|",
+        ]
+        for category_id, progress_row in category_progress.items():
+            records = progress_row["records"]
+            assessment_percent = progress_row["assessment_percent"]
+            lines.append(
+                f"  | {category_id} | {records} | {progress_row['assessed_records']} | "
+                f"{'—' if assessment_percent is None else f'{assessment_percent:.2f}%'} | "
+                f"{'Not measured' if records else '—'} |"
+            )
+        lines.append(
+            "  Assessment % is the share of physical records with a linked conversion outcome. "
+            "Verified completion stays not measured until category-specific outcomes are joined; "
+            "unassessed records are not counted as conversion failures."
+        )
         unclassified = inventory_snapshot.get("primary_category_counts", {}).get("other_unclassified", 0)
         if unclassified:
             lines.append(f"  Inventory debt: {unclassified} physical records remain other/unclassified; inspect the dated census before extending rules.")
@@ -537,6 +574,11 @@ def filtered_measurements(measurements: dict[str, Any], catalog: dict[str, Any],
     ):
         raise ProgressError(f"unknown category id: {category_filter}")
     result = dict(measurements)
+    inventory_snapshot = measurements.get("file_inventory_snapshot")
+    if inventory_snapshot:
+        result["category_progress"] = physical_category_progress(
+            inventory_snapshot, catalog, category_filter
+        )
     result["games"] = {}
     for product in products:
         row = measurements.get("games", {}).get(product["id"], {})

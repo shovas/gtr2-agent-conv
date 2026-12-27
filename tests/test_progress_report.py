@@ -122,16 +122,27 @@ class ProgressReportTest(unittest.TestCase):
             catalog, measurements, progress_report.load_ledger(), category_filter="geometry_mesh"
         )
         self.assertIn("PHYSICAL FILE CENSUS", text)
-        self.assertIn("geometry_mesh=70", text)
+        self.assertIn("| Category | Records | Assessed | Assessment % | Verified completion % |", text)
+        self.assertIn("| geometry_mesh | 70 | 0 | 0.00% | Not measured |", text)
         self.assertIn("100 census records", text)
+        self.assertIn("unassessed records are not counted as conversion failures", text)
         self.assertIn("shared roots", text)
         self.assertIn("Inventory debt: 28 physical records remain other/unclassified", text)
         markdown = progress_report.render_markdown(
             catalog, measurements, progress_report.load_ledger(), category_filter="geometry_mesh"
         )
         self.assertIn("## Physical file census", markdown)
+        self.assertIn("| geometry_mesh | 70 | 0 | 0.00% | Not measured |", markdown)
         json_view = progress_report.filtered_measurements(measurements, catalog, None, "geometry_mesh")
         self.assertEqual(json_view["file_inventory_snapshot"]["primary_category_counts"]["geometry_mesh"], 70)
+        self.assertEqual(json_view["category_progress"]["geometry_mesh"], {
+            "records": 70,
+            "assessed_records": 0,
+            "assessment_percent": 0.0,
+            "verified_complete_records": None,
+            "verified_completion_percent": None,
+            "conversion_status": "not_measured",
+        })
         measurements["games"]["f12001"]["categories"]["geometry_mesh"] = {
             "inventory_file_records": 70,
             "inventory_applicability": "applicable",

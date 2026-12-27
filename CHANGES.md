@@ -3,6 +3,10 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 17:05:58 -0500
+
+- Added per-category physical-file assessment percentages and explicit verified-completion status to the progress report.
+
 ## 2026-12-27 17:04:17 -0500
 
 - TGA parsing now rejects truncated pixel payloads; the focused parser regression and quick/normal tiers pass, with test counts reconciled.
