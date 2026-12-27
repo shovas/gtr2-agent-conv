@@ -1860,6 +1860,23 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         self.assertEqual(report["derived_hdc_keys"], [])
         self.assertEqual(report["dropped_hdc_keys"], [{"file": "OTHER.hdc", "key": "Normal"}])
 
+    def test_hdc_normal_stays_dropped_when_no_companion_engine_exists(self):
+        tpl_out = b"[GENERAL]\r\nMass=600.0\r\n[ENGINE]\r\nNormal=STOCK_ENG\r\nClutchInertia=0.0143\r\n"
+        src_hdv = b"[GENERAL]\r\nMass=600.0\r\n[ENGINE]\r\nClutchInertia=0.0143\r\n"
+        hdv_rel = Path("ORPHAN.hdv")
+        report = {"unresolved_hdc_refs": [], "derived_hdc_keys": [], "dropped_hdc_keys": []}
+        out = pipeline._rewrite_hdc_file_refs(
+            tpl_out, src_hdv, hdv_rel, Path("ORPHAN.hdc"),
+            {hdv_rel: src_hdv}, {hdv_rel: ".hdc"},
+            {hdv_rel: Path("ORPHAN.hdc")}, report,
+        ).decode("latin-1")
+        self.assertNotIn("Normal=", out)
+        self.assertEqual(report["derived_hdc_keys"], [])
+        self.assertEqual(
+            report["dropped_hdc_keys"],
+            [{"file": "ORPHAN.hdc", "key": "Normal"}],
+        )
+
     def test_convert_car_f12001_arrows_like_synthetic_integration(self):
         # Mount-independent end-to-end integration test through convert_car()
         # mimicking F1 2001 Arrows: inline [ENGINE] with no Normal=, two .eng

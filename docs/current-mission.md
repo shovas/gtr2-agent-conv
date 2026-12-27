@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. The Cabalen stale-`Cabalen2` empty-HAT diagnosis is superseded by the clean zero-edit Level 5 run (2,270,517-byte HAT; see §13.5); full-lap acceptance remains open. Progress still measures 32 reports/0 warnings, comparable `.veh` ratio **3058/3058 across 19 products**, proxy **15/35 (42.86%)**. Archive manifest synchronized (**5,032 files; 4,551,725,821 bytes**). Kroger query capture and broader simulator maturity remain open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. The Cabalen stale-`Cabalen2` empty-HAT diagnosis is superseded by the clean zero-edit Level 5 run (2,270,517-byte HAT; see §13.5); full-lap acceptance remains open. The previously reported comparable `.veh` ratio of **3058/3058 across 19 products** is under semantic review and must not be used until the legacy `.car` report-unit issue below is fixed. The separate proxy remains **15/35 (42.86%)**. Archive manifest synchronized (**5,032 files; 4,551,725,821 bytes**). Kroger query capture and broader simulator maturity remain open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -6582,21 +6582,21 @@ existing worker plan already covers Arrows promotion, per-wheel HAT-query
 validation, and project breadth. The second review found a prerequisite before
 using the report to pick the next vehicle work package:
 
-**New worker commit during this review:** `0623af36` now derives
+**New worker commit during this review:** `0623af36` derives
 `Normal=<stem>` when the HDV has no `Normal=` line and a unique companion `.eng`
 can be resolved (same target stem preferred; otherwise the unique engine in the
 source directory, with a final sole-engine fallback). It adds a focused
-`test_hdc_synthesizes_normal_when_engine_omits_it` regression. This is the first
-generic Arrows promotion, not yet a verified family conversion: no test result,
-F1 2001 batch report, or regenerated Level 5 package was committed with it.
-**Immediate worker action:** run the new test plus the relevant HDC rewrite and
-HDV inline-engine tests under the quick-first test protocol. If they pass, add
-coverage for explicit `Normal=` preservation and ambiguous/missing companion
-engine cases (these must not be silently linked to an arbitrary file), then
-compare a normal converter Arrows output to the archived passing package. If
-the targeted test fails, fix and rerun that targeted tier before any generation
-or runtime launch. Continue with the family batch and runtime gate in the
-existing assistance plan.
+`test_hdc_synthesizes_normal_when_engine_omits_it`. Focused verification on
+2026-12-27 passed **7/7** tests (0.512 s): direct synthesis, same-stem preference,
+ambiguous-engine drop, missing-companion drop, Arrows-like end-to-end conversion,
+inline-engine HDC synthesis, and existing `.veh` packaging with explicit source
+`Normal=` preservation. The missing-companion regression was added in this
+worker unit; implementation already dropped the stale template reference. This
+is the first generic Arrows promotion, not yet a verified family conversion:
+there is still no F1 2001 batch report or regenerated Level 5 package tied to
+`0623af36`. **Next:** correct vehicle-report unit typing before using progress
+ratios for work selection, then compare a normal converter Arrows output to the
+archived passing package and proceed through the family batch/runtime gates.
 
 **The current 75.04% vehicle batch ratio is not comparable and must not be used
 as a project progress claim.** In archived legacy `.car` batch reports such as
