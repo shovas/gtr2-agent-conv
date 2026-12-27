@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1 2001/2002/F1C OFFLINE BATCHES VERIFIED / RUNTIME AND BROADER BREADTH REMAIN OPEN — updated 2026-12-27.** The shared gear-table fix is covered by the synthetic `convert_car()` regression and full family batches: F1 2001 **14 roots, 29 cars, 5,567 meshes, 7,476 archive members**; F1 2002 **14 roots, 29 cars, 5,168 meshes, 8,274 archive members**; F1C **44 roots, 88 cars, 5,154 meshes, 18,174 archive members**. Each has 0 errors, invalid packages, failed meshes, unresolved CAS/HDC/MAS/VEH refs, or audit problems; source comparisons match for all 14/14, 14/14, and 44/44 roots respectively. F1 2001/2002 report 28 physics warnings each; F1C reports 88 (including 21 decreasing gear-ratio warnings); these remain warnings, not errors. Retained Arrows evidence confirms expected `Normal=` and shared `gear_ratios.ini` references resolve in F1 2001/2002. `progress_sync.py` refreshed 32 reports with 0 warnings; importer tests passed 12/12; `progress_report.py --check` passed; comparable `.veh` ratio remains **3058/3058 across 19 products**, and completion proxy remains **15/35 (42.86%)**. Archive manifest synchronized (3,486 files; 3,994,381,255 bytes). These are offline results, not runtime/playability acceptance. Kroger query capture and project-wide breadth work remain open.
+Status: **F1 / NT2003 / NT2004 OFFLINE BATCHES VERIFIED / RUNTIME AND BROADER BREADTH REMAIN OPEN — updated 2026-12-27.** Full family results: F1 2001 **14 roots, 29 cars, 5,567 meshes, 7,476 members**; F1 2002 **14 roots, 29 cars, 5,168 meshes, 8,274 members**; F1C **44 roots, 88 cars, 5,154 meshes, 18,174 members**; NT2004 **68 roots/cars, 9,540 meshes, 18,279 members**; NT2003 **5 roots, 69 cars, 1,163 meshes, 2,455 members**. All five have zero errors, invalid packages, failed meshes, unresolved CAS/HDC/MAS/VEH refs, or package audit problems; source comparisons match all available roots (14/14, 14/14, 44/44, 68/68, and 5/5). Physics-validation warnings remain separate: 28 each F1 2001/2002, 88 F1C (21 decreasing gear ratios), 68 NT2004, 10 NT2003. The four new report artifacts and previous F1 reports are in `../gtr2-project-archive/conversion-reports/vehicles/`. `progress_sync.py` refreshed 32 reports with 0 warnings; importer tests passed 12/12; `progress_report.py --check` passed; comparable `.veh` ratio remains **3058/3058 across 19 products**, and completion proxy remains **15/35 (42.86%)**. Archive manifest synchronized (**3,488 files; 3,994,923,811 bytes**). These are offline results, not runtime/playability acceptance. Kroger query capture and broader simulator work remain open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -7244,6 +7244,31 @@ for any playability claim. Refreshed progress data (32 reports, 0 warnings),
 `progress_report.py --check` passed, and archive manifest now records **3,485
 files / 3,994,084,703 bytes**. The comparable `.veh` ratio and 15/35 completion
 proxy did not change.
+
+#### Worker update — NT2003/NT2004 full-family consumer checks (2026-12-27)
+
+Continued the shared `.hdv` dependency audit into the NASCAR families after the
+F1C result. `tests.test_race07_vehicle_pipeline` passed **75/75** before the
+conversions. `vehicle_batch.py --family nt2004 --no-resume --jobs 4
+--source-compare` produced **68/68 cars, 9,540 meshes, 18,279 archive members**,
+0 errors/invalid packages/package problems/failed meshes/unresolved CAS-HDC-MAS-
+VEH refs, and 68/68 source comparisons with 0 differences. Its config RAR was
+`NT2004/main.dmp`, SHA-256
+`f4d143872683f20268d1e40a3f95b3ce3939fa57ddd0132e43a334b97cfd2752`.
+`vehicle_batch.py --family nt2003 --no-resume --jobs 4 --source-compare`
+produced **69/69 cars, 1,163 meshes, 2,455 archive members**, 0 errors/invalid
+packages/package problems/failed meshes/unresolved refs, and 5/5 source
+comparisons with 0 differences (NT2003's 69 descriptors are grouped in 5
+model-root packages). Their physics warnings remain visible: 68 NT2004, 10
+NT2003. Reports: `nt2004_post_hdc_fix_20261227.json` and
+`nt2003_post_hdc_fix_20261227.json` under the archive vehicle reports.
+
+After progress importer tests passed **12/12 (0.009s)**, refreshed the snapshot
+(32 reports, 0 warnings), validated it, and synchronized the archive manifest
+(**3,488 files / 3,994,923,811 bytes**). No runtime evidence was added. These
+results extend offline package closure to three F1-era products plus NT2003 and
+NT2004; they do not resolve the separate Kroger pair crash or elevate runtime
+acceptance.
 
 #### Worker update — full F1C family verification (2026-12-27)
 
