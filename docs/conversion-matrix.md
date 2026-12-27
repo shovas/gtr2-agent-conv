@@ -133,6 +133,24 @@ driver-corridor failure. Do not retry these pairs under the spent registrations.
 Runtime evidence is Wine evidence, not native-Windows acceptance. Full
 registration ledger: `runtime-evidence/toprace-cabalen-full-lap-20261227/attempt_ledger.json`.
 
+## Level 6 lap qualification — Volvo S60 + Gothenburg (2026-12-27)
+
+The exact Volvo S60 #00003 + Gothenburg pair passed its Level 5 gate in both
+registrations. Registration 1 was a setup abort before driver input because
+the PLR preset values disagreed with the harness; it is closed and not retried.
+Registration 2 used the corrected preset and ran the driver once:
+
+| Pair | Level 5 | Level 6 result | Evidence |
+|---|---|---|---|
+| Volvo S60 Concept Race #00003 + converted Gothenburg | PASS | FAIL: driver stalled in the box at `(-200.0,222.1)` after one bounded UNSTICK; no movement/merge. `FROZEN_EVENTS=0`, `UNRESOLVED=0`, 0 minidumps/CUBE errors, no `LAP COMPLETE`. | `runtime-evidence/volvo-gothenburg-volvo-car-pair-20261227/attempt_level6_v2/` |
+
+The Level 5 trace warned `No pit-spot assigned`. Static input evidence shows
+empty `PitGroup` for Volvo #00003, while Gothenburg GDB has no matching group;
+this is consistent with the stall but does not prove the runtime cause. The
+single attempt for registration 2 is spent; do not retry this pair. The earlier
+setup abort and fresh registration are detailed in the archive ledger. Wine
+evidence only, not native-Windows acceptance.
+
 ## Declared simulators without a local corpus
 
 The declared scope list (`knowledge/topics/simulator-inventory.md`) is reconciled against
