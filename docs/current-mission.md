@@ -9740,10 +9740,15 @@ evidence regressions.
 - Text/Markdown and filtered JSON expose each result under `physical_outcome_scopes`;
   the entry explicitly says it is excluded from global census totals. The
   physical-category dashboard remains unchanged until evidence covers its full
-  denominator.
+  denominator. Product/root mappings now ensure `--game scgt` includes the
+  ATLN row while `--game f12001` excludes it.
 - The new temp-root integration regression initially caught a stale hash-helper
   name and then a missing fixture denominator; both were fixed. A first normal
   run (846 tests, 3 skips, 1 failure) caught the stale full-tier count in docs;
   current-mission and test-protocol counts were corrected. Quick passed
   **627/627, 1 skip, 159.3 s**; normal passed **846/846, 3 skips, 454.4 s**.
   Both exceeded the documented wall-time budgets; no full run was requested.
+- After product-filter attribution was added, `tests.test_progress_report`
+  passed **24/24** and normal passed **846/846, 3 skips, 475.7 s**. The refreshed
+  standard measurements snapshot carries `product_ids=["scgt"]`; the SCGT
+  filtered JSON includes the scope and F1 2001 filtered JSON excludes it.

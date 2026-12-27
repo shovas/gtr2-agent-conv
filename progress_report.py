@@ -448,7 +448,10 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
             lines.append(f"  Inventory debt: {unclassified} physical records remain other/unclassified; inspect the dated census before extending rules.")
         lines.append("  Per-product category rows may reuse shared roots; do not sum them as unique project-wide files.")
     outcome_scopes = [row for row in measurements.get("physical_outcome_scopes", [])
-                      if category_filter is None or row.get("category") == category_filter]
+                      if (category_filter is None or row.get("category") == category_filter)
+                      and (not game_filter or any(
+                          product["id"] in row.get("product_ids", []) for product in products
+                      ))]
     if outcome_scopes:
         lines += ["", "SCOPED PHYSICAL OUTCOME EVIDENCE"]
         for row in outcome_scopes:
@@ -597,6 +600,7 @@ def filtered_measurements(measurements: dict[str, Any], catalog: dict[str, Any],
     result["physical_outcome_scopes"] = [
         row for row in measurements.get("physical_outcome_scopes", [])
         if category_filter is None or row.get("category") == category_filter
+        if not game_filter or any(product["id"] in row.get("product_ids", []) for product in products)
     ]
     result["games"] = {}
     for product in products:

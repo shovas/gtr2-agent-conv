@@ -270,6 +270,13 @@ def _load_outcome_scopes(archive_root: Path) -> list[dict[str, Any]]:
         # do not import scopes whose denominator cannot be verified.
         return []
     snapshot_dir = PROJECT / "progress" / "outcomes"
+    scope_path = PROJECT / "progress" / "file_inventory_scope.json"
+    product_ids_by_root: dict[str, list[str]] = {}
+    if scope_path.is_file():
+        catalog_scope = _json(scope_path)
+        for product in catalog_scope.get("products", []):
+            for root in product.get("roots", []):
+                product_ids_by_root.setdefault(root["root_id"], []).append(product["id"])
     scopes = []
     for path in sorted(snapshot_dir.glob("*.json")):
         raw = _json(path)
@@ -306,6 +313,7 @@ def _load_outcome_scopes(archive_root: Path) -> list[dict[str, Any]]:
         scopes.append({
             "snapshot_id": snapshot.get("snapshot_id", path.stem),
             "root_id": root_id, "category": snapshot["category"],
+            "product_ids": sorted(set(product_ids_by_root.get(root_id, []))),
             "gate": snapshot["gate"], "scope": scope,
             "summary": summary, "inventory_sha256": inventory["output_sha256"],
             "source_reports": report_hashes,

@@ -49,6 +49,10 @@ class ProgressReportTest(unittest.TestCase):
             (project / "progress" / "file_inventory_classification.json").write_text(
                 json.dumps({"output_path": "census.jsonl.gz", "output_sha256": inventory_hash}),
                 encoding="utf-8")
+            (project / "progress" / "file_inventory_scope.json").write_text(json.dumps({
+                "products": [{"id": "scgt", "roots": [{"root_id": "Root"}]},
+                             {"id": "other", "roots": [{"root_id": "OtherRoot"}]}]}),
+                encoding="utf-8")
             report_path = reports_dir / "run.json"
             report_path.write_text("{}\n", encoding="utf-8")
             report_rel = report_path.relative_to(project).as_posix()
@@ -74,6 +78,7 @@ class ProgressReportTest(unittest.TestCase):
             self.assertEqual(len(scopes), 1)
             self.assertEqual(scopes[0]["summary"]["completion_percent"], 100.0)
             self.assertEqual(scopes[0]["scope"]["archive_relative_path"], "Mas/a.mas")
+            self.assertEqual(scopes[0]["product_ids"], ["scgt"])
             measurements = sample_measurements()
             measurements["physical_outcome_scopes"] = scopes
             text = progress_report.render_text(
@@ -84,6 +89,11 @@ class ProgressReportTest(unittest.TestCase):
             json_view = progress_report.filtered_measurements(
                 measurements, progress_report.load_catalog(), None, "geometry_mesh")
             self.assertEqual(len(json_view["physical_outcome_scopes"]), 1)
+            without_scope = progress_report.filtered_measurements(
+                measurements, {"products": [{"id": "other", "title": "Other"}],
+                               "category_definitions": [{"id": "geometry_mesh"}]},
+                "other", "geometry_mesh")
+            self.assertEqual(without_scope["physical_outcome_scopes"], [])
 
     def test_catalog_excludes_target_and_has_explicit_open_scope(self):
         catalog = progress_report.load_catalog()

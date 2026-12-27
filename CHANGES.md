@@ -3,6 +3,12 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 18:40:43 -0500
+
+- Scoped outcome evidence now follows product filters through the report while
+  remaining separate from global physical-file totals.
+
+
 ## 2026-12-27 18:29:00 -0500
 
 - Progress reports now load and verify persisted exact-scope outcome snapshots

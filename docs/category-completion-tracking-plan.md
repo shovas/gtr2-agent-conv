@@ -161,8 +161,9 @@ temporary. No wider-root or project-wide completion claim follows.
   hash when reading. `progress_sync.py` now loads snapshots against their
   exact root/archive census rows and verifies report hashes; text/Markdown/JSON
   expose the resulting scope as a separate evidence row, excluded from global
-  census totals. Whole-category and product denominator aggregation remains
-  open.
+  census totals. Scope rows carry their product/root mapping and honor product
+  and category filters. Whole-category and product denominator aggregation
+  remains open.
 - Preserve the source report hash, timestamp, inventory hash, category contract
   version, and exact denominator scope in stored snapshots.
 - Validate count conservation and duplicate/unknown identity guards at load
