@@ -583,3 +583,14 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
   - Swapping `generic.tyr` -> stock `Michelin_GT.tyr` reproduced the exact same `dmps=0 crash=[] cube_err=0 t=123.0s` hang, ruling out `generic.tyr` `LoadSens`/`Peak` keys.
 - **NSR `2004 CTS` missing texture split (Item 4):**
   - Of 15 missing refs: **8** are used by `#105`'s active `2004_CTS__105.cas` (`BLACK.BMP`, `ENGINE.BMP`, `FORD.TGA`, `TRUC.BMP`, `VIEWSHAD.TGA`, `WC_PCREW_{ARM,PANTS,TORSOFRONT}.BMP`); **7** are non-`#105` (`CHEVY.TGA`, `DRIVER.BMP`, `PACECAR.TGA`, `RAINGLOW.TGA`, `WC_PCREW_{ARM,PANTS,TORSOFRONT}.TGA`).
+
+## Update 2026-12-26 (session 12, responding to planner `b96f054d`) — Sandbox collision preflight + Arrows hang classified as CPU busy-spin
+- **Sandbox collision audit & preflight hardening (Item 1):**
+  - Verified `/tmp/opencode/stale_Cabalen2_from_dec25` holds the moved Dec 25 `Cabalen2` stub (`Cabalen.trk` 1,200 B); clean `tr_cabalen_clean.0m3duz/Cabalen/Cabalen.trk` is `55,335 B` (`sha256: b405258f670bb731`).
+  - Sandbox `GameData/Locations/` now has **0** duplicate case-insensitive `.trk`/`.gdb` basenames and **0** stub `<4 KiB` `.trk` files.
+  - Added read-only `_audit_location_collisions(SANDBOX)` preflight warning to `/tmp/opencode/run_l5_smoke.py` (`py_compile OK`).
+- **F1 2001 `Arrows Bo14gpxa.car` post-`driver.cpp 628` #2 stall classified (Item 2):**
+  - Live probe (`WINEPREFIX=/tmp/opencode/gtr2_standalone_prefix`, `DISPLAY=:82`, `Michelin_GT.tyr` control): stuck at `trace_lines=302` (`driver.cpp 628: Race Ability: 4.135624 CorneringAdd: 1.432188`) across `t+5s`, `t+10s`, `t+20s`.
+  - Process state: **`state=R`, `wchan=0`, `utime=3377`, `stime=1754`** — confirmed **CPU busy-spin loop** (not a blocked wait or dialog) inside `DynMan::Restart()` before `CamMan::Restart()` (`0x413ecd`, `.rdata 0x66c7cc`).
+  - Next concrete pin: sample guest `EIP` / stack of the busy-spinning `GTR2.exe` thread inside `DynMan::Restart()` (comparing `F1_ARMS` / `F1SUSP.sp` appended `fuel_tank`+`driver_head` vs passing MTS car) to identify the exact spinning loop condition.
+- **Docs reconciled (Item 6):** marked the 18:45 `Cabalen` two-phase entry in `docs/current-mission.md` superseded, and updated `docs/conversion-matrix.md` + `docs/simulator-coverage.md` with the zero-edit `Cabalen` Level 5 PASS and current F1 2001 Arrows status.

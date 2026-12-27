@@ -5805,7 +5805,7 @@ Commit `fb446849` supersedes the 18:45 Cabalen and Arrows state. Cabalen’s HAT
 
 **Priority rationale:** the Cabalen result shows runtime path contamination can impersonate a converter defect; a small preflight could save future debugging time across all track families. Arrows has already crossed several independent loader layers, so a repeated-stack comparison against a passing MTS car is now the best route to the next fix. Meanwhile, Cabalen’s clean Level 5 result opens an independent Level 6 opportunity.
 
-### Rolling work update — Cabalen HAT workaround, Arrows advances, pair test inconclusive (2026-12-26 18:45 -0500)
+### Rolling work update — Cabalen HAT workaround, Arrows advances, pair test inconclusive (2026-12-26 18:45 -0500) **[SUPERSEDED 2026-12-26 20:20: Cabalen's `numInstances=0`/123 B HAT was caused by stale `GameData/Locations/Cabalen2`; zero-edit Cabalen PASSes Level 5 cleanly without any `skyboxi`/two-phase workaround]**
 
 Commits `bbc54f4f` and `611bfcae` show substantial progress and change priorities:
 
