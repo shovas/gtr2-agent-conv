@@ -748,20 +748,23 @@ def _resolve_shared_gear_files(src: Path, dst: Path,
 
 def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
                           report: dict, vfs=None,
-                          source_paths: dict[Path, Path | None] | None = None) -> None:
-    """Copy a resolvable `.tyr` named by `.hdc` `TireBrand`.
+                          source_paths: dict[Path, Path | None] | None = None,
+                          target_rel_of: dict[Path, Path] | None = None) -> None:
+    """Copy a resolvable `.tyr` named by `.hdc`/`.hdv` `TireBrand`.
 
     Variant teams and several WTCC cars ship no local `.tyr` but name a shared
     tyre file; without it physics checks warn about a missing tire radius.
     A SourceVFS entry (overlay/embedded/relative path) and the source series
     ancestor chain are checked first, then a unique corpus payload by basename.
+    In ``convert_car()``, ``configs`` contains source configs only (``.hdv``
+    or native ``.hdc``); when both a ``.hdc`` and ``.hdv`` are supplied in the
+    same map, ``.hdc`` takes precedence over its paired ``.hdv`` (matched by
+    explicit ``target_rel_of`` target key when provided, else same parent/stem).
     """
     brand_sources: dict[str, Path] = {}
     hdc_with_brand: set[tuple[str, str]] = set()
     # Deterministic, pair-local precedence: .hdc (runtime consumer) always
-    # beats its paired .hdv (source fallback). An .hdv fallback is only used
-    # when its paired (parent, stem) .hdc omits TireBrand=, so an unrelated
-    # team's .hdc never suppresses another vehicle's .hdv brand.
+    # beats its paired .hdv (source fallback).
     ordered = sorted(
         ((rel, data) for rel, data in configs.items()
          if rel.suffix.lower() in (".hdc", ".hdv")),
@@ -769,7 +772,8 @@ def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
                           item[0].as_posix().lower()),
     )
     for rel, data in ordered:
-        pair_key = (rel.parent.as_posix().lower(), rel.stem.lower())
+        mapped = (target_rel_of or {}).get(rel, rel)
+        pair_key = (mapped.parent.as_posix().lower(), mapped.stem.lower())
         is_hdc = rel.suffix.lower() == ".hdc"
         if not is_hdc and pair_key in hdc_with_brand:
             continue
@@ -3481,7 +3485,8 @@ def convert_car(source: str | Path, target: str | Path,
         report["main_archive"] = None
     _emit_loose_wheel_copies(dst, archive_entries, report)
     _resolve_shared_tires(src, dst, configs, report, vfs=vfs,
-                          source_paths=source_paths)
+                          source_paths=source_paths,
+                          target_rel_of=target_rel_of)
     _resolve_shared_gear_files(src, dst, configs, report, vfs=vfs,
                                source_paths=source_paths)
     flattened = _flatten_nested_category_layout(dst)

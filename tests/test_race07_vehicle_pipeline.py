@@ -2106,6 +2106,34 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                 self.assertEqual(got, expected, label)
                 self.assertEqual(sorted(p.stem for p in dst.glob("*.tyr")), expected, label)
 
+    def test_resolve_shared_tires_explicit_target_rel_of_pairing_with_rename(self):
+        # When source.hdv maps via target_rel_of to renamed.hdc, its paired
+        # renamed.hdc must suppress stale source.hdv TireBrand even though
+        # their stems differ.
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            src = Path(td) / "Teams" / "SeriesA" / "CarA"
+            src.mkdir(parents=True)
+            (src / "BrandA.tyr").write_bytes(b"[COMPOUND]\r\nName=\"A\"\r\n")
+            (src / "BrandB.tyr").write_bytes(b"[COMPOUND]\r\nName=\"B\"\r\n")
+            dst = Path(td) / "out" / "CarA"
+            dst.mkdir(parents=True)
+            rep = {"resolved_tires": []}
+            pipeline._resolve_shared_tires(
+                src, dst,
+                {
+                    Path("renamed.hdc"): b"TireBrand=BrandA\r\n",
+                    Path("source.hdv"): b"TireBrand=BrandB\r\n",
+                },
+                rep,
+                target_rel_of={
+                    Path("renamed.hdc"): Path("renamed.hdc"),
+                    Path("source.hdv"): Path("renamed.hdc"),
+                },
+            )
+            self.assertEqual([r["brand"] for r in rep["resolved_tires"]], ["BrandA"])
+            self.assertEqual(sorted(p.stem for p in dst.glob("*.tyr")), ["BrandA"])
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl
