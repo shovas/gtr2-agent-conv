@@ -2635,3 +2635,26 @@ back its 129 members yields `BM` headers for all 129, including AMBC. The
 full ATLN regression verifies the generated GMT BMP refs against those
 read-back map members. This is an archive serialization fix; it does not prove
 the game resolves textures from the separate MAS at runtime.
+
+### 2026-12-27 GTR2 global-material error xref versus ATLN4 BMP probes
+
+On stock `GTR2.exe` SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`
+(PE32 ImageBase `0x400000`), GNU objdump confirms the `0x5ea6d4` error path
+formats `Error loading global material %s` from the current entry's material
+name and returns `-1`. String VA `0x6a9e5c` = RVA `0x2a9e5c`, file offset
+`0x2a925c`; the formatting call operand at `0x5ea6e9` = RVA `0x1ea6e9`,
+file offset `0x1e9ae9`. The adjacent `0x5ea692` path invokes material getter
+`0x5e55e0` with selector `0x63`. This confirms the static meaning of the
+string site, but does not establish which caller emitted the Wine ATLN4 AMBC
+message.
+
+In the registered ATLN4 conditions, package-only A emitted the AMBC global
+material error and logged failed loose AMBC probes; B added the reconstructed
+822-byte AMBC BMP loose and removed that error, reaching `PlayerFile::Restart`.
+This controlled change associates file availability with the failure, but
+does not expose archive-member lookup or prove the static xref was reached.
+The B screenshot did not show track surface. Archive resolution and visible
+texture fidelity remain open; details and binary offsets are in
+[`knowledge/topics/gtr2-runtime-re.md`](../knowledge/topics/gtr2-runtime-re.md)
+and runtime evidence under `../gtr2-project-archive/runtime-evidence/atln4-bmp-runtime-20261227/`.

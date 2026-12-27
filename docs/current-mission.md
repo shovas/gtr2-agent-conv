@@ -8369,3 +8369,22 @@ consumer lookup analysis; then resume project-wide breadth. No additional
 runtime condition was launched in this follow-up.
 
 The shared project archive was synchronized after all three ATLN4 conditions and controls were retained: **7,144 files / 5,565,976,494 bytes**.
+
+#### Worker result — ATLN4 static global-material path reconciliation (2026-12-27)
+
+Rechecked the stock `GTR2.exe` global-material error path against the package-only
+AMBC failure and loose-BMP intervention. Static disassembly at PE VA
+`0x5ea6d4` formats the error from the current material entry's name and returns
+`-1`; string VA/RVA/file offset are `0x6a9e5c` / `0x2a9e5c` / `0x2a925c`,
+and its formatting call operand at `0x5ea6e9` maps to RVA/file offset
+`0x1ea6e9` / `0x1e9ae9`. This verifies the static string handler's behavior,
+not that Wine's AMBC message came from this exact call site. The `+file` trace
+establishes archive-file open and later failed loose-file probes, not archive
+member lookup. Adding loose reconstructed AMBC removed the named error and
+allowed Restart, but its frame did not show track surface. Therefore AMBC file
+availability is implicated, while archive-internal BMP resolution, rendered
+texture fidelity, and production packaging remain unresolved. Static offsets,
+method and evidence boundary are in `knowledge/topics/gtr2-runtime-re.md`;
+cross-document summary is in `docs/format-findings.md` and the bounded negative
+is indexed in `docs/negative-results-index.md`. No new runtime condition or
+test was run.

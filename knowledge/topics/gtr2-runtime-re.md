@@ -823,6 +823,36 @@ breadth queue while this runtime branch awaits a sound rebase method.
   - F1 2001 Arrows `Bo14gpxa.car`: `ntdll HeapFree` (`0x5d68d0`) eliminated → `Error loading global material CARBONFBR` (`0x5d53e1`).
 - **Residual discovered:** `NASCAR.gmt`/`SHADCAST.gmt` `COLLISION` material retains leftover template texture `DRIVER_ARMS_BUMP2.DDS` alongside absent `BLACK.BMP`/`SPEC.BMP` because `mts_format.build_material_tail()` only overwrites slots for which source textures exist.
 
+## 2026-12-27 ATLN4 global-material error xref and BMP diagnostic boundary
+
+- **Target / method:** the same unpatched stock `GTR2.exe` identified above
+  (SHA-256 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`,
+  PE32 ImageBase `0x400000`). Rechecked with GNU `objdump -x`,
+  `objdump -d -Mintel --start-address=0x5ea600 --stop-address=0x5ea730`, and
+  `strings -a -t x`. `.text` maps VMA `0x401000` to file `0x400`; `.rdata`
+  maps VMA `0x66b000` to file `0x26a400`.
+- **Verified static facts:** in the handler near PE VA `0x5ea6d4`, the code
+  loads the material object from the current entry at `entry+4`, then its name
+  pointer at object `+4`, formats it with `"Error loading global material %s"`,
+  and returns `-1`. The string is at PE VA `0x6a9e5c` (RVA `0x2a9e5c`, file
+  offset `0x2a925c`). The formatting call operand at `0x5ea6e9` is RVA
+  `0x1ea6e9`, file offset `0x1e9ae9`. The adjacent path at `0x5ea692` obtains
+  the entry material object and calls getter `0x5e55e0` with selector `0x63`.
+  These are static PE addresses; a runtime breakpoint must use the current
+  module base plus RVA, never the preferred image base as a loaded address.
+- **Runtime relation, limited inference:** ATLN4 package-only condition A
+  logged this global-material error for `AMBC`; a fresh condition with the
+  reconstructed `AMBC.BMP` loose in the track folder removed that error and
+  reached `PlayerFile::Restart`. The intervention ties the AMBC file
+  availability to the observed failure. It does **not** prove that this
+  particular static handler was reached in the Wine run, that the archive
+  member was or was not queried, or that the global-material failure is
+  exclusively a bitmap lookup failure. `+file` showed successful opening of
+  `ATLNMAP.gtr` and failed loose probes for `AMBC.BMP` in A; it did not expose
+  archive-member lookup. The loose-file run's saved frame did not show track
+  surface, so BMP rendering/fidelity remains unknown. Evidence:
+  `../gtr2-project-archive/runtime-evidence/atln4-bmp-runtime-20261227/`.
+
 ## 2026-12-26 Raw F1 2001 `.bmp` payloads & `M-FPDriver2` template slots (`Error loading global material`)
 
 - **Offline audit of MTS car material tails (`NT2004` 359, `NSR` 149, `F1 2001` 925 = 1,433/1,433 mats):** 100% carried an empty 4th stage (`''`) and stale `DRIVER_ARMS_BUMP2.DDS` (plus `DRIVER_ARMS_MASK.DDS` in 1,198 and `DRIVER_ARMS.DDS` in 346) because `race07_vehicle_to_gtr2.py:2165` called `track_to_gtr2._convert_member_bytes()` without `vrl_template`, falling back to `M-FPDriver2.gmt`.

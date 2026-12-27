@@ -352,3 +352,16 @@ the resulting base against an independent module list (for example, a
 minidump). The Kroger v6 NSR capture at `0x51d61f` missed because its temporary
 wrapper reported `0xbe0000` while the dump listed `0x230000`; that no-hit says
 nothing about call-site execution. See `knowledge/topics/gtr2-runtime-re.md`.
+
+When a runtime log prints a global-material name during a texture investigation,
+separate three observations: the static error-string xref and caller path, OS
+file-open probes, and archive-member reads. A string xref only establishes what
+that code path formats; a successful archive-file open does not prove a member
+was found, and failed loose-file probes do not prove no archive lookup occurred.
+Use a pre-registered single-file intervention when practical, then state the
+causal boundary explicitly. In the 2026-12-27 ATLN4 AMBC case, adding the
+reconstructed bitmap loose removed the named error and allowed Restart, but
+neither the `+file` trace nor the static xref identified archive-member lookup
+or proved rendered texture fidelity. Record exact PE VA/RVA/file offsets and
+resolve runtime addresses against the actual module base. See
+`knowledge/topics/gtr2-runtime-re.md`.
