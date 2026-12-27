@@ -891,3 +891,24 @@ breadth queue while this runtime branch awaits a sound rebase method.
   No runtime was launched. Require a fresh registration that archives map rows
   and compares the resolver result with that run's minidump module list before
   breakpoints are armed.
+
+## 2026-12-27 reusable Kroger capture preparation (offline only)
+
+- **Purpose:** make the next registered capture preserve its process-map evidence
+  and use the PE-aware base without embedding a guessed address in the GDB file.
+- **Implementation:** `tools/prepare_kroger_gdb_capture.py` reads the live
+  process's `/proc/<pid>/maps`, requires one readable mapped `GTR2.exe`, checks
+  its exact stock hash and byte count, and calls the PE-section resolver above.
+  It writes the raw map rows, a GDB script with the derived base, and JSON
+  metadata with hashes for both evidence files. It never launches or attaches.
+  The script template is `tools/kroger_hat_wheel_oneshot.gdb`; its one
+  `@IMAGE_BASE@` token must be replaced during preparation.
+- **Verification:** offline fixture tests cover base substitution, executable
+  identity rejection, and malformed templates. Together with the resolver
+  suite, `python3 -m unittest tests.test_gtr2_write_watch
+  tests.test_prepare_kroger_gdb_capture -v` passes **9/9**. No process maps
+  were captured and no runtime condition was spent in this verification.
+- **Limit:** the next live registration must still record the generated maps
+  and independently compare the derived base with that run's minidump module
+  list before arming any breakpoint. A synthetic fixture cannot satisfy that
+  gate or reopen the unanswered wheel query.

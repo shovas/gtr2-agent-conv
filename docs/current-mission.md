@@ -8706,3 +8706,18 @@ rows were not archived. Future registered runs must preserve map rows and
 compare the derived base with that run's minidump module list before arming.
 The HAT query remains unanswered and v6 remains closed. Detailed code/evidence
 limits are in `knowledge/topics/gtr2-runtime-re.md`.
+
+#### Worker result — Kroger capture preparation now records map evidence (2026-12-27)
+
+Added `tools/prepare_kroger_gdb_capture.py` and made the one-shot GDB script
+template consume a generated `@IMAGE_BASE@`. Given a live PID, the helper
+requires exactly one readable mapped `GTR2.exe`, verifies its indexed stock
+SHA-256 and size, derives the PE-section-aware image base, then writes raw
+`/proc/<pid>/maps`, a generated GDB script, and JSON metadata with hashes. It
+does not launch GTR2 or attach to the process. Offline tests pass 9/9 across
+the base resolver and preparation helper, including identity and template
+failure cases; `git diff --check` is clean. No runtime was launched and no
+registration condition was consumed. The HAT-query follow-up is now
+operationally prepared but still requires a fresh registration and a live
+map-to-minidump base cross-check before breakpoint arming. Details and limits
+are in `knowledge/topics/gtr2-runtime-re.md`.
