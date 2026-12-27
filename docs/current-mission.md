@@ -9585,3 +9585,17 @@ corrected and quick then passed **627/627, 0 failures, 1 skip** in **160.2 s**.
 The 60 s quick wall budget was exceeded by 100.2 s under shared host load; no
 normal tier then passed **846/846, 0 failures, 3 skips** in **762.1 s** (462.1 s over budget). No full tier was run. The direct F1C census residual remains unclassified;
 this parser guard does not establish its intended semantics.
+
+#### Worker verification — physical category assessment report (2026-12-27)
+
+Reviewed the latest progress-report change `709ce502` against the C4/C5 plan.
+`tests.test_progress_report` passed **23/23** and
+`progress_report.py --check` accepted 35 products, 35 game rows, and 6 work
+items. An actual Automobilista `texture_material` filtered view reports 206,337
+records, 0 assessed, 0.00% assessed, and completion `Not measured`; the same
+values appear in text and in JSON under `measurements.category_progress`.
+This is correctly inventory/assessment coverage only. Converter outcome records
+still lack the stable `(source_root, relative_path)` identities required by C4,
+so no physical-record conversion outcomes were inferred. The C4 follow-on stays
+open with its documented evidence prerequisite; broader project work remains
+available.
