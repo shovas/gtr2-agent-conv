@@ -107,6 +107,11 @@ car/track package combination for a separately registered Level 6 attempt; no
 lap was attempted in this registration. Wine 11.22 + DXVK on NVIDIA `:82`;
 not native-Windows acceptance. Full package hashes and criteria are in
 `runtime-evidence/volvo-gothenburg-volvo-car-pair-20261227/preregistration.json`.
+One Level 6 attempt is now preregistered (600 s driver budget, no retries), but
+it remains unspent: an unrelated GTR2 runtime was already active on the shared
+host, so the one-at-a-time launch rule deferred execution. Reconsider when no
+other GTR2 runtime is active; registration and evidence are in
+`runtime-evidence/volvo-gothenburg-volvo-car-pair-20261227/preregistration_level6.json`.
 
 ## Level 6 lap qualification — Top Race Cabalen (2026-12-27)
 

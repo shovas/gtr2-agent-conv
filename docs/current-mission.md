@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). A separately registered Volvo S60 #00003 + converted Gothenburg pair passed Level 5 with zero minidumps/CUBE errors and a rendered drive; its trace warns `No pit-spot assigned`, so Level 6 remains pending. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger capture observed one wheel query in the NSR-run scene returning/storing NULL at `0x58053c`; disassembly shows the first captured query pointer does not map to the faulting reader driver, so selected-player identity, wheel-to-reader mapping, and miss geometry remain open. Archive manifest synchronized (**5,131 files; 4,564,694,053 bytes**); broader simulator maturity remains open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). A separately registered Volvo S60 #00003 + converted Gothenburg pair passed Level 5 with zero minidumps/CUBE errors and a rendered drive; its trace warns `No pit-spot assigned`, so Level 6 remains pending. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger capture observed one wheel query in the NSR-run scene returning/storing NULL at `0x58053c`; disassembly shows the first captured query pointer does not map to the faulting reader driver, so selected-player identity, wheel-to-reader mapping, and miss geometry remain open. Archive manifest synchronized (**5,133 files; 4,564,720,640 bytes**); broader simulator maturity remains open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -7472,3 +7472,21 @@ The matrix and simulator coverage now distinguish the individual Volvo cells
 from the passing pair. Preserve the single-attempt count; proceed to a new
 Level 6 registration with an explicit cap and criteria, while keeping other
 simulator breadth active.
+
+#### Worker update — Volvo Level 6 registration held by runtime concurrency (2026-12-27)
+
+Prepared a separate Level 6 registration for the exact Volvo S60 #00003 +
+Gothenburg pair that passed Level 5. Its acceptance gate requires `LAP COMPLETE
+0->1`, zero frozen/unresolved events, no driver failure/abort, no timeout, and
+zero minidumps/CUBE errors. The driver budget is 600 seconds, session gate is
+90 seconds, and retries are disabled. The adapted retained harness and its
+SHA-256, pair identity, input package hashes, risk note, criteria, and exact
+command are recorded in
+`../gtr2-project-archive/runtime-evidence/volvo-gothenburg-volvo-car-pair-20261227/preregistration_level6.json`.
+
+Before launch, a separate GTR2 runtime was already active on the shared host.
+Under the one-at-a-time runtime rule I did not launch, wait for, or signal that
+process. This registration remains **PENDING_UNSPENT**; no result or attempt
+was produced. Reconsider when the host has no active GTR2 runtime. The
+`No pit-spot assigned` warning remains a preregistered risk to observe, not a
+reason to silently discard the run. Independent project work remains open.
