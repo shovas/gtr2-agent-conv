@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **PARTIAL ARCHIVE RESTORE / SOURCE CORPUS STILL UNAVAILABLE — updated 2026-12-27.** The P0 offline fixes from `f3ff39c6`/`9366e26a` remain committed and unit-tested: **`d1f30899`** (HDC `Normal=` fallback) and **`4e4797a4`** (legacy `.car`-native metric typing; cars batch ratio **`3058/3058 = 100.00%`** across 19 comparable `.veh` products; proxy **`15/35 = 42.86%`**). The F1 2001 synthetic integration case now checks shared `GearFile=gear_ratios.ini` copy and no unresolved HDC refs; the narrowly scoped fix preserves per-car `.ini`→`.grb` conversion; focused pipeline suite **75/75 in 8.117s**. The `../gtr2-project-archive` mount has returned: `progress_sync.py` refreshed `progress/measurements.json` from **32 source reports, 0 warnings**; `progress_report.py --check` passed; six legacy `.car` batches remain explicitly excluded from the comparable ratio, which is **3058/3058 across 19 `.veh` products**, and the proxy remains **15/35**. `../isimotor` is a symlink to an unavailable mount, so the real F1 2001 batch and corpus breadth runs remain blocked. Prior runtime/matrix evidence below remains unchanged; keep Wine distinct from native-Windows acceptance.
+Status: **F1 2001 OFFLINE BATCH VERIFIED / RUNTIME AND BROADER BREADTH REMAIN OPEN — updated 2026-12-27.** The F1 shared gear-table fix is covered by the synthetic `convert_car()` regression (pipeline suite **75/75, 8.117s**) and now by the real family batch: **14 roots, 29 cars, 5,567 meshes, 7,476 archive members; 0 errors, invalid packages, failed meshes, unresolved CAS/HDC/MAS/VEH refs, or package audit problems; 14/14 source comparisons with 0 differences**. Retained Arrows evidence confirms `ARROWS.hdc` emits `Normal=ARROWS`, and all three Arrows HDCs reference existing engine files and `gear_ratios.ini`; Arrows subset: 2 roots / 5 cars, 0 audit problems, 0 unresolved refs. Report and package evidence are under `../gtr2-project-archive/conversion-reports/vehicles/f12001_*_post_hdc_fix_20261227*`. `progress_sync.py` refreshed 32 reports with 0 warnings; `progress_report.py --check` passed; comparable `.veh` ratio remains **3058/3058 across 19 products**, with six `.car`-native exclusions and one missing-denominator exclusion; completion proxy remains **15/35 (42.86%)**. Archive manifest synchronized (3,442 files; 3,961,345,481 bytes). This is offline package evidence, not runtime/playability acceptance. Kroger query capture and project-wide breadth work remain open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -7180,3 +7180,32 @@ to documented `--format json`; no project output was affected by that CLI error.
 Real F1 batch regeneration and corpus breadth remain blocked on the absent
 `../isimotor` target. Resume there when it is reachable; do not repeat the
 progress refresh until new source reports arrive.
+
+#### Worker update — F1 2001 consumer batch verified (2026-12-27)
+
+This supersedes the source-unavailable statement in the preceding progress
+snapshot update; both sibling mounts became reachable during this session.
+After the focused vehicle suite had passed (**75/75, 8.117s**), regenerated the
+entire F1 2001 family with `vehicle_batch.py --family f12001 --no-resume
+--jobs 4 --source-compare`. Archived report
+`conversion-reports/vehicles/f12001_post_hdc_fix_20261227.json`: **14 roots,
+29/29 cars, 5,567 meshes, 7,476 archive members, 0 errors/invalid/packages with
+problems/failed meshes/unresolved CAS-HDC-MAS-VEH refs; source comparison
+14/14, 0 differences**. Remaining **28 physics validation warnings** are
+reported by the package auditor; no physics warnings were suppressed or
+reclassified as package errors.
+
+Retained an Arrows-only package/report for direct consumer inspection:
+`f12001_arrows_post_hdc_fix_20261227/` and its adjacent JSON. The filter
+includes Arrows and School_Arrows: 2 roots / 5 descriptors / 2 source
+comparisons, all clean. Read-back confirmed `Arrows/ARROWS.hdc` contains
+`Normal=ARROWS`; `ARROWS.eng` exists; the three emitted Arrows HDCs (`ARROWS`,
+`arrowsmon`, `ARROWS2`) each point to a present engine and `gear_ratios.ini`.
+All three packages report no unresolved HDC refs. Re-ran `progress_sync.py`
+(32 reports, 0 warnings), `progress_report.py --check` (pass; 35 product rows,
+6 work items; car denominator unchanged 3,058/3,058, 19 `.veh` products; proxy
+15/35), then synchronized the archive manifest (3,442 files / 3,961,345,481
+bytes). No runtime launch occurred; Arrows remains offline-verified here, not
+runtime-revalidated. Next queued gates are broader multi-title offline work
+and the separately preregistered Kroger HAT-query capture when its runtime
+prerequisites are available.
