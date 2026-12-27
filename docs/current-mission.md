@@ -8901,3 +8901,13 @@ matching payload and is not a runtime control. No broader payload-resolution
 claim is made. Reconsider this narrow follow-up when the GTR2Steam corpus is
 mounted; meanwhile the project queue still has other offline breadth and
 runtime work, so this is not a project-wide blocker.
+
+#### Worker observation — full-tier count includes active inventory edits (2026-12-27)
+
+A loader-authoritative count-only run of `python3 run_tests.py --list --count`
+reported quick 624/65 modules, normal 843/88, and full 1,512/122. The published
+full count remains 1,509/121 because the shared worktree currently contains
+uncommitted `file_inventory.py` and `tests/test_file_inventory.py` changes
+(including new tests). No tier was executed. Reconcile `docs/testing-protocol.md`
+and the mission count after that inventory change is committed or abandoned, so
+the documented baseline reflects a settled tree.
