@@ -408,6 +408,22 @@ class ProgressReportTest(unittest.TestCase):
             tracks["conversion_report"]["path"],
             "conversion-reports/tracks/toprace_track_harness_aggregate_20261227.json")
 
+    def test_file_inventory_snapshot_count_conservation(self):
+        base = {"schema_version": 1, "games": {}, "file_inventory_snapshot": {
+            "rows": 10, "non_file_directory_entries": 2,
+            "primary_category_counts": {"geometry_mesh": 5,
+                                         "other_unclassified": 3,
+                                         "non_file_directory_entry": 2},
+        }}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "measurements.json"
+            path.write_text(json.dumps(base), encoding="utf-8")
+            self.assertEqual(progress_report.load_measurements(path)["file_inventory_snapshot"]["rows"], 10)
+            base["file_inventory_snapshot"]["primary_category_counts"]["geometry_mesh"] = 4
+            path.write_text(json.dumps(base), encoding="utf-8")
+            with self.assertRaisesRegex(progress_report.ProgressError, "count conservation failed"):
+                progress_report.load_measurements(path)
+
     def test_checked_in_measurements_cars_ratio_has_no_mixed_schema(self):
         catalog = progress_report.load_catalog()
         measurements = progress_report.load_measurements()

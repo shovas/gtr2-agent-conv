@@ -468,6 +468,12 @@ coverage/JSON agreement remains open.
 
 ### Package C6 — Reconciliation guards and corpus acceptance
 
+Progress 2026-12-27: `load_measurements()` now rejects malformed physical
+inventory snapshots and enforces census count conservation across category counts
+and separately identified archive-directory entries. A focused regression accepts
+a reconciled fixture and rejects a one-record mismatch. Broader C6 reconciliation
+guards remain open.
+
 - Add quick-tier guards for: unique canonical title IDs; target exclusion;
   shared-root de-duplication; every physical census row classified once;
   archive wrapper/member unit separation; count conservation; no-extension and

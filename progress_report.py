@@ -99,10 +99,42 @@ def load_ledger(path: Path = DEFAULT_LEDGER) -> dict[str, Any]:
     return data
 
 
+def validate_file_inventory_snapshot(data: dict[str, Any]) -> None:
+    snapshot = data.get("file_inventory_snapshot")
+    if snapshot is None:
+        return
+    if not isinstance(snapshot, dict):
+        raise ProgressError("file_inventory_snapshot must be an object")
+    rows = snapshot.get("rows")
+    counts = snapshot.get("primary_category_counts")
+    directories = snapshot.get("non_file_directory_entries", 0)
+    if not isinstance(rows, int) or isinstance(rows, bool) or rows < 0:
+        raise ProgressError("file inventory rows must be a non-negative integer")
+    if not isinstance(directories, int) or isinstance(directories, bool) or directories < 0:
+        raise ProgressError("file inventory directory-entry count must be a non-negative integer")
+    if not isinstance(counts, dict) or any(
+        not isinstance(key, str) or not isinstance(value, int)
+        or isinstance(value, bool) or value < 0 for key, value in counts.items()
+    ):
+        raise ProgressError("file inventory category counts must be non-negative integers")
+    count_total = sum(counts.values())
+    directory_category_count = counts.get("non_file_directory_entry")
+    if directory_category_count is not None and directory_category_count != directories:
+        raise ProgressError("file inventory directory-entry counts disagree")
+    if directory_category_count is None:
+        count_total += directories
+    if count_total != rows:
+        raise ProgressError(
+            f"file inventory count conservation failed: categories/directory entries "
+            f"total {count_total}, census rows {rows}"
+        )
+
+
 def load_measurements(path: Path = DEFAULT_MEASUREMENTS) -> dict[str, Any]:
     data = read_json(path)
     if not isinstance(data, dict) or data.get("schema_version") != 1 or not isinstance(data.get("games"), dict):
         raise ProgressError("measurement snapshot must have schema_version 1 and games object")
+    validate_file_inventory_snapshot(data)
     return data
 
 

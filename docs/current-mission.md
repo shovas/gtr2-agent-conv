@@ -9028,3 +9028,15 @@ assets. The default text output showed this line alongside the reconciled
 908,079-record census and separate 560 directory entries. Verification:
 `tests.test_progress_report` passed **21/21** and `progress_report.py --check`
 passed. No test count changed; this extends the existing regression case.
+
+#### Worker result — progress snapshot enforces inventory count conservation (2026-12-27)
+
+Added a C6 guard in `progress_report.load_measurements()`: if a physical-file
+snapshot exists, its category counts and separately identified archive-directory
+entries must reconcile exactly to census rows; malformed/negative counts and a
+directory-category disagreement are rejected. The focused regression accepts a
+reconciled fixture and rejects a one-record mismatch. Verification:
+`tests.test_progress_report` passed **22/22** and `progress_report.py --check`
+passed. Loader-authoritative counts are quick 624/65, normal 843/88, full
+**1,516/122**; no full tier was run. The testing protocol was updated. Broader C6
+guards and corpus acceptance remain open.
