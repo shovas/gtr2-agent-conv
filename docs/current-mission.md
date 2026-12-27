@@ -8923,3 +8923,13 @@ change and no files were staged from it. Reconsider count synchronization after
 the inventory change is explicitly committed or abandoned, then rerun the
 count-only command. This is a scoped N19 handoff blocker, not a project-wide
 blocker; unrelated queue work remains open.
+
+#### Worker result — synchronized completed inventory classification evidence (2026-12-27)
+
+The archive classification output was present and no inventory writer was active.
+`progress/file_inventory_classification.json` records 908,079 rows with status
+`classified_with_unresolved` and 927 `other_unclassified` rows. Ran
+`archive_manifest_sync.py ../gtr2-project-archive`; the manifest and README now
+agree at **7,240 files / 5,609,821,357 bytes**. This closes the N22 sync step for
+the report. The related source and test edits remain uncommitted and were not
+staged; N19 count publication still awaits their owner or a settled handoff.
