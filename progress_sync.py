@@ -171,14 +171,16 @@ def _attach_file_inventory(games: dict[str, Any], catalog: dict[str, Any]) -> di
     for product_id, root_ids in product_roots.items():
         if product_id not in games:
             continue
-        if not root_ids or not any(root_id in inventory.get("source_root_category_counts", {}) for root_id in root_ids):
+        if not root_ids or not any(
+            root_id in scan_status
+            or root_id in inventory.get("source_root_category_counts", {})
+            for root_id in root_ids
+        ):
             continue
         categories = games[product_id]["categories"]
         for category_id in category_ids:
             count = sum(inventory["source_root_category_counts"].get(root_id, {}).get(category_id, 0)
                         for root_id in root_ids)
-            if not count:
-                continue
             categories[category_id] = {
                 "inventory_file_records": count,
                 "inventory_status": "complete" if all(

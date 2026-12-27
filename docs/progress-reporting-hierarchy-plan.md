@@ -476,8 +476,12 @@ reconciled provenance fixture and rejects count, digest, and status mismatches. 
 `classified_with_unresolved` exactly when the `other_unclassified` count is
 nonzero. The importer rejects duplicate or unknown product-root references and
 marks a per-product view complete only when every root is explicitly complete;
-missing scan status is partial. Focused fixtures cover duplicate roots and
-missing root status. Broader C6 reconciliation guards remain open.
+missing scan status is partial. It also emits explicit zero-count rows for all
+physical inventory categories whenever a product has root scan evidence: zero
+on a complete root means measured zero, while zero on a partial or status-missing
+root remains partial rather than implying absence. Focused fixtures cover
+duplicate roots, missing root status, and complete/partial zero rows. Broader C6
+reconciliation guards remain open.
 
 - Add quick-tier guards for: unique canonical title IDs; target exclusion;
   shared-root de-duplication; every physical census row classified once;

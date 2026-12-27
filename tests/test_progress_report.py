@@ -143,9 +143,10 @@ class ProgressReportTest(unittest.TestCase):
             (progress / "file_inventory_summary.json").write_text(json.dumps({
                 "root_results": [{"root_id": "Shared", "scan_status": "partial"}],
             }), encoding="utf-8")
-            catalog = {"category_definitions": [{
-                "id": "geometry_mesh", "inventory_view": "physical_file_records",
-            }]}
+            catalog = {"category_definitions": [
+                {"id": "geometry_mesh", "inventory_view": "physical_file_records"},
+                {"id": "texture_material", "inventory_view": "physical_file_records"},
+            ]}
             games = {"one": {"categories": {}}}
             with patch.object(progress_sync, "PROJECT", project):
                 snapshot = progress_sync._attach_file_inventory(games, catalog)
@@ -153,6 +154,17 @@ class ProgressReportTest(unittest.TestCase):
             self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_file_records"], 8)
             self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_status"], "partial_nested_opaque")
             self.assertEqual(games["one"]["categories"]["geometry_mesh"]["shared_source_roots"], ["Shared"])
+            self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_file_records"], 0)
+            self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_status"],
+                             "partial_nested_opaque")
+            (project / "progress" / "file_inventory_summary.json").write_text(json.dumps({
+                "root_results": [{"root_id": "Shared", "scan_status": "complete"}],
+            }), encoding="utf-8")
+            games = {"one": {"categories": {}}}
+            with patch.object(progress_sync, "PROJECT", project):
+                progress_sync._attach_file_inventory(games, catalog)
+            self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_file_records"], 0)
+            self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_status"], "complete")
             (project / "progress" / "file_inventory_scope.json").write_text(json.dumps({
                 "source_roots": [{"root_id": "Shared", "shared_product_root": True}],
                 "products": [{"id": "one", "roots": [

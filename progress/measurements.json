@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T17:15:47Z",
+  "generated_at_utc": "2026-12-27T17:21:07Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -696,6 +696,20 @@
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
         },
+        "video_presentation": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "F12000"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
         "replay_telemetry": {
           "inventory_file_records": 7,
           "inventory_status": "complete",
@@ -754,6 +768,20 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 12,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "F12000"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "other_unclassified": {
+          "inventory_file_records": 0,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -903,6 +931,20 @@
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
         },
+        "video_presentation": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "F1CS2000"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
         "replay_telemetry": {
           "inventory_file_records": 7,
           "inventory_status": "complete",
@@ -961,6 +1003,20 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 12,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "F1CS2000"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "other_unclassified": {
+          "inventory_file_records": 0,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1274,6 +1330,20 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 7,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "F12001"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "other_unclassified": {
+          "inventory_file_records": 0,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1837,6 +1907,20 @@
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
         },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "F1C"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
         "documentation_localization": {
           "inventory_file_records": 76,
           "inventory_status": "complete",
@@ -2138,6 +2222,20 @@
         },
         "video_presentation": {
           "inventory_file_records": 81,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "NT2003"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3461,6 +3559,20 @@
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
         },
+        "documentation_localization": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "GTLSteam"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
         "configuration_other": {
           "inventory_file_records": 793,
           "inventory_status": "complete",
@@ -3588,6 +3700,22 @@
         },
         "video_presentation": {
           "inventory_file_records": 27,
+          "inventory_status": "partial_nested_opaque",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "Race07Complete"
+          ],
+          "shared_source_roots": [
+            "Race07Complete"
+          ],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3851,6 +3979,23 @@
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
         },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
+          "inventory_status": "partial_nested_opaque",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "Race07Complete",
+            "Race07Vanilla"
+          ],
+          "shared_source_roots": [
+            "Race07Complete"
+          ],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
         "documentation_localization": {
           "inventory_file_records": 30,
           "inventory_status": "partial_nested_opaque",
@@ -4007,6 +4152,22 @@
         },
         "video_presentation": {
           "inventory_file_records": 27,
+          "inventory_status": "partial_nested_opaque",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "Race07Complete"
+          ],
+          "shared_source_roots": [
+            "Race07Complete"
+          ],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4186,6 +4347,22 @@
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
         },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
+          "inventory_status": "partial_nested_opaque",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "Race07Complete"
+          ],
+          "shared_source_roots": [
+            "Race07Complete"
+          ],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
         "documentation_localization": {
           "inventory_file_records": 15,
           "inventory_status": "partial_nested_opaque",
@@ -4337,6 +4514,22 @@
         },
         "video_presentation": {
           "inventory_file_records": 27,
+          "inventory_status": "partial_nested_opaque",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "Race07Complete"
+          ],
+          "shared_source_roots": [
+            "Race07Complete"
+          ],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4606,6 +4799,22 @@
         },
         "video_presentation": {
           "inventory_file_records": 27,
+          "inventory_status": "partial_nested_opaque",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "Race07Complete"
+          ],
+          "shared_source_roots": [
+            "Race07Complete"
+          ],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4927,6 +5136,34 @@
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
         },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "BMWM3Challenge"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "documentation_localization": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "BMWM3Challenge"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
         "configuration_other": {
           "inventory_file_records": 117,
           "inventory_status": "complete",
@@ -5213,6 +5450,34 @@
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
         },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "VolvoTheGame"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "documentation_localization": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "VolvoTheGame"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
         "configuration_other": {
           "inventory_file_records": 147,
           "inventory_status": "complete",
@@ -5227,8 +5492,36 @@
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
         },
+        "archive_container": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "VolvoTheGame"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
         "runtime_dependency": {
           "inventory_file_records": 21,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "VolvoTheGame"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "other_unclassified": {
+          "inventory_file_records": 0,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5487,8 +5780,50 @@
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
         },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "RaceRoomTheGame"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "documentation_localization": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "RaceRoomTheGame"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
         "configuration_other": {
           "inventory_file_records": 131,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "RaceRoomTheGame"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "archive_container": {
+          "inventory_file_records": 0,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5775,8 +6110,50 @@
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
         },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "RaceRoomTheGame2"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "documentation_localization": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "RaceRoomTheGame2"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
         "configuration_other": {
           "inventory_file_records": 260,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "RaceRoomTheGame2"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "archive_container": {
+          "inventory_file_records": 0,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6392,6 +6769,20 @@
         },
         "video_presentation": {
           "inventory_file_records": 13,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "GameStockCar"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7420,6 +7811,20 @@
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
         },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
+          "inventory_status": "partial_nested_opaque",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "Automobilista"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
         "documentation_localization": {
           "inventory_file_records": 486,
           "inventory_status": "partial_nested_opaque",
@@ -7580,6 +7985,20 @@
         },
         "video_presentation": {
           "inventory_file_records": 27,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "FormulaTruck2013"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7907,6 +8326,34 @@
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
         },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "LexusIsfTrackTime"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "documentation_localization": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "LexusIsfTrackTime"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
         "configuration_other": {
           "inventory_file_records": 64,
           "inventory_status": "complete",
@@ -7937,6 +8384,20 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 29,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "LexusIsfTrackTime"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "other_unclassified": {
+          "inventory_file_records": 0,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8273,6 +8734,20 @@
             "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
             "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
           }
+        },
+        "other_unclassified": {
+          "inventory_file_records": 0,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "SuperleagueFormula2009"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
         }
       }
     },
@@ -8518,6 +8993,20 @@
         },
         "video_presentation": {
           "inventory_file_records": 1,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "SimuladorTopRace2009"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8843,6 +9332,20 @@
         },
         "video_presentation": {
           "inventory_file_records": 1,
+          "inventory_status": "complete",
+          "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+          "source_roots": [
+            "TC2000"
+          ],
+          "shared_source_roots": [],
+          "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": "9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a",
+            "classification_rules_sha256": "f3c1f5a9b31808b21dcfe5331ab19ccda5d1c2fc0b3e98936a4df60a3fb098a5"
+          }
+        },
+        "replay_telemetry": {
+          "inventory_file_records": 0,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [

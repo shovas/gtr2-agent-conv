@@ -9073,3 +9073,17 @@ partial status remains `partial_nested_opaque`. Focused fixtures cover duplicate
 references and missing scan status. Verification: `tests.test_progress_report`
 passed **22/22** and `progress_report.py --check` passed. No test cases were
 added, so the documented count remains 1,516/122. Broader C6 guards remain open.
+
+#### Worker result — zero inventory counts retain evidence status (2026-12-27)
+
+Completed the C6 zero-versus-unknown importer case. For each product with root
+scan evidence, `progress_sync.py` now writes zero-count rows for physical
+inventory categories absent from that root's classification counts. Complete
+roots mark these measured zeroes `complete`; partial roots and roots missing a
+scan status mark them `partial_nested_opaque`. Products with no applicable root
+scan evidence are still omitted, so missing evidence does not become zero. The
+refreshed snapshot contains 35 zero rows: 28 complete and 7 partial. Verification:
+`tests.test_progress_report` passed **22/22** and `progress_report.py --check`
+passed for 35 products, 35 game rows, and 6 work items. No test cases were
+added; loader-authoritative counts remain 1,516/122. Other C6 applicability,
+state-partition, and corpus-acceptance guards remain open.
