@@ -7209,3 +7209,21 @@ bytes). No runtime launch occurred; Arrows remains offline-verified here, not
 runtime-revalidated. Next queued gates are broader multi-title offline work
 and the separately preregistered Kroger HAT-query capture when its runtime
 prerequisites are available.
+
+#### Worker update — adjacent F1 2002 cross-family check (2026-12-27)
+
+Followed the §13.5 recommendation to test one adjacent older-F1 consumer after
+the F1 2001 batch. The mounted F1 2002 `Season02/Vehicles` source has the same
+generalized shape: inline `[ENGINE]`, omitted `Normal=`, and ancestor/shared
+`gear_ratios.ini` in the Arrows `.hdv`. Converted Arrows + School_Arrows through
+`vehicle_batch.py --family f12002 --only Arrows --no-resume --jobs 1
+--source-compare`: **2 roots / 5 cars / 749 meshes / 1,220 archive members**,
+0 errors, 0 invalid packages, 0 unresolved refs, 0 audit problems, 2/2 source
+comparisons with 0 differences. Retained package/report at
+`conversion-reports/vehicles/f12002_arrows_cross_family_20261227*`; read-back
+confirmed `arrows.hdc`→`Normal=arrows`, `arrows2.hdc`→`Normal=arrows2`, and both
+Arrows HDCs resolve their engine and `gear_ratios.ini` files. This confirms the
+generalized HDC/gear behavior transfers to an adjacent F1 product family; the
+sample is bounded and does not replace the existing full F1 2002 corpus report.
+Refreshed progress data (32 reports, 0 warnings), validated the report inputs,
+and synchronized the archive manifest (**3,484 files / 3,994,012,218 bytes**).
