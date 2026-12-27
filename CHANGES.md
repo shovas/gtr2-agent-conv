@@ -3,6 +3,10 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 16:39:15 -0500
+
+- Documented the remaining F1C `.tgatest` inventory record as a malformed/incomplete TGA-like payload (type 20, 124×256×32 header, 6,944 pixel bytes present vs. 126,976 expected). It remains unclassified pending semantic evidence.
+
 ## 2026-12-27 16:32:35 -0500
 
 - SCGT track conversion now carries `FLGA.BMP` into OCT/SEB map archives only after verifying all eight known source copies against one shared SHA-256. Full closure across 40 layouts now resolves 73,081/73,097 active refs; only 16 source-absent `FLGB.BMP` refs remain. Quick and normal tiers passed; runtime BMP rendering remains unproven.

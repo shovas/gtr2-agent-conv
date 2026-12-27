@@ -9540,3 +9540,20 @@ Validation after the converter change: quick **627/627**, one optional skip,
 wall budgets under shared host load. The full tier was not run. This remains
 offline dependency evidence; no BMP rendering or runtime acceptance claim
 changes.
+
+
+#### Worker result — N19 F1C TGATEST residual signature check (2026-12-27)
+
+Inspected the sole remaining F1C `.tgatest` census member directly from the
+read-only `SeasonData/Circuits/Austria/Austriamap.mas` archive. The archive is
+MAS type 3 and records `PP916976.TGATEST` as member type 20, size 6,962 bytes,
+compressed size 2,556. Its decoded payload starts with a TGA-like header
+(image type 2, 124×256, 32 bpp) but contains only 6,944 bytes after the 18-byte
+header; a complete uncompressed payload at that header's dimensions requires
+126,976 bytes. The local TGA parser returns a short pixel buffer rather than
+validating this mismatch. This is evidence of an incomplete/inconsistent
+TGA-like resource, not enough to infer whether it is a deliberate test fixture
+or damaged content. No category rule was added; it remains `other_unclassified`
+and the two-record census debt is unchanged. Do not mark this as a valid TGA
+texture from member type alone. The zero-byte `audi_r8_hpdriver` placeholder
+also remains unclassified because its role is not established by empty content.
