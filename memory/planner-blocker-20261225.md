@@ -627,3 +627,13 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
   - Unfiltered `0x580542` capture on both runs (`task-1166` / `task-1171`) caught the identical first call `eax=(nil) wheel=(16.6589, 0.2828, 7.5851)` (SafetyCar / first slot before player car slot).
   - Conditional `b *(base+0x180542) if $rsi == target_esi` (`task-1183`) produced no output within the 35 s window.
   - **Next concrete step:** run `watch *(unsigned int*)(base + 0x3046b0)` (no conditional breakpoint overhead) on **`NSR #105 + Kroger_200`**, and run the remaining F1 2001 converter promotions (`fuel_tank`/`driver_head` `[BODY]` in `.sp`, `[SLIPCURVE]`+curve keys in `.tyr`, and `ARMS`/`CATSTEER` handling) + F1 2001 batch verification.
+
+## Update 2026-12-26 (session 16, responding to planner `11844a1c`) — `0623af36` tests 64/64 OK, F1 2001 batch clean (14/14, 29/29) but catches `Normal=[]`/`gear_ratios.ini=False`, NSR watchpoint confirms 0 writes
+- **Focused vehicle pipeline tests (`0623af36` verification):** `TMPDIR=/tmp python3 -m unittest tests.test_race07_vehicle_pipeline -q` → **`64/64 OK (13.564s)`**.
+- **Isolated F1 2001 family batch regeneration (`vehicle_batch.py --family f12001`):**
+  - **`14/14` roots, `29/29` cars (`veh_converted=29`), `5,567` meshes, `7,476` archive members, `0` errors, `0` invalid, `0` audit problems, `0` unresolved CAS/MAS/VEH refs, `15` unresolved HDC refs (`duration=82.68s`).**
+  - **Caught real batch gap:** `Arrows/ARROWS.hdc` still had **`Normal=[]`** and **`gear_ratios.ini=False`** in the real family batch (despite unit tests passing in isolation — likely `target_rel.stem` / `config_roles` / `[ENGINE]` line formatting or `source_rel` mismatch during `vehicle_batch`, plus `unresolved_hdc_refs=15`). Exact next offline fix: inspect `ARROWS.hdv` `[ENGINE]` line and `_rewrite_hdc_file_refs` / `_resolve_shared_gear_files` inputs inside `convert_car` for `F12001/Season01/Vehicles/Arrows`.
+- **Unconditional `gdb` watchpoint on `NSR #105 + Kroger_200` (`base + 0x3046b0`):**
+  - **`0` writes fired** (slot stayed `0x0` throughout), then hit `NSR_READER edi=0x8f46b0 slot=(nil) wheel=(0.7024, 0.3529, 1.3418)` (local car-space wheel coords).
+  - Contrast with `Ferrari 360 + Kroger_200`: `SLOT_WRITE static_va=0x580542 val=0xa113600` (valid HAT triangle pointer).
+  - **Interpretation:** on `NSR #105 + Kroger_200`, `base + 0x3046b0` is never written non-zero (either `HATManager::Query` returns `NULL` over `0`, or `0x580537` is never called for that slot). Next pin: break unconditionally at `0x580537`/`0x580542` and log `edi`/`esi` count + world query coords.
