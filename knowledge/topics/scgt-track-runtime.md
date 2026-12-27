@@ -528,3 +528,31 @@ therefore mix per-vertex group values, so this array cannot be used directly
 as a uniform face material selector under this layout interpretation. It may
 serve another vertex-level role or require additional conversion semantics.
 No material mapping was implemented.
+
+## 2026-12-27 per-face texture selector found in VRL tail
+
+**Verified layout relationship:** after the eight count-sized arrays beginning
+at table entries 16–23, the next `face_count` u32 values start at
+`table[23] + face_count * 4`. Immediately after that array, null-padded BMP
+stems occur in first-seen order. For all 451 ATLN4 VRLs with recognized
+ATLNMAP stems, the u32 values are contiguous `0..name_count-1`; every value
+is in range for that ordered name list, and the selector count equals the
+inferred face-record count. Examples:
+
+- `TRK01`: 91 selectors, IDs 0–10, then 11 names beginning at `0x46a0`
+  (`ROADA`, `RSA`, `GRASA`, `DIRTB`, `ROADPC`, `ROADPA`, `CWALA`, `TIREA`,
+  `SANDA`, `TIREAT`, `WOODA`). The selector array begins at `0x4534`.
+- `TRK10`: 62 selectors, IDs 0–7, then 8 names.
+- `FNCE01`: 6 selectors, all zero, then the sole name `FENCEA`.
+- `SIDA08`: 131 selectors, IDs 0–14, then 15 names.
+
+This resolves the earlier apparent contradiction: the decoder's
+per-vertex `group_ids` are not a uniform face-material selector, but a
+separate post-array face-count-sized index array is. **Interpretation:** the
+array selects the corresponding ordered texture-name slot per face. This is
+strong corpus evidence, but no converter output or GTR2 runtime check has yet
+validated the mapping. Fourteen VRLs had no recognized map-stem tail and
+remain unclassified. The next implementation should expose these face
+selectors and ordered names, split/assemble faces by selector into material
+submeshes, preserve per-corner UVs, and validate output structure before any
+runtime fidelity claim.

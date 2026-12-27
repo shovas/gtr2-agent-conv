@@ -7760,3 +7760,22 @@ under the current face-record interpretation, `group_ids` is not a direct
 uniform per-face material selector. The field may have another vertex role
 or require additional translation; material mapping remains open. No code or
 tests changed.
+
+#### Worker result — SCGT per-face texture selector located (2026-12-27)
+
+Followed the inferred table tail past the eighth count-sized array. At
+`table[23] + face_count * 4`, a new `face_count`-length u32 array begins;
+the null-padded map stems follow it. Across all 451 VRLs with recognized
+ATLNMAP names, selector values are contiguous `0..name_count-1`, in bounds for
+the ordered name list, and selector count matches the inferred face-record
+count. Examples: TRK01 has 91 selectors 0–10 followed by 11 names; TRK10 has
+62 selectors 0–7 followed by 8 names; FNCE01 has six zero selectors and
+`FENCEA`; SIDA08 has 131 selectors 0–14 and 15 names. This supersedes the
+prior conclusion that no direct texture selector had been found: `group_ids`
+are not the face selector, but this separate tail array is a strong candidate
+for per-face texture selection. Fourteen files without recognized map stems
+remain unclassified. No converter change or runtime verification yet. The
+next implementation should expose names/selectors and emit material-specific
+submeshes while preserving per-corner UVs; structural validation must precede
+any runtime fidelity claim. Full evidence and bounds: `knowledge/topics/
+scgt-track-runtime.md`.
