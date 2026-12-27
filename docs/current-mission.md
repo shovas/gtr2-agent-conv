@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. The Cabalen stale-`Cabalen2` empty-HAT diagnosis is superseded by the clean zero-edit Level 5 run (2,270,517-byte HAT; see §13.5); full-lap acceptance remains open. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Archive manifest synchronized (**5,033 files; 4,552,180,500 bytes**). Kroger query capture and broader simulator maturity remain open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. The Cabalen stale-`Cabalen2` empty-HAT diagnosis is superseded by the clean zero-edit Level 5 run (2,270,517-byte HAT; see §13.5); full-lap acceptance remains open. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger capture observed one wheel query in the NSR-run scene returning/storing NULL at `0x58053c`; disassembly shows the first captured query pointer does not map to the faulting reader driver, so selected-player identity, wheel-to-reader mapping, and miss geometry remain open. Archive manifest synchronized (**5,082 files; 4,556,098,638 bytes**); broader simulator maturity remains open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -5825,8 +5825,15 @@ through the queue, using the fallback below whenever one item is genuinely block
    HAT, car and session constant within each A/B; account for the earlier
    rejected GarPos/spawn-floor/AIW/session hypotheses. **Done when:** one branch
    is discriminated by traces and a matched control or a reproducible missing
-   precondition is documented. Do not synthesize HAT triangles or alter wheel
-   physics before evidence identifies the missing condition.
+   precondition is documented. **Partial 2026-12-27:** the one-shot capture in the NSR-run scene
+   at `0x58053c` returned/stored NULL and the ordinary run reproduced
+   `0x51d61f`; the matched Ferrari reader slot was non-null. Disassembly maps
+   the captured query to the first of four wheel calls, but its reconstructed
+   parent pointer differs from the faulting reader driver, so it may be another
+   vehicle. Next capture all four calls for the selected player or correlate
+   parent pointers, then capture coordinates and a matched Ferrari result with
+   debugger-safe logging. Do not synthesize HAT triangles or alter
+   wheel physics before evidence identifies the missing condition.
 
 4. **Resume project-wide breadth from the live matrix, not this historical sprint
    list (P1, offline first).** After P0 items, read the current §13.4 cards and
@@ -7375,3 +7382,25 @@ separate. Evidence:
 The audit does not justify Level 4 while the shader residuals remain; the
 15/35 completion proxy is unchanged. Archive manifest synchronized to **5,033
 files / 4,552,180,500 bytes**.
+
+#### Worker update — Kroger query/store capture (2026-12-27)
+
+Completed the registered Ferrari+Kroger / NSR #105+Kroger query investigation
+without changing game packages or the executable. The v2 matched reader capture
+observed a non-null slot (`edx=0x95b8298`) on the passing Ferrari run and NULL
+on the NSR failure (`edx=nil` at `0x51d61f`). The registered query breakpoints
+at `0x57f977/0x57f984` did not fire. Static disassembly found the executing
+query/store site at `0x580537/0x58053c`; v3 proved the entry site executes but
+GDB auto-resume perturbed the Ferrari run into a breakpoint-address SIGSEGV, so
+that run is not game-result evidence. A v4 one-shot post-call breakpoint then
+captured one query in the NSR-run scene with `esi=0xc82cc4`, `eax=nil`,
+`[esi+0xec]=nil`; immediate debugger detach allowed the harness to continue
+and reproduce the normal restart-stage `0x51d61f` failure. Static loop
+disassembly shows four wheel calls per vehicle; the captured query parent
+(`0xc78da0`) differs from the faulting reader parent (`0xa406a0`), so the first
+NULL may belong to another vehicle. The selected player’s exact query, wheel
+coordinates, and corresponding Ferrari post-call result remain outstanding. Full evidence and address caveat
+are in `knowledge/topics/gtr2-runtime-re.md` and the sibling archive directory
+`runtime-evidence/kroger-query-capture-20261227/`. Next runtime step is a
+debugger-safe selected-player trace plus wheel-index mapping and matched control; meanwhile the ordered
+§13.4.3 breadth queue remains actionable and must continue independently.

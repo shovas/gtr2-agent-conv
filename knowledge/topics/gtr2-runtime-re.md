@@ -549,6 +549,64 @@ acceptance only (no full-lap / `LAP COMPLETE` claim).
   nearest `HATTarget=True` floor and on GTR1 `052_SIM_NGT_FERRARI_360.CAR` after
   applying centered-wheel relocation / `.sp` track/wheelbase fallback.
 
+## 2026-12-27 Kroger_200 × NSR #105 live query capture (partial discriminator)
+
+- **Target/runtime:** stock `GTR2.exe`, SHA-256
+  `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`, PE
+  ImageBase `0x400000`; Wine 11.22 standalone full-copy sandbox, NVIDIA `:82`.
+  Per-run ASLR bases and rebased addresses are in the archived GDB logs. Query
+  capture preregistrations and raw outputs:
+  `../gtr2-project-archive/runtime-evidence/kroger-query-capture-20261227/`.
+- **Static call-site correction:** the first preregistration instrumented
+  `0x57f977`/`0x57f984`, but neither address was hit in either matched run.
+  Reinspection of stock `.text` with `objdump -d -Mintel` shows a separate
+  call/store sequence at static PE VAs `0x580537` and `0x58053c` (file offsets
+  `0x17f937` and `0x17f93c`, using `.text` start VA `0x400c00`):
+  `call 0x45dec0` then `mov [esi+0xec],eax`; `0x580542` tests EAX. The query
+  and store match the same `HATManager::Query` / per-wheel slot pattern, but
+  the observed execution has not yet established which call site feeds the
+  faulting reader slot on every update.
+- **Matched v2 reader observations:** same Kroger package and session controls;
+  the retained Ferrari car run passed Level 5 (`restart=true`, 0 dumps, 29.32%
+  nonblack drive view). Its reader breakpoint at `0x51d61f` observed
+  `edx=0x95b8298` (non-null). The NSR #105 run reached restart and failed at
+  `0x51d61f`; its reader observed `edx=nil`. Both v2 logs show no hit at either
+  registered query/store breakpoint. These are reader-state observations, not
+  query-return evidence.
+- **v3 debugger-perturbed attempt:** rebased query entry breakpoint for
+  `0x580537` fired on the Ferrari control and read first query argument
+  `(0.0000, 2.7603, 0.0000)`. Automatic debugger resume then raised an access
+  violation at the breakpoint address `0xdc0537` before `PlayerFile::Restart`.
+  Do not count this as a Ferrari game failure or a query result; the trace is
+  inconclusive beyond proving this call site executes.
+- **v4 one-shot NSR result:** a one-shot breakpoint at post-call/store
+  `0x58053c` captured `esi=0xc82cc4`, `eax=nil`, and `[esi+0xec]=nil`; GDB
+  detached immediately. The harness then reached `PlayerFile::Restart` and
+  reproduced the normal `0x51d61f` crash, with no CUBE errors. This proves one
+  wheel-query call in the NSR-run scene returned NULL and stored NULL. It does
+  not prove that the query belonged to the selected NSR player: the caller
+  iterates vehicles and four wheel records. Static disassembly at `0x5812ac`
+  initializes `edi = [esi+0x3f14]`, calls `0x57f930` four times, and increments
+  `edi` by `0xfc`; `0x57f930` uses that wheel record as its `esi`, and stores
+  the result at `[wheel+0xec]`. The reader loop at `0x51d5fe..0x51d669` starts
+  from `[driver+0x4010]`, advances the slot pointer by `0xfc`, and reads four
+  wheel records. For the captured query pointer to identify the crash reader's
+  first slot, its parent base (`0xc82cc4 - 0x3f24 = 0xc78da0`) should match the
+  reader driver base (`0xa446b0 - 0x4010 = 0xa406a0`); these observed pointers
+  differ. Because the capture stopped at the first query in the loop, it may
+  belong to another vehicle. The failing player's exact query and coordinates
+  remain uncaptured. The Ferrari control was not captured at this corrected
+  post-call site.
+- **Conclusion / next discriminator:** one null query/store is proven in the
+  NSR-run scene, but it may be another vehicle and is not yet tied to the
+  faulting player slot. Do not claim a player-wheel miss or a geometric cause
+  from this sample. Next capture must establish selected-player identity and
+  wheel index, either by a safe trace across all four calls for that driver or
+  matching the query parent pointer to the reader driver's structure. Then
+  compare the actual world `(x,z)` against Kroger HAT triangles; do not repeat
+  static GarPos/HDC swaps. No new converter code or game binary changes were
+  made.
+
 ## 2026-12-24 Root cause of `VidMan::Init()` static `0x616146` crash (`tier_count > gfx.gtr Pass(0) stages`)
 
 - **Target identity / ASLR caveat:** Unpatched stock `GTR2.exe` SHA-256
