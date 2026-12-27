@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 22:50:00 -0500
+
+- Double-checked the conversion commits preceding the progress-report update and
+  recorded their cross-family gains and next steps. Found that the report's
+  75.04% vehicle descriptor ratio mixes `.veh` conversion counts with legacy
+  `.car` batch schemas where `veh_converted=0` is not a count of converted cars.
+  Added a worker plan to type those source metrics and suppress incomparable
+  ratios before using the dashboard to choose conversion work. During the
+  review, worker commit `0623af36` added a generic HDC `Normal=<stem>` fallback
+  with a regression fixture; the plan now directs the worker to test that commit
+  and verify the full F1 2001 batch before runtime reproduction.
+
 ## 2026-12-26 22:42:00 -0500
 
 - Recorded a superseding worker plan after auditing the latest evidence. It

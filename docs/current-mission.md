@@ -5798,7 +5798,7 @@ each verified change; commit coherent changes; push only on fresh explicit promp
 
 ---
 
-## 13.5 Current plan (updated 2026-12-26 22:42 -0500)
+## 13.5 Current plan (updated 2026-12-26 22:50 -0500)
 
 ### Worker assistance plan — Arrows promotion, HAT-query validation, and breadth (2026-12-26 22:50 -0500)
 
@@ -5827,16 +5827,14 @@ no discriminating next experiment, preserve the exact blocker and immediately
 continue an independent offline or breadth task. Respect existing per-condition
 runtime limits and no-go entries; never spend a closed attempt budget.
 
-1. **Reconcile the source of truth before more experiments.** Update the §2
-   status/header and this current queue so they distinguish: (a) Arrows
-   diagnostic Level 5 PASS, (b) the `Normal=<stem>` fallback committed in
-   `0623af36` but not yet test/batch verified, and
-   (c) Level 6 lap/playability still unproven; and (d) the `0x51d61f` root cause
-   identified offline while individual track/car pairs still fail when the
-   HAT query returns null. Correct old active wording that asks to find the
-   writer or says Arrows is still a timeout. Preserve older entries as history
-   but label them superseded. The progress ledger already records the latest
-   Arrows sample; keep its result and evidence path aligned with the matrix.
+1. **Keep the source of truth aligned with the latest commits.** The §2
+   status/header now distinguishes Arrows diagnostic Level 5 PASS from pending
+   `0623af36` test/batch verification and unproven Level 6 playability; it also
+   records the mapped HAT-null mechanism separately from the failing pairs.
+   Preserve that distinction in later updates. Label the 20:35 rolling queue
+   as superseded history, correct any other active text that asks to find the
+   `0x51d61f` writer or says Arrows is still only a timeout, and keep the
+   progress ledger, matrix, and exact evidence path aligned.
 
 2. **Verify and finish promotion of the Arrows fixes the converter actually
    lacks.** In an
@@ -6002,7 +6000,7 @@ to verify family denominators and avoid both false-zero metrics and false
 completion claims. Do not rerun the old MTS/Cabalen experiments unless a new
 discriminator is registered.
 
-### Rolling queue update — Cabalen collision retracted; Arrows reaches a hang (2026-12-26 20:35 -0500)
+### Rolling queue update — Cabalen collision retracted; Arrows reaches a hang (2026-12-26 20:35 -0500) **[SUPERSEDED BY THE 2026-12-26 22:50 WORKER PLAN ABOVE]**
 
 Commit `fb446849` supersedes the 18:45 Cabalen and Arrows state. Cabalen’s HAT problem was caused by a stale `GameData/Locations/Cabalen2` directory containing a 1,200-byte zero-instance `Cabalen.trk`, which collided during GTR2 lookup. Removing that stale directory yields a clean, zero-edit Cabalen Level 5 PASS with a 2,270,517-byte HAT, sky rendered, telemetry, no CUBE errors, and no minidumps. The `skyboxi` and two-phase HAT hypotheses are retracted. Arrows has moved through `0x4bfa20`, gear-ratio lookup, `0x44b748`, and slip-curve setup. It now reaches zero dumps/zero CUBE errors but hangs for 123 seconds after `driver.cpp 628` #2; swapping back stock Michelin tyres reproduces the same hang. This is a new later-stage blocker, not a crash or pass.
 
