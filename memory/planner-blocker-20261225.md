@@ -606,3 +606,15 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
   - Stack frame: return/caller `0x00c9466d` → static VA **`0x64466d`**; quiet NaNs on stack at `[rsp+0x4c]=0x7ff80000` and `[rsp+0x54]=0xfff80000`.
   - **Diagnosis:** `0x446f0e..0x447688` is GTR2's chassis/suspension static-settle solver (`DynMan::Restart()`); quiet `NaN` in the solver state causes convergence checks to stay false forever (spinning at ~96% CPU).
   - **Next concrete step:** break once at `0x446f0e` (or `0x446eeb`) with `gdb` to identify which body/suspension field (`0x1288(%esi)` / `0xd88(%esi)` / `rr_wheel` / `fuel_tank`) first turns `NaN`, and compare `F1SUSP.sp` + `ARROWS.hdc` (e.g. `PushrodBody` / `SpringMult` / `fuel_tank` constraint / missing `ARROWS.hdc` key) against a passing car.
+
+## Update 2026-12-26 (session 14) — FIRST F1 2001 car Level 5 PASS (`Arrows Bo14gpxa #14`, 100.0% nonblack!)
+- **Live `gdb` root-cause snipe:**
+  - `*(double*)($rsi + 0x23d0)` = `69.930069930069934` = `1.0 / 0.0143` (`1 / ClutchInertia`).
+  - `*(double*)($rsi + 0x21e8)` = **`inf`** = `1.0 / *(double*)($rsi + 0x750)` (written at `0x457146..0x457156`).
+  - `ARROWS.eng` was synthesized with `EngineInertia=0.109`, **but `ARROWS.hdc`'s `[ENGINE]` section lacked `Normal=ARROWS`** — leaving `EngineInertia=0.0` (`1.0 / 0.0 = inf` → `NaN` in the static-settle solver `0x446f0e..0x447688`).
+- **Result on NVIDIA `:82`:**
+  - **`[PASS] f12001_arrows_normal_eng | restart=True dmps=0 crash=[] cube_err=0 drive_nb=100.0% tel=#14 Arrows rpm=0.0 t=60.7s`** (garage view looking out onto Anderstorp pit lane, STIGA/NGK boards, grandstands, overcast sky).
+  - Evidence: `../gtr2-project-archive/runtime-evidence/f12001-arrows-l5-pass-20261226/`.
+- **Next concrete steps (converter promotion + `0x51d61f`):**
+  1. Lift the proven Arrows diagnostic fixes into `race07_vehicle_to_gtr2.py`: emit `Normal=<stem>` when synthesizing `.eng` from inline HDV `[ENGINE]`, append missing `fuel_tank`/`driver_head` `[BODY]` blocks in `.sp`, handle `[SLIPCURVE]`+curve keys for old F1-era `.tbc`→`.tyr`, and evaluate `ARMS`/`CATSTEER` handling cleanly.
+  2. Use our newly verified live `gdb` attach path on Wine `GTR2.exe` to inspect `0x51d61f` (`Kroger_200 × MTS car` & `NT2003`/`NT2004`/`F1 2001 Austria`).
