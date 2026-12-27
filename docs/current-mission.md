@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. The Cabalen stale-`Cabalen2` empty-HAT diagnosis is superseded by the clean zero-edit Level 5 run (2,270,517-byte HAT; see §13.5); full-lap acceptance remains open. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Archive manifest synchronized (**5,032 files; 4,551,725,821 bytes**). Kroger query capture and broader simulator maturity remain open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. The Cabalen stale-`Cabalen2` empty-HAT diagnosis is superseded by the clean zero-edit Level 5 run (2,270,517-byte HAT; see §13.5); full-lap acceptance remains open. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Archive manifest synchronized (**5,033 files; 4,552,180,500 bytes**). Kroger query capture and broader simulator maturity remain open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -7356,3 +7356,22 @@ PaceCar dependency residuals recorded in the later NSR update. F1 evidence:
 `conversion-reports/vehicles/f12001_arrows_material_tail_20261227*`. Archive
 manifest now records **5,032 files / 4,551,725,821 bytes**. Runtime effect
 remains unproven.
+
+#### Worker update — Volvo full-layout track audit (2026-12-27)
+
+Audited both retained Volvo track outputs with
+`track_package_report.audit_package(..., full_material_closure=True)` against
+stock GTR2 `GameData`. Chayka has 1 TRK, 1,125 TRK mesh refs, 1,115 referenced
+GMTs, 3,111 materials, and **9,667/9,667 active texture refs resolved**. It has
+zero missing MAS/TRK meshes, scene, AIW, GDB, GMT parse, or HAT problems; no
+unproven shader names; one texture-stage sequence mismatch in
+`MODELS/grdr_fence_01.gmt`. Gothenburg has 1 TRK, 393 TRK mesh refs, 383
+referenced GMTs, 1,170 materials, and **4,020/4,020 active texture refs
+resolved**. It has the same zero structural/reference problem counts, with
+three unproven stage names overall; two are active at stage 2 and affect eight
+material occurrences. Neither output had a shipped HAT; runtime HAT generation remains
+separate. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/volvo_full_closure_audit_20261227.json`.
+The audit does not justify Level 4 while the shader residuals remain; the
+15/35 completion proxy is unchanged. Archive manifest synchronized to **5,033
+files / 4,552,180,500 bytes**.

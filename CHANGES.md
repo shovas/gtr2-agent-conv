@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 01:59:58 -0500
+
+- Completed full dependency and material-stage audits for both Volvo track
+  packages. All 13,687 active texture refs resolve and structural/reference
+  checks are clear. Classified one Chayka stage-sequence mismatch and three
+  unproven Gothenburg shader names, two affecting eight stage-2 occurrences;
+  Volvo track maturity remains Level 3 until those residuals are resolved or
+  justified.
+
 ## 2026-12-27 01:43:16 -0500
 
 - Reconciled simulator coverage and conversion-matrix car evidence to the latest
