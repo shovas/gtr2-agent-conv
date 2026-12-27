@@ -7967,3 +7967,11 @@ query and reader parent values in-run before adding coordinate/HAT analysis;
 do not assume vehicle ordering or compare raw pointers across runs. This is
 an untested capture design, not new runtime evidence. Full details:
 `knowledge/topics/gtr2-runtime-re.md`.
+
+#### Worker result — archive manifest inventory/size audit (2026-12-27)
+
+Ran a read-only consistency check against `../gtr2-project-archive/MANIFEST.json`:
+the **7,087** manifest paths match **7,087** files on disk, with zero missing,
+extra, or byte-size-mismatched entries. The manifest declared **5,401,363,520
+bytes**. This check compared paths and sizes only; it did not recompute
+SHA-256 values and did not modify the archive. No manifest sync was needed.
