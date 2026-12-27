@@ -7545,7 +7545,7 @@ preregistration, keeping its success criteria and one-attempt budget unchanged.
 The shared-host runtime remains active; the pending attempt is still unspent.
 Archive manifest synchronized (**5,133 files / 4,564,721,510 bytes**).
 
-#### Worker blocker report — no available runtime slot (2026-12-27)
+#### Worker blocker report — no available runtime slot (2026-12-27) [SUPERSEDED by Volvo attempt 2 result]
 
 Rechecked the current plan, pending preregistration, and owned/runtime process
 list. The Volvo S60 #00003 + Gothenburg Level 6 registration remains the next
