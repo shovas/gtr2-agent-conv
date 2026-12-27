@@ -310,7 +310,7 @@ evidence archive, while git tracks schemas, compact summaries, tests and docs.
   product denominator. Root paths are relative IDs; no absolute user path is
   stored.
 
-### Package C2 — Exhaustive physical-file and archive-member census
+### Package C2 — Exhaustive physical-file and archive-member census — DONE 2026-12-27
 
 - Build one deterministic read-only census over all loose files and every
   member of every supported archive. Do not use the default five-archive media
@@ -327,6 +327,18 @@ evidence archive, while git tracks schemas, compact summaries, tests and docs.
   filesystem walk and archive-member counts reconcile to archive readers;
   unknown/failed containers remain visible; repeated runs are byte-stable
   except for declared timestamps.
+- **Evidence:** `file_inventory.py scan` covered all 27 present roots with
+  **27 complete / 0 partial / 0 archive errors**. The census has 242,361 loose
+  file records, 3,355 MAS-family/ZIP/RAR wrapper candidates, 654,204 archive
+  file members, 560 archive directory entries, 10 AXS.GS.0 resource tables,
+  and 1,979 embedded-resource records. Independent decompression counted
+  **899,104 rows**, exactly matching those units; the streamed JSONL.GZ hash
+  matches `progress/file_inventory_summary.json`. Evidence:
+  `../gtr2-project-archive/conversion-reports/inventory/file_census_20261227.jsonl.gz`
+  (15,625,656 bytes compressed). The census lists names/metadata only and
+  does not extract/read payloads for archive members. Byte-identical payload
+  hashing is not yet performed; the catalog's known F12000/F1CS2000 duplicate
+  relationship remains recorded, and other duplicates are not claimed.
 
 ### Package C3 — Context-aware exclusive classification
 
