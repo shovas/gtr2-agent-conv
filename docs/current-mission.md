@@ -9599,3 +9599,18 @@ still lack the stable `(source_root, relative_path)` identities required by C4,
 so no physical-record conversion outcomes were inferred. The C4 follow-on stays
 open with its documented evidence prerequisite; broader project work remains
 available.
+
+#### Worker follow-up — C4 conversion-report identity probe (2026-12-27)
+
+Inspected representative existing report schemas before attempting a physical
+record join. `scgt_track_selector_sweep_20261227.json` stores per-layout
+aggregates (`meshes_converted`, `copied`, `failed_members`, and audit totals),
+not source-member identities or one outcome per physical record.
+`gtl_full_batch_20261215.json` stores per-car source directory keys and
+package-level validation/audit summaries, not per-file outcomes. These two
+high-reuse report families therefore cannot support a conserved physical-file
+conversion assessment without new producer-side mapping evidence. This confirms
+the C4 gate for these samples only; it does not prove all report families lack
+identities. Next useful investigation is a report/converter capable of emitting
+stable source-root-relative mappings for one category, while keeping package,
+layout, and physical-file units separate.
