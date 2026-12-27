@@ -8230,3 +8230,20 @@ Documentation consistency initially caught a stale test guard requiring
 `N1–N34` although the current plan and `AGENTS.md` cover `N1–N41`. Updated
 the guard to the authoritative queue and reran `tests.test_docs_consistency`:
 **8/8 passed**.
+
+#### Worker blocker — ATLN4 runtime preparation deferred for shared scratch capacity (2026-12-27 06:16 -0500)
+
+The ATLN4 BMP lookup/render runtime check remains actionable, but no runtime
+condition was launched or spent in this work unit. Before preparing its fresh
+full-copy sandbox and converted package, `df -h /tmp /home` showed `/tmp` at
+**49 GB used / 16 GB available (76% of its 64 GB filesystem)**, above the
+documented 32 GB soft limit; `/home` had 364 GB available. A read-only
+`du -xhd1 /tmp` accounted for about 22 GB, including 21 GB under
+`/tmp/opencode`, so roughly 27 GB of the filesystem's reported use was not
+attributable from that scan. An unrelated `opengtr2` Wine smoke was active.
+Do not clean or alter another user's files/processes. Reconsider after a
+review of only this user's scratch, safely staging any aged disposable items
+for user review under `docs/tmpdir-policy.md`, and confirming adequate
+headroom. The working tree was clean before this note; no runtime outputs or
+attempt evidence were created. This is a local resource blocker, not a
+project-wide blocker; offline breadth work remains available.
