@@ -335,7 +335,7 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 |---|---|---|---|
 | Quick | 627 tests in 65 modules | 60 s | 2026-12-27 run: 160.2 s, 0 failures, 1 skipped; wall budget exceeded by 100.2 s. |
 | Normal | 846 cases in 88 modules | 300 s | 2026-12-27 run: 762.1 s, 0 failures, 3 skipped; wall budget exceeded by 462.1 s. |
-| Full | 1,524 tests in 122 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding one MAS member-outcome regression. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,538 tests in 123 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after scoped outcome reporting coverage. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -9730,3 +9730,20 @@ evidence regressions.
 - Next: have `progress_sync.py` load scope snapshots using the retained census,
   and show their measures as explicitly scoped evidence without folding the
   ATLN archive into global category denominators.
+
+#### Worker result — CT3 scoped evidence ingestion and reporting (2026-12-27 18:29 -0500)
+
+- `progress_sync.py` now loads each persisted snapshot, selects census rows by
+  exact root/archive identity, verifies the current census hash and source
+  report file hashes, and checks the declared scope denominator. If the census
+  is unavailable, it omits the scope rather than emitting unverified measures.
+- Text/Markdown and filtered JSON expose each result under `physical_outcome_scopes`;
+  the entry explicitly says it is excluded from global census totals. The
+  physical-category dashboard remains unchanged until evidence covers its full
+  denominator.
+- The new temp-root integration regression initially caught a stale hash-helper
+  name and then a missing fixture denominator; both were fixed. A first normal
+  run (846 tests, 3 skips, 1 failure) caught the stale full-tier count in docs;
+  current-mission and test-protocol counts were corrected. Quick passed
+  **627/627, 1 skip, 159.3 s**; normal passed **846/846, 3 skips, 454.4 s**.
+  Both exceeded the documented wall-time budgets; no full run was requested.

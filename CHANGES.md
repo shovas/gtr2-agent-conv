@@ -3,6 +3,12 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 18:29:00 -0500
+
+- Progress reports now load and verify persisted exact-scope outcome snapshots
+  and render their evidence separately from global physical-file totals.
+
+
 ## 2026-12-27 17:58:39 -0500
 
 - Persisted the SCGT ATLN geometry outcome pilot as a versioned, exact-join

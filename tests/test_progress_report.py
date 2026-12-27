@@ -1,4 +1,6 @@
 import json
+import gzip
+import hashlib
 import shutil
 import tempfile
 import unittest
@@ -6,6 +8,7 @@ from unittest.mock import patch
 from pathlib import Path
 
 import progress_report
+import progress_outcomes
 import progress_sync
 
 
@@ -28,6 +31,60 @@ def sample_measurements():
 
 
 class ProgressReportTest(unittest.TestCase):
+    def test_progress_sync_loads_validated_scope_outcome_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "project"
+            archive = Path(tmp) / "archive"
+            outcomes_dir = project / "progress" / "outcomes"
+            reports_dir = outcomes_dir / "source_reports"
+            inventory_dir = archive / "conversion-reports" / "inventory"
+            for directory in (reports_dir, inventory_dir):
+                directory.mkdir(parents=True)
+            census_rows = [{"record_id": "Root|member|Mas/a.mas|0", "root_id": "Root",
+                            "primary_category": "geometry_mesh"}]
+            census_path = inventory_dir / "census.jsonl.gz"
+            with gzip.open(census_path, "wt", encoding="utf-8") as handle:
+                handle.write(json.dumps(census_rows[0]) + "\n")
+            inventory_hash = hashlib.sha256(census_path.read_bytes()).hexdigest()
+            (project / "progress" / "file_inventory_classification.json").write_text(
+                json.dumps({"output_path": "census.jsonl.gz", "output_sha256": inventory_hash}),
+                encoding="utf-8")
+            report_path = reports_dir / "run.json"
+            report_path.write_text("{}\n", encoding="utf-8")
+            report_rel = report_path.relative_to(project).as_posix()
+            report_hash = hashlib.sha256(report_path.read_bytes()).hexdigest()
+            snapshot = {"schema_version": 1, "snapshot_id": "root-a", "root_id": "Root",
+                "category": "geometry_mesh", "gate": "offline_structural_validation",
+                "inventory_sha256": inventory_hash,
+                "scope": {"kind": "archive", "archive_relative_path": "Mas/a.mas",
+                          "denominator_records": 1},
+                "source_reports": {report_rel: {"path": report_rel, "sha256": report_hash}},
+                "outcomes": [{"record_id": census_rows[0]["record_id"], "root_id": "Root",
+                    "category": "geometry_mesh", "outcome": "complete", "applicability": "applicable",
+                    "gate": "offline_structural_validation", "source_report": report_rel,
+                    "source_report_sha256": report_hash, "inventory_sha256": inventory_hash,
+                    "report_timestamp": "2026-12-27T22:00:00Z", "contract_version": 1,
+                    "target_outputs": ["target.gtr::mesh.gmt"]}],
+                "available_target_outputs": ["target.gtr::mesh.gmt"],
+                "validated_target_outputs": ["target.gtr::mesh.gmt"]}
+            progress_outcomes.write_snapshot(outcomes_dir / "root_a.json", snapshot, census_rows,
+                                              expected_inventory_sha256=inventory_hash)
+            with patch.object(progress_sync, "PROJECT", project):
+                scopes = progress_sync._load_outcome_scopes(archive)
+            self.assertEqual(len(scopes), 1)
+            self.assertEqual(scopes[0]["summary"]["completion_percent"], 100.0)
+            self.assertEqual(scopes[0]["scope"]["archive_relative_path"], "Mas/a.mas")
+            measurements = sample_measurements()
+            measurements["physical_outcome_scopes"] = scopes
+            text = progress_report.render_text(
+                progress_report.load_catalog(), measurements,
+                progress_report.load_ledger(), category_filter="geometry_mesh")
+            self.assertIn("SCOPED PHYSICAL OUTCOME EVIDENCE", text)
+            self.assertIn("Scope only; excluded from global census totals.", text)
+            json_view = progress_report.filtered_measurements(
+                measurements, progress_report.load_catalog(), None, "geometry_mesh")
+            self.assertEqual(len(json_view["physical_outcome_scopes"]), 1)
+
     def test_catalog_excludes_target_and_has_explicit_open_scope(self):
         catalog = progress_report.load_catalog()
         self.assertTrue(catalog["scope_open"])

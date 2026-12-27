@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T20:37:09Z",
+  "generated_at_utc": "2026-12-27T23:30:17Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -11651,5 +11651,39 @@
     },
     "rules_sha256": "182432b8943f54943dbb161f1e3ed1096becbc10ae78e5b92ce8f4f5e2740b77",
     "shared_roots_are_reused_for_product_views": true
-  }
+  },
+  "physical_outcome_scopes": [
+    {
+      "snapshot_id": "scgt-atln-geometry-v1",
+      "root_id": "SportsCarGtUsa",
+      "category": "geometry_mesh",
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "archive",
+        "archive_relative_path": "Mas/atln.mas",
+        "denominator_records": 465
+      },
+      "summary": {
+        "records": 465,
+        "assessed_records": 465,
+        "assessment_coverage_percent": 100.0,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 465,
+          "not_assessed": 0,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 465,
+        "complete_applicable_records": 465,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/scgt_atln_member_outcomes_v1.json": "5827e323329e29be486f2478a8adca30200409c62021d38039c0a492c3ce1d2c"
+      }
+    }
+  ]
 }

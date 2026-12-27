@@ -447,6 +447,21 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
         if unclassified:
             lines.append(f"  Inventory debt: {unclassified} physical records remain other/unclassified; inspect the dated census before extending rules.")
         lines.append("  Per-product category rows may reuse shared roots; do not sum them as unique project-wide files.")
+    outcome_scopes = [row for row in measurements.get("physical_outcome_scopes", [])
+                      if category_filter is None or row.get("category") == category_filter]
+    if outcome_scopes:
+        lines += ["", "SCOPED PHYSICAL OUTCOME EVIDENCE"]
+        for row in outcome_scopes:
+            summary = row["summary"]
+            scope = row["scope"]
+            lines.append(
+                f"- {row['root_id']} :: {scope.get('archive_relative_path', 'scope unknown')} "
+                f"[{row['category']}, {row['gate']}]: "
+                f"assessed {summary['assessed_records']}/{summary['records']} "
+                f"({summary['assessment_coverage_percent']}%); complete "
+                f"{summary['complete_applicable_records']}/{summary['applicable_assessed_records']} "
+                f"({summary['completion_percent']}%). Scope only; excluded from global census totals."
+            )
     media_samples = measurements.get("media_gap_samples", {})
     if media_samples:
         selected_samples = {
@@ -579,6 +594,10 @@ def filtered_measurements(measurements: dict[str, Any], catalog: dict[str, Any],
         result["category_progress"] = physical_category_progress(
             inventory_snapshot, catalog, category_filter
         )
+    result["physical_outcome_scopes"] = [
+        row for row in measurements.get("physical_outcome_scopes", [])
+        if category_filter is None or row.get("category") == category_filter
+    ]
     result["games"] = {}
     for product in products:
         row = measurements.get("games", {}).get(product["id"], {})

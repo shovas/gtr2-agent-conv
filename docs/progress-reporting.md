@@ -105,8 +105,10 @@ assessment denominator and displays a dash.
 The implementation plan for adding identity-linked outcomes and category
 completion gates is [Category completion tracking](category-completion-tracking-plan.md).
 `progress_outcomes.py` provides validated exact joins plus atomic versioned
-snapshot write/load helpers. It has been piloted on one ATLN archive, but is not
-yet wired into `progress_sync.py` or the report CLI.
+snapshot write/load helpers. `progress_sync.py` verifies persisted scopes
+against the retained census and report hashes. Text/Markdown/JSON show the
+available evidence as a bounded scope row, while global category completion
+remains unmeasured until a full denominator is covered.
 
 ## What the report means
 

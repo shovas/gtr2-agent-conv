@@ -7,6 +7,7 @@ names without extraction or writes. Normal progress reports never scan corpora.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import sys
@@ -15,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from corpus_paths import CORPUS_ROOT
+import progress_outcomes
 
 PROJECT = Path(__file__).resolve().parent
 DEFAULT_ARCHIVE = PROJECT.parent / "gtr2-project-archive"
@@ -254,6 +256,61 @@ def _attach_file_inventory(games: dict[str, Any], catalog: dict[str, Any]) -> di
         "rules_sha256": inventory["rules_sha256"],
         "shared_roots_are_reused_for_product_views": True,
     }
+
+
+def _load_outcome_scopes(archive_root: Path) -> list[dict[str, Any]]:
+    """Load persisted outcome scopes without aggregating them into root totals."""
+    inventory_path = PROJECT / "progress" / "file_inventory_classification.json"
+    if not inventory_path.is_file():
+        return []
+    inventory = _json(inventory_path)
+    census_path = archive_root / "conversion-reports" / "inventory" / inventory["output_path"]
+    if not census_path.is_file():
+        # A test or partial archive root may not mount the retained census;
+        # do not import scopes whose denominator cannot be verified.
+        return []
+    snapshot_dir = PROJECT / "progress" / "outcomes"
+    scopes = []
+    for path in sorted(snapshot_dir.glob("*.json")):
+        raw = _json(path)
+        scope = raw.get("scope", {})
+        root_id = raw.get("root_id")
+        archive_rel = scope.get("archive_relative_path") if isinstance(scope, dict) else None
+        if not isinstance(root_id, str) or not isinstance(archive_rel, str):
+            raise ValueError(f"outcome snapshot lacks root/archive scope: {path.name}")
+        prefix = f"{root_id}|member|{archive_rel}|"
+        census_rows = []
+        with gzip.open(census_path, "rt", encoding="utf-8") as handle:
+            for line in handle:
+                row = json.loads(line)
+                record_id = row.get("record_id")
+                if isinstance(record_id, str) and record_id.startswith(prefix):
+                    census_rows.append(row)
+        report_hashes = {}
+        for report_path, report in raw.get("source_reports", {}).items():
+            actual_path = PROJECT / report_path
+            if not actual_path.resolve().is_relative_to(PROJECT.resolve()):
+                raise ValueError(f"outcome source report path escapes project: {report_path}")
+            if not actual_path.is_file():
+                raise ValueError(f"outcome source report is missing: {report_path}")
+            actual_hash = hashlib.sha256(actual_path.read_bytes()).hexdigest()
+            if actual_hash != report.get("sha256"):
+                raise ValueError(f"outcome source report hash mismatch: {report_path}")
+            report_hashes[report_path] = actual_hash
+        # validate_snapshot checks schema, exact membership, and inventory hash;
+        # source report hashes were read from the current project files above.
+        snapshot, summary = progress_outcomes.load_snapshot(
+            path, census_rows, expected_inventory_sha256=inventory["output_sha256"])
+        if scope.get("denominator_records") != summary["records"]:
+            raise ValueError(f"outcome scope denominator mismatch: {path.name}")
+        scopes.append({
+            "snapshot_id": snapshot.get("snapshot_id", path.stem),
+            "root_id": root_id, "category": snapshot["category"],
+            "gate": snapshot["gate"], "scope": scope,
+            "summary": summary, "inventory_sha256": inventory["output_sha256"],
+            "source_reports": report_hashes,
+        })
+    return scopes
 
 
 def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str, Any]:
@@ -616,6 +673,7 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
             }
 
     file_inventory = _attach_file_inventory(games, catalog)
+    outcome_scopes = _load_outcome_scopes(archive_root)
     return {
         "schema_version": 1,
         "snapshot_date": datetime.now(timezone.utc).date().isoformat(),
@@ -629,6 +687,7 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
         "media_scan_requested": scan_media,
         "media_gap_samples": media_gap_samples,
         **({"file_inventory_snapshot": file_inventory} if file_inventory else {}),
+        "physical_outcome_scopes": outcome_scopes,
     }
 
 

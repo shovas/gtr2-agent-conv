@@ -89,7 +89,7 @@ def validate_snapshot(
         hashes[path] = report.get("sha256")
     if snapshot.get("inventory_sha256") != expected_inventory_sha256:
         raise OutcomeValidationError("outcome snapshot inventory hash mismatch")
-    return validate_exact_join(
+    summary = validate_exact_join(
         census_rows, snapshot.get("outcomes", []),
         expected_root_id=snapshot["root_id"], expected_category=snapshot["category"],
         expected_gate=snapshot["gate"], inventory_sha256=expected_inventory_sha256,
@@ -97,6 +97,11 @@ def validate_snapshot(
         available_target_outputs=snapshot.get("available_target_outputs", []),
         validated_target_outputs=snapshot.get("validated_target_outputs", []),
     )
+    scope = snapshot.get("scope")
+    if isinstance(scope, dict) and "denominator_records" in scope:
+        if scope["denominator_records"] != summary["records"]:
+            raise OutcomeValidationError("snapshot scope denominator disagrees with census join")
+    return summary
 
 
 def _required_text(row: dict[str, Any], key: str, label: str) -> str:
