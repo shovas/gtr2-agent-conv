@@ -91,6 +91,7 @@ ARCHIVE_NATIVE_TRACK_REPORTS = {
     "scgt": ("tracks/scgt_track_all_layouts_20261216.json", "SCN4 source layouts"),
     "nt2004": ("tracks/nt2004_track_config_overlay_20261216.json", "RAR-overlay event layouts"),
 }
+SCGT_SELECTOR_TRACK_REPORT = "tracks/scgt_track_selector_sweep_20261227.json"
 
 
 def _json(path: Path) -> Any:
@@ -252,6 +253,41 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
             "layouts_missing_aiw": None,
             "source_report": sources.get(f"conversion-reports/{rel}"),
         })
+    # The current SCGT per-layout selector sweep has newer conversion totals
+    # than the earlier all-layout report. Its schema is intentionally separate
+    # from N28 aggregates, so adapt its summary explicitly and preserve the
+    # clean/review split instead of treating the review cases as audit failures.
+    scgt_data = read(SCGT_SELECTOR_TRACK_REPORT)
+    if scgt_data:
+        summary = scgt_data.get("summary", {})
+        count_fields = (
+            "layouts", "meshes_converted", "copied_members", "failed_members",
+            "clean_statuses", "review_statuses", "errors", "audit_problems",
+        )
+        counts = [summary.get(field) for field in count_fields]
+        if all(isinstance(value, int) and not isinstance(value, bool) and value >= 0
+               for value in counts):
+            track = games["scgt"]["categories"].setdefault("tracks", {})
+            track.update({
+                "generated_layout_report_entries": summary["layouts"],
+                "converted_mesh_members": summary["meshes_converted"],
+                "copied_members": summary["copied_members"],
+                "failed_mesh_members": summary["failed_members"],
+                "written_members": summary["meshes_converted"] + summary["copied_members"],
+                "conversion_report": sources.get(
+                    f"conversion-reports/{SCGT_SELECTOR_TRACK_REPORT}"),
+                "conversion_report_status": {
+                    "clean": summary["clean_statuses"],
+                    "review": summary["review_statuses"],
+                    "problems": summary["audit_problems"],
+                    "errors": summary["errors"],
+                    "audit_problem_count": summary["audit_problems"],
+                },
+            })
+        else:
+            warnings.append(
+                "invalid SCGT selector track report in "
+                f"conversion-reports/{SCGT_SELECTOR_TRACK_REPORT}")
     # Formula Truck's post-inventory track closure is newer than the broad source-gap sweep.
     ft_track_rel = "tracks/formula_truck_track_regen_aggregate_20261218.json"
     ft_track = read(ft_track_rel)

@@ -43,7 +43,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 ---
 
-## 2. Verified state (updated 2026-12-26)
+## 2. Verified state (updated 2026-12-27)
 
 Hierarchical numeric snapshot: `python3 progress_report.py`; filter with
 `--game <id>` or `--category <id>`. Refresh archived evidence with
@@ -8609,3 +8609,18 @@ All 40 audits remain at zero structural problems; per-layout totals returned to
 Sampled `cloudb.bmp` residuals remain separate. Loader inventory after the new
 test is quick 624/65 modules, normal 843/88, full 1,500/119; no full quick,
 normal or full suite was run. Evidence: `scgt_track_selector_sweep_20261227.json`.
+
+#### Worker result — progress snapshot imports the current SCGT selector sweep (2026-12-27)
+
+`progress_sync.py` previously kept the 2026-12-16 SCGT aggregate's 61 report
+entries, 13,292 converted meshes, and one failure in `progress/measurements.json`
+even after the 2026-12-27 selector sweep. Added an explicit adapter for the
+new sweep schema with nonnegative integer validation and the report provenance
+hash. The snapshot now reports its 40 selected SCN4 layouts, 27,061 converted
+VRLs, 5,113 copied-member placements, two repeated failed-member counts,
+38 clean / 2 review statuses, and zero structural audit problems. The repeated
+failures remain one unique `VEGA.MAS::FNCE02.VRL` member; the summary field is
+workload across two layout packages, not a unique-source denominator. The
+overall 16/35 Level 4 proxy is unchanged. `tests.test_progress_report` passed
+17/17; `progress_report.py --check` passed for all 35 product rows and six work
+items. No conversion or runtime test was run for this reporting-only change.

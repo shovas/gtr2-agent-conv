@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T14:16:55Z",
+  "generated_at_utc": "2026-12-27T14:56:46Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -36,6 +36,10 @@
     "conversion-reports/tracks/nt2004_track_config_overlay_20261216.json": {
       "path": "conversion-reports/tracks/nt2004_track_config_overlay_20261216.json",
       "sha256": "f265892d4c8b44a93ea463876f47712fb858de9abc20ee6b301ae33e9dfcad77"
+    },
+    "conversion-reports/tracks/scgt_track_selector_sweep_20261227.json": {
+      "path": "conversion-reports/tracks/scgt_track_selector_sweep_20261227.json",
+      "sha256": "dcaabf5679e6d3400bd961bfff98fbb23aaf3ed034412a03957bd373dcdf8a69"
     },
     "conversion-reports/tracks/formula_truck_track_regen_aggregate_20261218.json": {
       "path": "conversion-reports/tracks/formula_truck_track_regen_aggregate_20261218.json",
@@ -168,19 +172,27 @@
           "layout_configs_directly_convertible": null,
           "layout_configs_parent_fallback": null,
           "layouts_missing_aiw": null,
-          "generated_layout_report_entries": 61,
-          "converted_mesh_members": 13292,
-          "copied_members": 2588,
-          "failed_mesh_members": 1,
+          "generated_layout_report_entries": 40,
+          "converted_mesh_members": 27061,
+          "copied_members": 5113,
+          "failed_mesh_members": 2,
           "source_report": {
             "path": "conversion-reports/tracks/scgt_track_all_layouts_20261216.json",
             "sha256": "93cce7e6f7b30624d11bceb38ed00a9a5e4216c327313f2ff1bf4a41ed596708"
           },
           "conversion_report": {
-            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
-            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+            "path": "conversion-reports/tracks/scgt_track_selector_sweep_20261227.json",
+            "sha256": "dcaabf5679e6d3400bd961bfff98fbb23aaf3ed034412a03957bd373dcdf8a69"
           },
-          "source_inventory_basis": "SCN4 source layouts"
+          "source_inventory_basis": "SCN4 source layouts",
+          "written_members": 32174,
+          "conversion_report_status": {
+            "clean": 38,
+            "review": 2,
+            "problems": 0,
+            "errors": 0,
+            "audit_problem_count": 0
+          }
         },
         "cars": {
           "source_veh_files": 56,

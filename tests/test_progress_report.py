@@ -206,6 +206,37 @@ class ProgressReportTest(unittest.TestCase):
         self.assertIsNone(nt2004_tracks["layout_configs_parent_fallback"])
         self.assertEqual(nt2004_tracks["source_report"]["path"], "conversion-reports/tracks/nt2004_track_config_overlay_20261216.json")
 
+    def test_scgt_selector_sweep_overrides_older_conversion_totals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reports = root / "conversion-reports" / "tracks"
+            reports.mkdir(parents=True)
+            (reports / "scgt_track_all_layouts_20261216.json").write_text(
+                json.dumps({"summary": {"layouts": 40}}), encoding="utf-8")
+            (reports / "scgt_track_selector_sweep_20261227.json").write_text(
+                json.dumps({"summary": {
+                    "layouts": 40, "meshes_converted": 27061,
+                    "copied_members": 5113, "failed_members": 2,
+                    "clean_statuses": 38, "review_statuses": 2,
+                    "errors": 0, "audit_problems": 0,
+                }}), encoding="utf-8")
+
+            snapshot = progress_sync.build_snapshot(root)
+            tracks = snapshot["games"]["scgt"]["categories"]["tracks"]
+
+        self.assertEqual(tracks["source_layouts"], 40)
+        self.assertEqual(tracks["generated_layout_report_entries"], 40)
+        self.assertEqual(tracks["converted_mesh_members"], 27061)
+        self.assertEqual(tracks["copied_members"], 5113)
+        self.assertEqual(tracks["failed_mesh_members"], 2)
+        self.assertEqual(tracks["written_members"], 32174)
+        self.assertEqual(tracks["conversion_report_status"]["clean"], 38)
+        self.assertEqual(tracks["conversion_report_status"]["review"], 2)
+        self.assertEqual(tracks["conversion_report_status"]["audit_problem_count"], 0)
+        self.assertEqual(
+            tracks["conversion_report"]["path"],
+            "conversion-reports/tracks/scgt_track_selector_sweep_20261227.json")
+
     def test_newest_track_harness_aggregate_overrides_historical_suite(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
