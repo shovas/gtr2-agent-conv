@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 01:43:16 -0500
+
+- Reconciled simulator coverage and conversion-matrix car evidence to the latest
+  2026-12-27 full-family reports for F1 2001, F1 2002, F1C, NT2003, NT2004, and
+  NSR. The five F1/NT family runs have clean package audits and source compares;
+  NSR retains its two PaceCar roots/eight dependency problems. The progress
+  importer now tracks those report paths and hashes. Arrows Level 5 remains
+  one-off diagnostic evidence because its runtime package was not retained for
+  hash comparison with the normal-converter output.
+
 ## 2026-12-27 01:34:01 -0500
 
 - Vehicle progress imports now classify archived batch schemas from an explicit

@@ -168,6 +168,19 @@ class ProgressReportTest(unittest.TestCase):
             for game_id, schema in progress_sync.VEHICLE_REPORT_SCHEMAS.items()
             if game_id in progress_sync.CAR_NATIVE_VEHICLE_REPORTS
         ))
+        self.assertEqual(
+            {game_id: progress_sync.VEHICLE_REPORTS[game_id] for game_id in (
+                "f12001", "f12002", "f1c", "nt2003", "nt2004", "nsr",
+            )},
+            {
+                "f12001": "vehicles/f12001_post_hdc_fix_20261227.json",
+                "f12002": "vehicles/f12002_post_hdc_fix_20261227.json",
+                "f1c": "vehicles/f1c_post_hdc_fix_20261227.json",
+                "nt2003": "vehicles/nt2003_post_hdc_fix_20261227.json",
+                "nt2004": "vehicles/nt2004_post_hdc_fix_20261227.json",
+                "nsr": "vehicles/nsr_full_material_tail_20261227.json",
+            },
+        )
 
     def test_checked_in_measurements_cars_ratio_has_no_mixed_schema(self):
         catalog = progress_report.load_catalog()

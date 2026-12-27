@@ -6460,38 +6460,31 @@ runtime limits and no-go entries; never spend a closed attempt budget.
    `0x51d61f` writer or says Arrows is still only a timeout, and keep the
    progress ledger, matrix, and exact evidence path aligned.
 
-2. **Verify and finish promotion of the Arrows fixes the converter actually
-   lacks.** In an
-   isolated scratch output, run the current source through the normal
-   `vehicle_to_gtr2.py`/`race07_vehicle_to_gtr2.py` path and compare the exact
-   `.hdc`, `.eng`, `.grb`, `.sp`, `.tyr`, `.cas`, and material/mesh output with
-   the one-off Level 5 passing package. Re-read the archived pass and the
-   source/config evidence before changing code. The diagnostic bundle includes
-   `ARMS→F1_ARMS`, `gear_ratios.ini`, `[BODY] fuel_tank`/`driver_head` in
-   `F1SUSP.sp`, stock `Michelin_GT.tyr`, and `[ENGINE] Normal=ARROWS`; some
-   The generic missing-`Normal` fallback is now committed as `0623af36`, with a
-   focused synthetic fixture awaiting its test run. Related behavior (inline
-   `GearFile` comments, `.tbc` compound header normalization, and engine/HDC
-   synthesis) also has existing code/tests. Verify each independently; do not duplicate supported behavior or
-   turn source-specific names into hard-coded converter rules. Establish the
-   first output divergence and classify it as source shape, parser loss,
-   target-template default, or one-off harness/package edit. Promote only a
-   rule that is generalizable from source semantics and target templates.
+2. **Promote and compare the Arrows converter behavior — OFFLINE BATCH DONE;
+   exact runtime-package comparison remains open.** The focused HDC/HDV gate
+   passed (7/7), including same-stem preference, ambiguous and missing-engine
+   guards. The 2026-12-27 full reports now verify F1 2001 (14 roots/29 cars),
+   F1 2002 (14/29), F1C (44/88), NT2003 (5/69), and NT2004 (68/68), all with
+   zero conversion errors, invalid packages, audit problems, or unresolved
+   CAS/HDC/MAS/VEH refs; F1 2001's source compare is 14/14 with 0 differences.
+   The retained F1 2001 Arrows + School_Arrows slice is 2 roots/5 cars and
+   audit-clean. `Arrows/ARROWS.hdc` has `Normal=ARROWS`; `ARROWS.eng` and
+   `gear_ratios.ini` are present, and the Arrows HDCs resolve their engine and
+   gear refs. The adjacent F1 2002 slice also verifies same-stem `Normal=` and
+   gear wiring.
 
-   **Validation ladder:** (i) run the `0623af36` regression fixture and narrow
-   HDC/HDV tests; add only the ambiguous/missing-engine guards described in the
-   audit correction if current tests lack them; (ii) regenerate the
-   F1 2001 family in isolated output and reconcile the 14-root/29-descriptor
-   denominator, conversion errors, package audits, and unresolved references;
-   (iii) verify the converted Arrows package hash/provenance and Level 5 with one
-   pre-registered run only if the condition's current budget permits. Require
-   `PlayerFile::Restart`, zero CUBE/material errors, stable #14 telemetry, and
-   rendered output. Record that this is Level 5 diagnostic evidence, not a
-   completed lap. If the family batch regresses, bisect the changed generated
-   files and repair before trying another runtime case. Then check one adjacent
-   older-F1 representative to test whether the generalized rule benefits more
-   than one product; if it does not apply, document that boundary rather than
-   broadening the rule.
+   This does not reproduce the archived one-off Level 5 package. The retained
+   runtime evidence has summary/log/PLR/screenshots but no package files or
+   input hashes. The latest normal-converter CAS still contains
+   `Instance=ARMS`; the diagnostic pass used `ARMS→F1_ARMS`. The generated
+   `F1SUSP.sp` still reports absent `fuel_tank`/`driver_head` body keys, and the
+   converted HDC references `generic.tyr` while the diagnostic pass used stock
+   `Michelin_GT.tyr`. Keep these as distinct unpromoted differences. Do not
+   rename the instance or synthesize body/tire data until source and GTR2
+   template semantics establish a reusable rule. No runtime retry is eligible
+   without a current preregistration, package hashes, and remaining-budget
+   evidence. Pivot to the next unblocked breadth package while that exact
+   runtime-package comparison remains open.
 
 3. **Use the known `0x51d61f` mechanism for one matched runtime discriminator.**
    Do not spend another run merely to rediscover that the reader dereferences a
@@ -6609,8 +6602,15 @@ SCGT's missing-denominator row. The category field totals (3,114 converted
 descriptors and 4,150 seen) remain separately named schema aggregates; this
 ratio is not a whole-project completion claim.
 
+The progress importer now points F1 2001, F1 2002, F1C, NT2003, NT2004, and NSR
+at their latest 2026-12-27 full-family reports. Their provenance hashes were
+refreshed with the snapshot; F1 2001/2002/F1C/NT2003/NT2004 all report zero
+errors, package problems, and unresolved vehicle refs, while NSR retains its
+two PaceCar roots/eight package problems. The Arrows runtime smoke remains a
+separate diagnostic sample and is not promoted from these offline results.
+
 2026-12-27 verification: `tests.test_progress_report` **14/14 passed** in
-0.009 s after snapshot refresh; `progress_sync.py` imported 32 archived reports
+0.010 s after snapshot refresh; `progress_sync.py` imported 32 archived reports
 with 0 warnings and wrote the 35-product snapshot; `progress_report.py --check`
 validated 35 products, 35 game rows, and 6 work items. Text, Markdown, and JSON
 outputs were inspected; the comparable ratio and exclusions are stable, and

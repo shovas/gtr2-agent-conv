@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T06:34:35Z",
+  "generated_at_utc": "2026-12-27T06:39:38Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -37,29 +37,29 @@
       "path": "conversion-reports/vehicles/f1cs2000_all_vehicles_20261216.json",
       "sha256": "2e5059fa016d1a93e9986b11fdea36cc329961e677cdec95eefd55ef5dbb4cd7"
     },
-    "conversion-reports/vehicles/f12001_full_batch_20261216.json": {
-      "path": "conversion-reports/vehicles/f12001_full_batch_20261216.json",
-      "sha256": "28f88ee0c0779272480c33a02da2f71177345317d5cc00ffcf441e0bdafbf270"
+    "conversion-reports/vehicles/f12001_post_hdc_fix_20261227.json": {
+      "path": "conversion-reports/vehicles/f12001_post_hdc_fix_20261227.json",
+      "sha256": "4947e5bb10b802861ee674f4b452b6fbc2490eb749a5564f6fbf576c85ed8167"
     },
-    "conversion-reports/vehicles/f12002_full_batch_20261216.json": {
-      "path": "conversion-reports/vehicles/f12002_full_batch_20261216.json",
-      "sha256": "7f9c81161f5bc6fb6888925126ac9c283390fa919467d76c2f0a82c68a76cb10"
+    "conversion-reports/vehicles/f12002_post_hdc_fix_20261227.json": {
+      "path": "conversion-reports/vehicles/f12002_post_hdc_fix_20261227.json",
+      "sha256": "c5b5d66cf4f337b98636a8b89057d343a6d9e8277a4d40fb5861cac7cbe00b86"
     },
-    "conversion-reports/vehicles/f1c_all_vehicles_20261216.json": {
-      "path": "conversion-reports/vehicles/f1c_all_vehicles_20261216.json",
-      "sha256": "488c4e52d253613cf4dee24178bdb742241cf49e5b4498c3aa899a4f0a5786d1"
+    "conversion-reports/vehicles/f1c_post_hdc_fix_20261227.json": {
+      "path": "conversion-reports/vehicles/f1c_post_hdc_fix_20261227.json",
+      "sha256": "18560fecc1dd7c0dbfc4db3ba130e0d6b60967e76327cc695aefa08f09b2202f"
     },
-    "conversion-reports/vehicles/nt2003_post_token_fix_20261215.json": {
-      "path": "conversion-reports/vehicles/nt2003_post_token_fix_20261215.json",
-      "sha256": "685036398d71b6b291d156838554984adaa1f8ed14b2eb6d299cc3b2a6e5ab59"
+    "conversion-reports/vehicles/nt2003_post_hdc_fix_20261227.json": {
+      "path": "conversion-reports/vehicles/nt2003_post_hdc_fix_20261227.json",
+      "sha256": "b25c9a7687cd89f3627daa9b91a1115f9cbe7c53010d57a4813791ebd439faa9"
     },
-    "conversion-reports/vehicles/nt2004_all_vehicles_20261216.json": {
-      "path": "conversion-reports/vehicles/nt2004_all_vehicles_20261216.json",
-      "sha256": "acefa6d11c214c2f3e7d858812f304e8d55e4ef3f4ecab249b5ed04868b51557"
+    "conversion-reports/vehicles/nt2004_post_hdc_fix_20261227.json": {
+      "path": "conversion-reports/vehicles/nt2004_post_hdc_fix_20261227.json",
+      "sha256": "8c15808d23abcf9c33588497a8a46f4e2f218dcc13dc33ba7531563ce9cd8673"
     },
-    "conversion-reports/vehicles/nsr_post_loose_mts_20261215.json": {
-      "path": "conversion-reports/vehicles/nsr_post_loose_mts_20261215.json",
-      "sha256": "2c8be30ea6e606d4f9d094d60a93ab6aeb88fa185f965e6ab0d842692b565def"
+    "conversion-reports/vehicles/nsr_full_material_tail_20261227.json": {
+      "path": "conversion-reports/vehicles/nsr_full_material_tail_20261227.json",
+      "sha256": "487c790af4e11b7eef8810f844be2b1c4bc25f2bd00cde290a3f8b49ecbd3108"
     },
     "conversion-reports/vehicles/rf1_post_damage_fallback_20261215.json": {
       "path": "conversion-reports/vehicles/rf1_post_damage_fallback_20261215.json",
@@ -558,8 +558,8 @@
           "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
-            "path": "conversion-reports/vehicles/f12001_full_batch_20261216.json",
-            "sha256": "28f88ee0c0779272480c33a02da2f71177345317d5cc00ffcf441e0bdafbf270"
+            "path": "conversion-reports/vehicles/f12001_post_hdc_fix_20261227.json",
+            "sha256": "4947e5bb10b802861ee674f4b452b6fbc2490eb749a5564f6fbf576c85ed8167"
           }
         },
         "talent": {
@@ -731,8 +731,8 @@
           "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
-            "path": "conversion-reports/vehicles/f12002_full_batch_20261216.json",
-            "sha256": "7f9c81161f5bc6fb6888925126ac9c283390fa919467d76c2f0a82c68a76cb10"
+            "path": "conversion-reports/vehicles/f12002_post_hdc_fix_20261227.json",
+            "sha256": "c5b5d66cf4f337b98636a8b89057d343a6d9e8277a4d40fb5861cac7cbe00b86"
           }
         },
         "talent": {
@@ -885,8 +885,8 @@
           "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
-            "path": "conversion-reports/vehicles/f1c_all_vehicles_20261216.json",
-            "sha256": "488c4e52d253613cf4dee24178bdb742241cf49e5b4498c3aa899a4f0a5786d1"
+            "path": "conversion-reports/vehicles/f1c_post_hdc_fix_20261227.json",
+            "sha256": "18560fecc1dd7c0dbfc4db3ba130e0d6b60967e76327cc695aefa08f09b2202f"
           }
         },
         "talent": {
@@ -1058,8 +1058,8 @@
           "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
-            "path": "conversion-reports/vehicles/nt2003_post_token_fix_20261215.json",
-            "sha256": "685036398d71b6b291d156838554984adaa1f8ed14b2eb6d299cc3b2a6e5ab59"
+            "path": "conversion-reports/vehicles/nt2003_post_hdc_fix_20261227.json",
+            "sha256": "b25c9a7687cd89f3627daa9b91a1115f9cbe7c53010d57a4813791ebd439faa9"
           }
         },
         "talent": {
@@ -1231,8 +1231,8 @@
           "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
-            "path": "conversion-reports/vehicles/nt2004_all_vehicles_20261216.json",
-            "sha256": "acefa6d11c214c2f3e7d858812f304e8d55e4ef3f4ecab249b5ed04868b51557"
+            "path": "conversion-reports/vehicles/nt2004_post_hdc_fix_20261227.json",
+            "sha256": "8c15808d23abcf9c33588497a8a46f4e2f218dcc13dc33ba7531563ce9cd8673"
           }
         },
         "talent": {
@@ -1398,14 +1398,14 @@
           "source_core_incomplete": null,
           "batch_descriptors_seen": 181,
           "converted_descriptors": 181,
-          "invalid_model_packages": 0,
+          "invalid_model_packages": 2,
           "failed_meshes": 0,
-          "unresolved_car_refs": 0,
+          "unresolved_car_refs": 6,
           "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
-            "path": "conversion-reports/vehicles/nsr_post_loose_mts_20261215.json",
-            "sha256": "2c8be30ea6e606d4f9d094d60a93ab6aeb88fa185f965e6ab0d842692b565def"
+            "path": "conversion-reports/vehicles/nsr_full_material_tail_20261227.json",
+            "sha256": "487c790af4e11b7eef8810f844be2b1c4bc25f2bd00cde290a3f8b49ecbd3108"
           }
         },
         "talent": {
