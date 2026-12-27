@@ -556,3 +556,21 @@ remain unclassified. The next implementation should expose these face
 selectors and ordered names, split/assemble faces by selector into material
 submeshes, preserve per-corner UVs, and validate output structure before any
 runtime fidelity claim.
+
+## Implementation boundary after selector discovery
+
+Code-path inspection (2026-12-27) confirms `vrl_to_gmt.build_gmt()` currently
+builds exactly one `GmtMesh` and `track_to_gtr2._convert_member_bytes()`
+returns one GMT per VRL. `GmtMeshRecord.material_index` is available at
+`raw[2]`; `gmt_format.relayout_gmt()` already packs any number of meshes and
+preserves a supplied material tail, but it does not serialize an updated
+material table. Therefore the selector finding requires more than renaming
+the single placeholder material: group/duplicate triangle corners by face
+selector, build one mesh record per used selector with rebased indices and
+per-corner UVs, and build a valid multi-material tail from a stock GTR2
+material template while updating material count/indices. ATLNMAP source BMPs
+are already copied in the converted map archive, but whether target material
+texture fields should retain `.BMP` or use another supported form needs an
+isolated material-resolution/runtime check. Structural tests should first
+prove selector parsing, per-selector geometry/UV preservation, material-index
+validity, and reparse closure before rebuilding the full ATLN4 package.

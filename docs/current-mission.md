@@ -7779,3 +7779,18 @@ next implementation should expose names/selectors and emit material-specific
 submeshes while preserving per-corner UVs; structural validation must precede
 any runtime fidelity claim. Full evidence and bounds: `knowledge/topics/
 scgt-track-runtime.md`.
+
+#### Worker follow-up — SCGT selector implementation boundary (2026-12-27)
+
+Inspected the relevant converter path after locating the face selector.
+`vrl_to_gmt.build_gmt()` currently emits one mesh; `track_to_gtr2` converts
+one VRL to one GMT; `GmtMeshRecord.raw[2]` carries the material index and
+`gmt_format.relayout_gmt()` can pack multiple meshes, but the writer preserves
+a supplied material tail rather than constructing a new material table.
+Implementation therefore needs selector-grouped face corners/submeshes,
+rebased indices with per-corner UV preservation, and a cloned/constructed
+GTR2 material tail with consistent count and indices. The output texture
+extension (`.BMP` versus supported alternate) still needs validation against
+copied ATLNMAP members. The next work unit should add structural tests for
+selector decode, geometry/UV conservation, and material-index reparse before
+rebuilding ATLN4; no code changed in this path review.
