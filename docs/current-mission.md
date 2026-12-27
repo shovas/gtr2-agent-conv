@@ -5779,7 +5779,7 @@ each verified change; commit coherent changes; push only on fresh explicit promp
 
 #### Rolling worker queue — refresh 2026-12-26 23:21 -0500 (supersedes the stale Sprint 1 order above)
 
-The last worker-side commits are `0623af36` (generic HDC `Normal=<stem>` fallback),
+The relevant commits are `0623af36` (generic HDC `Normal=<stem>` fallback),
 `c1bab1d1` (64/64 focused pipeline tests and 14/14 F1 2001 roots / 29/29 cars
 offline batch), and `6ef9f062` (progress completion proxy). The latest meaningful
 converter result is mixed: the generic regression passes, but the real F1 2001
