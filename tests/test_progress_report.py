@@ -104,17 +104,32 @@ class ProgressReportTest(unittest.TestCase):
             progress_report.validate_catalog({**base, "target": {"id": "x"}})
 
     def test_batch_adapter_keeps_source_and_converted_descriptor_counts_separate(self):
-        row = progress_sync._batch_counts({"summary": {"coverage": {"cars": 8, "veh_converted": 7, "failed_meshes": 2, "unresolved_cas_refs": 1}}})
+        row = progress_sync._batch_counts(
+            {"summary": {"coverage": {"cars": 8, "veh_converted": 7, "failed_meshes": 2, "unresolved_cas_refs": 1}}},
+            schema_hint="vehicle_batch_veh",
+        )
         self.assertEqual(row["batch_descriptors_seen"], 8)
         self.assertEqual(row["converted_descriptors"], 7)
         self.assertEqual(row["failed_meshes"], 2)
         self.assertEqual(row["unresolved_car_refs"], 1)
-        self.assertEqual(row["report_kind"], "vehicle_batch")
+        self.assertEqual(row["report_kind"], "vehicle_batch_veh")
+
+    def test_zero_success_veh_batch_is_not_misclassified_as_car_native(self):
+        row = progress_sync._batch_counts(
+            {"summary": {"coverage": {"cars": 4, "veh_converted": 0}}},
+            schema_hint="vehicle_batch_veh",
+        )
+        self.assertEqual(row["batch_descriptors_seen"], 4)
+        self.assertEqual(row["converted_descriptors"], 0)
+        self.assertEqual(row["report_kind"], "vehicle_batch_veh")
 
     def test_legacy_car_native_batch_and_ratio_guard_exclude_mixed_schemas(self):
         # Legacy .car-native batch: cars=823, veh_converted=0 must NOT be typed
         # as 0 converted cars.
-        row = progress_sync._batch_counts({"summary": {"coverage": {"cars": 823, "veh_converted": 0}}})
+        row = progress_sync._batch_counts(
+            {"summary": {"coverage": {"cars": 823, "veh_converted": 0}}},
+            schema_hint="vehicle_batch_car_native",
+        )
         self.assertEqual(row["batch_descriptors_seen"], 823)
         self.assertIsNone(row["converted_descriptors"])
         self.assertEqual(row["report_kind"], "vehicle_batch_car_native")
@@ -124,8 +139,8 @@ class ProgressReportTest(unittest.TestCase):
         catalog = {"products": [{"id": "veh_ok"}, {"id": "car_native"}, {"id": "no_denom"}]}
         measurements = {
             "games": {
-                "veh_ok": {"categories": {"cars": {"report_kind": "vehicle_batch", "batch_descriptors_seen": 10, "converted_descriptors": 10}}},
-                "car_native": {"categories": {"cars": {"report_kind": "vehicle_batch", "batch_descriptors_seen": 100, "converted_descriptors": 0}}},
+                "veh_ok": {"categories": {"cars": {"report_kind": "vehicle_batch_veh", "batch_descriptors_seen": 10, "converted_descriptors": 10}}},
+                "car_native": {"categories": {"cars": {"report_kind": "vehicle_batch_car_native", "batch_descriptors_seen": 100, "converted_descriptors": None}}},
                 "no_denom": {"categories": {"cars": {"converted_descriptors": 56}}},
             }
         }
@@ -135,6 +150,24 @@ class ProgressReportTest(unittest.TestCase):
         self.assertEqual(ratio["seen"], 10)
         self.assertEqual(ratio["percent"], 100.0)
         self.assertEqual(ratio["excluded_incompatible_schema"], ["car_native", "no_denom"])
+        self.assertEqual(ratio["excluded_car_native"], ["car_native"])
+        self.assertEqual(ratio["excluded_no_denominator"], ["no_denom"])
+
+    def test_vehicle_report_schema_map_covers_legacy_products(self):
+        self.assertEqual(
+            progress_sync.CAR_NATIVE_VEHICLE_REPORTS,
+            {"gtl", "race07", "bmw_m3", "volvo", "raceroom1", "raceroom2"},
+        )
+        self.assertTrue(progress_sync.CAR_NATIVE_VEHICLE_REPORTS <= set(progress_sync.VEHICLE_REPORTS))
+        self.assertEqual(
+            set(progress_sync.VEHICLE_REPORT_SCHEMAS),
+            set(progress_sync.VEHICLE_REPORTS) - {"scgt", "f12000", "f1cs2000"},
+        )
+        self.assertTrue(all(
+            schema == "vehicle_batch_car_native"
+            for game_id, schema in progress_sync.VEHICLE_REPORT_SCHEMAS.items()
+            if game_id in progress_sync.CAR_NATIVE_VEHICLE_REPORTS
+        ))
 
     def test_checked_in_measurements_cars_ratio_has_no_mixed_schema(self):
         catalog = progress_report.load_catalog()
@@ -143,6 +176,13 @@ class ProgressReportTest(unittest.TestCase):
         ratio = summary["batch_conversion_ratio"]
         self.assertIsNotNone(ratio)
         self.assertEqual(ratio["converted"], 3058)
+        self.assertEqual(ratio["seen"], 3058)
+        self.assertEqual(ratio["games_reporting"], 19)
+        self.assertEqual(
+            ratio["excluded_car_native"],
+            ["bmw_m3", "gtl", "race07", "raceroom1", "raceroom2", "volvo"],
+        )
+        self.assertEqual(ratio["excluded_no_denominator"], ["scgt"])
         self.assertEqual(ratio["seen"], 3058)
         self.assertEqual(ratio["percent"], 100.0)
         self.assertEqual(ratio["games_reporting"], 19)

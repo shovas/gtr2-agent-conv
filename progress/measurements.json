@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T06:16:17Z",
+  "generated_at_utc": "2026-12-27T06:34:35Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -555,7 +555,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 0,
           "unresolved_car_refs": 0,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
             "path": "conversion-reports/vehicles/f12001_full_batch_20261216.json",
@@ -728,7 +728,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 0,
           "unresolved_car_refs": 0,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
             "path": "conversion-reports/vehicles/f12002_full_batch_20261216.json",
@@ -882,7 +882,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 0,
           "unresolved_car_refs": 0,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
             "path": "conversion-reports/vehicles/f1c_all_vehicles_20261216.json",
@@ -1055,7 +1055,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 0,
           "unresolved_car_refs": 0,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
             "path": "conversion-reports/vehicles/nt2003_post_token_fix_20261215.json",
@@ -1228,7 +1228,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 0,
           "unresolved_car_refs": 0,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
             "path": "conversion-reports/vehicles/nt2004_all_vehicles_20261216.json",
@@ -1401,7 +1401,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 0,
           "unresolved_car_refs": 0,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
             "path": "conversion-reports/vehicles/nsr_post_loose_mts_20261215.json",
@@ -1574,7 +1574,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 1,
           "unresolved_car_refs": 3,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
             "path": "conversion-reports/vehicles/rf1_post_damage_fallback_20261215.json",
@@ -2797,7 +2797,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 1,
           "unresolved_car_refs": 3,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": {
             "path": "conversion-reports/vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json",
             "sha256": "24c079eeab731bc27eb0817841cc88528fe09349d578d131f1ad30be81f2d942"
@@ -2983,7 +2983,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 0,
           "unresolved_car_refs": 0,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": {
             "path": "conversion-reports/vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json",
             "sha256": "24c079eeab731bc27eb0817841cc88528fe09349d578d131f1ad30be81f2d942"
@@ -3163,7 +3163,7 @@
           "invalid_model_packages": 1,
           "failed_meshes": 1,
           "unresolved_car_refs": 0,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": {
             "path": "conversion-reports/vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json",
             "sha256": "24c079eeab731bc27eb0817841cc88528fe09349d578d131f1ad30be81f2d942"
@@ -3344,7 +3344,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 0,
           "unresolved_car_refs": 0,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": {
             "path": "conversion-reports/vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json",
             "sha256": "24c079eeab731bc27eb0817841cc88528fe09349d578d131f1ad30be81f2d942"
@@ -3524,7 +3524,7 @@
           "invalid_model_packages": 2,
           "failed_meshes": 0,
           "unresolved_car_refs": 3,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": {
             "path": "conversion-reports/vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json",
             "sha256": "24c079eeab731bc27eb0817841cc88528fe09349d578d131f1ad30be81f2d942"
@@ -3697,7 +3697,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 0,
           "unresolved_car_refs": 0,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
             "path": "conversion-reports/vehicles/formula_truck_vehicle_full_batch_20261218.json",
@@ -3734,7 +3734,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 0,
           "unresolved_car_refs": 0,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
             "path": "conversion-reports/vehicles/lexus_full_batch_20261215.json",
@@ -3912,7 +3912,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 0,
           "unresolved_car_refs": 3,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
             "path": "conversion-reports/vehicles/superleague_full_batch_20261215.json",
@@ -4089,7 +4089,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 0,
           "unresolved_car_refs": 0,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
             "path": "conversion-reports/vehicles/toprace_full_batch_20261215.json",
@@ -4267,7 +4267,7 @@
           "invalid_model_packages": 0,
           "failed_meshes": 0,
           "unresolved_car_refs": 0,
-          "report_kind": "vehicle_batch",
+          "report_kind": "vehicle_batch_veh",
           "source_report": null,
           "conversion_report": {
             "path": "conversion-reports/vehicles/tc2000_full_batch_20261215.json",

@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 01:34:01 -0500
+
+- Vehicle progress imports now classify archived batch schemas from an explicit
+  product/report map instead of treating `veh_converted=0` as proof of legacy
+  `.car` input. A valid `.veh` batch with zero successes remains a numeric zero;
+  six `.car`-native products and one descriptor row without a denominator stay
+  outside the ratio. Refreshed measurements retain the 3,058/3,058 ratio across
+  19 comparable descriptor-report products. Verified with 14 progress tests,
+  report validation, text/Markdown/JSON rendering, and a filtered cars report.
+
 ## 2026-12-27 01:12:36 -0500
 
 - MTS-to-GMT material tails now clear unused image-name slots when a source

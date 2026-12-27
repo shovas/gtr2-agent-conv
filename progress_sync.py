@@ -47,6 +47,18 @@ VEHICLE_REPORTS = {
     "tc2000": "vehicles/tc2000_full_batch_20261215.json",
     "formula_truck": "vehicles/formula_truck_vehicle_full_batch_20261218.json",
 }
+# Archived vehicle_batch JSONs predate an explicit schema marker. Classify
+# their source descriptor kind from the verified report/product pairing instead
+# of treating every veh_converted=0 as evidence of a legacy .car input.
+CAR_NATIVE_VEHICLE_REPORTS = frozenset({
+    "gtl", "race07", "bmw_m3", "volvo", "raceroom1", "raceroom2",
+})
+VEHICLE_REPORT_SCHEMAS = {
+    game_id: "vehicle_batch_car_native" if game_id in CAR_NATIVE_VEHICLE_REPORTS
+    else "vehicle_batch_veh"
+    for game_id in VEHICLE_REPORTS
+    if game_id not in {"scgt", "f12000", "f1cs2000"}
+}
 FAMILY_TO_GAME = {
     "scgt": "scgt", "f12000": "f12000", "f1cs2000": "f1cs2000",
     "f12001": "f12001", "f12002": "f12002", "f1c": "f1c",
@@ -88,29 +100,29 @@ def _provenance(path: Path, archive_root: Path) -> dict[str, str]:
     }
 
 
-def _batch_counts(data: dict[str, Any]) -> dict[str, Any]:
+def _batch_counts(data: dict[str, Any], *, schema_hint: str | None = None) -> dict[str, Any]:
     summary = data.get("summary", {})
     coverage = summary.get("coverage", {})
     if coverage:
         cars = coverage.get("cars")
         veh_conv = coverage.get("veh_converted")
-        # Legacy/SimBin .car-native batches report coverage.cars (car count)
-        # with veh_converted=0 (meaning zero .veh descriptors, NOT zero
-        # converted cars). Keep those schemas distinct so ratios are never
-        # distorted by incompatible units.
-        is_car_native = (
-            isinstance(cars, int) and cars > 0
-            and isinstance(veh_conv, int) and veh_conv == 0
-        )
+        # Do not infer source kind from a zero: a valid .veh batch can convert
+        # zero descriptors. The archived reports lack schema metadata, so the
+        # importer supplies a verified product/report mapping; unknown schemas
+        # stay unreported instead of being assigned a numeric zero.
+        kind = schema_hint or summary.get("report_kind") or "vehicle_batch_unknown"
+        if kind not in {"vehicle_batch_veh", "vehicle_batch_car_native"}:
+            kind = "vehicle_batch_unknown"
+        converted = veh_conv if kind == "vehicle_batch_veh" and isinstance(veh_conv, int) else None
         return {
             "batch_descriptors_seen": cars,
-            "converted_descriptors": None if is_car_native else veh_conv,
+            "converted_descriptors": converted,
             "invalid_model_packages": summary.get("invalid"),
             "failed_meshes": coverage.get("failed_meshes"),
             "unresolved_car_refs": sum(int(coverage.get(key, 0) or 0) for key in (
                 "unresolved_cas_refs", "unresolved_hdc_refs",
                 "unresolved_mas_refs", "unresolved_veh_refs")),
-            "report_kind": "vehicle_batch_car_native" if is_car_native else "vehicle_batch",
+            "report_kind": kind,
         }
     counts = summary.get("counts", {})
     return {
@@ -198,7 +210,8 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
         categories = games[game_id]["categories"]
         if gap or batch:
             gs = gap.get("summary", {}) if gap else {}
-            bc = _batch_counts(batch) if batch else {}
+            schema_hint = VEHICLE_REPORT_SCHEMAS.get(game_id, "vehicle_batch_unknown")
+            bc = _batch_counts(batch, schema_hint=schema_hint) if batch else {}
             categories["cars"] = {
                 "source_veh_files": gs.get("veh_files") if gap else None,
                 "source_core_complete": gs.get("models_complete_core") if gap else None,

@@ -199,9 +199,10 @@ def category_summary(catalog: dict[str, Any], measurements: dict[str, Any], cate
     sampled = sum(row.get("inventory_status") == "sampled_archives" for _, row in measured)
     conversion_ratio = None
     if category == "cars":
-        # Only aggregate comparable descriptor rows (both integer seen > 0 and
-        # integer converted present, excluding legacy .car-native reports where
-        # veh_converted=0 does not mean zero converted cars).
+        # Aggregate only explicitly typed descriptor batches. Specialized
+        # F1 2000 reports also use .VEH descriptor counts; a zero conversion
+        # count is valid in either descriptor schema. .car-native and unknown
+        # schemas never enter the numerator or denominator.
         comp_seen = 0
         comp_conv = 0
         comp_games = 0
@@ -211,13 +212,10 @@ def category_summary(catalog: dict[str, Any], measurements: dict[str, Any], cate
             seen = row.get("batch_descriptors_seen")
             conv = row.get("converted_descriptors")
             rk = row.get("report_kind")
-            is_car_native = (
-                rk == "vehicle_batch_car_native"
-                or (rk == "vehicle_batch" and isinstance(seen, int) and seen > 0 and conv == 0)
-            )
-            if is_car_native:
+            if rk == "vehicle_batch_car_native":
                 excl_car_native.append(product["id"])
-            elif (isinstance(seen, int) and seen > 0
+            elif (rk in {"vehicle_batch_veh", "specialized_vehicle_batch"}
+                    and isinstance(seen, int) and seen > 0
                     and isinstance(conv, int) and not isinstance(conv, bool)):
                 comp_seen += seen
                 comp_conv += conv

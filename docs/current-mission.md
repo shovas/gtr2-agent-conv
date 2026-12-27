@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. The Cabalen stale-`Cabalen2` empty-HAT diagnosis is superseded by the clean zero-edit Level 5 run (2,270,517-byte HAT; see §13.5); full-lap acceptance remains open. The previously reported comparable `.veh` ratio of **3058/3058 across 19 products** is under semantic review and must not be used until the legacy `.car` report-unit issue below is fixed. The separate proxy remains **15/35 (42.86%)**. Archive manifest synchronized (**5,032 files; 4,551,725,821 bytes**). Kroger query capture and broader simulator maturity remain open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. The Cabalen stale-`Cabalen2` empty-HAT diagnosis is superseded by the clean zero-edit Level 5 run (2,270,517-byte HAT; see §13.5); full-lap acceptance remains open. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Archive manifest synchronized (**5,032 files; 4,551,725,821 bytes**). Kroger query capture and broader simulator maturity remain open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -5803,20 +5803,16 @@ through the queue, using the fallback below whenever one item is genuinely block
    workaround into general conversion behavior; do not spend a runtime launch
    to diagnose an offline package defect.
 
-2. **Repair the progress report's incompatible vehicle aggregate (P0, offline).**
-   `progress_report.py` still displays 3,114/4,150 (75.04%) from a field adapter
-   that treats unlike family schemas as descriptors: legacy `.car` batch rows
-   can expose `coverage.cars` as roots and `veh_converted=0` without representing
-   zero converted cars. Inspect the raw archived reports and type each source
-   metric by `report_kind`/schema before aggregation. For each family, retain
-   explicit units and include only numerator/denominator pairs proven comparable;
-   otherwise suppress the ratio and show the per-family counts with a warning.
-   Add fixtures for `.veh` and legacy `.car` schemas and a stale-claim guard. Then
-   refresh `measurements.json`, inspect text/Markdown/JSON and filtered output,
-   and update docs. Do not alter the new 15/35 completion proxy unless matrix
-   evidence itself changes. **Done when:** no cross-schema ratio is presented
-   as a conversion rate, all archived source counters remain visible, and tests
-   prove the adapter's field semantics.
+2. **Repair the progress report's incompatible vehicle aggregate (P0, offline) —
+   DONE 2026-12-27.** Commits `4e4797a4`, `f64cba5a`, and this worker's schema-map
+   correction keep six legacy `.car`-native reports out of the descriptor ratio
+   and preserve legitimate zero-success `.veh` counts. The refreshed snapshot
+   has 3,058/3,058 across 19 comparable descriptor-report products; SCGT remains
+   excluded for missing denominator. Source-schema field totals remain separately
+   named. `tests.test_progress_report` passed 14/14; text, Markdown, JSON,
+   filtered output, and `progress_report.py --check` were verified. No completion
+   proxy change was made. Reopen only if a new vehicle report schema is added or
+   the archived product-to-source mapping changes.
 
 3. **Discriminate the Kroger HAT-query failure (P1, runtime/RE lane).** Reuse
    the exact stock Ferrari+Kroger PASS and NSR #105+Kroger FAIL controls. At the
@@ -6345,24 +6341,21 @@ batch or archive-backed progress refresh can be inspected until mounts return.
    refs remain unresolved rather than guessed, and the resolver's coverage is
    documented as synthetic versus real-corpus evidence.
 
-2. **Prove ratio integrity from the normalized snapshot (P0, mount-independent
-   until refresh).** The checked-in snapshot currently validates 3,058/3,058
-   across 19 comparable products and excludes seven incompatible/no-denominator
-   rows. Keep this separate from the 15/35 coarse maturity proxy. Add or retain
-   a machine-readable assertion that excluded IDs and numerator/denominator
-   values are stable, and make the report text identify the subset as only
-   products with comparable `.veh` batch counters. Inspect whether zero-valued
-   legitimate `.veh` results can be distinguished from legacy `.car` batches by
-   schema metadata; do not infer car-native solely from a zero if producer
-   metadata can provide a stronger discriminator. **Done when:** schema typing
-   follows producer semantics, the subset denominator is explicit in text/JSON,
-   and no raw integer totals imply cross-family comparability.
+2. **Prove ratio integrity from the normalized snapshot (P0) — DONE 2026-12-27.**
+   The snapshot has 3,058/3,058 across 19 descriptor-report products, excluding
+   six verified `.car`-native products and SCGT's missing denominator. An
+   explicit product/report schema map now distinguishes zero-success `.veh`
+   reports from `.car`-native reports; a regression asserts the ratio, denominator,
+   and excluded IDs. Text/Markdown/JSON and filtered output identify the subset,
+   and `progress_report.py --check` passes. Keep this separate from the 15/35
+   coarse maturity proxy. Reopen if a new vehicle report schema appears or a
+   product's source/report pairing changes.
 
 3. **When mounts return, close the high-value real-data gates in this order.**
-   First run the focused test gate, then regenerate F1 2001 and inspect all 29
-   cars for `Normal=` and `gear_ratios.ini` package closure; next run
-   `progress_sync.py` from the archived reports and compare all source hashes,
-   schema classifications, counts, and bins. Only after those pass, resume the
+   The focused test gate and archived-report progress refresh/schema review are
+   now complete (32 reports, 0 warnings; source hashes/provenance regenerated).
+   Next regenerate F1 2001 and inspect all 29 cars for `Normal=` and
+   `gear_ratios.ini` package closure. Only after that passes, resume the
    unconditional `0x580537`/`0x580542` matched Kroger capture. **Done when:**
    fresh outputs and reports are preserved, archive manifests synchronized, and
    matrix/progress data reflect verified reality. Until then state clearly that
@@ -6594,42 +6587,37 @@ inline-engine HDC synthesis, and existing `.veh` packaging with explicit source
 worker unit; implementation already dropped the stale template reference. This
 is the first generic Arrows promotion, not yet a verified family conversion:
 there is still no F1 2001 batch report or regenerated Level 5 package tied to
-`0623af36`. **Next:** correct vehicle-report unit typing before using progress
-ratios for work selection, then compare a normal converter Arrows output to the
-archived passing package and proceed through the family batch/runtime gates.
+`0623af36`. **Next:** compare a normal converter Arrows output to the archived
+passing package and proceed through the family batch/runtime gates.
 
-**The current 75.04% vehicle batch ratio is not comparable and must not be used
-as a project progress claim.** In archived legacy `.car` batch reports such as
-GTL, Race07, BMW M3, Volvo, and both RaceRoom products, `summary.converted`
-counts converted model roots and `coverage.cars` counts car descriptors, while
-`coverage.veh_converted` is zero because these inputs did not traverse the
-`.veh` packaging path. The importer currently maps that zero to
-`converted_descriptors`, so it presents those descriptors as unconverted and
-mixes unlike batch schemas in the 3,114/4,150 aggregate. For example,
-`gtl_full_batch_20261215.json` says 29 roots converted, 96 cars, no invalids,
-and no unresolved refs, yet its `veh_converted` field is 0. This is an adapter
-semantic error, not a newly discovered conversion backlog.
+### Worker result — vehicle ratio schema correction verified (2026-12-27)
 
-**Required next work item after the `0623af36` test gate:** repair vehicle metric
-typing before relying on the dashboard for work selection. Inspect the
-producers and representative reports for `.veh`-based, legacy `.car`-based,
-and specialized batches. Keep at least `source/selectable descriptors`,
-`converted descriptor count`, and `converted model roots` distinct. Emit a
-converted-descriptor ratio only when numerator and denominator are proven to
-refer to the same source subset and unit; otherwise show the field as
-unreported/not applicable with its report schema, not numeric zero. Do not
-infer 100% descriptors from a root-level `converted` count either. Add fixtures
-for each schema and a regression proving `veh_converted=0` in a legacy `.car`
-report cannot depress or contaminate the `.veh`-descriptor ratio. Refresh the
-snapshot only after targeted tests pass, then correct protocol/changelog wording
-and any category totals that depended on the invalid mixed ratio.
+The stale 75.04% mixed-schema warning above is superseded by commits
+`4e4797a4`, `f64cba5a`, and this worker's explicit schema-map correction. The
+earlier fix correctly separated current legacy `.car` reports but inferred
+their kind from `veh_converted=0`; archived JSON has no producer-schema field,
+so that inference could misclassify a valid zero-success `.veh` batch. The
+importer now uses a verified per-product schema map for six `.car`-native
+reports, types the remaining standard batch reports as `.veh`, and preserves
+the two specialized F1 2000 descriptor reports. Unknown batch kinds do not
+contribute a conversion ratio. Zero-success `.veh` batches retain a numeric
+zero with their positive descriptor denominator.
 
-After that semantic repair, continue the prior assistance plan in order. The
-recent multi-stream, texture-closure, and Level 5 commits establish that shared
-converter fixes have produced real cross-family gains; the remaining value is
-to verify family denominators and avoid both false-zero metrics and false
-completion claims. Do not rerun the old MTS/Cabalen experiments unless a new
-discriminator is registered.
+The refreshed snapshot's comparable ratio remains **3,058/3,058 (100%) across
+19 descriptor-report products**, excluding six `.car`-native products and
+SCGT's missing-denominator row. The category field totals (3,114 converted
+descriptors and 4,150 seen) remain separately named schema aggregates; this
+ratio is not a whole-project completion claim.
+
+2026-12-27 verification: `tests.test_progress_report` **14/14 passed** in
+0.009 s after snapshot refresh; `progress_sync.py` imported 32 archived reports
+with 0 warnings and wrote the 35-product snapshot; `progress_report.py --check`
+validated 35 products, 35 game rows, and 6 work items. Text, Markdown, and JSON
+outputs were inspected; the comparable ratio and exclusions are stable, and
+the old 3,114/4,150 ratio is absent. The F1 2001 cars filter shows only its
+selected game detail while retaining the global scope headline and completion
+bins. The schema item is closed; continue the Arrows converter-output
+comparison and remaining plan.
 
 ### Rolling queue update — Cabalen collision retracted; Arrows reaches a hang (2026-12-26 20:35 -0500) **[SUPERSEDED BY THE 2026-12-26 22:50 WORKER PLAN ABOVE]**
 
