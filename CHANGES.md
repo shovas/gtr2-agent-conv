@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 23:42:31 -0500
+
+- Refreshed the rolling queue after `f64cba5a` added distinct vehicle-ratio
+  exclusion classes and a GearFile equal-priority collision guard. The plan
+  requests focused verification (not recorded in that commit), resolver
+  edge-case review, remount-gated F1 2001/report checks, and continued
+  mount-independent breadth work. It directs the worker to carry each item
+  through consumer checks and documentation rather than stopping after tests.
+
 ## 2026-12-26 23:40:43 -0500
 
 - Updated the rolling worker queue after `8282402d` added six synthetic

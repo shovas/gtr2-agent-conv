@@ -5937,7 +5937,58 @@ repair regressions, commit verified work, and pivot immediately when a dependenc
 is genuinely unavailable. Preserve runtime attempt accounting and all existing
 no-push rules.
 
-#### Rolling worker queue — refresh after `8282402d` (2026-12-26 23:40 -0500)
+#### Rolling worker queue — refresh after `f64cba5a` (2026-12-26 23:42 -0500)
+
+`f64cba5a` closes the two concrete review asks from `1cec8b53`: the progress
+ratio now carries separate `excluded_car_native` and `excluded_no_denominator`
+lists, renders both reasons, and adds checked-in-data assertions for six
+car-native products plus SCGT. The shared GearFile resolver now has an
+equal-priority collision test that expects unresolved rather than arbitrary
+selection. These are good safeguards against both misleading progress and
+cross-family asset leakage. The commit contains no test-run evidence in its
+message or diff, so treat these changes as implemented, pending verification.
+No new corpus-backed conversion or runtime evidence is visible; no mount-return
+signal is present. Continue with this queue:
+
+1. Run the focused progress-report and vehicle-pipeline tests. Inspect the
+   actual cars output, confirming the 19-product comparable subset and distinct
+   exclusions (six `.car`-native, SCGT missing denominator). Review JSON fields
+   and text labels for consistent totals. Record skips due to absent corpora as
+   environment skips, not passes. **Done when:** both modules pass, exact
+   exclusion lists match, and collision tests prove no output is copied from
+   either sibling family.
+2. Review possible resolver edge cases with synthetic evidence: path traversal
+   normalization, case-fold collisions on case-sensitive hosts, and duplicate
+   same-basename candidates at different ancestor distances. The intended rule
+   should be nearest valid ancestor/local source, with ties unresolved; prove
+   that rule rather than relying on filesystem iteration order. Check that
+   archive/VFS refs remain inside their family root. Add only cases where
+   supported semantics can be stated exactly.
+3. Keep the Arrows full-family batch and archived report refresh blocked on the
+   missing mounts. Once available, run the test gate first, regenerate the
+   F1 2001 batch, confirm HDC `Normal=ARROWS` and gear file closure for the
+   actual output, then refresh `progress/measurements.json` from report sources
+   and compare report hashes, classified exclusions, 3,058/3,058 subset, and
+   15/35 coarse proxy. Synchronize archive manifests after reports change.
+4. The Kroger HAT-query test is still a separate runtime-gated investigation.
+   Do not spend a runtime session while the source/runtime mounts are absent.
+   When restored, resume with the matched Ferrari PASS and MTS FAIL, recording
+   each wheel's call count, slot, coordinates, and query result; then check HAT
+   coverage at those coordinates. Avoid another slot-writer-only capture.
+5. Use available local fixtures for the next breadth opportunity. Inspect the
+   §13.4 queue for a shared converter or validator that can unlock multiple
+   families without requiring missing corpora. If one qualifies, define the
+   expected source semantics, target invariant, representative fixture, and
+   measurable corpus reach before implementation. If none qualifies, record
+   that bounded limitation and keep the remount-dependent items clearly queued.
+
+Worker should continue through every unblocked item and then the broader
+conversion queue autonomously. Do not stop after committing tests or passing
+unit modules; run through their consumer checks and documentation updates. If
+environment blockers persist, pivot only the blocked branch and continue the
+other independent items.
+
+#### Rolling worker queue — refresh after `8282402d` (2026-12-26 23:40 -0500; historical)
 
 `8282402d` advances both remaining P0s without pretending the mounts returned.
 It adds a shared-gear resolver test covering same-directory and ancestor refs,
