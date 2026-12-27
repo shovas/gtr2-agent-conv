@@ -8995,3 +8995,14 @@ reports with zero warnings. Verification: `tests.test_progress_report` passed
 20/20; `progress_report.py --check` passed. The earlier N19 ownership/count gate
 is resolved. Per-title inventory is still an overlapping source-root view, not a
 unique-asset total, and its partial roots remain explicitly marked.
+
+#### Worker result — progress detail now exposes inventory unit and root provenance (2026-12-27)
+
+Closed a C5 report-detail gap: per-game physical inventory rows now render their
+inventory unit, source-root IDs, reused shared-root IDs, and completeness status.
+Text and Markdown share the same renderer; the `--game f12001 --category
+geometry_mesh` filtered report displayed its unit, root, and `complete` status.
+Extended `tests.test_progress_report` with a partial-root/shared-root rendering
+assertion; focused module passed **20/20**. `progress_report.py --check` passed
+for 35 products with the committed snapshot. Broader C5 JSON/detail agreement
+remains open.

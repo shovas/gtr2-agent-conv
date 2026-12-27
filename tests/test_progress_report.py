@@ -96,6 +96,21 @@ class ProgressReportTest(unittest.TestCase):
         self.assertIn("geometry_mesh=70", text)
         self.assertIn("100 census records", text)
         self.assertIn("shared roots", text)
+        measurements["games"]["f12001"]["categories"]["geometry_mesh"] = {
+            "inventory_file_records": 70,
+            "inventory_status": "partial_nested_opaque",
+            "inventory_unit": "loose file or archive member",
+            "source_roots": ["f12001", "shared_base"],
+            "shared_source_roots": ["shared_base"],
+        }
+        detail = progress_report.render_text(
+            catalog, measurements, progress_report.load_ledger(),
+            game_filter="f12001", category_filter="geometry_mesh",
+        )
+        self.assertIn("Inventory status: partial_nested_opaque", detail)
+        self.assertIn("Inventory unit: loose file or archive member", detail)
+        self.assertIn("source roots f12001, shared_base", detail)
+        self.assertIn("shared roots reused: shared_base", detail)
 
     def test_progress_sync_preserves_physical_inventory_and_shared_root_provenance(self):
         with tempfile.TemporaryDirectory() as tmp:

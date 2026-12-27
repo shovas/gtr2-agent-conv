@@ -358,6 +358,13 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
                 basis = row.get("source_inventory_basis")
                 detail = f" — {basis}" if basis else ""
                 lines.append(f"    Inventory status: {row['inventory_status']}{detail}.")
+            if row.get("inventory_file_records") is not None:
+                unit = row.get("inventory_unit", "physical file record")
+                roots = row.get("source_roots", [])
+                shared = row.get("shared_source_roots", [])
+                root_detail = f"; source roots {', '.join(roots)}" if roots else ""
+                shared_detail = f"; shared roots reused: {', '.join(shared)}" if shared else ""
+                lines.append(f"    Inventory unit: {unit}{root_detail}{shared_detail}.")
             if cid == "tracks":
                 lines.append("    Mesh-member totals are conversion workload/results, not counts of successfully converted layouts.")
         if not detail_defs:
