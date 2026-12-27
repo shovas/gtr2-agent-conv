@@ -9171,3 +9171,18 @@ resolve in the catalog, and the 908,079-row census remains unchanged. Verificati
 `tests.test_progress_report` passed **23/23**; `progress_report.py --check`
 passed. Loader-authoritative counts are quick 624/65, normal 843/88, full
 1,517/122; no full tier was run.
+
+#### Worker result — complete source-root census counts reconcile (2026-12-27)
+
+Added an importer guard requiring every root marked complete to reconcile its
+classified counts to `loose_files + archive_members + archive_directories +
+embedded_resources`. Archive-container and unsupported-container counts are
+annotations/subsets of loose files, so adding them separately would double count
+wrappers. The guard accepts the existing census for all 24 complete roots and
+rejects a one-record fixture mismatch. The three partial roots (Automobilista,
+F12002, Race07Complete) remain explicitly partial due opaque nested packages.
+Verification: the focused importer fixture passed **1/1** before refresh;
+`tests.test_progress_report` passed **23/23** after refresh; the refresh imported
+41 reports with zero warnings and `progress_report.py --check` passed. The
+census remains **908,079** records. This closes a complete-root reconciliation
+gate; whole-project conversion acceptance remains open.

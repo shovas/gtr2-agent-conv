@@ -502,6 +502,12 @@ every counted record to `not_assessed`; `load_measurements()` verifies the
 state-count partition sums to the physical denominator, and text detail shows
 the partition and its unit. This states that inventory is not conversion
 evidence; it does not promote any physical record to a conversion result.
+The importer now also reconciles each complete source root: physical census
+records are `loose_files + archive_members + archive_directories +
+embedded_resources`. Archive-container and unsupported-container counts are
+subsets/annotations of loose files and are not added again. All 24 complete
+roots reconcile; Automobilista, F12002 and Race07Complete remain partial because
+opaque nested packages prevent complete member enumeration.
 
 - Add quick-tier guards for: unique canonical title IDs; target exclusion;
   shared-root de-duplication; every physical census row classified once;

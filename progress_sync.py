@@ -151,10 +151,24 @@ def _attach_file_inventory(games: dict[str, Any], catalog: dict[str, Any]) -> di
     scope = _json(scope_path)
     scan_summary_path = PROJECT / "progress" / "file_inventory_summary.json"
     scan_status = {}
+    scan_roots = {}
     if scan_summary_path.is_file():
         scan_summary = _json(scan_summary_path)
-        scan_status = {row["root_id"]: row.get("scan_status")
-                       for row in scan_summary.get("root_results", [])}
+        scan_roots = {row["root_id"]: row for row in scan_summary.get("root_results", [])}
+        scan_status = {root_id: row.get("scan_status")
+                       for root_id, row in scan_roots.items()}
+    for root_id, row in scan_roots.items():
+        if row.get("scan_status") != "complete":
+            continue
+        discovered = sum(row.get(key, 0) for key in (
+            "loose_files", "archive_members", "archive_directories", "embedded_resources"
+        ))
+        classified = sum(inventory.get("source_root_category_counts", {}).get(root_id, {}).values())
+        if discovered != classified:
+            raise ValueError(
+                f"complete inventory root count mismatch for {root_id}: "
+                f"scan={discovered}, classified={classified}"
+            )
     roots = {row["root_id"]: row for row in scope.get("source_roots", [])}
     product_roots = {}
     for product in scope.get("products", []):

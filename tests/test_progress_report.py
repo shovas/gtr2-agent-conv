@@ -193,7 +193,8 @@ class ProgressReportTest(unittest.TestCase):
             self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_status"],
                              "partial_nested_opaque")
             (project / "progress" / "file_inventory_summary.json").write_text(json.dumps({
-                "root_results": [{"root_id": "Shared", "scan_status": "complete"}],
+                "root_results": [{"root_id": "Shared", "scan_status": "complete",
+                                  "loose_files": 8}],
             }), encoding="utf-8")
             games = {"one": {"categories": {}}}
             with patch.object(progress_sync, "PROJECT", project):
@@ -201,6 +202,16 @@ class ProgressReportTest(unittest.TestCase):
             self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_file_records"], 0)
             self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_applicability"], "unknown")
             self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_status"], "complete")
+            (project / "progress" / "file_inventory_summary.json").write_text(json.dumps({
+                "root_results": [{"root_id": "Shared", "scan_status": "complete",
+                                  "loose_files": 7}],
+            }), encoding="utf-8")
+            with patch.object(progress_sync, "PROJECT", project):
+                with self.assertRaisesRegex(ValueError, "complete inventory root count mismatch"):
+                    progress_sync._attach_file_inventory({"one": {"categories": {}}}, catalog)
+            (project / "progress" / "file_inventory_summary.json").write_text(json.dumps({
+                "root_results": [],
+            }), encoding="utf-8")
             (project / "progress" / "file_inventory_scope.json").write_text(json.dumps({
                 "source_roots": [{"root_id": "Shared", "shared_product_root": True}],
                 "products": [{"id": "one", "roots": [
