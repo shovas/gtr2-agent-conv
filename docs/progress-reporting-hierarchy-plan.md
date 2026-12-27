@@ -439,6 +439,14 @@ normalization remains open.
 
 ### Package C5 — Progress snapshot and report drill-downs
 
+Status: **implemented for the exhaustive physical inventory baseline**. The
+default report shows category coverage and the unique-root census separately;
+`--game`/`--category` filters share the same committed measurements in text,
+Markdown and JSON. Product rows carry units, roots, hashes and complete/partial
+state. The 481 unresolved records remain visible in the default report. Existing
+logical conversion outcomes still have their earlier, category-specific
+coverage and denominator limits; this package does not claim those gaps closed.
+
 Progress 2026-12-27: text/Markdown per-game inventory detail prints the
 inventory unit, source-root IDs and reused shared-root IDs alongside its
 completeness status. JSON now applies `--game` and `--category` to detailed
@@ -480,8 +488,11 @@ missing scan status is partial. It also emits explicit zero-count rows for all
 physical inventory categories whenever a product has root scan evidence: zero
 on a complete root means measured zero, while zero on a partial or status-missing
 root remains partial rather than implying absence. Focused fixtures cover
-duplicate roots, missing root status, and complete/partial zero rows. Broader C6
-reconciliation guards remain open.
+duplicate roots, missing root status, and complete/partial zero rows. Per-title
+applicability is separate: observed category records establish `applicable`,
+while a zero count stays `unknown` with a reason because absence does not prove
+non-applicability. The measurement loader guards this relationship and text
+detail prints it. Broader C6 reconciliation guards remain open.
 
 - Add quick-tier guards for: unique canonical title IDs; target exclusion;
   shared-root de-duplication; every physical census row classified once;
@@ -499,6 +510,15 @@ reconciliation guards remain open.
   incomplete corpora clearly state why and what remains.
 
 ### Package C7 — Publish the workflow and maintain it
+
+Progress 2026-12-27: `docs/progress-reporting.md` now gives the repeatable
+scope → census → classification → quick-test → measurement-refresh → report
+review sequence and documents opaque packages, shared roots, classification
+debt and unit boundaries. `FEATURES.md`, this plan and `knowledge/INDEX.md`
+describe the new file categories and user-facing filters; `CHANGES.md` records
+the verified inventory result. The protocol retains the prior sampled media
+report as historical conversion evidence and makes the exhaustive census a
+separate current inventory.
 
 - Update `progress-reporting.md`, this plan, `knowledge/INDEX.md`,
   `docs/current-mission.md`, `FEATURES.md`, and changelog when behavior lands.

@@ -111,6 +111,7 @@ class ProgressReportTest(unittest.TestCase):
         self.assertIn("Inventory debt: 28 physical records remain other/unclassified", text)
         measurements["games"]["f12001"]["categories"]["geometry_mesh"] = {
             "inventory_file_records": 70,
+            "inventory_applicability": "applicable",
             "inventory_status": "partial_nested_opaque",
             "inventory_unit": "loose file or archive member",
             "source_roots": ["f12001", "shared_base"],
@@ -124,6 +125,7 @@ class ProgressReportTest(unittest.TestCase):
         self.assertIn("Inventory unit: loose file or archive member", detail)
         self.assertIn("source roots f12001, shared_base", detail)
         self.assertIn("shared roots reused: shared_base", detail)
+        self.assertIn("Inventory applicability: applicable; source records were observed.", detail)
 
     def test_progress_sync_preserves_physical_inventory_and_shared_root_provenance(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -154,7 +156,9 @@ class ProgressReportTest(unittest.TestCase):
             self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_file_records"], 8)
             self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_status"], "partial_nested_opaque")
             self.assertEqual(games["one"]["categories"]["geometry_mesh"]["shared_source_roots"], ["Shared"])
+            self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_applicability"], "applicable")
             self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_file_records"], 0)
+            self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_applicability"], "unknown")
             self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_status"],
                              "partial_nested_opaque")
             (project / "progress" / "file_inventory_summary.json").write_text(json.dumps({
@@ -164,6 +168,7 @@ class ProgressReportTest(unittest.TestCase):
             with patch.object(progress_sync, "PROJECT", project):
                 progress_sync._attach_file_inventory(games, catalog)
             self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_file_records"], 0)
+            self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_applicability"], "unknown")
             self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_status"], "complete")
             (project / "progress" / "file_inventory_scope.json").write_text(json.dumps({
                 "source_roots": [{"root_id": "Shared", "shared_product_root": True}],
@@ -469,6 +474,24 @@ class ProgressReportTest(unittest.TestCase):
             base["file_inventory_snapshot"]["status"] = "classified"
             path.write_text(json.dumps(base), encoding="utf-8")
             with self.assertRaisesRegex(progress_report.ProgressError, "status disagrees"):
+                progress_report.load_measurements(path)
+            base["file_inventory_snapshot"]["status"] = "classified_with_unresolved"
+            base["games"] = {"f12000": {"categories": {"texture_material": {
+                "inventory_file_records": 0,
+                "inventory_applicability": "unknown",
+                "applicability_note": "No records; applicability is not established.",
+            }}}}
+            path.write_text(json.dumps(base), encoding="utf-8")
+            self.assertEqual(progress_report.load_measurements(path)["games"]["f12000"]
+                             ["categories"]["texture_material"]["inventory_applicability"], "unknown")
+            del base["games"]["f12000"]["categories"]["texture_material"]["applicability_note"]
+            path.write_text(json.dumps(base), encoding="utf-8")
+            with self.assertRaisesRegex(progress_report.ProgressError, "needs a reason"):
+                progress_report.load_measurements(path)
+            base["games"]["f12000"]["categories"]["texture_material"]["applicability_note"] = "No records."
+            base["games"]["f12000"]["categories"]["texture_material"]["inventory_applicability"] = "applicable"
+            path.write_text(json.dumps(base), encoding="utf-8")
+            with self.assertRaisesRegex(progress_report.ProgressError, "must be unknown"):
                 progress_report.load_measurements(path)
 
     def test_checked_in_measurements_cars_ratio_has_no_mixed_schema(self):

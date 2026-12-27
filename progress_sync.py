@@ -183,6 +183,10 @@ def _attach_file_inventory(games: dict[str, Any], catalog: dict[str, Any]) -> di
                         for root_id in root_ids)
             categories[category_id] = {
                 "inventory_file_records": count,
+                "inventory_applicability": "applicable" if count else "unknown",
+                "applicability_note": None if count else (
+                    "No category records found; this does not establish non-applicability."
+                ),
                 "inventory_status": "complete" if all(
                     scan_status.get(root_id) == "complete" for root_id in root_ids
                 ) else "partial_nested_opaque",

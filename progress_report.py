@@ -149,6 +149,23 @@ def validate_file_inventory_snapshot(data: dict[str, Any]) -> None:
             f"file inventory count conservation failed: categories/directory entries "
             f"total {count_total}, census rows {rows}"
         )
+    for product_id, product in data.get("games", {}).items():
+        if not isinstance(product, dict) or not isinstance(product.get("categories", {}), dict):
+            raise ProgressError(f"invalid measurement categories for {product_id}")
+        for category_id, row in product.get("categories", {}).items():
+            if not isinstance(row, dict) or "inventory_file_records" not in row:
+                continue
+            count = row["inventory_file_records"]
+            applicability = row.get("inventory_applicability")
+            expected = "applicable" if isinstance(count, int) and not isinstance(count, bool) and count > 0 else "unknown"
+            if applicability != expected:
+                raise ProgressError(
+                    f"inventory applicability for {product_id}/{category_id} must be {expected}"
+                )
+            if expected == "unknown" and not isinstance(row.get("applicability_note"), str):
+                raise ProgressError(
+                    f"unknown inventory applicability for {product_id}/{category_id} needs a reason"
+                )
 
 
 def load_measurements(path: Path = DEFAULT_MEASUREMENTS) -> dict[str, Any]:
@@ -421,6 +438,11 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
                 root_detail = f"; source roots {', '.join(roots)}" if roots else ""
                 shared_detail = f"; shared roots reused: {', '.join(shared)}" if shared else ""
                 lines.append(f"    Inventory unit: {unit}{root_detail}{shared_detail}.")
+                applicability = row.get("inventory_applicability")
+                if applicability == "unknown":
+                    lines.append(f"    Inventory applicability: unknown — {row.get('applicability_note')}.")
+                elif applicability == "applicable":
+                    lines.append("    Inventory applicability: applicable; source records were observed.")
             if cid == "tracks":
                 lines.append("    Mesh-member totals are conversion workload/results, not counts of successfully converted layouts.")
         if not detail_defs:

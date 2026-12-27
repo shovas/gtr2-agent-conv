@@ -9087,3 +9087,17 @@ refreshed snapshot contains 35 zero rows: 28 complete and 7 partial. Verificatio
 passed for 35 products, 35 game rows, and 6 work items. No test cases were
 added; loader-authoritative counts remain 1,516/122. Other C6 applicability,
 state-partition, and corpus-acceptance guards remain open.
+
+#### Worker result — inventory applicability is distinct from a zero count (2026-12-27)
+
+Completed the next C6 applicability guard. Product/category inventory rows with
+observed physical records now state `inventory_applicability=applicable`; zero
+count rows retain `unknown` and a reason because absence does not establish that
+the category is irrelevant. `load_measurements()` rejects zero rows labeled
+applicable and unknown rows without a reason. Text detail prints the
+applicability state. The snapshot refresh imported 41 source reports with zero
+warnings. Verification: the changed importer, validator, and renderer tests
+passed **3/3** before refresh; then `tests.test_progress_report` passed **22/22**
+and `progress_report.py --check` passed for 35 products, 35 game rows, and 6 work
+items. No test cases were added; full tier remains explicit-only. C6 state
+partition and end-to-end corpus acceptance remain open.

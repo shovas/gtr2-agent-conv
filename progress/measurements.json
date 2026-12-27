@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T17:21:07Z",
+  "generated_at_utc": "2026-12-27T17:26:23Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -315,6 +315,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 13293,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -329,6 +331,8 @@
         },
         "texture_material": {
           "inventory_file_records": 2758,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -343,6 +347,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 146,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -357,6 +363,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 131,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -371,6 +379,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 3,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -385,6 +395,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 15,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -399,6 +411,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 68,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -413,6 +427,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 372,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -427,6 +443,8 @@
         },
         "archive_container": {
           "inventory_file_records": 68,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -441,6 +459,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 280,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -455,6 +475,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 13,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -642,6 +664,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 25392,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -656,6 +680,8 @@
         },
         "texture_material": {
           "inventory_file_records": 5595,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -670,6 +696,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 24,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -684,6 +712,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 68,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -698,6 +728,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -712,6 +744,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 7,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -726,6 +760,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 2,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -740,6 +776,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 242,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -754,6 +792,8 @@
         },
         "archive_container": {
           "inventory_file_records": 118,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -768,6 +808,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 12,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -782,6 +824,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -877,6 +921,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 25392,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -891,6 +937,8 @@
         },
         "texture_material": {
           "inventory_file_records": 5595,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -905,6 +953,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 24,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -919,6 +969,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 68,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -933,6 +985,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -947,6 +1001,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 7,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -961,6 +1017,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 2,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -975,6 +1033,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 242,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -989,6 +1049,8 @@
         },
         "archive_container": {
           "inventory_file_records": 118,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1003,6 +1065,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 12,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1017,6 +1081,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1204,6 +1270,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 11365,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1218,6 +1286,8 @@
         },
         "texture_material": {
           "inventory_file_records": 5328,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1232,6 +1302,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 122,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1246,6 +1318,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 87,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1260,6 +1334,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 67,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1274,6 +1350,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 1,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1288,6 +1366,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 1,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1302,6 +1382,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 184,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1316,6 +1398,8 @@
         },
         "archive_container": {
           "inventory_file_records": 80,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1330,6 +1414,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 7,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1344,6 +1430,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1531,6 +1619,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 13100,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1545,6 +1635,8 @@
         },
         "texture_material": {
           "inventory_file_records": 6702,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1559,6 +1651,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 128,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1573,6 +1667,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 108,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1587,6 +1683,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 85,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1601,6 +1699,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 22,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1615,6 +1715,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 72,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1629,6 +1731,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 383,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1643,6 +1747,8 @@
         },
         "archive_container": {
           "inventory_file_records": 70,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1657,6 +1763,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 245,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1671,6 +1779,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 21,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1839,6 +1949,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 14834,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1853,6 +1965,8 @@
         },
         "texture_material": {
           "inventory_file_records": 7831,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1867,6 +1981,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 146,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1881,6 +1997,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 167,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1895,6 +2013,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 89,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1909,6 +2029,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1923,6 +2045,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 76,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1937,6 +2061,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 690,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1951,6 +2077,8 @@
         },
         "archive_container": {
           "inventory_file_records": 202,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1965,6 +2093,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 250,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -1979,6 +2109,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 86,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2166,6 +2298,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 10397,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2180,6 +2314,8 @@
         },
         "texture_material": {
           "inventory_file_records": 8688,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2194,6 +2330,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 1082,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2208,6 +2346,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 84,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2222,6 +2362,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 81,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2236,6 +2378,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2250,6 +2394,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 1,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2264,6 +2410,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 759,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2278,6 +2426,8 @@
         },
         "archive_container": {
           "inventory_file_records": 179,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2292,6 +2442,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 5,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2306,6 +2458,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 5,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2494,6 +2648,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 14250,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2508,6 +2664,8 @@
         },
         "texture_material": {
           "inventory_file_records": 6507,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2522,6 +2680,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 2694,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2536,6 +2696,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 65,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2550,6 +2712,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 69,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2564,6 +2728,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 1,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2578,6 +2744,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 61,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2592,6 +2760,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 984,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2606,6 +2776,8 @@
         },
         "archive_container": {
           "inventory_file_records": 146,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2620,6 +2792,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 281,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2634,6 +2808,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 20,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2821,6 +2997,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 26571,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2835,6 +3013,8 @@
         },
         "texture_material": {
           "inventory_file_records": 11584,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2849,6 +3029,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 3156,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2863,6 +3045,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 150,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2877,6 +3061,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 117,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2891,6 +3077,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 3,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2905,6 +3093,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 159,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2919,6 +3109,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 1791,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2933,6 +3125,8 @@
         },
         "archive_container": {
           "inventory_file_records": 313,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2947,6 +3141,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 199,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -2961,6 +3157,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 36,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3150,6 +3348,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 36128,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3164,6 +3364,8 @@
         },
         "texture_material": {
           "inventory_file_records": 9794,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3178,6 +3380,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 659,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3192,6 +3396,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 801,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3206,6 +3412,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 6,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3220,6 +3428,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 24,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3234,6 +3444,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 34,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3248,6 +3460,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 1711,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3262,6 +3476,8 @@
         },
         "archive_container": {
           "inventory_file_records": 564,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3276,6 +3492,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 400,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3290,6 +3508,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 11,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3477,6 +3697,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 9949,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3491,6 +3713,8 @@
         },
         "texture_material": {
           "inventory_file_records": 16294,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3505,6 +3729,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 560,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3519,6 +3745,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 705,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3533,6 +3761,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 127,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3547,6 +3777,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 4,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3561,6 +3793,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3575,6 +3809,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 793,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3589,6 +3825,8 @@
         },
         "archive_container": {
           "inventory_file_records": 502,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3603,6 +3841,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 13,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3617,6 +3857,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 7,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3636,6 +3878,8 @@
       "categories": {
         "geometry_mesh": {
           "inventory_file_records": 66283,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3652,6 +3896,8 @@
         },
         "texture_material": {
           "inventory_file_records": 27980,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3668,6 +3914,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 3243,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3684,6 +3932,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 3631,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3700,6 +3950,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 27,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3716,6 +3968,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3732,6 +3986,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 15,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3748,6 +4004,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 20170,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3764,6 +4022,8 @@
         },
         "archive_container": {
           "inventory_file_records": 25,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3780,6 +4040,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 25,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3796,6 +4058,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 2,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3896,6 +4160,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 88015,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3913,6 +4179,8 @@
         },
         "texture_material": {
           "inventory_file_records": 40466,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3930,6 +4198,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 4579,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3947,6 +4217,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 4526,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3964,6 +4236,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 44,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3981,6 +4255,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -3998,6 +4274,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 30,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4015,6 +4293,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 23779,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4032,6 +4312,8 @@
         },
         "archive_container": {
           "inventory_file_records": 46,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4049,6 +4331,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 49,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4066,6 +4350,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 2,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4088,6 +4374,8 @@
       "categories": {
         "geometry_mesh": {
           "inventory_file_records": 66283,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4104,6 +4392,8 @@
         },
         "texture_material": {
           "inventory_file_records": 27980,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4120,6 +4410,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 3243,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4136,6 +4428,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 3631,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4152,6 +4446,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 27,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4168,6 +4464,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4184,6 +4482,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 15,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4200,6 +4500,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 20170,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4216,6 +4518,8 @@
         },
         "archive_container": {
           "inventory_file_records": 25,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4232,6 +4536,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 25,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4248,6 +4554,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 2,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4269,6 +4577,8 @@
       "categories": {
         "geometry_mesh": {
           "inventory_file_records": 66283,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4285,6 +4595,8 @@
         },
         "texture_material": {
           "inventory_file_records": 27980,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4301,6 +4613,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 3243,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4317,6 +4631,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 3631,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4333,6 +4649,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 27,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4349,6 +4667,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4365,6 +4685,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 15,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4381,6 +4703,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 20170,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4397,6 +4721,8 @@
         },
         "archive_container": {
           "inventory_file_records": 25,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4413,6 +4739,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 25,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4429,6 +4757,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 2,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4450,6 +4780,8 @@
       "categories": {
         "geometry_mesh": {
           "inventory_file_records": 66283,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4466,6 +4798,8 @@
         },
         "texture_material": {
           "inventory_file_records": 27980,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4482,6 +4816,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 3243,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4498,6 +4834,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 3631,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4514,6 +4852,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 27,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4530,6 +4870,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4546,6 +4888,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 15,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4562,6 +4906,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 20170,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4578,6 +4924,8 @@
         },
         "archive_container": {
           "inventory_file_records": 25,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4594,6 +4942,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 25,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4610,6 +4960,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 2,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4735,6 +5087,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 66283,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4751,6 +5105,8 @@
         },
         "texture_material": {
           "inventory_file_records": 27980,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4767,6 +5123,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 3243,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4783,6 +5141,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 3631,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4799,6 +5159,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 27,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4815,6 +5177,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4831,6 +5195,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 15,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4847,6 +5213,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 20170,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4863,6 +5231,8 @@
         },
         "archive_container": {
           "inventory_file_records": 25,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4879,6 +5249,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 25,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -4895,6 +5267,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 2,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5068,6 +5442,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 978,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5082,6 +5458,8 @@
         },
         "texture_material": {
           "inventory_file_records": 1498,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5096,6 +5474,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 172,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5110,6 +5490,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 332,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5124,6 +5506,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 4,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5138,6 +5522,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5152,6 +5538,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5166,6 +5554,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 117,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5180,6 +5570,8 @@
         },
         "archive_container": {
           "inventory_file_records": 17,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5194,6 +5586,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 13,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5208,6 +5602,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 1,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5382,6 +5778,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 2027,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5396,6 +5794,8 @@
         },
         "texture_material": {
           "inventory_file_records": 1505,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5410,6 +5810,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 331,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5424,6 +5826,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 536,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5438,6 +5842,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 7,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5452,6 +5858,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5466,6 +5874,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5480,6 +5890,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 147,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5494,6 +5906,8 @@
         },
         "archive_container": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5508,6 +5922,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 21,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5522,6 +5938,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5712,6 +6130,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 4228,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5726,6 +6146,8 @@
         },
         "texture_material": {
           "inventory_file_records": 1437,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5740,6 +6162,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 243,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5754,6 +6178,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 618,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5768,6 +6194,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 4,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5782,6 +6210,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5796,6 +6226,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5810,6 +6242,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 131,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5824,6 +6258,8 @@
         },
         "archive_container": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5838,6 +6274,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 21,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -5852,6 +6290,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 1,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6042,6 +6482,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 10382,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6056,6 +6498,8 @@
         },
         "texture_material": {
           "inventory_file_records": 3454,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6070,6 +6514,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 318,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6084,6 +6530,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 629,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6098,6 +6546,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 4,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6112,6 +6562,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6126,6 +6578,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6140,6 +6594,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 260,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6154,6 +6610,8 @@
         },
         "archive_container": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6168,6 +6626,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 21,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6182,6 +6642,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 1,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6375,6 +6837,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 9663,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6389,6 +6853,8 @@
         },
         "texture_material": {
           "inventory_file_records": 5884,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6403,6 +6869,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 632,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6417,6 +6885,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 674,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6431,6 +6901,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 10,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6445,6 +6917,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 5,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6459,6 +6933,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 12,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6473,6 +6949,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 1148,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6487,6 +6965,8 @@
         },
         "archive_container": {
           "inventory_file_records": 89,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6501,6 +6981,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 35,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6515,6 +6997,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 4,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6713,6 +7197,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 16904,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6727,6 +7213,8 @@
         },
         "texture_material": {
           "inventory_file_records": 2930,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6741,6 +7229,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 77,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6755,6 +7245,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 509,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6769,6 +7261,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 13,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6783,6 +7277,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6797,6 +7293,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 29,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6811,6 +7309,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 526,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6825,6 +7325,8 @@
         },
         "archive_container": {
           "inventory_file_records": 145,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6839,6 +7341,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 222,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -6853,6 +7357,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 10,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7057,6 +7563,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 60846,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7071,6 +7579,8 @@
         },
         "texture_material": {
           "inventory_file_records": 13160,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7085,6 +7595,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 1088,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7099,6 +7611,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 560,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7113,6 +7627,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 72,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7127,6 +7643,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 14,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7141,6 +7659,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 7,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7155,6 +7675,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 2165,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7169,6 +7691,8 @@
         },
         "archive_container": {
           "inventory_file_records": 295,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7183,6 +7707,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 228,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7197,6 +7723,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 21,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7399,6 +7927,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 12994,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7413,6 +7943,8 @@
         },
         "texture_material": {
           "inventory_file_records": 2658,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7427,6 +7959,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 152,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7441,6 +7975,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 557,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7455,6 +7991,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 7,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7469,6 +8007,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 20,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7483,6 +8023,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 5,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7497,6 +8039,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 551,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7511,6 +8055,8 @@
         },
         "archive_container": {
           "inventory_file_records": 146,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7525,6 +8071,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 223,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7539,6 +8087,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 11,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7743,6 +8293,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 92424,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7757,6 +8309,8 @@
         },
         "texture_material": {
           "inventory_file_records": 27420,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7771,6 +8325,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 2325,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7785,6 +8341,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 779,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7799,6 +8357,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 171,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7813,6 +8373,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7827,6 +8389,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 486,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7841,6 +8405,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 6004,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7855,6 +8421,8 @@
         },
         "archive_container": {
           "inventory_file_records": 732,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7869,6 +8437,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 32955,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7883,6 +8453,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 83,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "partial_nested_opaque",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7929,6 +8501,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 28868,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7943,6 +8517,8 @@
         },
         "texture_material": {
           "inventory_file_records": 5142,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7957,6 +8533,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 183,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7971,6 +8549,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 515,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7985,6 +8565,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 27,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -7999,6 +8581,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8013,6 +8597,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 6,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8027,6 +8613,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 667,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8041,6 +8629,8 @@
         },
         "archive_container": {
           "inventory_file_records": 191,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8055,6 +8645,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 232,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8069,6 +8661,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 20,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8258,6 +8852,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 1712,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8272,6 +8868,8 @@
         },
         "texture_material": {
           "inventory_file_records": 1254,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8286,6 +8884,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 142,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8300,6 +8900,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 729,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8314,6 +8916,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 5,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8328,6 +8932,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8342,6 +8948,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8356,6 +8964,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 64,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8370,6 +8980,8 @@
         },
         "archive_container": {
           "inventory_file_records": 25,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8384,6 +8996,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 29,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8398,6 +9012,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8597,6 +9213,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 3773,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8611,6 +9229,8 @@
         },
         "texture_material": {
           "inventory_file_records": 2758,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8625,6 +9245,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 97,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8639,6 +9261,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 997,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8653,6 +9277,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 7,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8667,6 +9293,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 6,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8681,6 +9309,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 5,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8695,6 +9325,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 133,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8709,6 +9341,8 @@
         },
         "archive_container": {
           "inventory_file_records": 32,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8723,6 +9357,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 35,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8737,6 +9373,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8937,6 +9575,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 18429,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8951,6 +9591,8 @@
         },
         "texture_material": {
           "inventory_file_records": 6167,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8965,6 +9607,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 329,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8979,6 +9623,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 662,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -8993,6 +9639,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 1,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9007,6 +9655,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9021,6 +9671,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 49,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9035,6 +9687,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 767,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9049,6 +9703,8 @@
         },
         "archive_container": {
           "inventory_file_records": 170,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9063,6 +9719,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 420,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9077,6 +9735,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 55,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9276,6 +9936,8 @@
         },
         "geometry_mesh": {
           "inventory_file_records": 18888,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9290,6 +9952,8 @@
         },
         "texture_material": {
           "inventory_file_records": 4287,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9304,6 +9968,8 @@
         },
         "audio_media_bank": {
           "inventory_file_records": 330,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9318,6 +9984,8 @@
         },
         "ui_menu": {
           "inventory_file_records": 716,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9332,6 +10000,8 @@
         },
         "video_presentation": {
           "inventory_file_records": 1,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9346,6 +10016,8 @@
         },
         "replay_telemetry": {
           "inventory_file_records": 0,
+          "inventory_applicability": "unknown",
+          "applicability_note": "No category records found; this does not establish non-applicability.",
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9360,6 +10032,8 @@
         },
         "documentation_localization": {
           "inventory_file_records": 33,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9374,6 +10048,8 @@
         },
         "configuration_other": {
           "inventory_file_records": 787,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9388,6 +10064,8 @@
         },
         "archive_container": {
           "inventory_file_records": 193,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9402,6 +10080,8 @@
         },
         "runtime_dependency": {
           "inventory_file_records": 404,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
@@ -9416,6 +10096,8 @@
         },
         "other_unclassified": {
           "inventory_file_records": 73,
+          "inventory_applicability": "applicable",
+          "applicability_note": null,
           "inventory_status": "complete",
           "inventory_unit": "loose file, readable archive member, or listed embedded resource",
           "source_roots": [
