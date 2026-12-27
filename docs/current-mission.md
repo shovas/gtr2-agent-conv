@@ -327,7 +327,7 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 |---|---|---|---|
 | Quick | 624 tests in 65 modules | 60 s | 2026-12-27 run: 195.1 s, 0 failures, 1 skipped; wall budget exceeded by 135.1 s. |
 | Normal | 843 cases in 88 modules | 300 s | loader-authoritative count; no normal run after track-harness regression. |
-| Full | 1,517 tests in 122 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after the exclusive-media-category migration regression. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,518 tests in 122 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after ASAR member-index coverage. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 
@@ -9198,3 +9198,30 @@ Verification: the focused importer fixture passed **1/1** and
 `tests.test_progress_report` passed **23/23**; `progress_report.py --check`
 passed. No snapshot refresh was needed because valid source-root data was
 unchanged; broader census-to-corpus acceptance remains open.
+
+#### Worker result — Electron ASAR member indexing added to physical census (2026-12-27)
+
+Extended `file_inventory.py` to index Electron ASAR's bounded Pickle/JSON header
+without reading or extracting member payloads. It rejects oversized/truncated
+headers, unsafe path components, invalid decimal offsets and member extents past
+archive end; unpacked siblings remain ordinary loose files. Both real
+Automobilista SeasonTool archives were read successfully (94 files, 16
+directories); the census now has **908,189 rows**, 663,273 archive file members,
+576 directory entries and 67 unsupported containers. All 27 source roots were
+scanned with zero archive-reader errors; Automobilista remains partial because
+its 60 `.pak` containers are still opaque. Classification conserves all rows;
+562 remain `other_unclassified` because the newly enumerated ASAR content adds
+records without resolving their category.
+
+`progress_sync.py --archive-root ../gtr2-project-archive` imported 41 reports
+with zero warnings. `tests.test_file_inventory` plus
+`tests.test_progress_report` passed **27/27**; `progress_report.py --check`
+passed for 35 products. The loader-authoritative count is 1,518 tests in 122
+modules; no full tier ran. The canonical census's SHA-256 is
+`0b991cd7c78de8a69e4e6a1d717c3d15f354b709e6664ec7eb9ce5496f1b78bb`.
+
+Execution deviation: a separate named scan was stopped after a standard-path
+census writer appeared concurrently. Its incomplete output was not published;
+the completed standard-path scan was used for classification and refresh. Broader
+C6 census acceptance remains open, and no conversion or runtime claim follows
+from this inventory improvement.

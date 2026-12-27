@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope_status": "partial",
-  "generated_at": "2026-12-27T16:45:55+00:00",
+  "generated_at": "2026-12-27T17:53:33+00:00",
   "scope_sha256": "96b1e67d4cb949e3ae6d173df75b9fe30b98d936947a642eb4d234e4c54004b4",
   "products_total": 35,
   "source_roots_total": 27,
@@ -9,9 +9,9 @@
   "source_roots_partial": 3,
   "loose_files": 242361,
   "archive_containers": 4364,
-  "archive_members": 663179,
-  "archive_directories": 560,
-  "unsupported_containers": 69,
+  "archive_members": 663273,
+  "archive_directories": 576,
+  "unsupported_containers": 67,
   "embedded_resource_tables": 10,
   "embedded_resources": 1979,
   "archive_errors": [],
@@ -20,9 +20,9 @@
       "root_id": "Automobilista",
       "loose_files": 14796,
       "archive_containers": 723,
-      "archive_members": 147691,
-      "archive_directories": 396,
-      "unsupported_containers": 62,
+      "archive_members": 147785,
+      "archive_directories": 412,
+      "unsupported_containers": 60,
       "embedded_resource_tables": 2,
       "embedded_resources": 1274,
       "errors": [],
@@ -764,6 +764,6 @@
     "extension:.tweaktyr": 1
   },
   "census_path": "file_census_20261227.jsonl.gz",
-  "census_sha256": "19a9a56e972a6043001e664904bc794f38e0e92352c5ed942731d71eb3a34efc",
-  "census_bytes": 15970939
+  "census_sha256": "0b991cd7c78de8a69e4e6a1d717c3d15f354b709e6664ec7eb9ce5496f1b78bb",
+  "census_bytes": 15974776
 }

@@ -330,15 +330,15 @@ evidence archive, while git tracks schemas, compact summaries, tests and docs.
 - **Evidence:** `file_inventory.py scan` physically enumerated all 27 present
   roots: **24 complete / 3 partial / 0 archive-reader errors**. The census has
   242,361 loose file records, 4,364 recognized archive/package wrappers,
-  663,179 readable archive file members, 560 archive directory entries, 10
-  AXS.GS.0 resource tables and 1,979 embedded-resource records. The 69 opaque
-  containers are explicit: Automobilista 2 `.asar` + 60 `.pak`, F12002 2
+  663,273 readable archive file members, 576 archive directory entries, 10
+  AXS.GS.0 resource tables and 1,979 embedded-resource records. The 67 opaque
+  containers are explicit: Automobilista 60 `.pak`, F12002 2
   InstallShield `.cab` + 1 `.hdr`, and Race07Complete 4 `.gpk`. Independent
-  decompression counted **908,079 rows**, exactly matching the unit totals;
+  decompression counted **908,189 rows**, exactly matching the unit totals;
   the streamed JSONL.GZ hash matches `progress/file_inventory_summary.json`.
   Evidence:
   `../gtr2-project-archive/conversion-reports/inventory/file_census_20261227.jsonl.gz`
-  (15,970,939 bytes compressed). The census lists names/metadata and does not
+  (15,974,776 bytes compressed). The census lists names/metadata and does not
   extract/read archive payloads. Byte-identical payload hashing is not yet
   performed; the catalog's known F12000/F1CS2000 duplicate relationship
   remains recorded, and other duplicates are not claimed.
@@ -346,26 +346,28 @@ evidence archive, while git tracks schemas, compact summaries, tests and docs.
 ### Package C3 — Context-aware exclusive classification
 
 Status: **implemented and reconciled (2026-12-27)**. `file_inventory.py
-classify` assigns every row in the 908,079-record census one exclusive physical
+classify` assigns every row in the 908,189-record census one exclusive physical
 category or the separate `non_file_directory_entry` unit. The rule set and
 compact snapshot live in `progress/file_category_rules.json` and
 `progress/file_inventory_classification.json`; the detailed classified census
 is archived at
 `../gtr2-project-archive/conversion-reports/inventory/classified_file_census_20261227.jsonl.gz`.
-The JSONL has 908,079 rows, the category counts sum to 908,079, and its output
-SHA-256 is `9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a`.
+The JSONL has 908,189 rows, the category counts sum to 908,189, and its output
+SHA-256 is `0b991cd7c78de8a69e4e6a1d717c3d15f354b709e6664ec7eb9ce5496f1b78bb`.
 
-The resulting counts are: 570,802 geometry/mesh; 206,696 texture/material;
+The resulting counts are: 570,802 geometry/mesh; 206,697 texture/material;
 4,706 animation/camera; 584 audio configuration; 19,739 audio media/banks;
-15,773 UI/menu; 1,021 video/presentation; 1,138 documentation/localization;
-129 replay/telemetry; 45,397 other configuration; 4,441 archive/container
-records; 36,612 runtime dependencies; 481 other/unclassified; and 560 archive
+15,783 UI/menu; 1,021 video/presentation; 1,139 documentation/localization;
+129 replay/telemetry; 45,398 other configuration; 4,441 archive/container
+records; 36,612 runtime dependencies; 562 other/unclassified; and 576 archive
 directory entries (tracked separately from files). Source roles and logical
 content domains remain independent fields. Unclassified records are retained;
 259 embedded resources have no extension, and the remaining tail includes
 opaque or ambiguous `.dat`/`.js` and small legacy/support formats. The focused
-inventory module passed 3/3 tests after adding fixtures for signature-detected
-BMP, HAT, replay/user-data, UI, nested archive, and Java runtime member cases.
+inventory module passed **4/4** tests, including signature-detected BMP, HAT,
+replay/user-data, UI, nested archive, Java runtime member, and ASAR header/path
+safety cases. Real Automobilista ASAR headers expose 94 file-member rows and 16
+directory rows; their payload bytes were not read.
 
 - Implement an ordered classifier using path, archive, references and content
   signatures before extension. Assign every census row exactly one
@@ -446,7 +448,7 @@ Status: **implemented for the exhaustive physical inventory baseline**. The
 default report shows category coverage and the unique-root census separately;
 `--game`/`--category` filters share the same committed measurements in text,
 Markdown and JSON. Product rows carry units, roots, hashes and complete/partial
-state. The 481 unresolved records remain visible in the default report. Existing
+state. The 562 unresolved records remain visible in the default report. Existing
 logical conversion outcomes still have their earlier, category-specific
 coverage and denominator limits; this package does not claim those gaps closed.
 
@@ -456,7 +458,7 @@ completeness status. JSON now applies `--game` and `--category` to detailed
 measurement rows while retaining aggregate census totals and records its filters.
 The focused progress-report test checks partial/shared-root text detail and JSON
 filter preservation; report input validation and live filtered text/JSON output
-were checked. The default text report also labels the 481 `other_unclassified`
+were checked. The default text report also labels the 562 `other_unclassified`
 records as inventory debt and points to the dated census for review. Broader C5
 coverage/JSON agreement remains open.
 

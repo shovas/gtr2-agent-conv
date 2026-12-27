@@ -34,7 +34,7 @@ ARCHIVE_SUFFIXES = {".mas", ".gtr", ".gtl", ".bmw", ".gfc"}
 ZIP_SUFFIXES = {".zip", ".zipx", ".jar"}
 RAR_SUFFIXES = {".rar"}
 LIBARCHIVE_SUFFIXES = {".cab", ".msi"}
-OPAQUE_PACKAGE_SUFFIXES = {".asar", ".pak", ".gpk"}
+OPAQUE_PACKAGE_SUFFIXES = {".pak", ".gpk"}
 RAR_MAGIC = (b"Rar!\x1a\x07\x00", b"Rar!\x1a\x07\x01\x00")
 AXS_MAGIC = gsc_exe_tool.CONTAINER_MAGIC
 DEFAULT_RULES = PROJECT / "progress" / "file_category_rules.json"
@@ -187,6 +187,8 @@ def _candidate_archive(path: Path, header: bytes) -> str | None:
         return "rar"
     if suffix in LIBARCHIVE_SUFFIXES:
         return "libarchive"
+    if suffix == ".asar":
+        return "asar"
     if suffix in OPAQUE_PACKAGE_SUFFIXES:
         return "unsupported_container"
     return None
@@ -204,6 +206,69 @@ def _walk_files(root: Path, onerror=None) -> Iterator[Path]:
 
 
 def _archive_members(path: Path, kind: str) -> tuple[list[dict[str, Any]], str | None, dict[str, Any]]:
+    if kind == "asar":
+        with path.open("rb") as archive:
+            archive_size = path.stat().st_size
+            prefix = archive.read(8)
+            if len(prefix) != 8:
+                raise ValueError("truncated ASAR header prefix")
+            pickle_payload_size, header_pickle_size = struct.unpack("<II", prefix)
+            if pickle_payload_size != 4 or header_pickle_size < 8 or header_pickle_size > 64 * 1024 * 1024:
+                raise ValueError("invalid or oversized ASAR header pickle")
+            if 8 + header_pickle_size > archive_size:
+                raise ValueError("ASAR header extends past archive end")
+            pickle = archive.read(header_pickle_size)
+            if len(pickle) != header_pickle_size:
+                raise ValueError("truncated ASAR header pickle")
+        payload_size, json_size = struct.unpack_from("<II", pickle)
+        if payload_size != header_pickle_size - 4 or json_size > payload_size - 4:
+            raise ValueError("invalid ASAR header pickle string bounds")
+        try:
+            header = json.loads(pickle[8:8 + json_size].decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError(f"invalid ASAR JSON header: {exc}") from exc
+        if not isinstance(header, dict) or not isinstance(header.get("files"), dict):
+            raise ValueError("ASAR header root must contain a files object")
+        data_start = 8 + header_pickle_size
+        rows: list[dict[str, Any]] = []
+        unpacked_files = 0
+        links = 0
+
+        def visit(entries: dict[str, Any], parent: str = "") -> None:
+            nonlocal unpacked_files, links
+            for name, entry in entries.items():
+                if not isinstance(name, str) or not name or name in {".", ".."} or "/" in name or "\\" in name:
+                    raise ValueError(f"unsafe ASAR member name: {name!r}")
+                if not isinstance(entry, dict):
+                    raise ValueError(f"invalid ASAR entry for {name!r}")
+                member_name = f"{parent}/{name}" if parent else name
+                children = entry.get("files")
+                if isinstance(children, dict):
+                    rows.append({"name": member_name + "/", "size_bytes": 0,
+                                 "compressed_size_bytes": 0, "is_directory": True})
+                    visit(children, member_name)
+                    continue
+                if isinstance(entry.get("link"), str):
+                    links += 1
+                    continue
+                size = entry.get("size")
+                if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+                    raise ValueError(f"invalid ASAR file size for {member_name!r}")
+                if entry.get("unpacked") is True:
+                    unpacked_files += 1
+                    continue  # the unpacked sibling is independently inventoried as a loose file
+                offset_value = entry.get("offset")
+                if not isinstance(offset_value, str) or not offset_value.isdecimal():
+                    raise ValueError(f"invalid ASAR file offset for {member_name!r}")
+                offset = int(offset_value)
+                if data_start + offset + size > archive_size:
+                    raise ValueError(f"ASAR file extent exceeds archive for {member_name!r}")
+                rows.append({"name": member_name, "size_bytes": size,
+                             "compressed_size_bytes": size, "is_directory": False})
+
+        visit(header["files"])
+        return rows, None, {"archive_format": "asar", "unpacked_file_refs": unpacked_files,
+                            "link_refs": links}
     if kind == "mas_family":
         mas_type, entries = mas_tool.read_archive(path, read_data=False)
         return ([{"name": e.name, "size_bytes": int(e.size), "compressed_size_bytes": int(e.zsize)}
@@ -335,8 +400,12 @@ def classify_record(row: dict[str, Any]) -> dict[str, Any]:
         category, rule, confidence = "archive_container", "archive.nested_installer_member", "medium"
     elif ext in {".js"} and any(token in path for token in ("/java/", ".jar::", ".zip::")):
         category, rule, confidence = "runtime_dependency", "runtime.embedded_script", "medium"
+    elif ext in {".js", ".map"} and ".asar::" in path:
+        category, rule, confidence = "runtime_dependency", "runtime.asar_code_or_source_map", "medium"
     elif ext in {".dat"} and any(token in path for token in ("/java/", ".jar::", ".zip::")):
         category, rule, confidence = "runtime_dependency", "runtime.embedded_data", "medium"
+    elif ext == ".dat" and "telemetry/" in path:
+        category, rule, confidence = "replay_telemetry", "replay.telemetry_path_context", "medium"
     elif ext in {".bik", ".cin", ".smk", ".avi", ".mp4", ".mpeg", ".mpg", ".wmv", ".mov", ".mkv"}:
         category, rule, confidence = "video_presentation", "media.video_extension", "high"
     elif ("uidata" in path or "/ui/" in path or "\\ui\\" in path
@@ -379,6 +448,8 @@ def classify_record(row: dict[str, Any]) -> dict[str, Any]:
         category, rule, confidence = "configuration_other", "configuration.extension", "medium"
     elif row.get("record_kind") == "embedded_resource" and ext in {".index", ".keyman"}:
         category, rule, confidence = "runtime_dependency", "embedded.resource_index", "medium"
+    elif row.get("record_kind") == "embedded_resource":
+        category, rule, confidence = "runtime_dependency", "embedded.resource_record", "medium"
     else:
         category, rule, confidence = "other_unclassified", "fallback.unclassified", "low"
     domain = _domain(row, category)

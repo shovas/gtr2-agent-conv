@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 13:01:22 -0500
+
+- Physical-file census now indexes Electron ASAR member names from validated,
+  bounded headers without extracting or reading payloads. Both Automobilista
+  SeasonTool ASARs were read successfully, adding 94 file members and 16
+  directory entries to the corpus census; opaque nested packages still leave
+  Automobilista partial.
+
 ## 2026-12-27 12:24:53 -0500
 
 - Added an exhaustive physical-file census for the 27 present isiMotor source

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import struct
 import tempfile
 import unittest
 import zipfile
@@ -51,6 +52,14 @@ class FileInventoryTest(unittest.TestCase):
               "extension": ".cab"}, "archive_container", "unknown"),
             ({"record_kind": "archive_member", "relative_path": "Plugins/Java/lib/tools.jar::com/tool.js",
               "extension": ".js"}, "runtime_dependency", "runtime"),
+            ({"record_kind": "archive_member", "relative_path": "SeasonTool/resources/app.asar::main.bundle.js",
+              "extension": ".js"}, "runtime_dependency", "runtime"),
+            ({"record_kind": "archive_member", "relative_path": "SeasonTool/resources/app.asar::main.bundle.js.map",
+              "extension": ".map"}, "runtime_dependency", "runtime"),
+            ({"record_kind": "archive_member", "relative_path": "main.dmp::Telemetry/Tracks/1999_a1ring.dat",
+              "extension": ".dat"}, "replay_telemetry", "track"),
+            ({"record_kind": "embedded_resource", "relative_path": "Game.exe::.globalSettings",
+              "extension": ""}, "runtime_dependency", "runtime"),
         ]
         for row, category, domain in cases:
             with self.subTest(row=row):
@@ -139,6 +148,50 @@ class FileInventoryTest(unittest.TestCase):
                 file_inventory._candidate_archive(Path("data.cab"), b"ISc(installshield"),
                 "unsupported_installshield_cab",
             )
+
+    def test_asar_member_index_is_listed_without_extracting_payloads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "Corpus"
+            root.mkdir()
+            json_header = json.dumps({"files": {
+                "index.html": {"size": 5, "offset": "0"},
+                "assets": {"files": {
+                    "logo.png": {"size": 4, "offset": "5"},
+                    "native.dll": {"size": 6, "unpacked": True},
+                }},
+            }}, separators=(",", ":")).encode("utf-8")
+            padded = json_header + b"\0" * ((-len(json_header)) % 4)
+            pickle = struct.pack("<II", 4 + len(padded), len(json_header)) + padded
+            (root / "app.asar").write_bytes(struct.pack("<II", 4, len(pickle)) + pickle + b"12345" + b"PNG!")
+            unpacked = root / "app.asar.unpacked" / "assets"
+            unpacked.mkdir(parents=True)
+            (unpacked / "native.dll").write_bytes(b"binary")
+            scope = {
+                "summary": {"products_total": 1, "missing_source_roots": 0},
+                "source_roots": [{"root_id": "Corpus", "relative_path": "Corpus",
+                                  "observed_state": "present", "product_ids": ["g"]}],
+            }
+            scope_path = base / "scope.json"
+            scope_path.write_text(json.dumps(scope), encoding="utf-8")
+            summary_path = base / "summary.json"
+            output = base / "census.jsonl.gz"
+            summary = file_inventory.write_census(scope_path, output, summary_path, base)
+            rows = [json.loads(line) for line in gzip.open(output, "rt", encoding="utf-8")]
+        members = [row for row in rows if row.get("record_kind") == "archive_member"]
+        self.assertEqual(summary["unsupported_containers"], 0)
+        self.assertEqual(summary["archive_members"], 2)
+        self.assertEqual({row["member_name"] for row in members}, {"index.html", "assets/logo.png"})
+        self.assertEqual(file_inventory.classify_record(members[0])["primary_category"], "documentation_localization")
+        self.assertTrue(any(row.get("relative_path") == "app.asar.unpacked/assets/native.dll" for row in rows))
+        bad_header = json.dumps({"files": {"..": {"size": 1, "offset": "0"}}}).encode("utf-8")
+        bad_padded = bad_header + b"\0" * ((-len(bad_header)) % 4)
+        bad_pickle = struct.pack("<II", 4 + len(bad_padded), len(bad_header)) + bad_padded
+        with tempfile.TemporaryDirectory() as bad_tmp:
+            bad_asar = Path(bad_tmp) / "unsafe.asar"
+            bad_asar.write_bytes(struct.pack("<II", 4, len(bad_pickle)) + bad_pickle + b"x")
+            with self.assertRaisesRegex(ValueError, "unsafe ASAR member name"):
+                file_inventory._archive_members(bad_asar, "asar")
 
 
 if __name__ == "__main__":
