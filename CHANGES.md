@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 23:48:21 -0500
+
+- Updated the rolling queue after `14247858` extended shared tire resolution
+  to `.hdv` and added a paired ambiguity test. The worker reports 42 vehicle
+  tests passing with 29 corpus-dependent skips. Added a precedence/provenance
+  check for simultaneous source `.hdv` and generated `.hdc` TireBrand values,
+  followed by the mount-gated 29-car batch and breadth work; worker continuation
+  remains explicit.
+
 ## 2026-12-26 23:44:47 -0500
 
 - Recorded the worker's verified GearFile/report safeguards and the continuing

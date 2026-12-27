@@ -5937,7 +5937,57 @@ repair regressions, commit verified work, and pivot immediately when a dependenc
 is genuinely unavailable. Preserve runtime attempt accounting and all existing
 no-push rules.
 
-#### Rolling worker queue — refresh after `6ba9db3a` (2026-12-26 23:44 -0500)
+#### Rolling worker queue — refresh after `14247858` (2026-12-26 23:48 -0500)
+
+`14247858` implements the `.hdv` TireBrand hypothesis and reports **42 vehicle
+tests passed / 29 environment-dependent skips**. Its paired synthetic test
+proves `.hdv` and `.hdc` each resolve a nearest-ancestor tire and leave an
+ambiguous sibling brand unresolved. This is mount-independent evidence, not a
+real package pass. One interaction remains under-tested: in an actual
+`convert_car()` config map, source `.hdv` and generated `.hdc` can coexist. If
+they name different brands, or the same brand with different source-relative
+resolution, `brand_sources.setdefault()` makes the winner depend on config
+insertion order. The function docs describe the HDC as the named consumer, so
+the worker should establish which config is authoritative and make precedence
+deterministic rather than letting an incidental dictionary order decide.
+
+1. **Prove TireBrand source precedence (P0, mount-independent).** Trace how
+   `convert_car()` builds `configs`, `source_paths`, and VFS entries for each
+   source `.hdv` and generated `.hdc`. Add paired tests with conflicting
+   `TireBrand=` values and reversed insertion order. Expected behavior must be
+   derived from converter output semantics: normally generated HDC is the
+   runtime consumer and should be preferred when it contains a brand; source
+   HDV is fallback when HDC omits it. If provenance/overlay rules imply another
+   authority, document it and pin it. Also test identical brands with distinct
+   lookup origins so nearest-ancestor resolution is stable. **Done when:**
+   output and `resolved_tires` are independent of map insertion order, the
+   selected source is reported, and ambiguous brand payloads remain unresolved.
+2. **Verify report and vehicle test status.** The worker commit records the
+   vehicle result but not progress-report results for this change; run the
+   progress suite only if progress code changed or a combined gate is needed.
+   Keep 29 source-dependent skips explicit and confirm `.hdv`/`.hdc` paired
+   tire tests pass before claiming the resolver guard is complete.
+3. **Keep real conversion and runtime gates blocked precisely.** On remount,
+   run F1 2001 batch verification first, including both `GearFile` and
+   `TireBrand` closure for all 29 outputs, then refresh archived progress
+   measurements, then perform the Kroger query capture. Record which refs came
+   from source HDV, generated HDC, overlay, ancestor, or corpus fallback so a
+   package audit can distinguish correct shared dependencies from guessed
+   basename matches.
+4. **Continue the next shared resolver opportunity only after precedence is
+   settled.** Inventory adjacent dependency keys in `.hdv/.hdc/.eng/.car` and
+   compare their consumer and output locations. Prioritize a resolver only if
+   it demonstrably affects multiple families and has a synthetic test capable
+   of distinguishing local, nearest-ancestor, unique-corpus, and ambiguous
+   sources. Do not bulk-add extensions to suffix allowlists without confirming
+   key semantics and destination behavior.
+
+Worker should continue through all mount-independent work and then return to
+the real-batch gates immediately when mounts are restored. Do not stop after
+42 tests pass; complete precedence, provenance, package-boundary and report
+checks, then move to the next breadth item.
+
+#### Rolling worker queue — refresh after `6ba9db3a` (2026-12-26 23:44 -0500; historical)
 
 The worker verified the previous synthetic suite: vehicle pipeline 41 passed / 29
 environment skips, progress 12/12 passed, and the 3,058/3,058 comparable ratio
