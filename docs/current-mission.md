@@ -7968,6 +7968,17 @@ do not assume vehicle ordering or compare raw pointers across runs. This is
 an untested capture design, not new runtime evidence. Full details:
 `knowledge/topics/gtr2-runtime-re.md`.
 
+#### Worker change — reusable Kroger HAT-query GDB script (2026-12-27)
+
+Added `tools/kroger_hat_query_capture.gdb` to implement the bounded capture
+design. It logs query pointer/parent candidate/result/slot for up to 512 calls,
+then records the reader pointer/parent candidate/slot at `0x51d61f`. The script
+uses static PE VAs rebased from a manually set `$imagebase`; update that value
+from the new process's own GDB/harness log before sourcing. No runtime launch
+or GDB syntax check was performed, so the helper is an untested capture aid,
+not evidence that it will preserve the game run. Selected-player and wheel
+identity remain unresolved pending a registered capture.
+
 #### Worker result — archive manifest inventory/size audit (2026-12-27)
 
 Ran a read-only consistency check against `../gtr2-project-archive/MANIFEST.json`:

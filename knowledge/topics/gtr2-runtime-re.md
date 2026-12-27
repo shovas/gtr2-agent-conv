@@ -630,6 +630,18 @@ query coordinates and compare that wheel against the exact Kroger HAT. This
 script design is untested and should remain bounded so debugger overhead does
 not turn into a runtime result.
 
+### 2026-12-27 reusable GDB correlation script prepared (untested)
+
+Added `tools/kroger_hat_query_capture.gdb` from the capture refinement above.
+It computes the runtime addresses as static PE VA plus
+`($imagebase - 0x400000)`, logs each post-call wheel pointer, candidate parent,
+query result and stored slot up to 512 calls, then logs the reader pointer,
+candidate parent, and slot at `0x51d61f` before detaching. The image base is
+currently a manually edited value (`0x740000` from the retained v4 run); it
+must be set from the new process's own harness/GDB log before sourcing. The
+script has not been run or syntax-validated under GDB. Runtime acceptance and
+the selected-player mapping remain open.
+
 ## 2026-12-24 Root cause of `VidMan::Init()` static `0x616146` crash (`tier_count > gfx.gtr Pass(0) stages`)
 
 - **Target identity / ASLR caveat:** Unpatched stock `GTR2.exe` SHA-256
