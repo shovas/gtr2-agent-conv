@@ -2561,6 +2561,16 @@ Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed c
   two SIDA08 faces contain collinear runs and yield zero-area fan triangles.
   A converter must handle degenerate triangles explicitly and preserve corner
   UV/selector alignment; no runtime acceptance is inferred.
+- **SCGT two-corner face records (2026-12-27):** a deduplicated survey of the
+  53 MAS archives referenced by 40 SCN4 layouts found 77 otherwise decodable
+  VRLs with size-2 faces. Their ranges are valid and contiguous, but two corners
+  cannot form a triangle. The material-submesh writer now consumes their range,
+  records them as skipped zero-area faces, and continues with later faces. A
+  separate source member `VEGA.MAS::FNCE02.VRL` still does not parse; do not
+  classify it as a size-2 case. Fresh 40-layout verification: 38 clean, 2
+  review for that one member repeated in two layouts; all structural audits
+  clean.
+
 
 ### GTR2 HAT query/update call-site distinction (2026-12-27)
 

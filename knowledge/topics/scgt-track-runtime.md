@@ -980,3 +980,17 @@ the structural package audit has no problems. Regression: two failed members
 plus a zero-problem audit must yield review; `tests.test_track_audit_harness`
 passed 10/10. Re-running the sweep gave 28 clean and 12 review cases, with
 40/40 structural audits clean. The statuses describe separate evidence layers.
+
+
+## 2026-12-27 two-corner SCGT face records and source residual
+
+The all-layout selector sweep exposed 78 unique failing archive/member pairs
+when the 40 selected scenes' 53 referenced MAS archives were deduplicated.
+Seventy-seven members parsed as SCGT VRLs but included contiguous two-corner
+face records. Those records consume valid corner/UV ranges and cannot form a
+triangle; the selector preparer now accepts them and counts/skips them. The
+remaining `VEGA.MAS::FNCE02.VRL` returns no VRL parse. After the fix, a fresh
+40-layout run reported 38 clean and 2 review cases (one failed source member
+used by two layouts), zero structural audit problems, and the previous 27,061
+per-layout VRL conversion total. The 2-corner change has a synthetic regression
+and the combined affected modules passed 22/22.

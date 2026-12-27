@@ -153,6 +153,23 @@ class VrlToGmtTest(unittest.TestCase):
             groups[1]["positions"][:3],
             [positions[i] for i in corner_ids[:3]])
 
+    def test_scgt_two_corner_face_is_skipped_without_breaking_partition(self):
+        vrl = {
+            "vertices": [(0.0, 0.0, 0.0, 0.0),
+                         (1.0, 0.0, 0.0, 0.0),
+                         (0.0, 1.0, 0.0, 0.0)],
+            "indices": (0, 1, 0, 1, 2),
+            "coords": ((0.0, 0.0), (1.0, 0.0), (0.0, 0.0),
+                       (1.0, 0.0), (0.0, 1.0)),
+            "face_sizes": (2, 3), "face_offsets": (0, 2),
+            "face_material_indices": (0, 0),
+            "material_names": ("FENCEA",),
+        }
+        groups = vrl_to_gmt.prepare_material_submeshes(vrl)
+        self.assertEqual(groups[0]["source_faces"], 2)
+        self.assertEqual(groups[0]["skipped_degenerate"], 1)
+        self.assertEqual(len(groups[0]["triangles"]), 1)
+
     def test_scgt_face_group_rejects_non_partitioning_offsets(self):
         with self.assertRaisesRegex(ValueError, "partition"):
             vrl_to_gmt.prepare_material_submeshes({

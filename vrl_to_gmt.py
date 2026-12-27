@@ -108,7 +108,7 @@ def prepare_material_submeshes(vrl: dict) -> dict[int, dict]:
     groups: dict[int, dict] = {}
     expected_offset = 0
     for size, offset, selector in zip(sizes, offsets, selectors):
-        if (size < 3 or offset < 0 or offset != expected_offset
+        if (size < 2 or offset < 0 or offset != expected_offset
                 or offset + size > len(corners)):
             raise ValueError("VRL face ranges do not partition the corner stream")
         source = corners[offset:offset + size]
@@ -120,6 +120,12 @@ def prepare_material_submeshes(vrl: dict) -> dict[int, dict]:
             "source_faces": 0, "skipped_degenerate": 0,
         })
         group["source_faces"] += 1
+        if size == 2:
+            # Some non-ATLN SCGT archives carry contiguous two-corner records.
+            # They occupy source corners but cannot emit a triangle.
+            group["skipped_degenerate"] += 1
+            expected_offset += size
+            continue
         for fan in range(1, size - 1):
             source_corners = (offset, offset + fan, offset + fan + 1)
             triangle_positions = [shared[corners[i]] for i in source_corners]

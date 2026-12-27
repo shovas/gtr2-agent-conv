@@ -1,3 +1,6 @@
+## 2026-12-27 09:51:52 -0500
+- SCGT selector writer now accepts contiguous two-corner face records as skipped zero-area faces. Source survey classified 77 unique members; one unreadable `VEGA.MAS::FNCE02.VRL` remains. Fresh 40-layout sweep is 38 clean / 2 review with all structural audits clean. See `topics/scgt-track-runtime.md`.
+
 # Knowledge changelog
 
 ## 2026-12-27 09:39:04 -0500
