@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1 / NT2003 / NT2004 OFFLINE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED — updated 2026-12-27.** Full family results: F1 2001 **14 roots, 29 cars, 5,567 meshes, 7,476 members**; F1 2002 **14 roots, 29 cars, 5,168 meshes, 8,274 members**; F1C **44 roots, 88 cars, 5,154 meshes, 18,174 members**; NT2004 **68 roots/cars, 9,540 meshes, 18,279 members**; NT2003 **5 roots, 69 cars, 1,163 meshes, 2,455 members**. All five have zero errors, invalid packages, failed meshes, unresolved CAS/HDC/MAS/VEH refs, or package audit problems; source comparisons match all available roots (14/14, 14/14, 44/44, 68/68, and 5/5). Physics-validation warnings remain separate: 28 each F1 2001/2002, 88 F1C (21 decreasing gear ratios), 68 NT2004, 10 NT2003. A new MTS material-tail fix clears unused template image slots when all source texture refs are explicitly image refs; MTS tests pass 41/41, and an NT2004 package audit parsed 141 GMTs with 0 leaked driver-bump refs/problems. Runtime effect remains unverified. `progress_sync.py` refreshed 32 reports with 0 warnings; importer tests passed 12/12; `progress_report.py --check` passed; comparable `.veh` ratio remains **3058/3058 across 19 products**, and completion proxy remains **15/35 (42.86%)**. Archive manifest synchronized (**3,563 files; 4,008,940,290 bytes**). Kroger query capture and broader simulator work remain open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, and full NSR output **588 GMTs/0 driver-arm texture leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. Progress still measures 32 reports/0 warnings, comparable `.veh` ratio **3058/3058 across 19 products**, proxy **15/35 (42.86%)**. Archive manifest synchronized (**4,994 files; 4,528,728,455 bytes**). Kroger query capture and broader simulator maturity remain open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -7304,6 +7304,22 @@ single-variable controls must first be reconstructed from those run records
 and recorded in a new preregistration. Reconsider immediately after that
 prelaunch evidence packet is complete. This blocks only the runtime branch;
 project-wide offline breadth work remains open and should proceed independently.
+
+#### Worker update — NSR consumer output for MTS tail fix (2026-12-27)
+
+Extended the MTS material-ref audit to the runtime-failing NSR family. Retained
+full `vehicle_batch.py --family nsr` output/report under
+`conversion-reports/vehicles/nsr_full_material_tail_20261227*`. Parsing every
+GMT from loose files and MAS archives covered **588 GMTs**; there were **0**
+`DRIVER_ARMS_BUMP2.DDS` and **0** `DRIVER_ARMS_MASK.DDS` refs. The full package
+audit still reports **2 PaceCar roots / 8 problems** (stale source MAS refs,
+missing shared HDV/AUD refs and associated unresolved meshes); these are
+separate dependency issues, not caused by material-tail cleanup. A filtered
+`2004 CTS` slice also retained the shared-CAS issues, so it is not used as a
+clean audit gate. `progress_sync.py` refreshed 32 reports / 0 warnings and
+`progress_report.py --check` passed. Archive manifest synchronized (**4,994
+files / 4,528,728,455 bytes**). No runtime test was run; stale texture-name
+removal is verified, remaining global-material runtime behavior is open.
 
 #### Worker update — MTS material-tail stale-template cleanup (2026-12-27)
 

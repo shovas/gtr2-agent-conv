@@ -41,10 +41,15 @@ refs. When source refs include non-image media such as `.BIK`, the existing
 template fallback is retained. Regression coverage checks all three real
 NT2003/NT2004 MTS materials plus the non-image fallback. Focused MTS module:
 **41/41 passed, 170.620s**. An NT2004 `Aarons99` package regenerated with the
-change parsed **141 GMTs**, had **0** remaining `DRIVER_ARMS_BUMP2.DDS`
-references, and audited with 0 package problems/unresolved refs; its one
-physics warning remains. Evidence: `../gtr2-project-archive/conversion-reports/
-vehicles/nt2004_aarons99_material_tail_20261227/` and adjacent JSON.
+change parsed **141 GMTs**, had **0** remaining `DRIVER_ARMS_BUMP2.DDS` refs,
+and audited with 0 package problems/unresolved refs; its one physics warning
+remains. A full NSR vehicle output parsed **588 GMTs** with **0**
+`DRIVER_ARMS_BUMP2.DDS` or `DRIVER_ARMS_MASK.DDS` refs. Its package audit still
+reports two PaceCar roots with stale source MAS refs and missing shared HDV/AUD
+refs (8 problems total); these are separate dependency-closure residuals, not
+evidence against the material-tail change. Evidence: `../gtr2-project-archive/
+conversion-reports/vehicles/nt2004_aarons99_material_tail_20261227/`,
+`vehicles/nsr_full_material_tail_20261227/`, and adjacent JSON reports.
 
 This is structural/material-reference evidence only. It does not establish
 that clearing every such slot fixes the remaining MTS global-material runtime
