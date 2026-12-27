@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 from datetime import datetime
+import json
+import os
 import re
+import tempfile
+from pathlib import Path
 from typing import Any, Iterable
 
 
@@ -17,6 +21,50 @@ _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 class OutcomeValidationError(ValueError):
     """Outcome evidence does not conserve the declared census scope."""
+
+
+def load_snapshot(
+    path: Path,
+    census_rows: Iterable[dict[str, Any]],
+    *,
+    expected_inventory_sha256: str,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Read and validate a persisted snapshot against the current census hash."""
+    try:
+        snapshot = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise OutcomeValidationError(f"cannot read outcome snapshot {path}: {exc}") from exc
+    summary = validate_snapshot(snapshot, census_rows,
+                                expected_inventory_sha256=expected_inventory_sha256)
+    return snapshot, summary
+
+
+def write_snapshot(
+    path: Path,
+    snapshot: dict[str, Any],
+    census_rows: Iterable[dict[str, Any]],
+    *,
+    expected_inventory_sha256: str,
+) -> dict[str, Any]:
+    """Validate before atomically persisting a versioned outcome snapshot."""
+    summary = validate_snapshot(snapshot, census_rows,
+                                expected_inventory_sha256=expected_inventory_sha256)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent,
+            prefix=f".{path.name}.", suffix=".tmp", delete=False,
+        ) as handle:
+            temp_path = Path(handle.name)
+            handle.write(json.dumps(snapshot, indent=2, ensure_ascii=False) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_path, path)
+    finally:
+        if temp_path is not None and temp_path.exists():
+            temp_path.unlink()
+    return summary
 
 
 def validate_snapshot(

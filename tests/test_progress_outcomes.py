@@ -1,5 +1,7 @@
 import copy
+import tempfile
 import unittest
+from pathlib import Path
 
 import progress_outcomes
 
@@ -89,6 +91,27 @@ class ProgressOutcomesTest(unittest.TestCase):
             snapshot, self.census, expected_inventory_sha256=INVENTORY_HASH)
         self.assertEqual(result["records"], 3)
         self.assertEqual(result["completion_percent"], 50.0)
+
+    def test_snapshot_write_and_load_round_trip(self):
+        snapshot = {
+            "schema_version": 1, "root_id": "SportsCarGtUsa",
+            "category": "geometry_mesh", "gate": "offline_structural_validation",
+            "inventory_sha256": INVENTORY_HASH,
+            "source_reports": {"conversion-reports/tracks/atln.json": {
+                "path": "conversion-reports/tracks/atln.json", "sha256": REPORT_HASH}},
+            "outcomes": self.outcomes,
+            "available_target_outputs": ["GameData/Locations/ATLN/ATLN.gtr"],
+            "validated_target_outputs": ["GameData/Locations/ATLN/ATLN.gtr"],
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "outcomes.json"
+            written = progress_outcomes.write_snapshot(
+                path, snapshot, self.census, expected_inventory_sha256=INVENTORY_HASH)
+            loaded, summary = progress_outcomes.load_snapshot(
+                path, self.census, expected_inventory_sha256=INVENTORY_HASH)
+        self.assertEqual(loaded, snapshot)
+        self.assertEqual(written, summary)
+        self.assertEqual(summary["records"], 3)
 
     def test_duplicate_outcome_is_rejected(self):
         rows = self.outcomes + [copy.deepcopy(self.outcomes[0])]

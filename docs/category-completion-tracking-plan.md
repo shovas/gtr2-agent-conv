@@ -155,8 +155,10 @@ completion claim follows.
 
 - `progress_outcomes.validate_snapshot()` now validates a versioned, scoped
   snapshot envelope and recomputes measures from its rows against the census
-  and source-report hash manifest. Persistence, `progress_sync.py` loading, and
-  report rendering remain to be implemented.
+  and source-report hash manifest. `write_snapshot()` validates before an
+  atomic JSON replacement, and `load_snapshot()` rechecks the current inventory
+  hash when reading. Wiring the persisted snapshot into `progress_sync.py` and
+  report rendering remains open.
 - Preserve the source report hash, timestamp, inventory hash, category contract
   version, and exact denominator scope in stored snapshots.
 - Validate count conservation and duplicate/unknown identity guards at load

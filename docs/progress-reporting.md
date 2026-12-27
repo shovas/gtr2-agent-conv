@@ -104,9 +104,9 @@ assessment denominator and displays a dash.
 
 The implementation plan for adding identity-linked outcomes and category
 completion gates is [Category completion tracking](category-completion-tracking-plan.md).
-`progress_outcomes.py` provides the validated exact-join and conservation gate
-for normalized outcome rows; it has been piloted on one ATLN archive, but is not
-yet wired into snapshot persistence or the report CLI.
+`progress_outcomes.py` provides validated exact joins plus atomic versioned
+snapshot write/load helpers. It has been piloted on one ATLN archive, but is not
+yet wired into `progress_sync.py` or the report CLI.
 
 ## What the report means
 

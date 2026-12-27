@@ -9700,3 +9700,15 @@ evidence regressions.
 - Snapshot file persistence, loading from `progress_sync.py`, and separately
   labeled scope-level reporting remain actionable CT3 work. Do not fold the
   465-row ATLN slice into global category percentages.
+
+#### Worker result — CT3 validated snapshot persistence helpers (2026-12-27 17:56 -0500)
+
+- Added `write_snapshot()` and `load_snapshot()` in `progress_outcomes.py`.
+  Writes validate first and replace atomically using a same-directory temporary
+  file; reads revalidate the versioned scope, source-report hashes, exact census
+  join, output evidence, and current inventory hash before returning metrics.
+- A temporary-directory round trip verifies the JSON object and recomputed
+  results are identical; focused tests are now **13/13 passed**. Configured
+  full count is **1,537**; full was not run.
+- No production outcome snapshot has been written yet. `progress_sync.py`
+  ingestion and scope-labeled CLI/report rendering remain the next CT3 steps.

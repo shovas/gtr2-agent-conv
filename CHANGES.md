@@ -3,6 +3,12 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 17:56:38 -0500
+
+- Added atomic persistence helpers for validated versioned outcome snapshots;
+  load rechecks the current inventory hash before recomputing scope metrics.
+
+
 ## 2026-12-27 17:54:55 -0500
 
 - Added a versioned-snapshot validation entry point that recomputes scoped
