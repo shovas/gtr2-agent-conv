@@ -136,6 +136,19 @@ class ProgressReportTest(unittest.TestCase):
         self.assertEqual(ratio["percent"], 100.0)
         self.assertEqual(ratio["excluded_incompatible_schema"], ["car_native", "no_denom"])
 
+    def test_checked_in_measurements_cars_ratio_has_no_mixed_schema(self):
+        catalog = progress_report.load_catalog()
+        measurements = progress_report.load_measurements()
+        summary = progress_report.category_summary(catalog, measurements, "cars")
+        ratio = summary["batch_conversion_ratio"]
+        self.assertIsNotNone(ratio)
+        self.assertEqual(ratio["converted"], 3058)
+        self.assertEqual(ratio["seen"], 3058)
+        self.assertEqual(ratio["percent"], 100.0)
+        self.assertEqual(ratio["games_reporting"], 19)
+        for car_native in ("bmw_m3", "gtl", "race07", "raceroom1", "raceroom2", "volvo", "scgt"):
+            self.assertIn(car_native, ratio["excluded_incompatible_schema"])
+
 
 if __name__ == "__main__":
     unittest.main()

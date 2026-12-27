@@ -1841,6 +1841,77 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             [{"file": "ARROWS.hdc", "key": "Normal", "ref": "ARROWS.eng"}],
         )
 
+    def test_hdc_normal_stays_dropped_when_multiple_engines_lack_same_stem(self):
+        # Conservative ambiguity guard: if no .eng shares the HDC stem and
+        # multiple .eng files exist in the same dir, do not guess one.
+        tpl_out = b"[GENERAL]\r\nMass=600.0\r\n[ENGINE]\r\nNormal=STOCK_ENG\r\nClutchInertia=0.0143\r\n"
+        src_hdv = b"[GENERAL]\r\nMass=600.0\r\n[ENGINE]\r\nClutchInertia=0.0143\r\n"
+        e1 = Path("eng_a.eng")
+        e2 = Path("eng_b.eng")
+        configs = {Path("OTHER.hdv"): src_hdv, e1: b"EngineInertia=0.1\r\n", e2: b"EngineInertia=0.2\r\n"}
+        config_roles = {Path("OTHER.hdv"): ".hdc", e1: ".eng", e2: ".eng"}
+        target_rel_of = {Path("OTHER.hdv"): Path("OTHER.hdc"), e1: Path("eng_a.eng"), e2: Path("eng_b.eng")}
+        report = {"unresolved_hdc_refs": [], "derived_hdc_keys": [], "dropped_hdc_keys": []}
+        out = pipeline._rewrite_hdc_file_refs(
+            tpl_out, src_hdv, Path("OTHER.hdv"), Path("OTHER.hdc"),
+            configs, config_roles, target_rel_of, report,
+        ).decode("latin-1")
+        self.assertNotIn("Normal=", out)
+        self.assertEqual(report["derived_hdc_keys"], [])
+        self.assertEqual(report["dropped_hdc_keys"], [{"file": "OTHER.hdc", "key": "Normal"}])
+
+    def test_convert_car_f12001_arrows_like_synthetic_integration(self):
+        # Mount-independent end-to-end integration test through convert_car()
+        # mimicking F1 2001 Arrows: inline [ENGINE] with no Normal=, two .eng
+        # companions (ARROWS.eng + arrowsmon.eng), and ancestor gear_ratios.ini
+        # referenced with an inline // comment.
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            vehicles = Path(td) / "Season01" / "Vehicles"
+            src = vehicles / "Arrows"
+            src.mkdir(parents=True)
+            gear_bytes = b"[GEAR_RATIOS]\r\nratio=(10,40)\r\n"
+            gear_path = vehicles / "gear_ratios.ini"
+            gear_path.write_bytes(gear_bytes)
+            hdv_bytes = (
+                b"[GENERAL]\r\nMass=601.9\r\n"
+                b"[ENGINE]\r\nRPMTorque=(0,-12.5,-12.5)\r\n"
+                b"RPMTorque=(6000,-49.6,214.6)\r\nEngineInertia=0.109\r\n"
+                b"[DRIVELINE]\r\nClutchInertia=0.0143\r\n"
+                b"GearFile=gear_ratios.ini // Must come before gears\r\n"
+            )
+            hdv_path = src / "ARROWS.hdv"
+            hdv_path.write_bytes(hdv_bytes)
+            (src / "arrowsmon.hdv").write_bytes(hdv_bytes)
+            (src / "ARROWS.eng").write_bytes(b"RPMTorque=(0,-12,-12)\r\nEngineInertia=0.109\r\n")
+            (src / "arrowsmon.eng").write_bytes(b"RPMTorque=(0,-12,-12)\r\nEngineInertia=0.109\r\n")
+            (src / "Bo14.veh").write_bytes(
+                b"HDVehicle=ARROWS.hdv\r\nGraphics=f1car.cas\r\n"
+                b"Number=14\r\nTeam=Arrows\r\n"
+            )
+            (src / "f1car.cas").write_bytes(b"SearchPath=<TEAMDIR>\r\n")
+            dst = Path(td) / "out" / "Arrows"
+            from unittest import mock
+            synth_hdc_tpl = (
+                b"[GENERAL]\r\nMass=1000.0\r\n"
+                b"[ENGINE]\r\nNormal=STOCK_ENG\r\nClutchInertia=0.01\r\n"
+                b"[DRIVELINE]\r\nGearFile=stock.grb\r\n"
+            )
+            with mock.patch.object(
+                pipeline, "_find_gtr2_templates",
+                return_value={".hdc": synth_hdc_tpl},
+            ):
+                rep = pipeline.convert_car(src, dst, auto_embedded=False)
+            self.assertEqual(hdv_path.read_bytes(), hdv_bytes)
+            self.assertEqual(gear_path.read_bytes(), gear_bytes)
+            hdc_out = (dst / "ARROWS.hdc").read_text(encoding="latin-1")
+            self.assertIn("Normal=ARROWS", hdc_out)
+            self.assertNotIn("Normal=arrowsmon", hdc_out)
+            self.assertNotIn("STOCK_ENG", hdc_out)
+            self.assertTrue((dst / "gear_ratios.ini").is_file())
+            self.assertEqual((dst / "gear_ratios.ini").read_bytes(), gear_bytes)
+            self.assertIn("ARROWS.hdc", {x["file"] for x in rep.get("derived_hdc_keys", [])})
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl

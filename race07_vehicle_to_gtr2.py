@@ -640,7 +640,7 @@ def _resolve_shared_gear_files(src: Path, dst: Path,
     """
     ref_sources: dict[str, Path] = {}
     for rel, data in configs.items():
-        if rel.suffix.lower() not in (".hdc", ".eng", ".car"):
+        if rel.suffix.lower() not in (".hdc", ".hdv", ".eng", ".car"):
             continue
         text = data.decode("latin-1")
         for raw in re.findall(r'"([^"]+)"', text):
