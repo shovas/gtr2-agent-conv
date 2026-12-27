@@ -12,6 +12,51 @@ import mas_tool
 
 
 class FileInventoryTest(unittest.TestCase):
+    def test_classification_prioritizes_context_and_keeps_domains_separate(self):
+        cases = [
+            ({"record_kind": "loose_file", "relative_path": "uiData/vehicle.bmp",
+              "extension": ".bmp"}, "ui_menu", "shared_game"),
+            ({"record_kind": "archive_member",
+              "relative_path": "GameData/Locations/Track/map.mas::ROAD.GMT",
+              "archive_relative_path": "GameData/Locations/Track/map.mas",
+              "member_name": "ROAD.GMT", "extension": ".gmt"},
+             "geometry_mesh", "track"),
+            ({"record_kind": "loose_file", "relative_path": "GameData/Sounds/Car/car.gpk",
+              "extension": ".gpk", "archive_kind": "unsupported_container"},
+             "archive_container", "shared_game"),
+            ({"record_kind": "archive_member", "relative_path": "webhelp.jar::Help.class",
+              "member_name": "Help.class", "extension": ".class"},
+             "runtime_dependency", "runtime"),
+            ({"record_kind": "archive_directory", "relative_path": "track.mas::Folder/",
+              "extension": ""}, None, None),
+            ({"record_kind": "loose_file", "relative_path": "opaque.odd",
+              "extension": ".odd"}, "other_unclassified", "unknown"),
+            ({"record_kind": "loose_file", "relative_path": "legacy/image.256",
+              "extension": ".256", "format_hint": "bmp"}, "texture_material", "unknown"),
+            ({"record_kind": "archive_member", "relative_path": "GameData/Locations/Track/data.hat",
+              "extension": ".hat"}, "geometry_mesh", "track"),
+            ({"record_kind": "loose_file", "relative_path": "UserData/ReplayFridge/session.vcr",
+              "extension": ".vcr", "root_id": "Race07"}, "replay_telemetry", "session_global"),
+            ({"record_kind": "loose_file", "relative_path": "Support/help/index.html",
+              "extension": ".html"}, "documentation_localization", "unknown"),
+            ({"record_kind": "loose_file", "relative_path": "Options/Options.apt",
+              "extension": ".apt"}, "ui_menu", "shared_game"),
+            ({"record_kind": "archive_member", "relative_path": "Support/DirectX/outer.cab::nested.cab",
+              "extension": ".cab"}, "archive_container", "unknown"),
+            ({"record_kind": "archive_member", "relative_path": "Plugins/Java/lib/tools.jar::com/tool.js",
+              "extension": ".js"}, "runtime_dependency", "runtime"),
+        ]
+        for row, category, domain in cases:
+            with self.subTest(row=row):
+                result = file_inventory.classify_record(row)
+                self.assertEqual(result["primary_category"], category)
+                self.assertEqual(result["content_domains"], [] if domain is None else [domain])
+        replay = file_inventory.classify_record({
+            "record_kind": "loose_file", "root_id": "Race07",
+            "relative_path": "UserData/ReplayFridge/session.vcr", "extension": ".vcr",
+        })
+        self.assertEqual(replay["source_role"], "runtime_user_data")
+
     def test_scope_keeps_shared_alias_duplicate_and_absent_states(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

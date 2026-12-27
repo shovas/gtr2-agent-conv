@@ -79,6 +79,23 @@ class ProgressReportTest(unittest.TestCase):
         self.assertNotIn("Tracks and locations:", text)
         self.assertIn("Batch descriptor conversion: 22/22 (100.00%)", text)
 
+    def test_physical_inventory_categories_have_reconciled_census_view(self):
+        catalog = progress_report.load_catalog()
+        self.assertIn("geometry_mesh", {row["id"] for row in catalog["category_definitions"]})
+        measurements = sample_measurements()
+        measurements["file_inventory_snapshot"] = {
+            "status": "classified_with_unresolved", "rows": 100,
+            "non_file_directory_entries": 2,
+            "primary_category_counts": {"geometry_mesh": 70, "other_unclassified": 28},
+        }
+        text = progress_report.render_text(
+            catalog, measurements, progress_report.load_ledger(), category_filter="geometry_mesh"
+        )
+        self.assertIn("PHYSICAL FILE CENSUS", text)
+        self.assertIn("geometry_mesh=70", text)
+        self.assertIn("100 census records", text)
+        self.assertIn("shared roots", text)
+
     def test_sampled_archive_boundary_is_explicit(self):
         text = progress_report.render_text(
             progress_report.load_catalog(), sample_measurements(), progress_report.load_ledger(),

@@ -8953,3 +8953,18 @@ when its owner commits or abandons the patch; N26 after user disposition; N32
 only with new semantic evidence; runtime only with a fresh condition and
 pre-registration. These are scoped gates, not a project-wide blocker; no further
 independent work unit was available in this worker session.
+
+#### Worker result — N19 inventory classification and count reconciliation complete (2026-12-27)
+
+The active N19/C3 inventory change settled in the worktree. The classified census
+contains **908,079 rows**, its category counts sum to 908,079, and the archived
+JSONL SHA-256 matches the compact summary; 481 rows remain explicitly
+`other_unclassified` (259 embedded resources are extensionless, with the rest
+including opaque or ambiguous `.dat`/`.js` and small legacy/support formats).
+The focused inventory module is recorded in the progress plan as **3/3 passed**.
+A fresh loader-authoritative count is quick 624/65 modules, normal 843/88, full
+**1,512/122**; the published test protocol now reflects this count. No full tier
+was run. The progress catalog/snapshot import the classification, and
+`progress_report.py --check` is the final snapshot consistency gate. This resolves
+the earlier N19 ownership/count blocker. Archive manifest synchronized at
+**7,240 files / 5,609,819,635 bytes**.

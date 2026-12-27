@@ -37,6 +37,7 @@ LIBARCHIVE_SUFFIXES = {".cab", ".msi"}
 OPAQUE_PACKAGE_SUFFIXES = {".asar", ".pak", ".gpk"}
 RAR_MAGIC = (b"Rar!\x1a\x07\x00", b"Rar!\x1a\x07\x01\x00")
 AXS_MAGIC = gsc_exe_tool.CONTAINER_MAGIC
+DEFAULT_RULES = PROJECT / "progress" / "file_category_rules.json"
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -269,6 +270,192 @@ def _member_row(root_id: str, archive_rel: str, member: dict[str, Any], index: i
     }
 
 
+def _record_path(row: dict[str, Any]) -> str:
+    return " ".join(str(row.get(key, "")) for key in (
+        "root_id", "relative_path", "archive_relative_path", "member_name",
+        "resource_name", "resource_section",
+    )).replace("\\", "/").lower()
+
+
+def _domain(row: dict[str, Any], category: str) -> str:
+    path = _record_path(row)
+    if any(token in path for token in ("/locations/", "/tracks/", "::track", "track.", "track_")):
+        return "track"
+    if any(token in path for token in ("/vehicles/", "/teams/", "::vehicles/", "::teams/", "car_")):
+        return "vehicle"
+    if "/talent/" in path or "::talent/" in path:
+        return "talent"
+    if any(token in path for token in (
+        "championship", "userdata", "/seasondata/", "sim_official", "/classes/",
+        "/series/", "/global/", "sim_specials",
+    )):
+        return "session_global"
+    if category == "runtime_dependency":
+        return "runtime"
+    if category in {"ui_menu", "audio_config", "audio_media_bank"} or any(
+        token in path for token in ("/uidata/", "/audio/", "/sounds/", "/music/")
+    ):
+        return "shared_game"
+    return "unknown"
+
+
+def _source_role(row: dict[str, Any]) -> str:
+    path = _record_path(row)
+    if any(token in path for token in ("userdata/", "replayfridge/", "/motec/")):
+        return "runtime_user_data"
+    if any(token in path for token in ("/support/", "/directx/", "setup/", "/eula/", "/manual/")):
+        return "installer_or_documentation_support"
+    if any(token in path for token in ("/gamedata/", "/season", "/options/", "/audio/", "/sounds/")):
+        return "game_content_or_install_data"
+    return "unknown"
+
+
+def classify_record(row: dict[str, Any]) -> dict[str, Any]:
+    """Assign one physical-file category and a separate logical content domain."""
+    kind = row.get("record_kind")
+    if kind == "archive_directory":
+        return {
+            "primary_category": None,
+            "content_domains": [],
+            "source_role": _source_role(row),
+            "classification_tags": [],
+            "classification_status": "non_file_directory_entry",
+            "classification_rule_id": "directory.not_a_file",
+            "classification_confidence": "high",
+        }
+
+    path = _record_path(row)
+    ext = str(row.get("extension") or "").lower()
+    archive_kind = row.get("archive_kind")
+    if kind == "loose_file" and archive_kind:
+        category, rule, confidence = "archive_container", "archive.wrapper", "high"
+    elif ext in {".exe", ".dll", ".ocx", ".sys", ".vxd", ".class", ".ax", ".asi", ".drv", ".xpg", ".icu"} or row.get("format_hint") == "pe_executable":
+        category, rule, confidence = "runtime_dependency", "runtime.executable_or_code", "high"
+    elif ext in {".msm", ".cab", ".msi", ".zip", ".zipx", ".jar", ".rar", ".mas", ".gtr", ".gtl", ".bmw", ".gfc"} and kind != "loose_file":
+        category, rule, confidence = "archive_container", "archive.nested_installer_member", "medium"
+    elif ext in {".js"} and any(token in path for token in ("/java/", ".jar::", ".zip::")):
+        category, rule, confidence = "runtime_dependency", "runtime.embedded_script", "medium"
+    elif ext in {".dat"} and any(token in path for token in ("/java/", ".jar::", ".zip::")):
+        category, rule, confidence = "runtime_dependency", "runtime.embedded_data", "medium"
+    elif ext in {".bik", ".cin", ".smk", ".avi", ".mp4", ".mpeg", ".mpg", ".wmv", ".mov", ".mkv"}:
+        category, rule, confidence = "video_presentation", "media.video_extension", "high"
+    elif ("uidata" in path or "/ui/" in path or "\\ui\\" in path
+          or "/options/screens/" in path or "menu" in path or "icon" in path) and ext:
+        category, rule, confidence = "ui_menu", "context.ui_path", "high"
+    elif ext in {".uit", ".gfx", ".apt", ".asset", ".ttf", ".fon", ".ico", ".cur", ".osc", ".lay", ".fnt"}:
+        category, rule, confidence = "ui_menu", "ui.layout_extension", "high"
+    elif ext in {".gmt", ".mts", ".vrl", ".obj", ".m3d", ".ply", ".cdb", ".x", ".hat"}:
+        category, rule, confidence = "geometry_mesh", "geometry.extension", "high"
+    elif ext in {".dds", ".tga", ".bmp", ".jpg", ".jpeg", ".png", ".gif", ".tif", ".tiff", ".psd", ".xcf", ".psh", ".vsh", ".tec", ".pcx", ".fx", ".bss"} or row.get("format_hint") in {"bmp", "dds", "png", "jpeg", "gif"}:
+        category, rule, confidence = "texture_material", "visual_asset.extension", "high"
+    elif ext in {".anm", ".lma", ".fxm", ".fxa", ".ani", ".cam"}:
+        category, rule, confidence = "animation_camera", "animation_camera.extension", "high"
+    elif ext in {".aud", ".sfx", ".cft", ".fod"}:
+        category, rule, confidence = "audio_config", "audio_config.extension", "high"
+    elif ext in {".wav", ".mp3", ".ogg", ".flac", ".wma", ".ac3", ".mid", ".dls", ".sbk", ".sfk"}:
+        category, rule, confidence = "audio_media_bank", "audio_media.extension", "high"
+    elif ext in {".trg", ".spf"}:
+        category, rule, confidence = "audio_config", "audio_config.sound_scene", "medium"
+    elif ext in {".hdr", ".dat", ".sdt", ".map", ".dbg", ".evt", ".bn", ".nam", ".pk"} and any(token in path for token in ("audio", "sound", "music", "commentary")):
+        category, rule, confidence = "audio_media_bank", "audio_bank.context", "medium"
+    elif ext in {".vcr", ".lap", ".tvw"}:
+        category, rule, confidence = "replay_telemetry", "replay.telemetry_extension", "medium"
+    elif ext in {".html", ".htm", ".pdf", ".rtf", ".doc", ".docx", ".chm", ".hlp", ".dic", ".css", ".dtd"}:
+        category, rule, confidence = "documentation_localization", "documentation.extension", "medium"
+    elif ext in {
+        ".veh", ".car", ".hdv", ".hdc", ".eng", ".grb", ".dmg", ".hed", ".pm", ".sp",
+        ".tbc", ".tyr", ".gen", ".cas", ".aiw", ".gdb", ".scn", ".trk", ".tdf",
+        ".rcd", ".svm", ".rcs", ".rfm", ".plr", ".cfg", ".scr", ".clf", ".set",
+        ".prl", ".prt", ".ini", ".xml", ".json", ".txt", ".log", ".properties",
+        ".phs", ".skin", ".skn", ".flt", ".pit", ".lot", ".djs", ".const", ".tgq",
+        ".grd", ".inccar", ".srs", ".vhs", ".ddb", ".ffp", ".ctl", ".tweakhdc",
+        ".tweaktyr", ".sci", ".caf", ".ifl", ".vdf", ".spt", ".gal", ".scp",
+        ".tod", ".db", ".bin", ".inf", ".cat", ".ger", ".jfc", ".policy",
+        ".default", ".plugin", ".mf", ".list", ".h", ".se", ".98", ".bi_ddpatch",
+        ".dst", ".dsi", ".cch", ".bch", ".cnt", ".dtd", ".cif", ".gtt", ".dsa",
+        ".template", ".nfo", ".w2k", ".cpl", ".csp", ".pf", ".rsa", ".sf",
+        ".bak", ".tmp", ".sxsuninstallca", ".ac5c47a1_465c_4e14_9b55_91053841ee6c",
+    }:
+        category, rule, confidence = "configuration_other", "configuration.extension", "medium"
+    elif row.get("record_kind") == "embedded_resource" and ext in {".index", ".keyman"}:
+        category, rule, confidence = "runtime_dependency", "embedded.resource_index", "medium"
+    else:
+        category, rule, confidence = "other_unclassified", "fallback.unclassified", "low"
+    domain = _domain(row, category)
+    tags = []
+    if archive_kind and "sound" in path:
+        tags.append("sound_bank_container")
+    if archive_kind and str(archive_kind).startswith("unsupported"):
+        tags.append("member_list_unavailable")
+    return {
+        "primary_category": category,
+        "content_domains": [domain],
+        "source_role": _source_role(row),
+        "classification_tags": tags,
+        "classification_status": "unclassified" if category == "other_unclassified" else "classified",
+        "classification_rule_id": rule,
+        "classification_confidence": confidence,
+    }
+
+
+def classify_census(census_path: Path, output_path: Path, summary_path: Path,
+                    rules_path: Path = DEFAULT_RULES) -> dict[str, Any]:
+    rules = _read_json(rules_path)
+    rule_hash = _sha256(rules_path)
+    counts: dict[str, int] = {}
+    domains: dict[str, int] = {}
+    status_counts: dict[str, int] = {}
+    root_counts: dict[str, dict[str, int]] = {}
+    row_count = 0
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=f".{output_path.name}.", suffix=".tmp", dir=output_path.parent)
+    os.close(fd)
+    try:
+        with gzip.open(census_path, "rt", encoding="utf-8") as source, open(temporary, "wb") as raw:
+            with gzip.GzipFile(fileobj=raw, mode="wb", filename="", mtime=0) as compressed:
+                for line in source:
+                    row = json.loads(line)
+                    result = classify_record(row)
+                    row.update(result)
+                    compressed.write((json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8"))
+                    row_count += 1
+                    category = result["primary_category"] or "non_file_directory_entry"
+                    counts[category] = counts.get(category, 0) + 1
+                    root_id = str(row.get("root_id") or "unknown")
+                    per_root = root_counts.setdefault(root_id, {})
+                    per_root[category] = per_root.get(category, 0) + 1
+                    status_counts[result["classification_status"]] = status_counts.get(result["classification_status"], 0) + 1
+                    for domain in result["content_domains"]:
+                        domains[domain] = domains.get(domain, 0) + 1
+        os.replace(temporary, output_path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+    summary = {
+        "schema_version": 1,
+        "status": "classified_with_unresolved" if counts.get("other_unclassified", 0) else "classified",
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "input_path": census_path.name,
+        "input_sha256": _sha256(census_path),
+        "rules_path": rules_path.name,
+        "rules_sha256": rule_hash,
+        "output_path": output_path.name,
+        "output_sha256": _sha256(output_path),
+        "output_bytes": output_path.stat().st_size,
+        "rows": row_count,
+        "primary_category_counts": dict(sorted(counts.items())),
+        "source_root_category_counts": {
+            root: dict(sorted(values.items()))
+            for root, values in sorted(root_counts.items())
+        },
+        "content_domain_counts": dict(sorted(domains.items())),
+        "classification_status_counts": dict(sorted(status_counts.items())),
+        "category_definitions": rules.get("primary_categories", []),
+    }
+    _atomic_json(summary_path, summary)
+    return summary
+
+
 def scan_scope(scope: dict[str, Any], corpus_root: Path) -> tuple[Iterator[dict[str, Any]], dict[str, Any]]:
     """Return a one-pass census iterator and summary for the scope roots."""
     roots = [r for r in scope.get("source_roots", []) if r.get("observed_state") == "present"]
@@ -460,20 +647,36 @@ def main(argv: list[str] | None = None) -> int:
                              default=DEFAULT_EVIDENCE_DIR / f"file_census_{stamp}.jsonl.gz")
     scan_parser.add_argument("--summary", type=Path,
                              default=PROJECT / "progress" / "file_inventory_summary.json")
+    classify_parser = subs.add_parser("classify", help="assign exclusive file categories and logical domains")
+    classify_parser.add_argument("--census", type=Path,
+                                 default=DEFAULT_EVIDENCE_DIR / f"file_census_{stamp}.jsonl.gz")
+    classify_parser.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+    classify_parser.add_argument("--output", type=Path,
+                                 default=DEFAULT_EVIDENCE_DIR / f"classified_file_census_{stamp}.jsonl.gz")
+    classify_parser.add_argument("--summary", type=Path,
+                                 default=PROJECT / "progress" / "file_inventory_classification.json")
     args = parser.parse_args(argv)
     try:
         if args.command == "scope":
             result = write_scope(args.output)
             print(json.dumps(result["summary"], indent=2))
             return 0 if result["summary"]["products_root_missing"] == 0 else 1
-        result = write_census(args.scope, args.output, args.summary)
+        if args.command == "scan":
+            result = write_census(args.scope, args.output, args.summary)
+            print(json.dumps({key: result[key] for key in (
+                "scope_status", "source_roots_total", "source_roots_complete",
+                "source_roots_partial", "loose_files", "archive_containers",
+                "archive_members", "archive_directories", "embedded_resource_tables",
+                "embedded_resources", "unsupported_containers", "archive_errors",
+                "census_path", "census_bytes",
+            )}, indent=2))
+            return 0 if result["source_roots_partial"] == 0 else 2
+        result = classify_census(args.census, args.output, args.summary, args.rules)
         print(json.dumps({key: result[key] for key in (
-            "scope_status", "source_roots_total", "source_roots_complete",
-            "source_roots_partial", "loose_files", "archive_containers",
-            "archive_members", "archive_directories", "embedded_resource_tables",
-            "embedded_resources", "unsupported_containers", "archive_errors", "census_path", "census_bytes",
+            "status", "rows", "primary_category_counts", "content_domain_counts",
+            "classification_status_counts", "output_path", "output_bytes",
         )}, indent=2))
-        return 0 if result["source_roots_partial"] == 0 else 2
+        return 0
     except (OSError, ValueError, json.JSONDecodeError, subprocess.SubprocessError) as exc:
         print(f"file inventory failed: {exc}", file=sys.stderr)
         return 2

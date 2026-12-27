@@ -345,6 +345,28 @@ evidence archive, while git tracks schemas, compact summaries, tests and docs.
 
 ### Package C3 — Context-aware exclusive classification
 
+Status: **implemented and reconciled (2026-12-27)**. `file_inventory.py
+classify` assigns every row in the 908,079-record census one exclusive physical
+category or the separate `non_file_directory_entry` unit. The rule set and
+compact snapshot live in `progress/file_category_rules.json` and
+`progress/file_inventory_classification.json`; the detailed classified census
+is archived at
+`../gtr2-project-archive/conversion-reports/inventory/classified_file_census_20261227.jsonl.gz`.
+The JSONL has 908,079 rows, the category counts sum to 908,079, and its output
+SHA-256 is `9eaea6debbfdec29cca3d9387e813b643cdd04371071df3052c7fa788638740a`.
+
+The resulting counts are: 570,802 geometry/mesh; 206,696 texture/material;
+4,706 animation/camera; 584 audio configuration; 19,739 audio media/banks;
+15,773 UI/menu; 1,021 video/presentation; 1,138 documentation/localization;
+129 replay/telemetry; 45,397 other configuration; 4,441 archive/container
+records; 36,612 runtime dependencies; 481 other/unclassified; and 560 archive
+directory entries (tracked separately from files). Source roles and logical
+content domains remain independent fields. Unclassified records are retained;
+259 embedded resources have no extension, and the remaining tail includes
+opaque or ambiguous `.dat`/`.js` and small legacy/support formats. The focused
+inventory module passed 3/3 tests after adding fixtures for signature-detected
+BMP, HAT, replay/user-data, UI, nested archive, and Java runtime member cases.
+
 - Implement an ordered classifier using path, archive, references and content
   signatures before extension. Assign every census row exactly one
   `primary_category`, with optional secondary tags. Resolve ambiguous cases
@@ -353,8 +375,9 @@ evidence archive, while git tracks schemas, compact summaries, tests and docs.
 - Use these top-level physical-file categories: `geometry_mesh`,
   `texture_material`, `animation_camera`, `audio_config`, `audio_media_bank`,
   `ui_menu`, `video_presentation`, `configuration_other`, `archive_container`,
-  `runtime_dependency`, and `other_unclassified`. Keep archive members in
-  their semantic category; `archive_container` is for the wrapper file only.
+  `runtime_dependency`, `replay_telemetry`, `documentation_localization`, and
+  `other_unclassified`. Keep archive members in their semantic category;
+  `archive_container` is for wrappers and nested package records.
 - Record logical `content_domains` separately (`track`, `vehicle`, `talent`,
   `session_global`, `shared_game`, `runtime`, `unknown`). A referenced GMT may
   be a geometry file associated with a track; it must not become both a
@@ -369,6 +392,10 @@ evidence archive, while git tracks schemas, compact summaries, tests and docs.
   double-counted or dropped; classifier fixtures cover
   extensionless, ambiguous, archived, embedded, duplicate and unsupported
   examples.
+
+Verified: totals reconcile exactly and focused fixtures cover the principal
+precedence decisions. Duplicate physical payload hashing remains deferred; the
+census retains archive-member identity and does not claim payload deduplication.
 
 ### Package C4 — Category contracts, denominators and conversion evidence
 

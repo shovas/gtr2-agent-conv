@@ -298,6 +298,20 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
     for product in products:
         score = game_scores[product["id"]]
         lines.append(f"- {product['title']} [{product['id']}]: {score['percent']:.2f}% (tracks {score['categories']['tracks']}%, cars {score['categories']['cars']}%).")
+    inventory_snapshot = measurements.get("file_inventory_snapshot")
+    if inventory_snapshot:
+        lines += ["", "PHYSICAL FILE CENSUS"]
+        lines.append(
+            f"  {inventory_snapshot.get('rows', 0)} census records; status {inventory_snapshot.get('status', 'unknown')}; "
+            f"{inventory_snapshot.get('non_file_directory_entries', 0)} archive directory entries are separate from files."
+        )
+        lines.append("  Unique source-root file records by category: " + "; ".join(
+            f"{definition['id']}={inventory_snapshot.get('primary_category_counts', {}).get(definition['id'], 0)}"
+            for definition in all_defs
+            if definition.get("inventory_view") == "physical_file_records"
+            and (category_filter is None or definition["id"] == category_filter)
+        ) + ".")
+        lines.append("  Per-product category rows may reuse shared roots; do not sum them as unique project-wide files.")
     lines += ["", "CATEGORY COVERAGE"]
     for definition in defs:
         summary = category_summary(catalog, measurements, definition["id"])
