@@ -29,7 +29,7 @@ VEHICLE_REPORTS = {
     "nt2003": "vehicles/nt2003_post_hdc_fix_20261227.json",
     "nt2004": "vehicles/nt2004_post_hdc_fix_20261227.json",
     "nsr": "vehicles/nsr_full_shared_mas_20261227.json",
-    "gtr1": "vehicles/rf1_post_damage_fallback_20261215.json",
+    "gtr1": "vehicles/gtr1_full_batch_20261215.json",
     "gtl": "vehicles/gtl_full_batch_20261215.json",
     "race07": "vehicles/race07_full_batch_20261216.json",
     "bmw_m3": "vehicles/bmw_full_batch_20261215.json",
@@ -51,7 +51,7 @@ VEHICLE_REPORTS = {
 # their source descriptor kind from the verified report/product pairing instead
 # of treating every veh_converted=0 as evidence of a legacy .car input.
 CAR_NATIVE_VEHICLE_REPORTS = frozenset({
-    "gtl", "race07", "bmw_m3", "volvo", "raceroom1", "raceroom2",
+    "gtr1", "gtl", "race07", "bmw_m3", "volvo", "raceroom1", "raceroom2",
 })
 VEHICLE_REPORT_SCHEMAS = {
     game_id: "vehicle_batch_car_native" if game_id in CAR_NATIVE_VEHICLE_REPORTS

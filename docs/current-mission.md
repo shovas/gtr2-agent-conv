@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 2026-12-27 selector-material sweep regenerated all 40 SCN4 layouts with zero structural audit problems; the selector sweep later classified its repeated failure counts (see the 2026-12-27 SCGT follow-up below), and sampled texture closure found `cloudb.bmp` unresolved in five layouts; the 14 selector-only/helper members now use the packaged `RMBLA.DDS` fallback. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. Offline structure/dependency closure is verified. A 2026-12-27 Wine diagnostic with only `ATLNMAP.gtr` fails on global AMBC; adding the exact loose `AMBC.BMP` reaches `PlayerFile::Restart` with no minidump and a nonblack drive view, and a registered input probe measures 0.602 m of short movement. Archive-internal BMP resolution, visible track-surface fidelity, sustained driving, and native-Windows acceptance remain unproven; this diagnostic loose-file package is not a production acceptance promotion. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **16/35 (45.71%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. Archive manifest synchronized (**7,209 files; 5,566,571,400 bytes**); broader simulator maturity remains open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 2026-12-27 selector-material sweep regenerated all 40 SCN4 layouts with zero structural audit problems; the selector sweep later classified its repeated failure counts (see the 2026-12-27 SCGT follow-up below), and sampled texture closure found `cloudb.bmp` unresolved in five layouts; the 14 selector-only/helper members now use the packaged `RMBLA.DDS` fallback. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. Offline structure/dependency closure is verified. A 2026-12-27 Wine diagnostic with only `ATLNMAP.gtr` fails on global AMBC; adding the exact loose `AMBC.BMP` reaches `PlayerFile::Restart` with no minidump and a nonblack drive view, and a registered input probe measures 0.602 m of short movement. Archive-internal BMP resolution, visible track-surface fidelity, sustained driving, and native-Windows acceptance remain unproven; this diagnostic loose-file package is not a production acceptance promotion. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **2,786/2,786 across 18 comparable `.veh` report products**, excluding seven native `.car` schemas including GTR1 (see the current §13.5 correction); source-schema field totals remain separately labeled. The separate completion proxy is **16/35 (45.71%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. Archive manifest synchronized (**7,209 files; 5,566,571,400 bytes**); broader simulator maturity remains open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -6353,14 +6353,16 @@ batch or archive-backed progress refresh can be inspected until mounts return.
    documented as synthetic versus real-corpus evidence.
 
 2. **Prove ratio integrity from the normalized snapshot (P0) — DONE 2026-12-27.**
-   The snapshot has 3,058/3,058 across 19 descriptor-report products, excluding
-   six verified `.car`-native products and SCGT's missing denominator. An
-   explicit product/report schema map now distinguishes zero-success `.veh`
-   reports from `.car`-native reports; a regression asserts the ratio, denominator,
-   and excluded IDs. Text/Markdown/JSON and filtered output identify the subset,
-   and `progress_report.py --check` passes. Keep this separate from the 15/35
-   coarse maturity proxy. Reopen if a new vehicle report schema appears or a
-   product's source/report pairing changes.
+   The first snapshot had 3,058/3,058 across 19 descriptor-report products.
+   A later source/report audit found the GTR1 row duplicated the RF1 `.veh`
+   report; it now correctly maps GTR1's 232 native `.car` descriptors and
+   excludes them from the ratio. Current state: 2,786/2,786 across 18
+   comparable `.veh` products, seven `.car`-native products, and SCGT's
+   missing denominator. Regression coverage asserts GTR1's report path and
+   descriptor type, the ratio/denominator, and excluded IDs. Text/Markdown/JSON
+   and filtered output identify the subset, and `progress_report.py --check`
+   passes. Keep this separate from the 16/35 coarse maturity proxy. Reopen if a
+   new vehicle report schema appears or a product's source/report pairing changes.
 
 3. **When mounts return, close the high-value real-data gates in this order.**
    The focused test gate and archived-report progress refresh/schema review are
@@ -6613,11 +6615,12 @@ the two specialized F1 2000 descriptor reports. Unknown batch kinds do not
 contribute a conversion ratio. Zero-success `.veh` batches retain a numeric
 zero with their positive descriptor denominator.
 
-The refreshed snapshot's comparable ratio remains **3,058/3,058 (100%) across
-19 descriptor-report products**, excluding six `.car`-native products and
-SCGT's missing-denominator row. The category field totals (3,114 converted
-descriptors and 4,150 seen) remain separately named schema aggregates; this
-ratio is not a whole-project completion claim.
+The refreshed snapshot's comparable ratio in this historical schema pass was
+**3,058/3,058 (100%) across 19 descriptor-report products**, excluding six
+`.car`-native products and SCGT's missing-denominator row. A later audit found
+GTR1 had been incorrectly mapped to an RF1 `.veh` report; the correction below
+supersedes this ratio and these category totals. This ratio is not a
+whole-project completion claim.
 
 The progress importer now points F1 2001, F1 2002, F1C, NT2003, NT2004, and NSR
 at their latest 2026-12-27 full-family reports. Their provenance hashes were
@@ -8624,3 +8627,27 @@ workload across two layout packages, not a unique-source denominator. The
 overall 16/35 Level 4 proxy is unchanged. `tests.test_progress_report` passed
 17/17; `progress_report.py --check` passed for all 35 product rows and six work
 items. No conversion or runtime test was run for this reporting-only change.
+
+#### Worker correction — GTR1 is native `.car`, not an RF1 `.veh` batch (2026-12-27)
+
+Reviewing GTR1's measured row exposed a more consequential provenance bug:
+`progress_sync.py` mapped GTR1 to `rf1_post_damage_fallback_20261215.json`,
+duplicating the RF1 batch's 272 descriptors into GTR1 and counting them as
+comparable `.veh` records. The source archive has a distinct full GTR1 report,
+`gtr1_full_batch_20261215.json`: 19 roots, 232 legacy `.car` descriptors,
+2,855 meshes, zero invalid packages and failed meshes, and 214 report-level
+unresolved CAS refs (the simulator-coverage row separately classifies 152 as
+external/shared mesh refs). GTR1 is now explicitly mapped to that report and
+excluded as the seventh legacy `.car`-native product. Its 232 descriptors are
+visible in the source-schema field; they no longer inflate the `.veh` conversion
+ratio.
+
+After refresh, the comparable subset is **2,786/2,786 (100%) across 18 `.veh`
+products**; it excludes seven `.car`-native products and SCGT's missing
+denominator. The separate car-field aggregates are 2,842 converted descriptors,
+4,110 descriptors seen, 2 failed meshes, and 225 report-level unresolved car
+refs. These units/legacy counters must not be presented as a single completion
+score. The project maturity proxy remains 16/35 (45.71%). Verification:
+`tests.test_progress_report` passed 17/17 and `progress_report.py --check`
+passed; the archived reports refreshed with zero warnings. No conversion or
+runtime run was made.

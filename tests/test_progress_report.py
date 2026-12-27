@@ -156,7 +156,7 @@ class ProgressReportTest(unittest.TestCase):
     def test_vehicle_report_schema_map_covers_legacy_products(self):
         self.assertEqual(
             progress_sync.CAR_NATIVE_VEHICLE_REPORTS,
-            {"gtl", "race07", "bmw_m3", "volvo", "raceroom1", "raceroom2"},
+            {"gtr1", "gtl", "race07", "bmw_m3", "volvo", "raceroom1", "raceroom2"},
         )
         self.assertTrue(progress_sync.CAR_NATIVE_VEHICLE_REPORTS <= set(progress_sync.VEHICLE_REPORTS))
         self.assertEqual(
@@ -170,9 +170,10 @@ class ProgressReportTest(unittest.TestCase):
         ))
         self.assertEqual(
             {game_id: progress_sync.VEHICLE_REPORTS[game_id] for game_id in (
-                "f12001", "f12002", "f1c", "nt2003", "nt2004", "nsr",
+                "gtr1", "f12001", "f12002", "f1c", "nt2003", "nt2004", "nsr",
             )},
             {
+                "gtr1": "vehicles/gtr1_full_batch_20261215.json",
                 "f12001": "vehicles/f12001_post_hdc_fix_20261227.json",
                 "f12002": "vehicles/f12002_post_hdc_fix_20261227.json",
                 "f1c": "vehicles/f1c_post_hdc_fix_20261227.json",
@@ -276,29 +277,36 @@ class ProgressReportTest(unittest.TestCase):
     def test_checked_in_measurements_cars_ratio_has_no_mixed_schema(self):
         catalog = progress_report.load_catalog()
         measurements = progress_report.load_measurements()
+        gtr1_cars = measurements["games"]["gtr1"]["categories"]["cars"]
+        self.assertEqual(gtr1_cars["batch_descriptors_seen"], 232)
+        self.assertIsNone(gtr1_cars["converted_descriptors"])
+        self.assertEqual(gtr1_cars["unresolved_car_refs"], 214)
+        self.assertEqual(
+            gtr1_cars["conversion_report"]["path"],
+            "conversion-reports/vehicles/gtr1_full_batch_20261215.json")
         summary = progress_report.category_summary(catalog, measurements, "cars")
         ratio = summary["batch_conversion_ratio"]
         self.assertIsNotNone(ratio)
-        self.assertEqual(ratio["converted"], 3058)
-        self.assertEqual(ratio["seen"], 3058)
-        self.assertEqual(ratio["games_reporting"], 19)
+        self.assertEqual(ratio["converted"], 2786)
+        self.assertEqual(ratio["seen"], 2786)
+        self.assertEqual(ratio["games_reporting"], 18)
         self.assertEqual(
             ratio["excluded_car_native"],
-            ["bmw_m3", "gtl", "race07", "raceroom1", "raceroom2", "volvo"],
+            ["bmw_m3", "gtl", "gtr1", "race07", "raceroom1", "raceroom2", "volvo"],
         )
         self.assertEqual(ratio["excluded_no_denominator"], ["scgt"])
-        self.assertEqual(ratio["seen"], 3058)
+        self.assertEqual(ratio["seen"], 2786)
         self.assertEqual(ratio["percent"], 100.0)
-        self.assertEqual(ratio["games_reporting"], 19)
+        self.assertEqual(ratio["games_reporting"], 18)
         self.assertEqual(
             ratio["excluded_car_native"],
-            ["bmw_m3", "gtl", "race07", "raceroom1", "raceroom2", "volvo"],
+            ["bmw_m3", "gtl", "gtr1", "race07", "raceroom1", "raceroom2", "volvo"],
         )
         self.assertEqual(ratio["excluded_no_denominator"], ["scgt"])
-        for car_native in ("bmw_m3", "gtl", "race07", "raceroom1", "raceroom2", "volvo", "scgt"):
+        for car_native in ("bmw_m3", "gtr1", "gtl", "race07", "raceroom1", "raceroom2", "volvo", "scgt"):
             self.assertIn(car_native, ratio["excluded_incompatible_schema"])
         rendered = progress_report.render_text(catalog, measurements, progress_report.load_ledger(), category_filter="cars")
-        self.assertIn("6 legacy .car-native: bmw_m3, gtl, race07, raceroom1, raceroom2, volvo", rendered)
+        self.assertIn("7 legacy .car-native: bmw_m3, gtl, gtr1, race07, raceroom1, raceroom2, volvo", rendered)
         self.assertIn("1 missing-denominator: scgt", rendered)
 
 

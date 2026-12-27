@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T14:56:46Z",
+  "generated_at_utc": "2026-12-27T15:00:06Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -89,9 +89,9 @@
       "path": "conversion-reports/vehicles/nsr_full_shared_mas_20261227.json",
       "sha256": "d264a34d4d41fed9cdbbc144886419ee139316434d8b13050cb4a96619ddefc5"
     },
-    "conversion-reports/vehicles/rf1_post_damage_fallback_20261215.json": {
-      "path": "conversion-reports/vehicles/rf1_post_damage_fallback_20261215.json",
-      "sha256": "231e4e9f8325d5ef37b9bb7ed6570e0d9b23c6c1c190054d75892857f7860075"
+    "conversion-reports/vehicles/gtr1_full_batch_20261215.json": {
+      "path": "conversion-reports/vehicles/gtr1_full_batch_20261215.json",
+      "sha256": "194ee9bbf2135a619606716071cc8b655ef88ca8a8db96e3491c8c014f538000"
     },
     "conversion-reports/vehicles/gtl_full_batch_20261215.json": {
       "path": "conversion-reports/vehicles/gtl_full_batch_20261215.json",
@@ -116,6 +116,10 @@
     "conversion-reports/vehicles/raceroom2_full_batch_20261216.json": {
       "path": "conversion-reports/vehicles/raceroom2_full_batch_20261216.json",
       "sha256": "ea2cc17ec9d1e58e7eff18d802fb62a7eaa7453cbade0faee9d1eb1b12bb84de"
+    },
+    "conversion-reports/vehicles/rf1_post_damage_fallback_20261215.json": {
+      "path": "conversion-reports/vehicles/rf1_post_damage_fallback_20261215.json",
+      "sha256": "231e4e9f8325d5ef37b9bb7ed6570e0d9b23c6c1c190054d75892857f7860075"
     },
     "conversion-reports/vehicles/gsc_full_batch_20261215.json": {
       "path": "conversion-reports/vehicles/gsc_full_batch_20261215.json",
@@ -1607,16 +1611,16 @@
           "source_veh_files": null,
           "source_core_complete": null,
           "source_core_incomplete": null,
-          "batch_descriptors_seen": 272,
-          "converted_descriptors": 272,
+          "batch_descriptors_seen": 232,
+          "converted_descriptors": null,
           "invalid_model_packages": 0,
-          "failed_meshes": 1,
-          "unresolved_car_refs": 3,
-          "report_kind": "vehicle_batch_veh",
+          "failed_meshes": 0,
+          "unresolved_car_refs": 214,
+          "report_kind": "vehicle_batch_car_native",
           "source_report": null,
           "conversion_report": {
-            "path": "conversion-reports/vehicles/rf1_post_damage_fallback_20261215.json",
-            "sha256": "231e4e9f8325d5ef37b9bb7ed6570e0d9b23c6c1c190054d75892857f7860075"
+            "path": "conversion-reports/vehicles/gtr1_full_batch_20261215.json",
+            "sha256": "194ee9bbf2135a619606716071cc8b655ef88ca8a8db96e3491c8c014f538000"
           }
         },
         "talent": {
