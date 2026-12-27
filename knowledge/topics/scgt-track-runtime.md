@@ -493,3 +493,22 @@ Compare repeated mesh families (e.g. `TRK10`, `TRK11`, `TRK12`) and their
 table shapes before changing `read_vrl()` or the GMT material writer. No
 converter code changed and no tests/runtime runs were performed in this
 probe.
+
+## 2026-12-27 post-array record structure (initial inference)
+
+On `TRK01`, `TRK10`–`TRK12`, `FNCE01`, and `SIDA08`, table entries 13/14
+form a count/offset pair. Reading `count` records at that offset as `<4f>`
+gives finite xyz vectors of unit length and `w=0` for every record in all six
+files (counts: 89, 62, 60, 60, 6, 114). This is strong evidence that this
+array stores directions/normals, though exact semantic role is still inferred.
+
+Entries 15/16 form another count/offset pair. For the same samples, entry 16
+is 3/4 (and also 5/8 in SIDA08); entry 17 is an index offset; entry 18 is an
+in-range reference to the direction-vector array (0..count-1). Each
+`index_offset + entry16` is within the decoded index buffer in these six
+files. This is consistent with per-face records carrying primitive size,
+index-buffer offset, and normal reference, but field meanings remain
+unverified. Entry 19 is float-like; 20–22 are zero in samples; 23 is the
+constant 52. The records do not expose a direct texture index in these
+observations. This narrows the next probe to entries 19–23 and the tail name
+table rather than assigning textures based on the direction/group arrays.

@@ -257,8 +257,12 @@ characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.
   unassigned. A scan restricted to the inferred post-array tail still finds
   stems in 451/465 files, while distinct stem count equals distinct group-ID
   count in only 103/465; the simple one-name-per-used-ID model is rejected,
-  but a translation table remains possible. This is evidence for a follow-up
-  format probe and not yet a texture assignment rule. See
+  but a translation table remains possible. In six sampled VRLs, entries
+  13/14 point to count-sized unit xyz vectors (`w=0`), while entries 15–18
+  are consistent with per-face primitive-size/index-offset/direction-index
+  records. This interpretation remains unverified; entries 19–23 and the
+  map-name relationship are open. This is evidence for a follow-up format
+  probe and not yet a texture assignment rule. See
   `knowledge/topics/scgt-track-runtime.md` for full scope and next probe.
 - `batch_convert.py` includes a `gsc` family; all written meshes are re-parsed
   and pass `validate_materials.check_gmt()`. Round-tripping 40 converted

@@ -7733,3 +7733,16 @@ FNCE01: 1/2; SIDA08: 15/6). This rejects the simplest one-name-per-used-ID
 model but leaves a translation/group table possible. The tail boundary is
 inferred from offsets and is not itself a decoded field. No converter change;
 continue tracing record semantics before mapping materials.
+
+#### Worker follow-up — SCGT post-array direction/face-record probe (2026-12-27)
+
+Examined entries 13–23 for `TRK01`, `TRK10`–`TRK12`, `FNCE01`, and `SIDA08`.
+Entries 13/14 locate count-sized `<4f>` arrays; all sampled records have
+finite unit-length xyz and `w=0` (89, 62, 60, 60, 6, 114 records). This likely
+stores normals/directions. Entries 15/16 locate another count-sized set:
+entry 16 values are primitive sizes (3/4, and 5/8 in SIDA08), entry 17
+values are offsets for which offset+size stays within the decoded index
+buffer, and entry 18 values reference the direction array in bounds. Per-face
+primitive/offset/direction records are a strong but unverified interpretation.
+Entries 19–23 remain undecoded; no direct texture selector has been
+identified. Next work should discriminate those fields and the tail name table.
