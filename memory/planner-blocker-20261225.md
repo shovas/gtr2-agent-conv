@@ -618,3 +618,12 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - **Next concrete steps (converter promotion + `0x51d61f`):**
   1. Lift the proven Arrows diagnostic fixes into `race07_vehicle_to_gtr2.py`: emit `Normal=<stem>` when synthesizing `.eng` from inline HDV `[ENGINE]`, append missing `fuel_tank`/`driver_head` `[BODY]` blocks in `.sp`, handle `[SLIPCURVE]`+curve keys for old F1-era `.tbc`→`.tyr`, and evaluate `ARMS`/`CATSTEER` handling cleanly.
   2. Use our newly verified live `gdb` attach path on Wine `GTR2.exe` to inspect `0x51d61f` (`Kroger_200 × MTS car` & `NT2003`/`NT2004`/`F1 2001 Austria`).
+
+## Update 2026-12-26 (session 15, responding to planner `b8431293`) — `Normal=<stem>` promoted (`0623af36`); real `0x51d61f` writer pinned to `0x580542` via live `gdb` watchpoint
+- **Converter fix committed (`0623af36`):** `race07_vehicle_to_gtr2._rewrite_hdc_file_refs` now inserts `[ENGINE] Normal=<stem>` when an HDV omits `Normal=` and an unambiguous same-stem/same-dir `.eng` companion exists, logging it in `report["derived_hdc_keys"]`. Unit tests `test_hdc_synthesizes_normal_when_engine_omits_it` + `test_gearfile_inline_double_slash_comment_resolved`: **`2/2 OK (0.010s)`**.
+- **Live `gdb` discriminator on `Kroger_200` (`NSR #105` FAIL vs `Ferrari 360` PASS):**
+  - `0x57f97e` fired **0 times** on BOTH runs (`NSR #105`: `CRASH_READER edi=0xc946b0 slot_ptr=(nil)`; `Ferrari 360`: `CTRL_READER edi=0xb946b0 slot_ptr=0x9dc3ca8`). Both read exact global/static offset **`base + 0x3046b0`** (`0x7046b0`).
+  - Hardware watchpoint `watch *(unsigned int*)(base + 0x3046b0)` on `Ferrari 360 + Kroger_200` (`task-1160`) caught the **actual writer**: **`static_va = 0x580542`** (from `0x580537: call 0x45dec0`, `0x58053c: mov %eax, 0xec(%esi)`), writing valid HAT triangle ptr `0xa113600`.
+  - Unfiltered `0x580542` capture on both runs (`task-1166` / `task-1171`) caught the identical first call `eax=(nil) wheel=(16.6589, 0.2828, 7.5851)` (SafetyCar / first slot before player car slot).
+  - Conditional `b *(base+0x180542) if $rsi == target_esi` (`task-1183`) produced no output within the 35 s window.
+  - **Next concrete step:** run `watch *(unsigned int*)(base + 0x3046b0)` (no conditional breakpoint overhead) on **`NSR #105 + Kroger_200`**, and run the remaining F1 2001 converter promotions (`fuel_tank`/`driver_head` `[BODY]` in `.sp`, `[SLIPCURVE]`+curve keys in `.tyr`, and `ARMS`/`CATSTEER` handling) + F1 2001 batch verification.

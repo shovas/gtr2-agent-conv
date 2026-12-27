@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **ACTIVE PLAN — updated 2026-12-26 22:42 -0500.** Plan Items 1–4 of §13.5 (Dec 24) are **CLOSED AND VERIFIED ON NVIDIA `:82` (Wine 11.22 + DXVK, 1280×1024, 0 minidumps, 0 CUBE errors).** **Wave 2 Level 5 progress (2026-12-26):** 3 CUBE MTS-era cars PASS individually (NSR `2004 CTS #105`, NT2004 `Chevy/Aarons99 #99`, NT2003 `Chevy/ACDelco2 #2`; zero-manual-edit and 100% nonblack drive). F1 2001 `Arrows Bo14gpxa #14` also has a **diagnostic Level 5 PASS** (`restart=True`, `dmps=0`, `cube_err=0`, 100% nonblack, telemetry #14); converter promotion is pending. The one-off bundle includes `ARMS→F1_ARMS`, `gear_ratios.ini` [`bbc54f4f`], `fuel_tank`/`driver_head` `[BODY]` in `F1SUSP.sp`, stock `Michelin_GT.tyr`, and `[ENGINE] Normal=ARROWS`; live `gdb` identified `1/0.0` (`EngineInertia=0`) as the NaN settle-loop cause. Level 5 does not establish a full lap. Two track Level 5 PASSes remain NSR `IRP/Kroger_200` (`7b46bdbe`) and Top Race `Cabalen` (fresh 2,270,517 B HAT; 29.32% drive). In the 3×2 pair matrix, all three MTS cars PASS on Anderstorp, Ferrari 360 PASSes on Kroger_200, and all three MTS cars FAIL post-restart at `0x51d61f` on Kroger_200. **Root cause is identified:** the crash reader dereferences a null `wheel[i].current_hat_triangle` written from `HATManager::Query`; remaining per-case validation/fixes are queued in §13.5 below. Do not repeat the old broad writer-location investigation. Keep Wine status distinct from native-Windows acceptance.
+Status: **ACTIVE PLAN — updated 2026-12-26 22:50 -0500.** Plan Items 1–4 of §13.5 (Dec 24) are **CLOSED AND VERIFIED ON NVIDIA `:82` (Wine 11.22 + DXVK, 1280×1024, 0 minidumps, 0 CUBE errors).** **Wave 2 Level 5 progress (2026-12-26):** 3 CUBE MTS-era cars PASS individually (NSR `2004 CTS #105`, NT2004 `Chevy/Aarons99 #99`, NT2003 `Chevy/ACDelco2 #2`; zero-manual-edit and 100% nonblack drive). F1 2001 `Arrows Bo14gpxa #14` also has a **diagnostic Level 5 PASS** (`restart=True`, `dmps=0`, `cube_err=0`, 100% nonblack, telemetry #14); commit `0623af36` now emits `Normal=<stem>` in generated HDC when the HDV omits it and a unique companion engine is identified. The focused regression test and full F1 2001 batch/runtime reproduction are pending. The remaining one-off bundle includes `ARMS→F1_ARMS`, `gear_ratios.ini` [`bbc54f4f`], `fuel_tank`/`driver_head` `[BODY]` in `F1SUSP.sp`, and stock `Michelin_GT.tyr`; live `gdb` identified `1/0.0` (`EngineInertia=0`) as the NaN settle-loop cause. Level 5 does not establish a full lap. Two track Level 5 PASSes remain NSR `IRP/Kroger_200` (`7b46bdbe`) and Top Race `Cabalen` (fresh 2,270,517 B HAT; 29.32% drive). In the 3×2 pair matrix, all three MTS cars PASS on Anderstorp, Ferrari 360 PASSes on Kroger_200, and all three MTS cars FAIL post-restart at `0x51d61f` on Kroger_200. **Root cause is identified:** the crash reader dereferences a null `wheel[i].current_hat_triangle` written from `HATManager::Query`; live `gdb` hardware watchpoint on `base+0x3046b0` (`0x7046b0`) verified the actual writer in this path is **`0x580542`** (`0x580537: call 0x45dec0`, valid `0xa113600` on Ferrari+Kroger; `0x57f97e` fired 0 times on both runs). **`[ENGINE] Normal=<stem>` promoted & committed (`0623af36`, 2/2 OK 0.010s).** Keep Wine status distinct from native-Windows acceptance.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -5800,11 +5800,12 @@ each verified change; commit coherent changes; push only on fresh explicit promp
 
 ## 13.5 Current plan (updated 2026-12-26 22:42 -0500)
 
-### Worker assistance plan — Arrows promotion, HAT-query validation, and breadth (2026-12-26 22:42 -0500)
+### Worker assistance plan — Arrows promotion, HAT-query validation, and breadth (2026-12-26 22:50 -0500)
 
-**Why this plan supersedes the older 20:35 queue:** the repository has no commits
-after `2a28c387` (progress-report implementation), so there is no newer worker
-execution to review. The latest meaningful conversion evidence is already in
+**Why this plan supersedes the older 20:35 queue:** when first drafted after
+`2a28c387` (progress-report implementation), there was no later worker execution
+to review. During the commit-history double-check, worker commit `0623af36`
+landed and is incorporated below. The latest meaningful runtime evidence remains
 `5ea3363d`: F1 2001 Arrows reaches a diagnostic Level 5 PASS after the
 `Normal=ARROWS` fix, with `restart=True`, `dmps=0`, `cube_err=0`, 100% nonblack,
 telemetry identifying car #14, and no lap claim. The live busy-spin diagnosis in
@@ -5828,7 +5829,8 @@ runtime limits and no-go entries; never spend a closed attempt budget.
 
 1. **Reconcile the source of truth before more experiments.** Update the §2
    status/header and this current queue so they distinguish: (a) Arrows
-   diagnostic Level 5 PASS, (b) converter integration not yet verified, and
+   diagnostic Level 5 PASS, (b) the `Normal=<stem>` fallback committed in
+   `0623af36` but not yet test/batch verified, and
    (c) Level 6 lap/playability still unproven; and (d) the `0x51d61f` root cause
    identified offline while individual track/car pairs still fail when the
    HAT query returns null. Correct old active wording that asks to find the
@@ -5836,7 +5838,8 @@ runtime limits and no-go entries; never spend a closed attempt budget.
    but label them superseded. The progress ledger already records the latest
    Arrows sample; keep its result and evidence path aligned with the matrix.
 
-2. **Promote only the Arrows fixes the converter actually lacks.** In an
+2. **Verify and finish promotion of the Arrows fixes the converter actually
+   lacks.** In an
    isolated scratch output, run the current source through the normal
    `vehicle_to_gtr2.py`/`race07_vehicle_to_gtr2.py` path and compare the exact
    `.hdc`, `.eng`, `.grb`, `.sp`, `.tyr`, `.cas`, and material/mesh output with
@@ -5844,20 +5847,21 @@ runtime limits and no-go entries; never spend a closed attempt budget.
    source/config evidence before changing code. The diagnostic bundle includes
    `ARMS→F1_ARMS`, `gear_ratios.ini`, `[BODY] fuel_tank`/`driver_head` in
    `F1SUSP.sp`, stock `Michelin_GT.tyr`, and `[ENGINE] Normal=ARROWS`; some
-   related generic behavior (inline `GearFile` comments, `.tbc` compound header
-   normalization, and synthesized engine/HDC links) may already exist in code
-   and tests. Verify each independently; do not duplicate supported behavior or
+   The generic missing-`Normal` fallback is now committed as `0623af36`, with a
+   focused synthetic fixture awaiting its test run. Related behavior (inline
+   `GearFile` comments, `.tbc` compound header normalization, and engine/HDC
+   synthesis) also has existing code/tests. Verify each independently; do not duplicate supported behavior or
    turn source-specific names into hard-coded converter rules. Establish the
    first output divergence and classify it as source shape, parser loss,
    target-template default, or one-off harness/package edit. Promote only a
    rule that is generalizable from source semantics and target templates.
 
-   **Validation ladder:** (i) add a minimal synthetic regression fixture for
-   the exact missing source shape and assert the generated target key/body;
-   (ii) run the narrow existing vehicle pipeline tests; (iii) regenerate the
+   **Validation ladder:** (i) run the `0623af36` regression fixture and narrow
+   HDC/HDV tests; add only the ambiguous/missing-engine guards described in the
+   audit correction if current tests lack them; (ii) regenerate the
    F1 2001 family in isolated output and reconcile the 14-root/29-descriptor
    denominator, conversion errors, package audits, and unresolved references;
-   (iv) verify the converted Arrows package hash/provenance and Level 5 with one
+   (iii) verify the converted Arrows package hash/provenance and Level 5 with one
    pre-registered run only if the condition's current budget permits. Require
    `PlayerFile::Restart`, zero CUBE/material errors, stable #14 telemetry, and
    rendered output. Record that this is Level 5 diagnostic evidence, not a
@@ -5935,6 +5939,68 @@ speculation with a precise per-wheel mechanism. After that, the larger mission
 risk is tunnel vision: a solved failure class is not equivalent to coverage of
 the 35 known products. The worker must keep advancing the ordered breadth queue
 and independently measured category denominators.
+
+### Audit correction — pre-report conversion commits and vehicle metric units (2026-12-26 22:50 -0500)
+
+The commits immediately before the progress-report work contain substantial
+conversion progress and should be treated as established evidence, not redone:
+`24cec377` fixed MTS output flags; `7b46bdbe` fixed stale NSR track includes;
+`6d40ecf5`/`105ca85a` closed package and animated-frame texture resolution;
+`ffad0cbe` recorded NT2004 car PASS; `bbc54f4f` fixed inline-commented
+`GearFile`; `611bfcae`/`fb446849` recorded Cabalen and Arrows milestones; and
+`54c45cd9`/`5ea3363d` advanced Arrows to its diagnostic Level 5 PASS. The
+existing worker plan already covers Arrows promotion, per-wheel HAT-query
+validation, and project breadth. The second review found a prerequisite before
+using the report to pick the next vehicle work package:
+
+**New worker commit during this review:** `0623af36` now derives
+`Normal=<stem>` when the HDV has no `Normal=` line and a unique companion `.eng`
+can be resolved (same target stem preferred; otherwise the unique engine in the
+source directory, with a final sole-engine fallback). It adds a focused
+`test_hdc_synthesizes_normal_when_engine_omits_it` regression. This is the first
+generic Arrows promotion, not yet a verified family conversion: no test result,
+F1 2001 batch report, or regenerated Level 5 package was committed with it.
+**Immediate worker action:** run the new test plus the relevant HDC rewrite and
+HDV inline-engine tests under the quick-first test protocol. If they pass, add
+coverage for explicit `Normal=` preservation and ambiguous/missing companion
+engine cases (these must not be silently linked to an arbitrary file), then
+compare a normal converter Arrows output to the archived passing package. If
+the targeted test fails, fix and rerun that targeted tier before any generation
+or runtime launch. Continue with the family batch and runtime gate in the
+existing assistance plan.
+
+**The current 75.04% vehicle batch ratio is not comparable and must not be used
+as a project progress claim.** In archived legacy `.car` batch reports such as
+GTL, Race07, BMW M3, Volvo, and both RaceRoom products, `summary.converted`
+counts converted model roots and `coverage.cars` counts car descriptors, while
+`coverage.veh_converted` is zero because these inputs did not traverse the
+`.veh` packaging path. The importer currently maps that zero to
+`converted_descriptors`, so it presents those descriptors as unconverted and
+mixes unlike batch schemas in the 3,114/4,150 aggregate. For example,
+`gtl_full_batch_20261215.json` says 29 roots converted, 96 cars, no invalids,
+and no unresolved refs, yet its `veh_converted` field is 0. This is an adapter
+semantic error, not a newly discovered conversion backlog.
+
+**Required next work item after the `0623af36` test gate:** repair vehicle metric
+typing before relying on the dashboard for work selection. Inspect the
+producers and representative reports for `.veh`-based, legacy `.car`-based,
+and specialized batches. Keep at least `source/selectable descriptors`,
+`converted descriptor count`, and `converted model roots` distinct. Emit a
+converted-descriptor ratio only when numerator and denominator are proven to
+refer to the same source subset and unit; otherwise show the field as
+unreported/not applicable with its report schema, not numeric zero. Do not
+infer 100% descriptors from a root-level `converted` count either. Add fixtures
+for each schema and a regression proving `veh_converted=0` in a legacy `.car`
+report cannot depress or contaminate the `.veh`-descriptor ratio. Refresh the
+snapshot only after targeted tests pass, then correct protocol/changelog wording
+and any category totals that depended on the invalid mixed ratio.
+
+After that semantic repair, continue the prior assistance plan in order. The
+recent multi-stream, texture-closure, and Level 5 commits establish that shared
+converter fixes have produced real cross-family gains; the remaining value is
+to verify family denominators and avoid both false-zero metrics and false
+completion claims. Do not rerun the old MTS/Cabalen experiments unless a new
+discriminator is registered.
 
 ### Rolling queue update — Cabalen collision retracted; Arrows reaches a hang (2026-12-26 20:35 -0500)
 
