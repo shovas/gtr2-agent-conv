@@ -7721,3 +7721,15 @@ index the strings or a separate face/group table.
 Details and examination boundary are recorded in
 `knowledge/topics/scgt-track-runtime.md`. No code/tests/runtime runs in this
 probe.
+
+#### Worker follow-up — SCGT tail-string / group-count discriminator (2026-12-27)
+
+Refined the string scan to begin after the final count-sized array using
+`table[23] + table[15] * 4`; matching ATLNMAP stems remain present in 451/465
+VRLs, supporting that the names are in the structured post-array tail rather
+than incidental byte patterns. Across all VRLs, distinct stem count equals
+distinct `group_ids` count in only 103/465 files (TRK01: 11 names/8 IDs;
+FNCE01: 1/2; SIDA08: 15/6). This rejects the simplest one-name-per-used-ID
+model but leaves a translation/group table possible. The tail boundary is
+inferred from offsets and is not itself a decoded field. No converter change;
+continue tracing record semantics before mapping materials.

@@ -475,6 +475,17 @@ semantics; no array was treated as a material map. Repeated TRK11/TRK12 table
 shapes match, while their float-like array values differ, making that pair a
 useful control for later field tracing.
 
+The string check was then restricted to the tail beginning at
+`table[23] + table[15] * 4`, after the final examined count-sized array.
+It still finds matching ATLNMAP stems in **451/465** VRLs. Across those same
+files, the number of distinct matching stems equals the number of distinct
+per-vertex group IDs in only **103/465**; e.g. TRK01 has 11 stems and 8 IDs,
+FNCE01 has 1 stem and 2 IDs, and SIDA08 has 15 stems and 6 IDs. This rejects
+the simplest one-stem-per-used-ID cardinality model, but does not rule out a
+table translating group IDs to one or more map names. The tail start is a
+structural boundary inferred from table offsets, not a decoded string-table
+field.
+
 **Next discriminating probe:** trace the remaining table entries and
 post-array record boundaries in several VRLs, then establish whether IDs
 index the name table or whether a face/group table supplies a separate map.

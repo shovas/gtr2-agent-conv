@@ -254,8 +254,11 @@ characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.
   string-table and group-ID relationship is not decoded. Entries 15/16
   delimit count/offset-like post-array records; entries 16–23 delimit eight
   same-count 32-bit arrays in examined layouts, but their fields are
-  unassigned. This is evidence for a follow-up format probe and not yet a
-  texture assignment rule. See
+  unassigned. A scan restricted to the inferred post-array tail still finds
+  stems in 451/465 files, while distinct stem count equals distinct group-ID
+  count in only 103/465; the simple one-name-per-used-ID model is rejected,
+  but a translation table remains possible. This is evidence for a follow-up
+  format probe and not yet a texture assignment rule. See
   `knowledge/topics/scgt-track-runtime.md` for full scope and next probe.
 - `batch_convert.py` includes a `gsc` family; all written meshes are re-parsed
   and pass `validate_materials.check_gmt()`. Round-tripping 40 converted
