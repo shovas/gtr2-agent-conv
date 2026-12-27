@@ -7745,4 +7745,7 @@ values are offsets for which offset+size stays within the decoded index
 buffer, and entry 18 values reference the direction array in bounds. Per-face
 primitive/offset/direction records are a strong but unverified interpretation.
 Entries 19–23 remain undecoded; no direct texture selector has been
-identified. Next work should discriminate those fields and the tail name table.
+identified. Entry 19 is finite float data across the six samples (TRK11
+-31.362..18.135); it may be a coordinate-like scalar, but that is unproven.
+Entries 20–22 are zero and 23 is 52 in these samples. Next work should
+discriminate the per-vertex group block and tail name records.

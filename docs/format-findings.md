@@ -260,8 +260,9 @@ characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.
   but a translation table remains possible. In six sampled VRLs, entries
   13/14 point to count-sized unit xyz vectors (`w=0`), while entries 15–18
   are consistent with per-face primitive-size/index-offset/direction-index
-  records. This interpretation remains unverified; entries 19–23 and the
-  map-name relationship are open. This is evidence for a follow-up format
+  records. This interpretation remains unverified; entry 19 is finite float
+  data, entries 20–22 are zero, and entry 23 is 52 in the samples, with no
+  assigned meanings. The map-name relationship is open. This is evidence for a follow-up format
   probe and not yet a texture assignment rule. See
   `knowledge/topics/scgt-track-runtime.md` for full scope and next probe.
 - `batch_convert.py` includes a `gsc` family; all written meshes are re-parsed

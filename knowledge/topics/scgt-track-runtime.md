@@ -508,7 +508,9 @@ in-range reference to the direction-vector array (0..count-1). Each
 `index_offset + entry16` is within the decoded index buffer in these six
 files. This is consistent with per-face records carrying primitive size,
 index-buffer offset, and normal reference, but field meanings remain
-unverified. Entry 19 is float-like; 20–22 are zero in samples; 23 is the
-constant 52. The records do not expose a direct texture index in these
-observations. This narrows the next probe to entries 19–23 and the tail name
-table rather than assigning textures based on the direction/group arrays.
+unverified. Entry 19 decodes as finite floats in all six samples (TRK11
+range -31.362..18.135); it could be a geometric scalar such as a coordinate,
+but its meaning is unproven. Entries 20–23 do not expose a direct texture
+index in these observations. This narrows the next probe to the per-vertex
+group block and tail name records rather than assigning textures based on the
+direction/group arrays.
