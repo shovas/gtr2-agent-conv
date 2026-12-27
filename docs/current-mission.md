@@ -9239,3 +9239,11 @@ shared unit because its test and snapshot refresh are still in flight. This is
 a scoped concurrency blocker, not a project-wide blocker. Reconsider when the
 quick run exits and the owner settles or hands off the rule, classification,
 and measurement files; then verify their hashes and C6 counts before commit.
+
+#### Worker recheck — taxonomy handoff remains active (2026-12-27)
+
+Rechecked after the prior blocker commit: the same `file_inventory.py`, test,
+rule, classification and measurement edits remain in the shared worktree, and
+another `run_tests.py --mode quick` process is active. No independent C6 change
+is safe to stage against this in-flight refresh; retain the existing
+reconsideration condition above. No new result or test claim is recorded.
