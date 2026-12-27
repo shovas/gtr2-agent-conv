@@ -3,6 +3,12 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 18:56:40 -0500
+
+- Extended SCGT geometry outcome evidence to the full 13,293-record root across
+  30 MAS archives; all records passed the offline structural gate.
+
+
 ## 2026-12-27 18:40:43 -0500
 
 - Scoped outcome evidence now follows product filters through the report while

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T23:40:39Z",
+  "generated_at_utc": "2026-12-27T23:47:12Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -11686,6 +11686,72 @@
       "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
       "source_reports": {
         "progress/outcomes/source_reports/scgt_atln_member_outcomes_v1.json": "5827e323329e29be486f2478a8adca30200409c62021d38039c0a492c3ce1d2c"
+      }
+    },
+    {
+      "snapshot_id": "scgt-geometry-root-v1",
+      "root_id": "SportsCarGtUsa",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "scgt"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "archive_set",
+        "archive_relative_paths": [
+          "Mas/CDB.MAS",
+          "Mas/DONI.MAS",
+          "Mas/DONW.MAS",
+          "Mas/Hcka.mas",
+          "Mas/LIME.MAS",
+          "Mas/LIMW.MAS",
+          "Mas/Lime2.mas",
+          "Mas/Limw2.mas",
+          "Mas/MOSP.MAS",
+          "Mas/Mosw.mas",
+          "Mas/Nort.mas",
+          "Mas/Norw.mas",
+          "Mas/PATCH.MAS",
+          "Mas/RMSP.MAS",
+          "Mas/SARD.MAS",
+          "Mas/SARW.MAS",
+          "Mas/SEBA.MAS",
+          "Mas/SECA.MAS",
+          "Mas/Sar2.mas",
+          "Mas/VEGA.MAS",
+          "Mas/atln.mas",
+          "Mas/atlw.mas",
+          "Mas/chta.mas",
+          "Mas/chtw.mas",
+          "Mas/hckw.mas",
+          "Mas/octa.mas",
+          "Mas/octw.mas",
+          "Mas/raln.MAS",
+          "Mas/rsrd.MAS",
+          "Mas/sebw.mas"
+        ],
+        "denominator_records": 13293
+      },
+      "summary": {
+        "records": 13293,
+        "assessed_records": 13293,
+        "assessment_coverage_percent": 100.0,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 13293,
+          "not_assessed": 0,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 13293,
+        "complete_applicable_records": 13293,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/scgt_geometry_root_v1.json": "6590a60e36e8aae7c3860a9e28ce227f808f399502ce1d9a95a5b44897eab997"
       }
     }
   ]

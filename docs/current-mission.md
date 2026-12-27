@@ -9752,3 +9752,24 @@ evidence regressions.
   passed **24/24** and normal passed **846/846, 3 skips, 475.7 s**. The refreshed
   standard measurements snapshot carries `product_ids=["scgt"]`; the SCGT
   filtered JSON includes the scope and F1 2001 filtered JSON excludes it.
+
+#### Worker result — CT3 full SCGT geometry root outcome coverage (2026-12-27 18:56 -0500)
+
+- Census inspection found all **13,293** `SportsCarGtUsa/geometry_mesh` records
+  are `.VRL` archive members across **30 MAS archives**, with no loose geometry
+  records. This made a bounded root/category pass feasible without changing
+  conversion rules.
+- Converted each archive serially to a temporary target, read back outputs, and
+  parsed every generated GMT. Persisted `scgt_geometry_root_v1.json` plus its
+  hashed raw report: exact join **13,293/13,293**, outputs read back
+  **13,293/13,293**, structurally parsed **13,293/13,293**, all complete at
+  `offline_structural_validation`.
+- `progress_sync.py` now accepts explicit archive-set scope, verifies all
+  denominator rows and report provenance, and publishes the root scope without
+  adding the nested ATLN pilot twice or altering project-wide category totals.
+  Reports label it “30 archives”; SCGT-filtered JSON includes it.
+- Progress-report module passed **24/24**; normal passed **846/846, 3 skips,
+  536.3 s**. Full was not run. The normal tier exceeded its 300 s budget.
+- Remaining: aggregate complete root scopes into product/project reports with
+  shared-root deduplication, then extend evidence to other simulator/category
+  roots. Global geometry remains unassessed beyond this SCGT root.

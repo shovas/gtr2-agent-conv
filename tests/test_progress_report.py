@@ -60,7 +60,7 @@ class ProgressReportTest(unittest.TestCase):
             snapshot = {"schema_version": 1, "snapshot_id": "root-a", "root_id": "Root",
                 "category": "geometry_mesh", "gate": "offline_structural_validation",
                 "inventory_sha256": inventory_hash,
-                "scope": {"kind": "archive", "archive_relative_path": "Mas/a.mas",
+                "scope": {"kind": "archive_set", "archive_relative_paths": ["Mas/a.mas"],
                           "denominator_records": 1},
                 "source_reports": {report_rel: {"path": report_rel, "sha256": report_hash}},
                 "outcomes": [{"record_id": census_rows[0]["record_id"], "root_id": "Root",
@@ -77,7 +77,7 @@ class ProgressReportTest(unittest.TestCase):
                 scopes = progress_sync._load_outcome_scopes(archive)
             self.assertEqual(len(scopes), 1)
             self.assertEqual(scopes[0]["summary"]["completion_percent"], 100.0)
-            self.assertEqual(scopes[0]["scope"]["archive_relative_path"], "Mas/a.mas")
+            self.assertEqual(scopes[0]["scope"]["archive_relative_paths"], ["Mas/a.mas"])
             self.assertEqual(scopes[0]["product_ids"], ["scgt"])
             measurements = sample_measurements()
             measurements["physical_outcome_scopes"] = scopes

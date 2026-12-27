@@ -457,8 +457,17 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
         for row in outcome_scopes:
             summary = row["summary"]
             scope = row["scope"]
+            archive_paths = scope.get("archive_relative_paths", [])
+            if scope.get("archive_relative_path"):
+                scope_label = scope["archive_relative_path"]
+            elif len(archive_paths) == 1:
+                scope_label = archive_paths[0]
+            elif archive_paths:
+                scope_label = f"{len(archive_paths)} archives"
+            else:
+                scope_label = "scope unknown"
             lines.append(
-                f"- {row['root_id']} :: {scope.get('archive_relative_path', 'scope unknown')} "
+                f"- {row['root_id']} :: {scope_label} "
                 f"[{row['category']}, {row['gate']}]: "
                 f"assessed {summary['assessed_records']}/{summary['records']} "
                 f"({summary['assessment_coverage_percent']}%); complete "

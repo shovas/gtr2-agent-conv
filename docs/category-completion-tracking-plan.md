@@ -3,8 +3,9 @@
 Status: **CT2 geometry identity pilot complete for one ATLN MAS archive
 (2026-12-27); 465/465 member outcomes joined and stored in a versioned scoped
 snapshot, all 465 converted outputs read back and parsed with nonempty meshes.
-`progress_sync.py` ingestion, report rendering, and broader root coverage remain
-open under CT3/CT5.** This is a
+CT3 report ingestion is active; SCGT root geometry is now covered at 13,293/13,293
+across 30 MAS archives. Broader simulator/category coverage remains open under
+CT5.** This is a
 reporting side project. C1–C3 file discovery,
 classification, and category inventory are already complete for the readable
 census; this plan covers C4 outcome measurement and reporting only.
@@ -162,8 +163,10 @@ temporary. No wider-root or project-wide completion claim follows.
   exact root/archive census rows and verifies report hashes; text/Markdown/JSON
   expose the resulting scope as a separate evidence row, excluded from global
   census totals. Scope rows carry their product/root mapping and honor product
-  and category filters. Whole-category and product denominator aggregation
-  remains open.
+  and category filters. SCGT's entire root geometry category now has an exact
+  13,293-record denominator across 30 archive scopes; other products and the
+  project-wide category denominator remain unassessed. Shared-root-safe
+  product/project aggregation remains open.
 - Preserve the source report hash, timestamp, inventory hash, category contract
   version, and exact denominator scope in stored snapshots.
 - Validate count conservation and duplicate/unknown identity guards at load

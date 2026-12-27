@@ -282,16 +282,21 @@ def _load_outcome_scopes(archive_root: Path) -> list[dict[str, Any]]:
         raw = _json(path)
         scope = raw.get("scope", {})
         root_id = raw.get("root_id")
-        archive_rel = scope.get("archive_relative_path") if isinstance(scope, dict) else None
-        if not isinstance(root_id, str) or not isinstance(archive_rel, str):
+        archive_paths = (scope.get("archive_relative_paths") if isinstance(scope, dict) else None)
+        if archive_paths is None and isinstance(scope, dict):
+            archive_paths = [scope.get("archive_relative_path")]
+        if (not isinstance(root_id, str) or not isinstance(archive_paths, list)
+                or not archive_paths or any(not isinstance(value, str) or not value
+                                           for value in archive_paths)
+                or len(archive_paths) != len(set(archive_paths))):
             raise ValueError(f"outcome snapshot lacks root/archive scope: {path.name}")
-        prefix = f"{root_id}|member|{archive_rel}|"
+        prefixes = tuple(f"{root_id}|member|{archive_rel}|" for archive_rel in archive_paths)
         census_rows = []
         with gzip.open(census_path, "rt", encoding="utf-8") as handle:
             for line in handle:
                 row = json.loads(line)
                 record_id = row.get("record_id")
-                if isinstance(record_id, str) and record_id.startswith(prefix):
+                if isinstance(record_id, str) and record_id.startswith(prefixes):
                     census_rows.append(row)
         report_hashes = {}
         for report_path, report in raw.get("source_reports", {}).items():
