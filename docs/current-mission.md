@@ -8732,3 +8732,17 @@ registration condition was consumed. The HAT-query follow-up is now
 operationally prepared but still requires a fresh registration and a live
 map-to-minidump base cross-check before breakpoint arming. Details and limits
 are in `knowledge/topics/gtr2-runtime-re.md`.
+
+#### Worker review — preserve NT2003 partial car maturity (2026-12-27)
+
+Checked the apparent mismatch between the clean NT2003 batch and the matrix's
+`3 partial` car maturity against `progress/conversion_maturity.json`,
+`progress/measurements.json`, and the Wave 2 runtime table. The archived batch
+covers 69 converted descriptors with zero package/audit/reference failures,
+and one representative NT2003 car has a separate Level 5 PASS. However, the
+progress record has no independent source `.veh` denominator for this legacy
+family (`source_veh_files`, `source_core_complete`, and
+`source_core_incomplete` are null). The representative runtime pass does not
+establish complete offline corpus coverage; keep the partial category score
+until an independent source inventory closes that denominator. No matrix or
+completion-proxy change was warranted.
