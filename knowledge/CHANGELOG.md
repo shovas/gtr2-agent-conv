@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-27 01:12:36 -0500
+- MTS material-tail audit: clear template-only image refs beyond an explicitly all-image source list; preserve fallback for non-image refs. Real NT2003/NT2004 samples and an NT2004 package verified offline; runtime effect remains unproven. See `topics/mts.md`.
+
 ## 2026-12-23 22:45:00 -0500
 - Family-track converter fixes: GDB block/file stem rewrite + stock-key/filter/colour completion, texture cross-extension counter-suffix aliases + animated `gate>1` base closure, sequential material-record parsing, MAS type-0 invalid texture-kind remap. **AMS Velopark and SCE Goiania converted-family-track runtime smokes PASS** on NVIDIA `:82` 1280x1024 (Restart 10/11 s, 0 minidumps, 0 CUBE/material errors, rendered monitor+drive, live telemetry; evidence `runtime-evidence/ams-velopark-track-runtime-load-20261223/`, `sce-goiania-track-runtime-load-20261223/`). **rF1 Essington** offline-clean (11,553/11,553 closure, 0 audit) but runtime FAIL after Restart: static `0x51d61f` null monitor slot (1 minidump); ruled out GDB/AIW/CAM/car/rename/flag hypotheses, evidence `runtime-evidence/rf1-essington-track-runtime-fail-20261223/`. RaceRoom 2 Imola offline clean structurally (1,592 GMTs/1,584 refs) but texture closure unresolved/no runtime. Loader counts quick 584/64, normal 803/87, full 1,425/116 (3 quick failures fixed: archive stray pycache, rar GDB-rename test, docs counts).
 

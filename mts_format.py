@@ -687,14 +687,24 @@ def build_material_tail(base, materials: list[dict]) -> bytes | None:
     for material in materials:
         raw = bytearray(template_raw)
         put(raw, 0, 64, material.get("name") or "MATERIAL")
-        # Only patch image texture slots with image-valued source textures;
-        # non-image slots (e.g. F1-era .BIK video billboards) keep the valid
-        # template texture so the material resolves in GTR2.
-        textures = [x for x in material.get("textures") or []
-                    if x and x.lower().endswith(_MTS_IMAGE_EXTS)]
+        # Patch image texture slots with source image textures. When the
+        # source explicitly declares only image textures, clear surplus
+        # template image slots; non-image refs (e.g. .BIK billboards) retain
+        # the valid template fallback because they have no image slot.
+        source_textures = [x for x in material.get("textures") or [] if x]
+        textures = [x for x in source_textures
+                    if x.lower().endswith(_MTS_IMAGE_EXTS)]
         for idx, (off, cap) in enumerate(image_slots):
             if idx < len(textures):
                 put(raw, off, cap, textures[idx])
+            elif source_textures and all(
+                    x.lower().endswith(_MTS_IMAGE_EXTS)
+                    for x in source_textures):
+                # The source table explicitly lists every image texture for
+                # this material. Clear remaining image-valued template slots
+                # so a different material's texture (for example the stock
+                # driver-arm bump map) cannot leak into the converted GMT.
+                put(raw, off, cap, "")
         raws.append(bytes(raw))
     header = bytearray(base.tail[:8].ljust(8, b"\x00"))
     struct.pack_into("<I", header, 4, len(raws))

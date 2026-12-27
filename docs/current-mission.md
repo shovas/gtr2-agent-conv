@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1 / NT2003 / NT2004 OFFLINE BATCHES VERIFIED / RUNTIME AND BROADER BREADTH REMAIN OPEN — updated 2026-12-27.** Full family results: F1 2001 **14 roots, 29 cars, 5,567 meshes, 7,476 members**; F1 2002 **14 roots, 29 cars, 5,168 meshes, 8,274 members**; F1C **44 roots, 88 cars, 5,154 meshes, 18,174 members**; NT2004 **68 roots/cars, 9,540 meshes, 18,279 members**; NT2003 **5 roots, 69 cars, 1,163 meshes, 2,455 members**. All five have zero errors, invalid packages, failed meshes, unresolved CAS/HDC/MAS/VEH refs, or package audit problems; source comparisons match all available roots (14/14, 14/14, 44/44, 68/68, and 5/5). Physics-validation warnings remain separate: 28 each F1 2001/2002, 88 F1C (21 decreasing gear ratios), 68 NT2004, 10 NT2003. The four new report artifacts and previous F1 reports are in `../gtr2-project-archive/conversion-reports/vehicles/`. `progress_sync.py` refreshed 32 reports with 0 warnings; importer tests passed 12/12; `progress_report.py --check` passed; comparable `.veh` ratio remains **3058/3058 across 19 products**, and completion proxy remains **15/35 (42.86%)**. Archive manifest synchronized (**3,488 files; 3,994,923,811 bytes**). These are offline results, not runtime/playability acceptance. Kroger query capture and broader simulator work remain open.
+Status: **F1 / NT2003 / NT2004 OFFLINE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED — updated 2026-12-27.** Full family results: F1 2001 **14 roots, 29 cars, 5,567 meshes, 7,476 members**; F1 2002 **14 roots, 29 cars, 5,168 meshes, 8,274 members**; F1C **44 roots, 88 cars, 5,154 meshes, 18,174 members**; NT2004 **68 roots/cars, 9,540 meshes, 18,279 members**; NT2003 **5 roots, 69 cars, 1,163 meshes, 2,455 members**. All five have zero errors, invalid packages, failed meshes, unresolved CAS/HDC/MAS/VEH refs, or package audit problems; source comparisons match all available roots (14/14, 14/14, 44/44, 68/68, and 5/5). Physics-validation warnings remain separate: 28 each F1 2001/2002, 88 F1C (21 decreasing gear ratios), 68 NT2004, 10 NT2003. A new MTS material-tail fix clears unused template image slots when all source texture refs are explicitly image refs; MTS tests pass 41/41, and an NT2004 package audit parsed 141 GMTs with 0 leaked driver-bump refs/problems. Runtime effect remains unverified. `progress_sync.py` refreshed 32 reports with 0 warnings; importer tests passed 12/12; `progress_report.py --check` passed; comparable `.veh` ratio remains **3058/3058 across 19 products**, and completion proxy remains **15/35 (42.86%)**. Archive manifest synchronized (**3,563 files; 4,008,940,290 bytes**). Kroger query capture and broader simulator work remain open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -7304,3 +7304,28 @@ single-variable controls must first be reconstructed from those run records
 and recorded in a new preregistration. Reconsider immediately after that
 prelaunch evidence packet is complete. This blocks only the runtime branch;
 project-wide offline breadth work remains open and should proceed independently.
+
+#### Worker update — MTS material-tail stale-template cleanup (2026-12-27)
+
+Executed the §13.5 MTS-tail audit against the real GTR2
+`M-FPDriver2.gmt` template and actual source MTS material tables. NT2004
+`NASCAR.MTS` declares `BLACK.BMP` + `SPEC.BMP`; NT2004 `SHADCAST.MTS` has two
+materials each declaring `CHEVY.TGA` + `SPEC.BMP`; NT2003 `NASCAR.MTS` declares
+`VIEWSHAD.BMP`. Before the fix, conversion retained template-only
+`DRIVER_ARMS_BUMP2.DDS` (and on the NT2003 material, `DRIVER_ARMS_MASK.DDS`)
+beyond those source-declared image lists. `mts_format.build_material_tail()`
+now clears surplus image slots only when the source explicitly has a non-empty,
+all-image texture list; non-image billboard refs keep the prior template
+fallback. This follows source count evidence and avoids broad shader/slot
+reinterpretation.
+
+Regression tests cover the three real MTS materials and preserve the non-image
+fallback case. Focused test: **1/1**; full `tests.test_mts_format`: **41/41,
+170.620s**. Regenerated NT2004 `Chevy/Aarons99` with the new code and retained
+the package/report at `conversion-reports/vehicles/
+nt2004_aarons99_material_tail_20261227*`. Independent archive parse covered
+**141 GMTs**, found **0** `DRIVER_ARMS_BUMP2.DDS` leaks, and package audit had
+**0** problems/unresolved refs (1 physics warning). No runtime attempt was
+made; clearing unused source-unlisted slots is structurally verified but its
+effect on global-material runtime failures is not yet proven. Archive manifest
+was synchronized (**3,563 files / 4,008,940,290 bytes**).

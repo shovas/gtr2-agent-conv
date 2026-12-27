@@ -20,3 +20,33 @@
   Cross-checked against the GPLv3 Blender F1 Challenge MTS importer (reference only).
 
 Sources: `mts_format.py`, `anm_format.py`, `docs/open-issues-research.md`.
+
+## 2026-12-27 material-tail template slot audit
+
+**Tested offline:** `build_material_tail()` previously patched only the
+source-declared image slots in its first template material and left any
+remaining template image names intact. With GTR2's
+`GTR2Steam/GameData/Teams/M-FPDriver2.gmt` template (four stage records and
+three image-name slots), real source material tables declared only two image
+textures in NT2004 `cdb.mas` `NASCAR.MTS` (`BLACK.BMP`, `SPEC.BMP`) and
+`SHADCAST.MTS` (`CHEVY.TGA`, `SPEC.BMP`). The converted materials also retained
+the template-only `DRIVER_ARMS_BUMP2.DDS`. NT2003 `cdb.mas` `NASCAR.MTS`
+declared `VIEWSHAD.BMP` and retained both `DRIVER_ARMS_MASK.DDS` and
+`DRIVER_ARMS_BUMP2.DDS`. These are beyond the source table's declared image
+list; their runtime stage semantics were not inferred from the name alone.
+
+`mts_format.build_material_tail()` now clears surplus image slots only when
+the source explicitly provides a non-empty list consisting entirely of image
+refs. When source refs include non-image media such as `.BIK`, the existing
+template fallback is retained. Regression coverage checks all three real
+NT2003/NT2004 MTS materials plus the non-image fallback. Focused MTS module:
+**41/41 passed, 170.620s**. An NT2004 `Aarons99` package regenerated with the
+change parsed **141 GMTs**, had **0** remaining `DRIVER_ARMS_BUMP2.DDS`
+references, and audited with 0 package problems/unresolved refs; its one
+physics warning remains. Evidence: `../gtr2-project-archive/conversion-reports/
+vehicles/nt2004_aarons99_material_tail_20261227/` and adjacent JSON.
+
+This is structural/material-reference evidence only. It does not establish
+that clearing every such slot fixes the remaining MTS global-material runtime
+failures; apply the rule to other source shapes only when their declared image
+lists and target material structure match this tested condition.

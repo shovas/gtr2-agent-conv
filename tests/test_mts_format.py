@@ -323,6 +323,46 @@ class MtsFormatTest(unittest.TestCase):
             self.assertEqual(mesh.record.raw[1] & 0x3F, 0x11)
             self.assertEqual(mesh.record.raw[1] & 0x24, 0)
 
+    def test_mts_material_tail_clears_unused_template_image_slots(self):
+        """Source-declared image refs replace, and do not inherit, template slots."""
+        import gmt_format
+
+        template_path = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+                         / "M-FPDriver2.gmt")
+        archives = [
+            CORPUS_ROOT / "NT2004" / "Season04" / "Vehicles" / "cdb.mas",
+            CORPUS_ROOT / "NT2003" / "Vehicles" / "cdb.mas",
+        ]
+        if not template_path.is_file() or not all(p.is_file() for p in archives):
+            self.skipTest("NT2003/2004 cdb.mas / GTR2 template not present")
+        template = template_path.read_bytes()
+        checked = 0
+        for archive in archives:
+            entries = mas_tool.read_archive(archive)[1]
+            for entry in entries:
+                if entry.name.upper() not in {"NASCAR.MTS", "SHADCAST.MTS"}:
+                    continue
+                materials = mf.read_cube_materials(entry.data)
+                out = mf.to_gtr2_gmt(entry.data, template)
+                self.assertIsNotNone(out)
+                parsed = gmt_format.parse_gmt(entry.name + ".GMT", out)
+                self.assertEqual(len(parsed.materials), len(materials))
+                for source, converted in zip(materials, parsed.materials):
+                    refs = converted.strings
+                    for texture in source["textures"]:
+                        self.assertIn(texture, refs)
+                    self.assertNotIn("DRIVER_ARMS_BUMP2.DDS", refs)
+                checked += 1
+        self.assertEqual(checked, 3)
+
+        # A non-image source texture (such as a BIK billboard) has no image
+        # slot to patch. Preserve the existing template fallback for that case.
+        base = gmt_format.parse_gmt("M-FPDriver2.GMT", template)
+        tail = mf.build_material_tail(
+            base, [{"name": "VIDEO", "textures": ["BILLBOARD.BIK"]}])
+        self.assertIsNotNone(tail)
+        self.assertIn(b"DRIVER_ARMS_BUMP2.DDS", tail)
+
     def test_4_20_and_variable_material_entries(self):
         """4.20 (84-byte entries) and glow (112-byte) material tables parse."""
         irp = CORPUS_ROOT / "NascarSimRacing" / "GameData" / "Tracks" / "IRP" / "IRP.mas"

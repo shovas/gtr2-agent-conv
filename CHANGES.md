@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 01:12:36 -0500
+
+- MTS-to-GMT material tails now clear unused image-name slots when a source
+  material explicitly supplies only image textures. This prevents unrelated
+  stock-template refs such as `DRIVER_ARMS_BUMP2.DDS` from leaking into
+  converted MTS materials; non-image billboard refs retain the existing valid
+  template fallback. Verified with NT2003/NT2004 source MTS fixtures and an
+  NT2004 package audit (141 GMTs, 0 leaked refs, 0 package problems). Runtime
+  effect remains unverified.
+
 ## 2026-12-26 23:54:52 -0500
 
 - Updated the worker queue after `debbcd96` completed synthetic TireBrand
