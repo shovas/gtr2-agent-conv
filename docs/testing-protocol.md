@@ -7,7 +7,7 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (624 tests in 65 modules, loader-authoritative; the latest 2026-12-27 full quick run completed 624 tests in 195.1 s with zero failures and one skipped case):** Small, seeded random sample
+- **Quick (624 tests in 65 modules, loader-authoritative; the latest 2026-12-27 full quick run completed 624 tests in 163.1 s with zero failures and one skipped case):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "rule_version": "2026-12-27.3",
+  "primary_categories": [
+    {
+      "id": "geometry_mesh",
+      "label": "Geometry and meshes",
+      "unit": "loose file, archive member, or embedded resource",
+      "extensions": [".gmt", ".mts", ".vrl", ".obj", ".m3d", ".ply", ".cdb", ".x", ".hat"]
+    },
+    {
+      "id": "texture_material",
+      "label": "Textures and visual materials",
+      "unit": "file or archive member; active references reported separately",
+      "extensions": [".dds", ".tga", ".bmp", ".jpg", ".jpeg", ".png", ".gif", ".tif", ".tiff", ".psd", ".xcf", ".psh", ".vsh", ".tec", ".pcx", ".fx", ".bss", ".wmf"]
+    },
+    {
+      "id": "animation_camera",
+      "label": "Animation and cameras",
+      "unit": "file, archive member, or referenced record",
+      "extensions": [".anm", ".lma", ".fxm", ".fxa", ".ani", ".cam"]
+    },
+    {
+      "id": "audio_config",
+      "label": "Audio configuration",
+      "unit": "audio map or path reference",
+      "extensions": [".aud", ".sfx", ".cft", ".fod", ".trg", ".spf"]
+    },
+    {
+      "id": "audio_media_bank",
+      "label": "Audio media and sound banks",
+      "unit": "media file, reference, sound-bank file, or opaque bank container",
+      "extensions": [".wav", ".mp3", ".ogg", ".flac", ".wma", ".ac3", ".mid", ".dls", ".sbk", ".hdr", ".dat", ".gpk"]
+    },
+    {
+      "id": "ui_menu",
+      "label": "UI and menus",
+      "unit": "file or archive member selected by UI path context",
+      "extensions": [".uit", ".gfx", ".apt", ".asset", ".ttf", ".fon", ".ico", ".cur", ".osc", ".lay", ".fnt", "plus path-context assets"]
+    },
+    {
+      "id": "video_presentation",
+      "label": "Video and presentation",
+      "unit": "video file or referenced record",
+      "extensions": [".bik", ".cin", ".smk", ".avi", ".mp4", ".mpeg", ".mpg", ".wmv", ".mov", ".mkv"]
+    },
+    {
+      "id": "replay_telemetry",
+      "label": "Replay and telemetry",
+      "unit": "replay or telemetry file; content and compatibility need format-specific validation",
+      "extensions": [".vcr", ".lap", ".tvw"]
+    },
+    {
+      "id": "documentation_localization",
+      "label": "Documentation and localization support",
+      "unit": "document, help, or dictionary file",
+      "extensions": [".html", ".htm", ".pdf", ".rtf", ".doc", ".docx", ".chm", ".hlp", ".dic", ".css", ".dtd"]
+    },
+    {
+      "id": "configuration_other",
+      "label": "Other configuration",
+      "unit": "configuration file or parsed record",
+      "extensions": [".veh", ".car", ".hdv", ".hdc", ".eng", ".grb", ".dmg", ".hed", ".pm", ".sp", ".tbc", ".tyr", ".gen", ".cas", ".aiw", ".gdb", ".scn", ".trk", ".tdf", ".rcd", ".svm", ".rcs", ".rfm", ".plr", ".cfg", ".scr", ".clf", ".set", ".prl", ".prt", ".ini", ".xml", ".json", ".txt", ".log", ".properties", ".phs", ".skin", ".skn", ".flt", ".pit", ".lot", ".djs", ".const", ".tgq", ".grd", ".inccar", ".srs", ".vhs", ".ddb", ".ffp", ".ctl", ".tweakhdc", ".tweaktyr", ".sci", ".caf", ".ifl", ".vdf", ".spt", ".gal", ".scp", ".tod", ".db", ".bin", ".inf", ".cat", ".ger", ".jfc", ".policy", ".default", ".plugin", ".mf", ".list", ".h", ".se", ".98", ".bi_ddpatch", ".dst", ".dsi", ".cch", ".bch", ".cnt", ".cif", ".gtt", ".dsa", ".template", ".nfo", ".w2k", ".cpl", ".csp", ".pf", ".rsa", ".sf", ".bak", ".tmp"]
+    },
+    {
+      "id": "archive_container",
+      "label": "Archive and package containers",
+      "unit": "outer wrapper file; member rows are separately classified",
+      "extensions": [".mas", ".gtr", ".gtl", ".bmw", ".gfc", ".zip", ".zipx", ".jar", ".rar", ".cab", ".msi", ".msm", ".asar", ".pak", ".gpk", "signature-detected RAR", "ISc( InstallShield CAB"]
+    },
+    {
+      "id": "runtime_dependency",
+      "label": "Runtime dependencies and code",
+      "unit": "binary, code module, codec, or resource dependency",
+      "extensions": [".exe", ".dll", ".ocx", ".sys", ".vxd", ".class", ".ax", ".asi", ".drv", ".xpg", ".icu", ".uc", ".hdi", "JavaScript code", "unknown resources inside executable JAR/ZIP packages"]
+    },
+    {
+      "id": "other_unclassified",
+      "label": "Other or unclassified",
+      "unit": "file or archive member; inventory debt",
+      "extensions": ["all unmatched extensions, signatures, and contexts"]
+    }
+  ],
+  "content_domains": ["track", "vehicle", "talent", "session_global", "shared_game", "runtime", "unknown"],
+  "classification_precedence": [
+    "archive wrapper or explicitly unsupported package signature",
+    "runtime executable/code extension",
+    "video extension",
+    "replay or telemetry extension",
+    "documentation and localization extension",
+    "UI path context before image extension",
+    "geometry, texture/material, animation/camera extension",
+    "audio config; audio media/bank with path context for HDR/DAT",
+    "other known config extension",
+    "other_unclassified fallback"
+  ],
+  "non_file_records": {
+    "archive_directory": "Keep as an archive directory-entry unit; do not add to physical file category totals."
+  },
+  "source_roles": ["game_content_or_install_data", "runtime_user_data", "installer_or_documentation_support", "unknown"],
+  "known_limits": [
+    "Chromium PAK, GPK, and InstallShield ISc( containers are identified but their member lists are not decoded; ASAR member names are indexed without extracting payloads.",
+    "JavaScript files are categorized as runtime code by extension; `.map` source maps use ASAR package context.",
+    "Unknown resources inside JAR/ZIP packages are runtime dependencies by package context, not decoded semantics.",
+    "Embedded executable resource-table records are runtime dependencies; their semantics are not decoded by the inventory pass.",
+    "HDR/DAT audio-bank identification uses sound/audio/music/commentary path context and is not a payload decoder.",
+    "Extension/content classification does not prove the asset is referenced, converted, installed, or runtime-valid."
+  ]
+}

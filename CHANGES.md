@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 13:17:17 -0500
+
+- Expanded physical-file classification for JavaScript, WMF and additional
+  legacy runtime/package file types. The refreshed 908,189-record census now
+  classifies 356 more records; 206 remain explicitly unclassified. The focused
+  inventory and progress-report tests pass, and the measurement snapshot check
+  passes with the updated rule hash.
+
 ## 2026-12-27 13:01:22 -0500
 
 - Physical-file census now indexes Electron ASAR member names from validated,

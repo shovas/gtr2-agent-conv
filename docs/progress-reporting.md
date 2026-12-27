@@ -44,10 +44,12 @@ root. It inventories loose files, readable archive member names, embedded
 resource records and unsupported package wrappers without extracting source
 payloads. `progress/file_category_rules.json` assigns one exclusive category
 and separate logical content-domain/source-role annotations. The 2026-12-27
-census contains 908,189 records across 27 roots; category counts include 562
+census contains 908,189 records across 27 roots; category counts include 206
 records that remain `other_unclassified`. Electron ASAR member names are
-indexed from bounded JSON headers without reading member payloads. PAK, GPK and
-InstallShield package members remain opaque. Its status is
+indexed from bounded JSON headers without reading member payloads. The remaining
+opaque set is 60 Chromium `.pak`, four Race 07 `.gpk`, two InstallShield `.cab`
+and one `.hdr`; these leave Automobilista, Race07Complete and F12002 roots
+partial. Its status is
 `classified_with_unresolved`: discovered records reconcile, while taxonomy
 debt remains visible.
 

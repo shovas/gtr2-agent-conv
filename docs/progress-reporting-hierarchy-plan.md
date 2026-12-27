@@ -1,10 +1,11 @@
 # Plan: hierarchical ISIMotor-to-GTR2 progress report
 
-Status: **BASELINE IMPLEMENTED 2026-12-26; measurement coverage remains partial.**
+Status: **PHYSICAL INVENTORY BASELINE IMPLEMENTED 2026-12-27; conversion measurement coverage remains partial.**
 The catalog, evidence snapshot importer, hierarchical report, category/game
-filters, protocol, and focused validation are in place. The initial baseline
-deliberately retains known limits: media archive members are sampled (up to five
-archives per title in the archived report); unique talent identities and
+filters, protocol, full readable-member census, and focused validation are in
+place. Legacy media evidence still samples up to five archives per title; the
+separate physical inventory now lists readable member indexes across all
+present roots. Unique talent identities and
 session-metadata denominators are unknown; no maturity-level distribution is
 claimed; and the 35-title catalog remains open-ended. A coarse project
 completion proxy has since been added: equal-weight tracks/cars maturity with
@@ -20,7 +21,7 @@ products are in the 75–99% bin and four absent-corpus titles are at 0%.
 ## Implementation record and remaining work
 
 - **Catalog:** 35 named products are represented (31 standalone, 4 expansion
-  products), with GTR2 separate, 26 independent corpus roots, 5 shared Race 07
+  products), with GTR2 separate, 27 distinct source roots, 5 shared Race 07
   products, 4 absent corpora, an open-scope note, and the F1CS/F1 2000 content
   duplicate explicitly identified. Automated validation checks unique IDs and
   target exclusion; reconciliation to every source inventory row remains a
@@ -31,10 +32,10 @@ products are in the 75–99% bin and four absent-corpus titles are at 0%.
   remain unknown. Like-unit ratios are limited to archived vehicle batch
   descriptors and are labeled as a subset.
 - **Other assets:** audio/UI semantic inventory and extension-based media
-  classes are imported. Existing media baseline counts every loose file but
-  samples up to five archives per title. The optional `--scan-media` full scan
-  path is implemented but was not run for this baseline. Extension classes are
-  not yet context-aware and should not be read as installed/converted counts.
+  evidence are imported. The legacy media report counts loose files and samples
+  up to five archives per title; the separate physical census has walked all 27
+  present roots and indexes readable supported archive members. Physical file
+  inventory remains distinct from installed/converted counts.
 - **Runtime and maturity:** ledger keeps latest mixed runtime sample cells; the
   latest F1 2001 Arrows cell is PASS at Level 5 diagnostic scope. No 0–6/0–8
   maturity crosswalk was invented: the report omits maturity distribution until
@@ -353,17 +354,17 @@ compact snapshot live in `progress/file_category_rules.json` and
 is archived at
 `../gtr2-project-archive/conversion-reports/inventory/classified_file_census_20261227.jsonl.gz`.
 The JSONL has 908,189 rows, the category counts sum to 908,189, and its output
-SHA-256 is `0b991cd7c78de8a69e4e6a1d717c3d15f354b709e6664ec7eb9ce5496f1b78bb`.
+SHA-256 is `2cb23403e287bfb71f1a57fcf45f1703e79341580211dcce56f4a5dd64c7b8f6`.
 
-The resulting counts are: 570,802 geometry/mesh; 206,697 texture/material;
+The resulting counts are: 570,802 geometry/mesh; 206,699 texture/material;
 4,706 animation/camera; 584 audio configuration; 19,739 audio media/banks;
-15,783 UI/menu; 1,021 video/presentation; 1,139 documentation/localization;
-129 replay/telemetry; 45,398 other configuration; 4,441 archive/container
-records; 36,612 runtime dependencies; 562 other/unclassified; and 576 archive
+15,780 UI/menu; 1,021 video/presentation; 1,139 documentation/localization;
+229 replay/telemetry; 45,402 other configuration; 4,441 archive/container
+records; 36,865 runtime dependencies; 206 other/unclassified; and 576 archive
 directory entries (tracked separately from files). Source roles and logical
 content domains remain independent fields. Unclassified records are retained;
-259 embedded resources have no extension, and the remaining tail includes
-opaque or ambiguous `.dat`/`.js` and small legacy/support formats. The focused
+the remaining tail includes extensionless legacy resources, ambiguous `.dat`/
+`.mb`, and small installer/support formats. The focused
 inventory module passed **4/4** tests, including signature-detected BMP, HAT,
 replay/user-data, UI, nested archive, Java runtime member, and ASAR header/path
 safety cases. Real Automobilista ASAR headers expose 94 file-member rows and 16
@@ -448,7 +449,7 @@ Status: **implemented for the exhaustive physical inventory baseline**. The
 default report shows category coverage and the unique-root census separately;
 `--game`/`--category` filters share the same committed measurements in text,
 Markdown and JSON. Product rows carry units, roots, hashes and complete/partial
-state. The 562 unresolved records remain visible in the default report. Existing
+state. The 206 unresolved records remain visible in the default report. Existing
 logical conversion outcomes still have their earlier, category-specific
 coverage and denominator limits; this package does not claim those gaps closed.
 
@@ -458,7 +459,7 @@ completeness status. JSON now applies `--game` and `--category` to detailed
 measurement rows while retaining aggregate census totals and records its filters.
 The focused progress-report test checks partial/shared-root text detail and JSON
 filter preservation; report input validation and live filtered text/JSON output
-were checked. The default text report also labels the 562 `other_unclassified`
+were checked. The default text report also labels the 206 `other_unclassified`
 records as inventory debt and points to the dated census for review. Broader C5
 coverage/JSON agreement remains open.
 

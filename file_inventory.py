@@ -394,11 +394,11 @@ def classify_record(row: dict[str, Any]) -> dict[str, Any]:
     archive_kind = row.get("archive_kind")
     if kind == "loose_file" and archive_kind:
         category, rule, confidence = "archive_container", "archive.wrapper", "high"
-    elif ext in {".exe", ".dll", ".ocx", ".sys", ".vxd", ".class", ".ax", ".asi", ".drv", ".xpg", ".icu"} or row.get("format_hint") == "pe_executable":
+    elif ext in {".exe", ".dll", ".ocx", ".sys", ".vxd", ".class", ".ax", ".asi", ".drv", ".xpg", ".icu", ".uc", ".hdi"} or row.get("format_hint") == "pe_executable":
         category, rule, confidence = "runtime_dependency", "runtime.executable_or_code", "high"
     elif ext in {".msm", ".cab", ".msi", ".zip", ".zipx", ".jar", ".rar", ".mas", ".gtr", ".gtl", ".bmw", ".gfc"} and kind != "loose_file":
         category, rule, confidence = "archive_container", "archive.nested_installer_member", "medium"
-    elif ext in {".js"} and any(token in path for token in ("/java/", ".jar::", ".zip::")):
+    elif ext == ".js":
         category, rule, confidence = "runtime_dependency", "runtime.embedded_script", "medium"
     elif ext in {".js", ".map"} and ".asar::" in path:
         category, rule, confidence = "runtime_dependency", "runtime.asar_code_or_source_map", "medium"
@@ -415,7 +415,7 @@ def classify_record(row: dict[str, Any]) -> dict[str, Any]:
         category, rule, confidence = "ui_menu", "ui.layout_extension", "high"
     elif ext in {".gmt", ".mts", ".vrl", ".obj", ".m3d", ".ply", ".cdb", ".x", ".hat"}:
         category, rule, confidence = "geometry_mesh", "geometry.extension", "high"
-    elif ext in {".dds", ".tga", ".bmp", ".jpg", ".jpeg", ".png", ".gif", ".tif", ".tiff", ".psd", ".xcf", ".psh", ".vsh", ".tec", ".pcx", ".fx", ".bss"} or row.get("format_hint") in {"bmp", "dds", "png", "jpeg", "gif"}:
+    elif ext in {".dds", ".tga", ".bmp", ".jpg", ".jpeg", ".png", ".gif", ".tif", ".tiff", ".psd", ".xcf", ".psh", ".vsh", ".tec", ".pcx", ".fx", ".bss", ".wmf"} or row.get("format_hint") in {"bmp", "dds", "png", "jpeg", "gif"}:
         category, rule, confidence = "texture_material", "visual_asset.extension", "high"
     elif ext in {".anm", ".lma", ".fxm", ".fxa", ".ani", ".cam"}:
         category, rule, confidence = "animation_camera", "animation_camera.extension", "high"
@@ -443,13 +443,15 @@ def classify_record(row: dict[str, Any]) -> dict[str, Any]:
         ".default", ".plugin", ".mf", ".list", ".h", ".se", ".98", ".bi_ddpatch",
         ".dst", ".dsi", ".cch", ".bch", ".cnt", ".dtd", ".cif", ".gtt", ".dsa",
         ".template", ".nfo", ".w2k", ".cpl", ".csp", ".pf", ".rsa", ".sf",
-        ".bak", ".tmp", ".sxsuninstallca", ".ac5c47a1_465c_4e14_9b55_91053841ee6c",
+        ".bak", ".tmp", ".lnk", ".ufo", ".sxsuninstallca", ".ac5c47a1_465c_4e14_9b55_91053841ee6c",
     }:
         category, rule, confidence = "configuration_other", "configuration.extension", "medium"
     elif row.get("record_kind") == "embedded_resource" and ext in {".index", ".keyman"}:
         category, rule, confidence = "runtime_dependency", "embedded.resource_index", "medium"
     elif row.get("record_kind") == "embedded_resource":
         category, rule, confidence = "runtime_dependency", "embedded.resource_record", "medium"
+    elif ".jar::" in path or ".zip::" in path:
+        category, rule, confidence = "runtime_dependency", "runtime.embedded_package_resource", "medium"
     else:
         category, rule, confidence = "other_unclassified", "fallback.unclassified", "low"
     domain = _domain(row, category)
