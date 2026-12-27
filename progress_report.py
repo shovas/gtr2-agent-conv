@@ -198,10 +198,38 @@ def category_summary(catalog: dict[str, Any], measurements: dict[str, Any], cate
                 fields[key]["total"] += value
     sampled = sum(row.get("inventory_status") == "sampled_archives" for _, row in measured)
     conversion_ratio = None
-    if category == "cars" and fields.get("batch_descriptors_seen", {}).get("total", 0):
-        denominator = fields["batch_descriptors_seen"]["total"]
-        numerator = fields.get("converted_descriptors", {}).get("total", 0)
-        conversion_ratio = {"converted": numerator, "seen": denominator, "percent": round(numerator * 100 / denominator, 2), "games_reporting": fields["batch_descriptors_seen"]["games_reported"]}
+    if category == "cars":
+        # Only aggregate comparable descriptor rows (both integer seen > 0 and
+        # integer converted present, excluding legacy .car-native reports where
+        # veh_converted=0 does not mean zero converted cars).
+        comp_seen = 0
+        comp_conv = 0
+        comp_games = 0
+        excluded: list[str] = []
+        for product, row in measured:
+            seen = row.get("batch_descriptors_seen")
+            conv = row.get("converted_descriptors")
+            rk = row.get("report_kind")
+            is_car_native = (
+                rk == "vehicle_batch_car_native"
+                or (rk == "vehicle_batch" and isinstance(seen, int) and seen > 0 and conv == 0)
+            )
+            if (isinstance(seen, int) and seen > 0
+                    and isinstance(conv, int) and not isinstance(conv, bool)
+                    and not is_car_native):
+                comp_seen += seen
+                comp_conv += conv
+                comp_games += 1
+            elif seen or conv:
+                excluded.append(product["id"])
+        if comp_seen > 0:
+            conversion_ratio = {
+                "converted": comp_conv,
+                "seen": comp_seen,
+                "percent": round(comp_conv * 100 / comp_seen, 2),
+                "games_reporting": comp_games,
+                "excluded_incompatible_schema": sorted(excluded),
+            }
     return {"products_in_scope": len(products), "products_with_measurement": len(measured), "products_unknown": len(products) - len(measured), "sampled_archive_products": sampled, "fields": fields, "batch_conversion_ratio": conversion_ratio}
 
 

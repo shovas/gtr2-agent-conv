@@ -92,15 +92,25 @@ def _batch_counts(data: dict[str, Any]) -> dict[str, Any]:
     summary = data.get("summary", {})
     coverage = summary.get("coverage", {})
     if coverage:
+        cars = coverage.get("cars")
+        veh_conv = coverage.get("veh_converted")
+        # Legacy/SimBin .car-native batches report coverage.cars (car count)
+        # with veh_converted=0 (meaning zero .veh descriptors, NOT zero
+        # converted cars). Keep those schemas distinct so ratios are never
+        # distorted by incompatible units.
+        is_car_native = (
+            isinstance(cars, int) and cars > 0
+            and isinstance(veh_conv, int) and veh_conv == 0
+        )
         return {
-            "batch_descriptors_seen": coverage.get("cars"),
-            "converted_descriptors": coverage.get("veh_converted"),
+            "batch_descriptors_seen": cars,
+            "converted_descriptors": None if is_car_native else veh_conv,
             "invalid_model_packages": summary.get("invalid"),
             "failed_meshes": coverage.get("failed_meshes"),
             "unresolved_car_refs": sum(int(coverage.get(key, 0) or 0) for key in (
                 "unresolved_cas_refs", "unresolved_hdc_refs",
                 "unresolved_mas_refs", "unresolved_veh_refs")),
-            "report_kind": "vehicle_batch",
+            "report_kind": "vehicle_batch_car_native" if is_car_native else "vehicle_batch",
         }
     counts = summary.get("counts", {})
     return {
