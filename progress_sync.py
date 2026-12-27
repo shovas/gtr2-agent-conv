@@ -181,7 +181,9 @@ def _attach_file_inventory(games: dict[str, Any], catalog: dict[str, Any]) -> di
         for category_id in category_ids:
             count = sum(inventory["source_root_category_counts"].get(root_id, {}).get(category_id, 0)
                         for root_id in root_ids)
+            previous = categories.get(category_id, {})
             categories[category_id] = {
+                **previous,
                 "inventory_file_records": count,
                 "inventory_applicability": "applicable" if count else "unknown",
                 "applicability_note": None if count else (
@@ -197,7 +199,7 @@ def _attach_file_inventory(games: dict[str, Any], catalog: dict[str, Any]) -> di
                 "source_roots": root_ids,
                 "shared_source_roots": [root_id for root_id in root_ids
                                          if roots.get(root_id, {}).get("shared_product_root")],
-                "source_report": {
+                "inventory_source_report": {
                     "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
                     "sha256": inventory["output_sha256"],
                     "classification_rules_sha256": inventory["rules_sha256"],
@@ -485,14 +487,14 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
             "parse_errors": len(row.get("aud_parse_errors", [])),
             "source_report": sources.get("conversion-reports/vehicles/audio_ui_inventory_20261216.json") or sources.get("conversion-reports/vehicles/audio_ui_inventory_20261215.json"),
         }
-        games[game_id]["categories"]["audio_media"] = {
+        games[game_id]["categories"]["audio_media_bank"] = {
             "loose_media_files": row.get("audio_media"),
             "game_sound_media_files": row.get("game_sound_media_files"),
             "sound_archives": row.get("game_sound_archives"),
             "sound_archive_members_scanned": row.get("game_sound_archive_members"),
             "source_report": sources.get("conversion-reports/vehicles/audio_ui_inventory_20261216.json") or sources.get("conversion-reports/vehicles/audio_ui_inventory_20261215.json"),
         }
-        games[game_id]["categories"]["ui_menus"] = {
+        games[game_id]["categories"]["ui_menu"] = {
             "ui_files": row.get("game_ui_files", row.get("uidata_files")),
             "recognized_ui_assets": row.get("game_ui_assets"),
             "extension_counts": row.get("game_ui_extensions", {}),
@@ -506,15 +508,17 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
                     for root in game.get("source_roots", [])}
     root_to_game["race07vanilla"] = "race07"
     media_category_map = {
-        "geometry": ("mesh",),
-        "textures_materials": ("texture", "shader"),
+        "geometry_mesh": ("mesh",),
+        "texture_material": ("texture", "shader"),
         "animation_camera": ("animation",),
-        "audio_media": ("audio_media", "nascar_audio_pair"),
-        "ui_menus": ("ui",),
-        "video": ("video",),
-        "archives_configs": ("archive", "shape_config", "track_config"),
-        "other": ("other",),
+        "audio_media_bank": ("audio_media", "nascar_audio_pair"),
+        "ui_menu": ("ui",),
+        "video_presentation": ("video",),
+        "configuration_other": ("shape_config", "track_config"),
+        "archive_container": ("archive",),
+        "other_unclassified": ("other",),
     }
+    media_gap_samples: dict[str, dict[str, Any]] = {}
     for row in media_data.get("titles", []):
         root_name = str(row.get("title", ""))
         if root_name.casefold() == "race07vanilla":
@@ -532,13 +536,14 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
             "source_report": sources.get("conversion-reports/media_gap_20261216.json"),
         }
         counts = row.get("categories", {})
-        for category, source_categories in media_category_map.items():
-            old = games[game_id]["categories"].get(category, {})
-            games[game_id]["categories"][category] = {
-                **old,
-                **common,
-                "media_gap_extension_classified_loose_plus_sampled_members": sum(int(counts.get(k, 0) or 0) for k in source_categories),
-            }
+        media_gap_samples[game_id] = {
+            **common,
+            "category_counts": {
+                category: sum(int(counts.get(key, 0) or 0) for key in source_categories)
+                for category, source_categories in media_category_map.items()
+            },
+            "unit_note": "Legacy extension-only aggregate; loose files complete, archive members sampled. Kept separate from the exhaustive exclusive file census.",
+        }
 
     corpora: dict[str, dict[str, Any]] = {}
     if scan_media:
@@ -587,6 +592,7 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
         "corpora": corpora,
         "warnings": warnings,
         "media_scan_requested": scan_media,
+        "media_gap_samples": media_gap_samples,
         **({"file_inventory_snapshot": file_inventory} if file_inventory else {}),
     }
 

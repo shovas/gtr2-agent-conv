@@ -327,7 +327,7 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 |---|---|---|---|
 | Quick | 624 tests in 65 modules | 60 s | 2026-12-27 run: 195.1 s, 0 failures, 1 skipped; wall budget exceeded by 135.1 s. |
 | Normal | 843 cases in 88 modules | 300 s | loader-authoritative count; no normal run after track-harness regression. |
-| Full | 1,516 tests in 122 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after the inventory JSON-filter and census count-conservation guards. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,517 tests in 122 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after the exclusive-media-category migration regression. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 
@@ -9159,3 +9159,15 @@ there are no entity denominators or counts by maturity state to validate. Do
 not fabricate a distribution from those aggregate levels. Reconsider after
 source-denominated per-entity maturity states are normalized; C6 corpus
 acceptance remains open.
+
+#### Worker result — physical taxonomy and sampled media evidence are separated (2026-12-27)
+
+Normalized progress category IDs to the exclusive physical census taxonomy and
+kept the older extension-only media-gap results in a separate `media_gap_samples`
+section. Those 24 sampled product rows retain archive sampling limits and do not
+overwrite physical counts or logical audio/UI evidence. The refreshed snapshot
+imports 41 archived reports with zero warnings; all measurement category IDs
+resolve in the catalog, and the 908,079-row census remains unchanged. Verification:
+`tests.test_progress_report` passed **23/23**; `progress_report.py --check`
+passed. Loader-authoritative counts are quick 624/65, normal 843/88, full
+1,517/122; no full tier was run.

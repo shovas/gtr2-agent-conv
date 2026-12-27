@@ -410,6 +410,32 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
         if unclassified:
             lines.append(f"  Inventory debt: {unclassified} physical records remain other/unclassified; inspect the dated census before extending rules.")
         lines.append("  Per-product category rows may reuse shared roots; do not sum them as unique project-wide files.")
+    media_samples = measurements.get("media_gap_samples", {})
+    if media_samples:
+        selected_samples = {
+            product["id"]: media_samples[product["id"]]
+            for product in products if product["id"] in media_samples
+        }
+        if selected_samples:
+            lines += ["", "LEGACY SAMPLED MEDIA-GAP EVIDENCE"]
+            lines.append(
+                f"  Separate extension-only snapshot: {len(selected_samples)} selected product rows; "
+                "not added to the exclusive physical census."
+            )
+            for product in products:
+                sample = selected_samples.get(product["id"])
+                if not sample:
+                    continue
+                categories = sample.get("category_counts", {})
+                if category_filter:
+                    categories = {category_filter: categories[category_filter]} if category_filter in categories else {}
+                values = ", ".join(f"{key}={value}" for key, value in categories.items()) or "no matching legacy class"
+                lines.append(
+                    f"  {product['title']}: {values}; archives "
+                    f"{sample.get('archive_containers_scanned', '?')}/"
+                    f"{sample.get('archive_containers_total', '?')}, "
+                    f"{sample.get('archive_members_sampled', '?')} members sampled."
+                )
     lines += ["", "CATEGORY COVERAGE"]
     for definition in defs:
         summary = category_summary(catalog, measurements, definition["id"])
@@ -522,6 +548,20 @@ def filtered_measurements(measurements: dict[str, Any], catalog: dict[str, Any],
             else {} if category_filter else dict(categories)
         )
         result["games"][product["id"]] = game
+    samples = measurements.get("media_gap_samples", {})
+    if game_filter:
+        product_id = products[0]["id"]
+        samples = {product_id: samples[product_id]} if product_id in samples else {}
+    if category_filter:
+        samples = {
+            product_id: {
+                **row,
+                "category_counts": ({category_filter: row["category_counts"][category_filter]}
+                                    if category_filter in row.get("category_counts", {}) else {}),
+            }
+            for product_id, row in samples.items()
+        }
+    result["media_gap_samples"] = samples
     return result
 
 

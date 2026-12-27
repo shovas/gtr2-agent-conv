@@ -1,4 +1,5 @@
 import json
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -14,10 +15,15 @@ def sample_measurements():
         "games": {
             "scgt": {"categories": {
                 "tracks": {"source_layouts": 0, "failed_mesh_members": 0},
-                "geometry": {"inventory_status": "sampled_archives", "archive_containers_scanned": 1, "archive_containers_total": 3, "archive_members_sampled": 10, "media_gap_extension_classified_loose_plus_sampled_members": 8},
             }},
             "f12001": {"categories": {"cars": {"batch_descriptors_seen": 22, "converted_descriptors": 22}}},
         },
+        "media_gap_samples": {"scgt": {
+            "archive_containers_scanned": 1, "archive_containers_total": 3,
+            "archive_members_sampled": 10,
+            "category_counts": {"geometry_mesh": 8},
+            "unit_note": "legacy extension-only sample",
+        }},
     }
 
 
@@ -36,6 +42,17 @@ class ProgressReportTest(unittest.TestCase):
         self.assertEqual(catalog["scope_open"], True)
         self.assertEqual(measurements["catalog_game_count"], len(catalog["products"]))
         self.assertEqual(len(ledger["runtime_cells"]), 25)
+        category_ids = {row["id"] for row in catalog["category_definitions"]}
+        measured_category_ids = {
+            category_id for game in measurements["games"].values()
+            for category_id in game.get("categories", {})
+        }
+        self.assertFalse(measured_category_ids - category_ids)
+        self.assertEqual(len(measurements["media_gap_samples"]), 24)
+        self.assertNotIn(
+            "media_gap_extension_classified_loose_plus_sampled_members",
+            measurements["games"]["scgt"]["categories"].get("geometry_mesh", {}),
+        )
 
     def test_unknown_categories_do_not_get_invented_as_zero(self):
         catalog = {"products": [{"id": "a"}]}
@@ -206,13 +223,64 @@ class ProgressReportTest(unittest.TestCase):
             self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_status"],
                          "partial_nested_opaque")
 
+    def test_progress_sync_merges_audio_ui_and_separates_legacy_media_sample(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "project"
+            progress = project / "progress"
+            progress.mkdir(parents=True)
+            for name in ("catalog.json", "file_inventory_classification.json",
+                         "file_inventory_scope.json", "file_inventory_summary.json"):
+                shutil.copyfile(progress_report.ROOT / "progress" / name, progress / name)
+            archive = Path(tmp) / "gtr2-project-archive"
+            vehicles = archive / "conversion-reports" / "vehicles"
+            vehicles.mkdir(parents=True)
+            (archive / "conversion-reports").mkdir(exist_ok=True)
+            (archive / "conversion-reports" / "media_gap_20261216.json").write_text(json.dumps({
+                "titles": [{"title": "SportsCarGtUsa", "archives_total": 3,
+                            "archives_scanned": 1, "archive_members": 10,
+                            "loose_files": 100,
+                            "categories": {"mesh": 8, "texture": 4, "shader": 2,
+                                           "audio_media": 3, "ui": 5, "video": 1,
+                                           "archive": 2, "shape_config": 6,
+                                           "track_config": 7, "other": 9}}],
+            }), encoding="utf-8")
+            (vehicles / "audio_ui_inventory_20261216.json").write_text(json.dumps({
+                "families": [{"family": "scgt", "aud_maps": 2,
+                              "aud_path_refs": 7, "aud_external_refs": 1,
+                              "aud_validation_warnings": 3, "aud_parse_errors": [],
+                              "audio_media": 11, "game_sound_media_files": 9,
+                              "game_sound_archives": 2, "game_sound_archive_members": 20,
+                              "game_ui_files": 13, "game_ui_assets": 4,
+                              "game_ui_extensions": {"bmp": 3}}],
+            }), encoding="utf-8")
+            with patch.object(progress_sync, "PROJECT", project):
+                snapshot = progress_sync.build_snapshot(archive)
+            expected_root_counts = progress_sync._json(
+                progress / "file_inventory_classification.json"
+            )["source_root_category_counts"]["SportsCarGtUsa"]
+        categories = snapshot["games"]["scgt"]["categories"]
+        self.assertNotIn("geometry", categories)
+        self.assertEqual(categories["geometry_mesh"]["inventory_file_records"],
+                         expected_root_counts.get("geometry_mesh", 0))
+        self.assertEqual(categories["audio_config"]["maps"], 2, categories["audio_config"])
+        self.assertEqual(categories["audio_config"]["inventory_file_records"],
+                         expected_root_counts.get("audio_config", 0))
+        self.assertEqual(categories["audio_media_bank"]["loose_media_files"], 11)
+        self.assertEqual(categories["audio_media_bank"]["inventory_file_records"],
+                         expected_root_counts.get("audio_media_bank", 0))
+        self.assertEqual(categories["ui_menu"]["ui_files"], 13)
+        self.assertEqual(categories["ui_menu"]["inventory_file_records"],
+                         expected_root_counts.get("ui_menu", 0))
+        self.assertEqual(snapshot["media_gap_samples"]["scgt"]["category_counts"]["geometry_mesh"], 8)
+
     def test_sampled_archive_boundary_is_explicit(self):
         text = progress_report.render_text(
             progress_report.load_catalog(), sample_measurements(), progress_report.load_ledger(),
-            game_filter="scgt", category_filter="geometry",
+            game_filter="scgt", category_filter="geometry_mesh",
         )
-        self.assertIn("Archive-member evidence is sampled for 1 products", text)
-        self.assertIn("archives 1/3, 10 members sampled", text)
+        self.assertIn("LEGACY SAMPLED MEDIA-GAP EVIDENCE", text)
+        self.assertIn("geometry_mesh=8; archives 1/3, 10 members sampled", text)
+        self.assertIn("not added to the exclusive physical census", text)
 
     def test_markdown_output_has_real_section_and_game_headings(self):
         text = progress_report.render_markdown(

@@ -16,7 +16,7 @@ Maintain three testing tiers with strict execution policies:
 - **Normal (843 tests in 88 modules, loader-authoritative `--list --count`; no normal run was made after the latest harness regression):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (1,516 tests in 122 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding the inventory JSON-filter and census count-conservation guards. Full rerun explicit-only).**
+- **Full (1,517 tests in 122 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding the exclusive-media-category migration regression. Full rerun explicit-only).**
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.

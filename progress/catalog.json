@@ -36,60 +36,6 @@
       "unit": "configuration record"
     },
     {
-      "id": "geometry",
-      "label": "Geometry and meshes",
-      "major": false,
-      "unit": "loose file or archive member; report separately"
-    },
-    {
-      "id": "textures_materials",
-      "label": "Textures and visual materials",
-      "major": false,
-      "unit": "file and active reference; never combine"
-    },
-    {
-      "id": "animation_camera",
-      "label": "Animation and cameras",
-      "major": false,
-      "unit": "file or referenced record"
-    },
-    {
-      "id": "audio_config",
-      "label": "Audio configuration",
-      "major": false,
-      "unit": ".aud/.sfx map or path reference"
-    },
-    {
-      "id": "audio_media",
-      "label": "Audio media and sound banks",
-      "major": false,
-      "unit": "media file, reference, or bank; report separately"
-    },
-    {
-      "id": "ui_menus",
-      "label": "UI and menus",
-      "major": false,
-      "unit": "UI file or asset; install wiring separate"
-    },
-    {
-      "id": "video",
-      "label": "Video and presentation",
-      "major": false,
-      "unit": "file or UI reference"
-    },
-    {
-      "id": "archives_configs",
-      "label": "Archives and other configurations",
-      "major": false,
-      "unit": "container, member, or config file; report separately"
-    },
-    {
-      "id": "other",
-      "label": "Other or unclassified",
-      "major": false,
-      "unit": "file or member; inventory debt"
-    },
-    {
       "id": "geometry_mesh",
       "label": "Geometry and meshes",
       "major": false,
@@ -102,6 +48,22 @@
       "label": "Textures and visual materials",
       "major": false,
       "unit": "file or archive member; active references separate",
+      "inventory_view": "physical_file_records",
+      "progress_note": "Inventory counts do not imply conversion or runtime acceptance."
+    },
+    {
+      "id": "animation_camera",
+      "label": "Animation and cameras",
+      "major": false,
+      "unit": "physical file or archive-member record; referenced records are separate",
+      "inventory_view": "physical_file_records",
+      "progress_note": "Inventory counts do not imply conversion or runtime acceptance."
+    },
+    {
+      "id": "audio_config",
+      "label": "Audio configuration",
+      "major": false,
+      "unit": "physical file or archive-member record; audio maps/references are separate",
       "inventory_view": "physical_file_records",
       "progress_note": "Inventory counts do not imply conversion or runtime acceptance."
     },
