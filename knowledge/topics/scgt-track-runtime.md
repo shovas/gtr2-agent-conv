@@ -755,3 +755,15 @@ ATLN4 VRL set, though keeping them in the copied archive is harmless and may
 serve other content. This is an inventory result, not proof that GTR2 resolves
 the converted `.BMP` stages or that a cloned stock shader renders the source
 textures faithfully. No converter/output behavior changed.
+
+## 2026-12-27 ATLN4 used-texture payload closure
+
+Cross-referenced the 102 selector-used names above against `ATLNMAP.MAS` and
+ran the existing SCGT raw-RGB BMP decoder over the matching source members.
+There is exactly one map member per used name. **101/102** payloads decode
+directly; `AMBC.BMP` is the sole exception and decodes after the existing
+type-2 gap reconstruction restores its declared bytes. No used name is
+missing, and no other referenced map needs a new decoder path in this
+archive. This is source-payload evidence only: it does not verify converted
+archive mounting, GMT material stages, GTR2 BMP resolution, or visual fidelity.
+No code or generated output changed in this probe.

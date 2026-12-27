@@ -7994,3 +7994,13 @@ manifest after the path/size audit. All **7,087** hashes match; zero mismatches.
 The complete manifest consistency check is now verified for path presence,
 file count, byte sizes, and recorded SHA-256 values. No archive file or
 manifest was modified.
+
+#### Worker result — ATLN4 referenced BMP payload closure (2026-12-27)
+
+Read-only cross-reference of the 102 selector-used map names against
+`ATLNMAP.MAS` found exactly one member for each name. The existing SCGT raw-RGB
+decoder accepts **101/102** members directly; `AMBC.BMP` is the only exception
+and decodes after the existing short type-2 reconstruction. No selector-used
+texture is absent and no additional decoder path is indicated by this set.
+This closes source payload availability only; converted `.BMP` stage lookup
+and runtime rendering remain unverified. No converter/output change.
