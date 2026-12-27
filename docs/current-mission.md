@@ -9624,3 +9624,15 @@ map. These are useful for package/layout maturity but not physical-file
 assessment. Together with the SCGT and GTL samples, this narrows where a C4
 adapter should not be built; a producer-side identity export remains the
 reconsideration condition.
+
+Converter-side inspection narrows the pilot implementation point: both serial
+and parallel `track_to_gtr2.convert_mas()` paths iterate each source archive
+entry but currently return only aggregate `converted`, `copied`, `failed`,
+`extracted`, and `skipped_by_limit` counts. The SCGT caller has the source
+archive `Path` and `scgt_root`, so it can attach a stable root-relative archive
+path to per-entry outcomes without storing workstation-absolute paths. A CT2
+pilot should add exact source member name, disposition, and target member where
+one exists; limit-skipped and failed members must remain explicit. This is the
+next implementation candidate, subject to a synthetic MAS fixture proving
+serial/parallel outcome parity and exact census-ID construction before a real
+ATLN4 join.
