@@ -7794,3 +7794,15 @@ extension (`.BMP` versus supported alternate) still needs validation against
 copied ATLNMAP members. The next work unit should add structural tests for
 selector decode, geometry/UV conservation, and material-index reparse before
 rebuilding ATLN4; no code changed in this path review.
+
+#### Worker follow-up — stock SCGT material-tail template inspected (2026-12-27)
+
+Read-only inspection of the current stock track GMT template found one
+`RMBL8` material and a 1,152-byte tail: an 8-byte header with material count
+1 plus a 1,144-byte record. The record uses `L0NOLIGHTING`, one active
+`RMBLA.TGA` texture, and a 172-byte texture record whose source offset is
+available through `gmt_format.material_texture_records()`. This gives the
+selector implementation a concrete stock record to clone and patch, with the
+material count and each mesh's `raw[2]` kept consistent. The writer has no
+material-list serializer; `.BMP` texture resolution remains unverified and
+needs an isolated runtime gate. Details in the SCGT topic. No code/tests.

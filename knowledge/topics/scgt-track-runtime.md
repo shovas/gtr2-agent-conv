@@ -574,3 +574,17 @@ texture fields should retain `.BMP` or use another supported form needs an
 isolated material-resolution/runtime check. Structural tests should first
 prove selector parsing, per-selector geometry/UV preservation, material-index
 validity, and reparse closure before rebuilding the full ATLN4 package.
+
+## 2026-12-27 stock material-tail construction probe
+
+Read-only inspection of `track_to_gtr2._gtr2_track_template()` shows a
+2,500-byte GTR2 track GMT with one `RMBL8` material. Its material tail is
+1,152 bytes: 8-byte header `07 00 04 00 01 00 00 00` (material count = 1)
+followed by a 1,144-byte material record. The parsed record has shader
+`L0NOLIGHTING`, one active texture `RMBLA.TGA`, and a 172-byte texture record;
+`gmt_format.material_texture_records()` reports its exact field offset.
+This provides a stock record to clone and patch for selector-specific texture
+materials; the top-level count and each mesh's `raw[2]` would need to agree.
+No writer currently serializes a material list. The template evidence does not
+establish that the game resolves `.BMP` from the SCGT converted map archive,
+so file-extension/runtime resolution remains a separate acceptance gate.
