@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T15:09:38Z",
+  "generated_at_utc": "2026-12-27T16:44:29Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -41,9 +41,9 @@
       "path": "conversion-reports/tracks/scgt_track_selector_sweep_20261227.json",
       "sha256": "dcaabf5679e6d3400bd961bfff98fbb23aaf3ed034412a03957bd373dcdf8a69"
     },
-    "conversion-reports/tracks/reiza_track_regen_reconciliation_20261217.json": {
-      "path": "conversion-reports/tracks/reiza_track_regen_reconciliation_20261217.json",
-      "sha256": "3630eaf397ca482a4cd261a65f0de5a0e88b9ac9c76251280830511ea3059896"
+    "conversion-reports/tracks/reiza_track_regen_reconciliation_20261227.json": {
+      "path": "conversion-reports/tracks/reiza_track_regen_reconciliation_20261227.json",
+      "sha256": "9f7e29d63158014b28292d4239155ad2f8bcb6994aa6cdbd5ae7aa9303bc827f"
     },
     "conversion-reports/tracks/formula_truck_track_regen_aggregate_20261218.json": {
       "path": "conversion-reports/tracks/formula_truck_track_regen_aggregate_20261218.json",
@@ -3196,14 +3196,17 @@
             "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
           },
           "conversion_report": {
-            "path": "conversion-reports/tracks/reiza_track_regen_reconciliation_20261217.json",
-            "sha256": "3630eaf397ca482a4cd261a65f0de5a0e88b9ac9c76251280830511ea3059896"
+            "path": "conversion-reports/tracks/reiza_track_regen_reconciliation_20261227.json",
+            "sha256": "9f7e29d63158014b28292d4239155ad2f8bcb6994aa6cdbd5ae7aa9303bc827f"
           },
           "written_members": null,
           "conversion_report_status": {
             "clean": 70,
+            "review": 0,
             "source_layouts_without_aiw_remaining": 0,
-            "no_aiw_layouts_regenerated": 0
+            "no_aiw_layouts_regenerated": 0,
+            "source_no_aiw_clean": null,
+            "source_no_aiw_review": null
           }
         },
         "cars": {
@@ -3562,7 +3565,7 @@
           "layout_configs_directly_convertible": 122,
           "layout_configs_parent_fallback": 0,
           "layouts_missing_aiw": 28,
-          "generated_layout_report_entries": 129,
+          "generated_layout_report_entries": 150,
           "converted_mesh_members": null,
           "copied_members": null,
           "failed_mesh_members": null,
@@ -3571,14 +3574,17 @@
             "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
           },
           "conversion_report": {
-            "path": "conversion-reports/tracks/reiza_track_regen_reconciliation_20261217.json",
-            "sha256": "3630eaf397ca482a4cd261a65f0de5a0e88b9ac9c76251280830511ea3059896"
+            "path": "conversion-reports/tracks/reiza_track_regen_reconciliation_20261227.json",
+            "sha256": "9f7e29d63158014b28292d4239155ad2f8bcb6994aa6cdbd5ae7aa9303bc827f"
           },
           "written_members": null,
           "conversion_report_status": {
-            "clean": 129,
-            "source_layouts_without_aiw_remaining": 21,
-            "no_aiw_layouts_regenerated": 7
+            "clean": 146,
+            "review": 4,
+            "source_layouts_without_aiw_remaining": 0,
+            "no_aiw_layouts_regenerated": 28,
+            "source_no_aiw_clean": 24,
+            "source_no_aiw_review": 4
           }
         },
         "cars": {

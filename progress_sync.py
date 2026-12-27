@@ -92,7 +92,7 @@ ARCHIVE_NATIVE_TRACK_REPORTS = {
     "nt2004": ("tracks/nt2004_track_config_overlay_20261216.json", "RAR-overlay event layouts"),
 }
 SCGT_SELECTOR_TRACK_REPORT = "tracks/scgt_track_selector_sweep_20261227.json"
-AMS_TRACK_RECONCILIATION_REPORT = "tracks/reiza_track_regen_reconciliation_20261217.json"
+AMS_TRACK_RECONCILIATION_REPORT = "tracks/reiza_track_regen_reconciliation_20261227.json"
 
 
 def _json(path: Path) -> Any:
@@ -319,8 +319,11 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
                         f"conversion-reports/{AMS_TRACK_RECONCILIATION_REPORT}"),
                     "conversion_report_status": {
                         "clean": row["clean_layouts"],
+                        "review": row.get("review_layouts", 0),
                         "source_layouts_without_aiw_remaining": row["no_aiw_remaining"],
                         "no_aiw_layouts_regenerated": row["no_aiw_regenerated_layouts"],
+                        "source_no_aiw_clean": row.get("no_aiw_clean_layouts"),
+                        "source_no_aiw_review": row.get("no_aiw_review_layouts"),
                     },
                 })
             else:

@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 regular cars plus separately validated Options/Earnhardt3 (70 loose `.veh` total)**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 2026-12-27 selector-material sweep regenerated all 40 SCN4 layouts with zero structural audit problems; the selector sweep later classified its repeated failure counts (see the 2026-12-27 SCGT follow-up below), and sampled texture closure found `cloudb.bmp` unresolved in five layouts; the 14 selector-only/helper members now use the packaged `RMBLA.DDS` fallback. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. Offline structure/dependency closure is verified. A 2026-12-27 Wine diagnostic with only `ATLNMAP.gtr` fails on global AMBC; adding the exact loose `AMBC.BMP` reaches `PlayerFile::Restart` with no minidump and a nonblack drive view, and a registered input probe measures 0.602 m of short movement. Archive-internal BMP resolution, visible track-surface fidelity, sustained driving, and native-Windows acceptance remain unproven; this diagnostic loose-file package is not a production acceptance promotion. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **2,786/2,786 across 18 comparable `.veh` report products**, excluding seven native `.car` schemas including GTR1 (see the current §13.5 correction); source-schema field totals remain separately labeled. The separate completion proxy is **16/35 (45.71%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. Archive manifest synchronized (**7,236 files; 5,575,666,726 bytes**); broader simulator maturity remains open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 regular cars plus separately validated Options/Earnhardt3 (70 loose `.veh` total)**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 2026-12-27 selector-material sweep regenerated all 40 SCN4 layouts with zero structural audit problems; the selector sweep later classified its repeated failure counts (see the 2026-12-27 SCGT follow-up below), and sampled texture closure found `cloudb.bmp` unresolved in five layouts; the 14 selector-only/helper members now use the packaged `RMBLA.DDS` fallback. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. Offline structure/dependency closure is verified. A 2026-12-27 Wine diagnostic with only `ATLNMAP.gtr` fails on global AMBC; adding the exact loose `AMBC.BMP` reaches `PlayerFile::Restart` with no minidump and a nonblack drive view, and a registered input probe measures 0.602 m of short movement. Archive-internal BMP resolution, visible track-surface fidelity, sustained driving, and native-Windows acceptance remain unproven; this diagnostic loose-file package is not a production acceptance promotion. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **2,786/2,786 across 18 comparable `.veh` report products**, excluding seven native `.car` schemas including GTR1 (see the current §13.5 correction); source-schema field totals remain separately labeled. The separate completion proxy is **16/35 (45.71%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. Archive manifest synchronized (**7,239 files; 5,591,832,195 bytes**, 2026-12-27); broader simulator maturity remains open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -1044,10 +1044,11 @@ long-term; bounded investigation budgets per step).
   Old-failed 2026-12-16 reports (SCE 24/24, AMS 36/36) are
   historical/structural-only, fully covered and superseded for scene completeness
   (SCE old 24/24 zero refs; AMS old 35/36 zero refs + Caruaru 657). AMS 28 source
-  no-AIW layout dirs: 7 Hockenheim regenerated, 21 remaining enumerated in the
-  reconciliation report (Adelaide x2, Adelaide88, BrandsHatch x2, CadwellPark,
-  Donington x2, Hockenheim1977/1988/2001, Imola x4, OultonPark x4, Snetterton x2),
-  tracked separately outside the 122 denominator. **Source no-AIW offline
+  no-AIW layout dirs: the 2026-12-17 snapshot had 7 Hockenheim regenerated and 21
+  remaining (Adelaide x2, Adelaide88, BrandsHatch x2, CadwellPark, Donington x2,
+  Hockenheim1977/1988/2001, Imola x4, OultonPark x4, Snetterton x2). This historical
+  state is superseded by the all-28 package attempts recorded below; these layouts
+  remain outside the 122 AIW-bearing denominator. **Source no-AIW offline
   extension batch 34
   (`reiza_track_regen_batch34_source_no_aiw_adelaide_brandshatch_20261217.json`):**
   AMS Adelaide/Adelaide, Adelaide/AdelaideST, Adelaide88/Adelaide88, BrandsHatch/
@@ -1055,9 +1056,9 @@ long-term; bounded investigation budgets per step).
   refs (118.5 s first / 7.1 s reuse; 121.2 s; 152.6 s first / 20.2 s reuse), all 5
   `clean_no_aiw_source` (non-empty TRK refs, GDB present, 0 missing MAS/meshes/
   scene/GDB/material problems, explicit 0 AIW files by source, non-raceable),
-  aggregate 6,142 after vs 0 baseline; source no-AIW accounting now 12 offline
-  clean (7 Hockenheim + 5 batch34), 16 remaining; 122/122 AIW-bearing denominator
-  unchanged. Old pre-fix archived packages remain historical/structural-only;
+  aggregate 6,142 after vs 0 baseline. At that time 16 no-AIW layouts remained;
+  this state is superseded by the 2026-12-27 all-layout reconciliation below.
+  Old pre-fix archived packages remain historical/structural-only;
   runtime acceptance remains pending. Bounded Ibarra run
   (`--limit 40`): 4 archives, 80 GMTs converted, 291 files copied, 0 failed, 371 members
   written; `Ibarra.trk` references all four `.gtr` archives + Misc.gtr; AIW parses with
@@ -8668,15 +8669,11 @@ runtime run was made.
 The category snapshot still selected the 2026-12-16 AMS track aggregate:
 122 generated layouts, 50,873 converted mesh members, and 2,445 failures. That
 report predates embedded-scene recovery. `reiza_track_regen_reconciliation_20261217.json`
-records 150 source layout directories, 129 regenerated clean packages (122
-AIW-bearing plus seven no-AIW scenic layouts), and 21 no-AIW layouts still
-without regenerated packages. `progress_sync.py` now imports those counts and
-clears the old converted/copied/failed mesh-member figures, because the newer
-report's 150,060 TRK mesh references are a different unit from converted GMT
-members. The source-gap fields still show 28 layouts without source AIW; the
-reconciliation separately records seven of those regenerated and 21 remaining.
-Verification: `tests.test_progress_report` passed 18/18; `progress_report.py
---check` passed and the snapshot refreshed with zero warnings. Overall maturity
+recorded 150 source layout directories, 129 regenerated clean packages (122
+AIW-bearing plus seven no-AIW scenic layouts), and 21 no-AIW layouts remaining.
+This was the state at publication and is superseded by the 2026-12-27 sweep below.
+The reporting change clears old converted/copied/failed mesh-member figures because
+TRK mesh references and converted GMT members are different units. Overall maturity
 remains 16/35 (45.71%); runtime acceptance remains separate.
 
 The same reconciliation also supersedes SCE's pre-closure aggregate, which
@@ -8841,3 +8838,39 @@ unchanged. A broader scan of all out-of-root descriptors hit a permission
 error inside the shared `hand_selected/sce_stage2` tree, so no global
 out-of-root denominator is claimed; title-scoped verified candidates were
 retained and scratch/test copies excluded from coverage claims.
+
+#### Worker result — AMS source-no-AIW layout sweep and denominator closure (2026-12-27)
+
+Followed §13.5's breadth direction after checking the latest mission queue,
+source-gap report, and prior N28 reconciliation. The 16 layouts remaining after
+batch 34 have no source AIW, so the work generated and audited their embedded-SCN
+packages without inventing AIW data. Results: **16/16 attempted**, **12 clean**
+with non-empty TRK scenes/GDBs, no missing MAS or mesh refs, and clean five-GMT
+texture samples; **four review cases** have missing TRK mesh names: Hockenheim1977
+44, Hockenheim1988 73, Snetterton200 1, Snetterton300 1. Conversion reported
+**21,572 converted members, 41,363 written members, 0 failed GMT members**, and
+20,472 TRK mesh refs across the 16 layouts. Together with the earlier batches,
+all **150/150 AMS source layout directories now have package attempts**: 122/122
+AIW-bearing layouts clean; among 28 no-AIW layouts, 24 package-clean but
+non-raceable and 4 review. Runtime acceptance remains unproven.
+
+A metadata-only scan of **all 470 AMS MAS archives** found 73 of the 74 unique
+missing mesh names somewhere in the title; `3dcrowdrescue10.gmt` is absent from
+the entire AMS archive set. Exact presence in another location does not establish
+same-layout ownership, so no cross-location payloads were copied. The report
+`../gtr2-project-archive/conversion-reports/tracks/ams_noaiw_remaining_20261227.json`
+records per-layout results and full missing-name lists; the new
+`reiza_track_regen_reconciliation_20261227.json` rolls these into the 150-layout
+source denominator. `progress_sync.py --archive-root ../gtr2-project-archive`
+completed with 0 warnings and `progress_report.py --game ams` reads 150 generated
+layout reports while preserving 28 source layouts without AIW. The focused
+`tests.test_progress_report` quick-first gate passed **18/18** before the
+progress refresh. The case loop's final aggregate-print line raised a `NameError`
+after all per-case records were written; the aggregate was rebuilt from those
+retained records and independently audited, with no conversion result lost.
+
+Scratch is retained in a private randomized `/tmp/ams-noaiw.*` tree through the
+24-hour grace period; at final check it used about 4 GB and `/tmp` had about
+12 GB free. Do not stage or delete it before the grace period. This advances AMS
+track package coverage but does not promote its non-AIW layouts to raceable or
+runtime-accepted status.

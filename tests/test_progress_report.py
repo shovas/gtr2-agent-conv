@@ -252,12 +252,14 @@ class ProgressReportTest(unittest.TestCase):
                 "title": "Stock Car Extreme", "layouts": 70,
                 "converted": 140126, "copied": 17157, "failed": 1485,
             }]}), encoding="utf-8")
-            (reports / "reiza_track_regen_reconciliation_20261217.json").write_text(
+            (reports / "reiza_track_regen_reconciliation_20261227.json").write_text(
                 json.dumps({"summary": {"by_title": {
                     "Automobilista": {
-                        "source_layout_dirs": 150, "regenerated_layouts": 129,
-                        "clean_layouts": 129, "no_aiw_regenerated_layouts": 7,
-                        "no_aiw_remaining": 21, "mesh_refs_total": 150060,
+                        "source_layout_dirs": 150, "regenerated_layouts": 150,
+                        "clean_layouts": 146, "review_layouts": 4,
+                        "no_aiw_regenerated_layouts": 28,
+                        "no_aiw_clean_layouts": 24, "no_aiw_review_layouts": 4,
+                        "no_aiw_remaining": 0, "mesh_refs_total": 176674,
                     },
                     "StockCarExtreme": {
                         "source_layout_dirs": 70, "regenerated_layouts": 70,
@@ -271,16 +273,21 @@ class ProgressReportTest(unittest.TestCase):
             sce_tracks = snapshot["games"]["sce"]["categories"]["tracks"]
 
         self.assertEqual(tracks["source_layouts"], 150)
-        self.assertEqual(tracks["generated_layout_report_entries"], 129)
+        self.assertEqual(tracks["generated_layout_report_entries"], 150)
         self.assertIsNone(tracks["converted_mesh_members"])
         self.assertIsNone(tracks["failed_mesh_members"])
-        self.assertEqual(tracks["conversion_report_status"]["clean"], 129)
+        self.assertEqual(tracks["conversion_report_status"]["clean"], 146)
+        self.assertEqual(tracks["conversion_report_status"]["review"], 4)
         self.assertEqual(
             tracks["conversion_report_status"]["source_layouts_without_aiw_remaining"],
-            21)
+            0)
+        self.assertEqual(
+            tracks["conversion_report_status"]["no_aiw_layouts_regenerated"], 28)
+        self.assertEqual(tracks["conversion_report_status"]["source_no_aiw_clean"], 24)
+        self.assertEqual(tracks["conversion_report_status"]["source_no_aiw_review"], 4)
         self.assertEqual(
             tracks["conversion_report"]["path"],
-            "conversion-reports/tracks/reiza_track_regen_reconciliation_20261217.json")
+            "conversion-reports/tracks/reiza_track_regen_reconciliation_20261227.json")
         self.assertEqual(sce_tracks["source_layouts"], 70)
         self.assertEqual(sce_tracks["generated_layout_report_entries"], 70)
         self.assertIsNone(sce_tracks["converted_mesh_members"])
