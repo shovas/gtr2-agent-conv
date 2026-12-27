@@ -146,8 +146,16 @@ class ProgressReportTest(unittest.TestCase):
         self.assertEqual(ratio["seen"], 3058)
         self.assertEqual(ratio["percent"], 100.0)
         self.assertEqual(ratio["games_reporting"], 19)
+        self.assertEqual(
+            ratio["excluded_car_native"],
+            ["bmw_m3", "gtl", "race07", "raceroom1", "raceroom2", "volvo"],
+        )
+        self.assertEqual(ratio["excluded_no_denominator"], ["scgt"])
         for car_native in ("bmw_m3", "gtl", "race07", "raceroom1", "raceroom2", "volvo", "scgt"):
             self.assertIn(car_native, ratio["excluded_incompatible_schema"])
+        rendered = progress_report.render_text(catalog, measurements, progress_report.load_ledger(), category_filter="cars")
+        self.assertIn("6 legacy .car-native: bmw_m3, gtl, race07, raceroom1, raceroom2, volvo", rendered)
+        self.assertIn("1 missing-denominator: scgt", rendered)
 
 
 if __name__ == "__main__":

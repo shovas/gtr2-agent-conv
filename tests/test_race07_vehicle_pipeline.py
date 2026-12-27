@@ -1961,6 +1961,30 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual(series_file.read_bytes(), series_bytes)
             self.assertEqual(sib_file.read_bytes(), sib_bytes)
 
+    def test_resolve_shared_gear_files_equal_priority_collision_stays_unresolved(self):
+        # Two sibling folders at equal depth both define collide.grb with no
+        # local copy in src; resolver must leave it unresolved rather than
+        # picking arbitrarily by traversal order.
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            teams = Path(td) / "Teams"
+            src = teams / "SeriesA" / "CarA"
+            sib1 = teams / "SeriesB" / "CarB"
+            sib2 = teams / "SeriesC" / "CarC"
+            for d in (src, sib1, sib2):
+                d.mkdir(parents=True)
+            (sib1 / "collide.grb").write_bytes(b"[GEAR_RATIOS]\r\nfrom=B\r\n")
+            (sib2 / "collide.grb").write_bytes(b"[GEAR_RATIOS]\r\nfrom=C\r\n")
+            dst = Path(td) / "out" / "CarA"
+            dst.mkdir(parents=True)
+            rep = {"resolved_shared_refs": [], "unresolved_shared_refs": []}
+            pipeline._resolve_shared_gear_files(
+                src, dst, {Path("car.hdv"): b"GearFile=collide.grb\r\n"}, rep
+            )
+            self.assertEqual(rep["unresolved_shared_refs"], ["collide.grb"])
+            self.assertEqual(rep["resolved_shared_refs"], [])
+            self.assertFalse((dst / "collide.grb").exists())
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl

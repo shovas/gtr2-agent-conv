@@ -205,7 +205,8 @@ def category_summary(catalog: dict[str, Any], measurements: dict[str, Any], cate
         comp_seen = 0
         comp_conv = 0
         comp_games = 0
-        excluded: list[str] = []
+        excl_car_native: list[str] = []
+        excl_no_denom: list[str] = []
         for product, row in measured:
             seen = row.get("batch_descriptors_seen")
             conv = row.get("converted_descriptors")
@@ -214,21 +215,25 @@ def category_summary(catalog: dict[str, Any], measurements: dict[str, Any], cate
                 rk == "vehicle_batch_car_native"
                 or (rk == "vehicle_batch" and isinstance(seen, int) and seen > 0 and conv == 0)
             )
-            if (isinstance(seen, int) and seen > 0
-                    and isinstance(conv, int) and not isinstance(conv, bool)
-                    and not is_car_native):
+            if is_car_native:
+                excl_car_native.append(product["id"])
+            elif (isinstance(seen, int) and seen > 0
+                    and isinstance(conv, int) and not isinstance(conv, bool)):
                 comp_seen += seen
                 comp_conv += conv
                 comp_games += 1
             elif seen or conv:
-                excluded.append(product["id"])
+                excl_no_denom.append(product["id"])
+        excluded = sorted(excl_car_native + excl_no_denom)
         if comp_seen > 0:
             conversion_ratio = {
                 "converted": comp_conv,
                 "seen": comp_seen,
                 "percent": round(comp_conv * 100 / comp_seen, 2),
                 "games_reporting": comp_games,
-                "excluded_incompatible_schema": sorted(excluded),
+                "excluded_incompatible_schema": excluded,
+                "excluded_car_native": sorted(excl_car_native),
+                "excluded_no_denominator": sorted(excl_no_denom),
             }
     return {"products_in_scope": len(products), "products_with_measurement": len(measured), "products_unknown": len(products) - len(measured), "sampled_archive_products": sampled, "fields": fields, "batch_conversion_ratio": conversion_ratio}
 
@@ -303,12 +308,14 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
         lines.append(f"- {definition['label']}: measured for {summary['products_with_measurement']}/{summary['products_in_scope']} products; {values or 'no comparable counts yet'}. Named fields retain their own units.{sample_note}")
         ratio = summary.get("batch_conversion_ratio")
         if ratio:
-            excl = ratio.get("excluded_incompatible_schema") or []
-            excl_note = (
-                f"; excluded {len(excl)} incompatible/no-denominator products: "
-                + ", ".join(excl)
-                if excl else ""
-            )
+            parts: list[str] = []
+            ecn = ratio.get("excluded_car_native") or []
+            end = ratio.get("excluded_no_denominator") or []
+            if ecn:
+                parts.append(f"{len(ecn)} legacy .car-native: " + ", ".join(ecn))
+            if end:
+                parts.append(f"{len(end)} missing-denominator: " + ", ".join(end))
+            excl_note = f"; excluded {'; '.join(parts)}" if parts else ""
             lines.append(
                 f"  Batch descriptor conversion: {ratio['converted']}/{ratio['seen']} "
                 f"({ratio['percent']:.2f}%) across {ratio['games_reporting']} comparable .veh reporting products"
