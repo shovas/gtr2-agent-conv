@@ -8421,7 +8421,8 @@ set (`bwhdlens.bmp`, `01b1.bmp`, `01b2.bmp`, `01b3.bmp`, `01bwnd.bmp`,
 `bwbtllt.bmp`, `01bf.bmp`, `window.bmp`, `wndsign.bmp`, `01bt.bmp`, `under.bmp`,
 `reflec.bmp`, `bwbhdlt.bmp`, `bwbylhdl.bmp`, `10bwt.bmp`, `01bl.bmp`). A
 read-only scan found none of these names in SportsCarGT loose files or MAS
-member names, and none in stock GTR2 `TALENT.GTR`. The prior test and SCGT
+member names, none in the ASCII payloads of `VEHICLE.MAS` or `CDB.MAS`, and
+none in stock GTR2 `TALENT.GTR`. The prior test and SCGT
 coverage claim that all non-stock residuals were absent are stale; this does
 not yet identify whether these refs are source omissions or template residue.
 No converter was run after the failing quick gate. Top Race full-suite
