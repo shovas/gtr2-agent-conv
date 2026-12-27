@@ -2,6 +2,26 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 06:11:34 -0500
+
+- Fixed type-0 MAS writing when zlib output equals the source byte length.
+  Converted ATLNMAP now reads back all 129 BMP members with valid `BM` headers,
+  including reconstructed `AMBC.BMP`; the full ATLN mesh-to-map closure check
+  passes. The affected MAS, VRL, and track-converter modules passed 71 tests
+  with one existing optional-corpus skip. The packaged ATLN4 layout audit
+  resolves all 1,604 active refs across 422 parsed GMTs, using the packaged
+  `RMBLA.DDS` fallback for selector-only helper meshes. Verification remains
+  offline; BMP lookup and rendering in GTR2 remain open.
+
+## 2026-12-27 05:51:02 -0500
+
+- SCGT track conversion now emits per-selector GMT meshes and cloned BMP
+  materials for named VRL faces, preserving per-corner UVs and mesh/Table A
+  material indices. Converted all 465 ATLN4 VRLs with zero failures; 451
+  named meshes produced 1,663 materials and BMP refs, all present in
+  `ATLNMAP.MAS`. This verifies offline structure and source archive-name
+  closure; shader suitability and runtime lookup/rendering remain unverified.
+
 ## 2026-12-27 05:31:33 -0500
 
 - SCGT VRL parsing now exposes face size/offset/direction arrays, and a tested

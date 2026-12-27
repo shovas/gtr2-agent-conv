@@ -142,6 +142,115 @@ def prepare_material_submeshes(vrl: dict) -> dict[int, dict]:
     return groups
 
 
+def build_material_submesh_gmt(vrl: dict, geometry_template: bytes,
+                               material_template: bytes,
+                               material_template_name: str | None = None,
+                               fallback_material_name: str | None = None,
+                               fallback_texture_name: str | None = None) -> bytes:
+    """Build and reparse-check a selector-grouped SCGT GMT.
+
+    Geometry/layout comes from ``geometry_template``. Each used SCGT selector
+    gets one clone of the selected material in ``material_template`` (the
+    first when ``material_template_name`` is omitted); that source material
+    must have exactly one active texture record. Named selector materials use
+    ``<name>.BMP``; when selectors have no names, the optional fallback pair
+    supplies a stable material and already-shipped texture name.
+    This is a structural serializer; it does not assert shader fidelity or
+    that GTR2 resolves the resulting BMP stages in a packaged track.
+    """
+    groups = prepare_material_submeshes(vrl)
+    base = gmt_format.parse_gmt("geometry-template.gmt", data=geometry_template)
+    mat_base = gmt_format.parse_gmt("material-template.gmt", data=material_template)
+    if not base.meshes:
+        raise ValueError("geometry template has no mesh record")
+    if not mat_base.materials:
+        raise ValueError("material template has no material record")
+    template_material = next((material for material in mat_base.materials
+                              if material_template_name is None
+                              or material.name.casefold()
+                              == material_template_name.casefold()), None)
+    if template_material is None:
+        raise ValueError("requested material template name was not found")
+    texture_records = gmt_format.material_texture_records(template_material)
+    if len(texture_records) != 1:
+        raise ValueError("SCGT material template must have one active texture")
+
+    material_header = bytearray(mat_base.tail[:8].ljust(8, b"\x00"))
+    struct.pack_into("<I", material_header, 4, len(groups))
+    material_records: list[bytes] = []
+    meshes: list[gmt_format.GmtMesh] = []
+    table_a_parts: list[bytes] = []
+    for material_index, (selector, group) in enumerate(groups.items()):
+        material_name = group["name"] or fallback_material_name
+        if not material_name:
+            raise ValueError(f"SCGT selector {selector} has no material name")
+        if group["name"]:
+            texture_name = (material_name
+                            if material_name.lower().endswith(".bmp")
+                            else material_name + ".BMP")
+        else:
+            texture_name = fallback_texture_name
+            if not texture_name:
+                raise ValueError(
+                    f"SCGT selector {selector} has no fallback texture")
+        encoded_name = material_name.encode("latin-1")
+        encoded_texture = texture_name.encode("latin-1")
+        if len(encoded_name) > 63 or len(encoded_texture) > 63:
+            raise ValueError("SCGT material/texture name exceeds GMT field")
+        material_raw = bytearray(template_material.raw)
+        material_raw[:64] = encoded_name + b"\x00" * (64 - len(encoded_name))
+        slot = texture_records[0]["field_offset"]
+        if slot < 0 or slot + 64 > len(material_raw):
+            raise ValueError("template BMP texture slot is outside its material")
+        material_raw[slot:slot + 64] = (
+            encoded_texture + b"\x00" * (64 - len(encoded_texture)))
+        material_records.append(bytes(material_raw))
+
+        positions = group["positions"]
+        triangles = group["triangles"]
+        normals = _normals(positions, triangles)
+        record = list(base.meshes[0].record.raw)
+        record[1] = (record[1] & ~0x2F) | 0x11
+        record[2] = material_index
+        record[3] = len(positions)
+        record[4] = 0
+        record[10] = len(triangles) * 3
+        record[11] = 0
+        vertex_data = _vertex_blob(positions, normals)
+        index_data = _index_blob(triangles)
+        stream2 = b"".join(
+            bytes(4) + struct.pack("<2f", u, v) + bytes(20)
+            for u, v in group["uvs"])
+        meshes.append(gmt_format.GmtMesh(
+            record=gmt_format.GmtMeshRecord(raw=record),
+            vertex_data=vertex_data, index_data=index_data,
+            stream2_data=stream2))
+        table_a_parts.append(gmt_layout.triangle_table_a(
+            positions, triangles, material_index))
+
+    tail = bytes(material_header) + b"".join(material_records)
+    output = gmt_format.GmtFile(
+        source_path=Path("scgt-selector-output.gmt"), original=geometry_template,
+        obj_list_offset=base.obj_list_offset, flags=base.flags,
+        magic=base.magic, header_18_16c=base.header_18_16c,
+        mesh_first=base.mesh_first, meshes=meshes, tail=tail, gaps=b"")
+    result = gmt_format.relayout_gmt(
+        output, table_a=b"".join(table_a_parts))
+    parsed = gmt_format.parse_gmt("scgt-selector-output.gmt", data=result)
+    if len(parsed.meshes) != len(groups) or len(parsed.materials) != len(groups):
+        raise ValueError("generated SCGT GMT material/mesh count mismatch")
+    for index, (mesh, material, group) in enumerate(zip(
+            parsed.meshes, parsed.materials, groups.values())):
+        if mesh.record.raw[2] != index or mesh.record.material_index != index:
+            raise ValueError("generated SCGT GMT mesh material index mismatch")
+        textures = gmt_format.material_texture_records(material)
+        expected_texture = (group["name"] + ".BMP" if group["name"]
+                            else fallback_texture_name)
+        if len(textures) != 1 or textures[0]["name"] != expected_texture:
+            raise ValueError("generated SCGT GMT texture stage did not reparse")
+    return result
+
+
 def _normals(positions: list[tuple[float, float, float]],
              triangles: list[tuple[int, int, int]]) -> list[tuple[float, float, float]]:
     accum = [[0.0, 0.0, 0.0] for _ in positions]

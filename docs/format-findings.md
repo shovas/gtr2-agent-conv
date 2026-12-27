@@ -2582,14 +2582,56 @@ consumes face sizes/offsets/selectors to fan-triangulate by source face and
 group by VRL-local selector, carrying the source corner position and UV into
 each emitted triangle. Zero-area fan wedges are skipped; malformed/non-
 partitioning ranges raise an error. The GMT writer does not yet consume this
-helper, so converted output is unchanged.
+helper, so converted output was unchanged at that stage. This was the initial
+preparation gate; the later selector-specific writer below now consumes it
+for named SCGT VRLs.
 
 Read-only corpus verification: all 465 ATLN4 VRLs expose face metadata and
 partition the complete index/UV corner stream; all 451 named VRLs prepare
 successfully (14,205 faces, 24,292 emitted triangles, four zero-area wedges
 skipped, zero structural failures). The 14 unnamed selector-only/helper
 members are not yet included in output preparation. Focused structural cases
-and both affected test modules passed, 42 tests in 14.503 s. These findings do
-not establish material-tail generation, BMP stage resolution, shader
-suitability, or runtime rendering; details and evidence boundaries are in
+and both affected test modules passed, 42 tests in 14.503 s. Those initial
+findings did not establish material-tail generation, BMP stage resolution,
+shader suitability, or runtime rendering; details and evidence boundaries are in
 [`knowledge/topics/scgt-track-runtime.md`](../knowledge/topics/scgt-track-runtime.md).
+
+### 2026-12-27 SCGT selector-specific GMT and BMP material output
+
+`track_to_gtr2` now routes complete SCGT face-selector/name tails through a
+selector-aware writer. It emits one GTR2 mesh/material per used selector,
+keeps each fan-triangle corner's position and UV together, sets mesh material
+indices and Table A mesh indices, and clones the stock
+`Zhuhai.gtr::SHED1.GMT` `TWRFENCE` material's one-BMP stage. A structural
+prototype for `TRK01.VRL` reparses as 11 meshes/materials and all 11 generated
+BMP refs occur in `ATLNMAP.MAS`.
+
+Full `atln.mas` conversion in isolated scratch: **465/465 VRLs converted, 0
+failed**; 451 named VRLs emitted 1,663 meshes/materials and 1,663 BMP refs,
+all present in `ATLNMAP.MAS`. The other 14 no-name selector/helper members
+now use one `SCGT_FALLBACK` material referencing the packaged `RMBLA.DDS`.
+A persistent test repeats this full-archive conversion and closure check. The selected stock profile is a
+structural BMP-capable match only; runtime lookup, shader suitability and
+visual fidelity remain unverified. See
+[`knowledge/topics/scgt-track-runtime.md`](../knowledge/topics/scgt-track-runtime.md)
+for source texture characteristics, exact template evidence and boundaries.
+
+The full ATLN4 package audit covered 422 referenced GMTs and 1,604 active
+texture refs: **422 parsed, 1,604 resolved, 0 unresolved, 0 unproven shader
+stages, 0 missing MAS refs, 0 missing TRK meshes**. This discovered and fixed
+the no-name fallback's `RMBLA.TGA` ref, which had no matching shipped file;
+the stock texture available in the package was `RMBLA.DDS`. Offline package
+closure does not prove runtime archive lookup or rendered appearance.
+
+### 2026-12-27 Type-0 MAS equal-compressed-size readback edge
+
+The reconstructed ATLN `AMBC.BMP` is an 822-byte valid BMP, and its zlib
+stream is also 822 bytes. Type-0 archive readers treat `size == zsize` as the
+uncompressed marker, so `mas_tool.write_archive()` previously wrote the
+compressed stream with equal size fields and readback returned bytes starting
+`78 9c`, not `BM`. The writer now stores payload bytes verbatim whenever
+compressed data is not strictly smaller. Converting `ATLNMAP.MAS` then reading
+back its 129 members yields `BM` headers for all 129, including AMBC. The
+full ATLN regression verifies the generated GMT BMP refs against those
+read-back map members. This is an archive serialization fix; it does not prove
+the game resolves textures from the separate MAS at runtime.

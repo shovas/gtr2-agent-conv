@@ -33,12 +33,12 @@ The protocol and metric boundaries are documented in
 
 ## Convert ancestral SCGT track meshes to GTR2 GMT (partial)
 
-**What it does**: Converts decoded Sports Car GT `.vrl` meshes into GTR2-layout `.gmt` files. Positions come from the corpus-verified VRL vertex streams, normals are computed from triangulated geometry, and the result is re-parsed to verify vertex/index counts and data before writing.
+**What it does**: Converts decoded Sports Car GT `.vrl` meshes into GTR2-layout `.gmt` files. For named SCGT track faces, it preserves per-face texture selection, fan-triangulates mixed polygon sizes, transfers per-corner UVs, and emits matching GTR2 meshes/materials that reference the source BMP maps. ATLN converted 465/465 VRLs offline, with all 1,663 generated map references found in the converted `ATLNMAP.MAS`; all 129 output maps read back as valid BMPs. ATLN4's 422 referenced GMTs have 1,604/1,604 active texture refs resolved offline.
 
 **How to ask**:
 - "Convert this `.vrl` to a GTR2 `.gmt` using a real GTR2 GMT as a structural template."
 
-VRL per-corner UV coordinates are transferred by expanding shared vertices at seams into the GTR2 UV block.
+Generic VRL conversion and SCGT selector-specific conversion use real GTR2 structures and reparse their outputs. Material shader fit, in-game BMP archive lookup, rendering fidelity, and complete playable track acceptance remain unverified.
 
 ## Convert SCGT track layouts to GTR2-layout packages (partial)
 

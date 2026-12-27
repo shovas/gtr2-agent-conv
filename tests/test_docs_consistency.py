@@ -79,12 +79,12 @@ class DashboardTruthTest(unittest.TestCase):
 class DocsTruthTest(unittest.TestCase):
     def test_current_mission_is_expanded_and_current(self):
         doc = _read("docs/current-mission.md")
-        for needle in ("N1–N34", "§13.4", "13.4.1",
+        for needle in ("N1–N41", "§13.4", "13.4.1",
                        "13.4.2", "13.4.3", "13.4.4", "N24", "N34"):
             self.assertIn(needle, doc)
         agents = _read("AGENTS.md")
         self.assertIn("docs/current-mission.md", agents)
-        self.assertIn("N1–N34", agents)
+        self.assertIn("N1–N41", agents)
         self.assertIn("§13.4", agents)
 
     def test_simulator_coverage_rows_current(self):

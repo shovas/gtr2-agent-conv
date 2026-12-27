@@ -29,7 +29,92 @@ def _stock_template():
     return None
 
 
+def _stock_bmp_material_template():
+    from corpus_paths import CORPUS_ROOT
+    import mas_tool
+    archive = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
+               / "Zhuhai" / "Zhuhai.gtr")
+    if not archive.is_file():
+        return None
+    _kind, entries = mas_tool.read_archive(archive)
+    for entry in entries:
+        if entry.name.upper() == "SHED1.GMT" and entry.data:
+            parsed = vrl_to_gmt.gmt_format.parse_gmt(entry.name, data=entry.data)
+            if parsed.materials:
+                return entry.data
+    return None
+
+
 class VrlToGmtTest(unittest.TestCase):
+    def test_build_scgt_selector_gmt_reparses_materials_and_table_a(self):
+        import struct
+        geometry_template = _stock_template()
+        material_template = _stock_bmp_material_template()
+        if not geometry_template or not material_template:
+            self.skipTest("stock GTR2 geometry/BMP material templates not present")
+        vrl = {
+            "vertices": [(0.0, 0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0),
+                         (0.0, 1.0, 0.0, 0.0), (1.0, 1.0, 0.0, 0.0)],
+            "indices": (0, 1, 2, 1, 3, 2),
+            "coords": ((0.0, 0.0), (1.0, 0.0), (0.0, 1.0),
+                       (0.0, 0.0), (1.0, 1.0), (0.0, 1.0)),
+            "face_sizes": (3, 3), "face_offsets": (0, 3),
+            "face_material_indices": (0, 1),
+            "material_names": ("ROAD", "GRASS"),
+        }
+        output = vrl_to_gmt.build_material_submesh_gmt(
+            vrl, geometry_template, material_template,
+            material_template_name="TWRFENCE")
+        parsed = vrl_to_gmt.gmt_format.parse_gmt("converted.gmt", data=output)
+        self.assertEqual([mesh.record.material_index for mesh in parsed.meshes],
+                         [0, 1])
+        self.assertEqual([material.name for material in parsed.materials],
+                         ["ROAD", "GRASS"])
+        self.assertEqual([
+            vrl_to_gmt.gmt_format.material_texture_records(material)[0]["name"]
+            for material in parsed.materials],
+                         ["ROAD.BMP", "GRASS.BMP"])
+        self.assertEqual([mesh.record.index_count for mesh in parsed.meshes],
+                         [3, 3])
+        table_count, table_off = struct.unpack_from("<II", output, 0x174)
+        self.assertEqual(table_count, 2)
+        mesh_indices = [struct.unpack_from(
+            "<I", output, table_off + 4 + i * 36 + 8)[0]
+            for i in range(table_count)]
+        self.assertEqual(mesh_indices, [0, 1])
+
+    def test_build_scgt_atln_trk01_selector_gmt_has_closed_bmp_refs(self):
+        import mas_tool
+        import simbin_text_tool
+        from corpus_paths import CORPUS_ROOT
+        root = CORPUS_ROOT / "SportsCarGtUsa" / "Mas"
+        if not all((root / name).is_file()
+                   for name in ("atln.mas", "ATLNMAP.MAS")):
+            self.skipTest("SCGT ATLN geometry or map archive not present")
+        _kind, mesh_entries = mas_tool.read_archive(root / "atln.mas")
+        _kind, map_entries = mas_tool.read_archive(root / "ATLNMAP.MAS")
+        source = next((entry.data for entry in mesh_entries
+                       if entry.name.upper() == "TRK01.VRL" and entry.data), None)
+        if source is None:
+            self.skipTest("ATLN TRK01.VRL not present")
+        geometry_template = _stock_template()
+        material_template = _stock_bmp_material_template()
+        if not geometry_template or not material_template:
+            self.skipTest("stock GTR2 geometry/BMP material templates not present")
+        vrl = simbin_text_tool.read_vrl(source)
+        output = vrl_to_gmt.build_material_submesh_gmt(
+            vrl, geometry_template, material_template,
+            material_template_name="TWRFENCE")
+        parsed = vrl_to_gmt.gmt_format.parse_gmt("TRK01.GMT", data=output)
+        refs = [record["name"].upper() for material in parsed.materials
+                for record in vrl_to_gmt.gmt_format.material_texture_records(
+                    material)]
+        map_names = {entry.name.upper() for entry in map_entries}
+        self.assertEqual(len(parsed.meshes), len(vrl["material_names"]))
+        self.assertEqual(len(parsed.materials), len(vrl["material_names"]))
+        self.assertEqual(len(refs), len(vrl["material_names"]))
+        self.assertTrue(all(name in map_names for name in refs), refs)
+
     def test_scgt_mixed_faces_group_by_selector_preserving_corner_uvs(self):
         # 3+4+5 corners totals 12, which the old whole-buffer modulo heuristic
         # misread as three quads. Per-face metadata must retain the actual

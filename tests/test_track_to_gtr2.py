@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 
 from corpus_paths import CORPUS_ROOT  # noqa: E402
 import track_to_gtr2  # noqa: E402
+import scgt_track_to_gtr2  # noqa: E402
 import mas_tool  # noqa: E402
 import gmt_format  # noqa: E402
 import simbin_text_tool as stt  # noqa: E402
@@ -234,6 +235,104 @@ class AmsTrackPackageTest(unittest.TestCase):
                 _mtype, members = mas_tool.read_archive(out)
                 self.assertEqual(members[0].name, "BKA.BMP")
                 self.assertTrue(members[0].data.startswith(b"BM"))
+
+
+class ScgtTrackVrlConversionTest(unittest.TestCase):
+    def test_named_atln_vrl_routes_to_selector_material_writer(self):
+        root = CORPUS_ROOT / "SportsCarGtUsa" / "Mas"
+        archive = root / "atln.mas"
+        map_archive = root / "ATLNMAP.MAS"
+        if not archive.is_file() or not map_archive.is_file():
+            self.skipTest("SCGT ATLN archives not present")
+        _kind, entries = mas_tool.read_archive(archive)
+        source = next((entry.data for entry in entries
+                       if entry.name.upper() == "TRK01.VRL" and entry.data), None)
+        if source is None:
+            self.skipTest("ATLN TRK01.VRL not present")
+        converted = track_to_gtr2._convert_member_bytes(
+            "TRK01.VRL", source, track_to_gtr2._gtr2_track_template())
+        self.assertIsNotNone(converted)
+        parsed = gmt_format.parse_gmt("TRK01.GMT", data=converted)
+        self.assertEqual(len(parsed.meshes), 11)
+        self.assertEqual(len(parsed.materials), 11)
+        refs = [record["name"].upper() for material in parsed.materials
+                for record in gmt_format.material_texture_records(material)]
+        _kind, map_entries = mas_tool.read_archive(map_archive)
+        map_names = {entry.name.upper() for entry in map_entries}
+        self.assertEqual(len(refs), 11)
+        self.assertTrue(all(name in map_names for name in refs), refs)
+
+    def test_atln_archive_converts_all_named_vrls_with_closed_bmp_refs(self):
+        root = CORPUS_ROOT / "SportsCarGtUsa" / "Mas"
+        archive = root / "atln.mas"
+        map_archive = root / "ATLNMAP.MAS"
+        if not archive.is_file() or not map_archive.is_file():
+            self.skipTest("SCGT ATLN archives not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            output_path = Path(td) / "atln.gtr"
+            output_map_path = Path(td) / "atlnmap.gtr"
+            report = track_to_gtr2.convert_mas(archive, output_path, jobs=1)
+            _kind, outputs = mas_tool.read_archive(output_path)
+            map_report = track_to_gtr2.convert_mas(
+                map_archive, output_map_path, jobs=1)
+            _kind, converted_maps = mas_tool.read_archive(output_map_path)
+        self.assertEqual(report["converted"], 465)
+        self.assertEqual(report["failed"], 0)
+        self.assertEqual(map_report["copied"], 129)
+        self.assertTrue(all(entry.data and entry.data.startswith(b"BM")
+                            for entry in converted_maps))
+        map_names = {entry.name.upper() for entry in converted_maps}
+        grouped = []
+        fallback = []
+        for entry in outputs:
+            if not entry.name.lower().endswith(".gmt") or entry.data is None:
+                continue
+            parsed = gmt_format.parse_gmt(entry.name, data=entry.data)
+            refs = [record["name"].upper() for material in parsed.materials
+                    for record in gmt_format.material_texture_records(material)]
+            if refs and all(name.endswith(".BMP") for name in refs):
+                grouped.append((parsed, refs))
+            elif refs:
+                fallback.append((parsed, refs))
+        self.assertEqual(len(grouped), 451)
+        self.assertEqual(len(fallback), 14)
+        self.assertTrue(all(
+            refs == ["RMBLA.DDS"] for _parsed, refs in fallback))
+        self.assertEqual(sum(len(parsed.meshes) for parsed, _refs in grouped), 1663)
+        self.assertEqual(sum(len(parsed.materials)
+                             for parsed, _refs in grouped), 1663)
+        self.assertEqual(sum(len(refs) for _parsed, refs in grouped), 1663)
+        missing = [name for _parsed, refs in grouped for name in refs
+                   if name not in map_names]
+        self.assertEqual(missing, [])
+
+    def test_atln4_package_has_full_material_texture_closure(self):
+        import track_package_report
+        source_root = CORPUS_ROOT / "SportsCarGtUsa"
+        scene = source_root / "dat" / "Scene.mas"
+        if not scene.is_file():
+            self.skipTest("SCGT Scene.mas not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            package = Path(td) / "ATLN4"
+            conversion = scgt_track_to_gtr2.convert_layout(
+                scene, source_root, "ATLN4.scn", package, name="ATLN4")
+            audit = track_package_report.audit_package(
+                package, sample_gmt=0, full_material_closure=True)
+        self.assertEqual(conversion["status"], "converted")
+        self.assertEqual(conversion["errors"], [])
+        self.assertEqual(conversion["unresolved_dbmas"], [])
+        self.assertEqual(audit["missing_mas"], [])
+        self.assertEqual(audit["missing_trk_meshes"], [])
+        closure = audit["material_closure"]
+        self.assertEqual(closure["referenced_gmt_files"], 422)
+        self.assertEqual(closure["referenced_gmt_files_parsed"], 422)
+        self.assertEqual(closure["active_texture_refs"], 1604)
+        self.assertEqual(closure["resolved_active_texture_refs"], 1604)
+        self.assertEqual(closure["unresolved_active_texture_count"], 0)
+        self.assertEqual(closure["unproven_stage_count"], 0)
+        self.assertTrue(closure["clean"])
 
 if __name__ == "__main__":
     unittest.main()

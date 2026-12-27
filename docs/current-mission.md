@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT FACE PREPARATION STRUCTURALLY VERIFIED — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` now exposes per-face arrays, and a selector-group preparation helper fan-triangulates all 451 named ATLN4 VRLs with corner UV preservation; all 465 face ranges partition their corner streams, producing 24,292 nondegenerate triangles with four zero-area wedges skipped. This is structural only: no GMT material output change, BMP-stage check, or new runtime evidence. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. Archive manifest synchronized (**7,112 files; 5,403,461,206 bytes**); broader simulator maturity remains open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 14 selector-only/helper members now use the packaged `RMBLA.DDS` fallback. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. This is offline structure/dependency evidence only; shader fidelity, material rendering, and runtime track acceptance remain unproven. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. Archive manifest synchronized (**7,112 files; 5,403,461,206 bytes**); broader simulator maturity remains open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -8162,3 +8162,71 @@ open; see the dated findings in `knowledge/topics/scgt-track-runtime.md`.
 Next SCGT step: build and reparse a synthetic selector-grouped GMT with a
 consistent cloned GTR2 material tail, then verify copied BMP references and
 package closure before any runtime experiment.
+
+#### Worker result — SCGT selector-material writer and ATLN archive integration (2026-12-27)
+
+Completed the prior SCGT structural gate and wired selector-aware conversion
+into `track_to_gtr2._convert_member_bytes()` for VRLs whose face selectors and
+ordered names parse completely. A named selector gets one cloned material
+record and one mesh; the material texture field points to the matching `.BMP`.
+The mesh material index, concatenated Table A mesh index, triangle records,
+vertex/UV stream and material tail are reparsed and checked before returning
+the GMT. Unnamed selector-only/helper VRLs keep the previous fallback, and
+other VRL variants continue through the old path.
+
+The material-stage investigation found ATLNMAP decodes as 24-bit RGB (128/129
+directly; `AMBC.BMP` after the already documented type-2 reconstruction). The
+stock GTR2 `Zhuhai.gtr::SHED1.GMT` `TWRFENCE` material has one active BMP slot
+and the stage chain `L0DIFFUSET0/L1USEVERTEXONLY/L2USEVERTEXPIXEL`; it was
+selected as the structural clone template. This establishes a stock BMP-capable
+record shape, not shader suitability for every road/terrain/prop map or runtime
+appearance.
+
+Converted all 465 VRLs from `atln.mas` to a scratch archive with **465
+converted, 0 failed**. The 451 named VRLs emitted 1,663 selector-specific
+meshes/materials and 1,663 `.BMP` references; all 1,663 refs resolve to members
+in `ATLNMAP.MAS`. The other 14 outputs use the prior fallback path. A persistent
+corpus regression covers this archive closure plus synthetic mesh/material
+indices. Tests: `tests.test_simbin_text_tool`, `tests.test_vrl_to_gmt`, and
+`tests.test_track_to_gtr2` passed **56/56 in 134.312 s**. No game runtime was
+run; texture archive lookup and visual fidelity remain unproven. Next: rebuild
+and package an ATLN4 layout with the new meshes, run structural package/HAT
+checks and then use the registered runtime acceptance path to check BMP lookup,
+rendering and driving without inferring success from offline closure alone.
+
+#### Worker correction — preserve equal-length type-0 BMP payloads (2026-12-27)
+
+Extended the ATLN closure check to convert `ATLNMAP.MAS` and read back all
+members. That exposed a type-0 archive writer edge: reconstructed `AMBC.BMP`
+is a valid 822-byte BMP, but `zlib.compress()` also produced 822 bytes. The
+writer stored the compressed bytes while writing equal `size`/`zsize`, which
+the reader interprets as an uncompressed entry; readback began `78 9c` rather
+than `BM`. `mas_tool.write_archive()` now stores compressed data only when it
+is strictly smaller than the source. The conversion regression now verifies
+all 129 output map members begin with `BM`, in addition to all 1,663 selector
+refs resolving to their output-map member names.
+
+#### Worker result — ATLN4 full package texture closure (2026-12-27)
+
+The first ATLN4 full-package audit found the 14 no-name SCGT VRLs still used
+the old RMBL8 template material, leaving 12 referenced `RMBLA.TGA` names
+unresolved because stock Anderstorp ships only `RMBLA.DDS`. Updated the
+selector-aware writer to handle no-name face selectors with an explicit
+`SCGT_FALLBACK` material referencing the already-shipped `RMBLA.DDS`. Named
+VRLs retain their per-face `.BMP` map references. The scratch ATLN4 package
+then passed full material closure: **422/422 referenced GMTs parsed, 1,604/
+1,604 active texture refs resolved, 0 unresolved map names, 0 unproven stages**;
+the package audit also reports 0 missing MAS and 0 missing TRK mesh refs.
+Added a corpus package test for these exact invariants. This remains offline
+package evidence; no client runtime was launched.
+
+Full affected-module suite after the writer fix: MAS, SimBin text, VRL GMT and
+track converter modules passed **72 tests, 1 skipped, 144.048 seconds**. The
+skip is the existing optional GSC archive cache fixture. This closes offline
+map decoding/readback for ATLN; it does not prove GTR2 loads BMPs from the
+separate track MAS, or that the selected shader renders them correctly.
+
+Documentation consistency initially caught a stale test guard requiring
+`N1–N34` although the current plan and `AGENTS.md` cover `N1–N41`. Updated
+the guard to the authoritative queue and reran `tests.test_docs_consistency`:
+**8/8 passed**.

@@ -555,6 +555,14 @@ def write_archive(path: str | os.PathLike, entries: list[Entry], mas_type: int =
     for e in entries:
         data = e.data if e.data is not None else b""
         z = zlib.compress(data)
+        # Readers use size == zsize as the uncompressed marker. A valid zlib
+        # stream can occasionally have the same length as its input (the
+        # reconstructed SCGT ATLNMAP AMBC.BMP is 822 bytes in both forms);
+        # writing that stream with equal fields makes readers return zlib bytes
+        # as though they were the original payload. Store any non-smaller
+        # compression result verbatim instead.
+        if len(z) >= len(data):
+            z = data
         packed.append((e, data, z))
 
     base = table_off + 256 * len(packed)

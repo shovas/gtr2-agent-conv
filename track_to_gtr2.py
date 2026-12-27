@@ -141,6 +141,29 @@ def _gtr2_track_template() -> bytes | None:
     return _TRACK_TEMPLATE or None
 
 
+_SCGT_VRL_MATERIAL_TEMPLATE = None
+
+
+def _gtr2_scgt_vrl_material_template() -> bytes | None:
+    """Stock GTR2 GMT carrying a one-texture BMP-capable track material."""
+    global _SCGT_VRL_MATERIAL_TEMPLATE
+    if _SCGT_VRL_MATERIAL_TEMPLATE is None:
+        from corpus_paths import CORPUS_ROOT
+        archive = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
+                   / "Zhuhai" / "Zhuhai.gtr")
+        _SCGT_VRL_MATERIAL_TEMPLATE = b""
+        if archive.is_file():
+            _mtype, entries = mas_tool.read_archive(archive)
+            for entry in entries:
+                if entry.name.upper() == "SHED1.GMT" and entry.data is not None:
+                    parsed = gmt_format.parse_gmt(entry.name, data=entry.data)
+                    if any(material.name.casefold() == "twrfence"
+                           for material in parsed.materials):
+                        _SCGT_VRL_MATERIAL_TEMPLATE = entry.data
+                        break
+    return _SCGT_VRL_MATERIAL_TEMPLATE or None
+
+
 def _strip_scn_groups(trk_text: str) -> tuple[str, dict]:
     """Remove SCN ``Group=`` blocks and ``Link=`` lines from a converted TRK.
 
@@ -1647,8 +1670,25 @@ def _convert_member_bytes(name: str, data: bytes,
                 if vrl and vrl["vertex_count"]:
                     import vrl_to_gmt
                     try:
-                        converted = vrl_to_gmt.vrl_to_gmt(
-                            vrl, vrl_template or template)
+                        if (vrl.get("face_sizes")
+                                and vrl.get("face_material_indices")):
+                            material_template = (
+                                _gtr2_scgt_vrl_material_template())
+                            if material_template is not None:
+                                options = {}
+                                if not vrl.get("material_names"):
+                                    options = {
+                                        "fallback_material_name": "SCGT_FALLBACK",
+                                        "fallback_texture_name": "RMBLA.DDS",
+                                    }
+                                converted = vrl_to_gmt.build_material_submesh_gmt(
+                                    vrl, vrl_template or template,
+                                    material_template,
+                                    material_template_name="TWRFENCE",
+                                    **options)
+                        else:
+                            converted = vrl_to_gmt.vrl_to_gmt(
+                                vrl, vrl_template or template)
                     except Exception:
                         converted = None
         if converted is not None:

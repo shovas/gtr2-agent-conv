@@ -778,17 +778,91 @@ invariants bound these arrays by the declared face count. A separate
 offset arrays to fan-triangulate in source order, groups by each VRL-local
 selector, duplicates each emitted triangle's source corners to retain its
 position/UV pairing, and skips zero-area fan wedges. It rejects ranges that do
-not form a contiguous partition of the full corner stream. The helper is not
-yet called by the GMT writer, so generated output is unchanged.
+not form a contiguous partition of the full corner stream. The helper was not
+yet called by the GMT writer at this initial test gate; the later integration
+below now invokes it for named SCGT VRLs.
 
 Verification on 2026-12-27: parsed all 465 VRLs from
 `../isimotor/SportsCarGtUsa/Mas/atln.mas`; every file exposed face metadata,
 and every face range partitioned the index/UV corner stream without a
 structural failure. All 451 named VRLs prepared successfully, covering 14,205
 faces and producing 24,292 nondegenerate fan triangles after skipping four
-zero-area wedges. The 14 no-name members remain unprepared pending the
-documented marker/helper and unreferenced-member fallback policy. Five focused
+zero-area wedges. The 14 no-name members were excluded from selector
+preparation; integrated conversion keeps their previous one-material fallback.
+Five focused
 synthetic tests and the complete `tests.test_simbin_text_tool` plus
 `tests.test_vrl_to_gmt` modules passed (42 tests total, 14.503 s). This is
 structural offline evidence only; selector material-tail construction, BMP
-stage resolution, shader suitability, and client rendering remain unverified.
+stage resolution, shader suitability, and client rendering remained unverified
+at that initial stage.
+
+## 2026-12-27 Selector material writer and full ATLN archive closure
+
+The SCGT named-selector branch in `track_to_gtr2._convert_member_bytes()` now
+calls `vrl_to_gmt.build_material_submesh_gmt()`. For each selector used by a
+VRL, the writer emits one mesh and one cloned material record, patches mesh
+material indices and material/texture names, fans faces while retaining their
+corner UVs, builds per-mesh Table A indices, reparses the GMT, and checks
+material count/index/texture-stage consistency. SCGT selector IDs are local to
+each VRL and are remapped by output material order. VRLs without recognized
+names/selectors and the F1 2000 shifted variant remain on the old conversion
+path.
+
+The stock structural material clone is `Zhuhai.gtr::SHED1.GMT`, material
+`TWRFENCE`: one active `TWRFENCE.BMP` record with stages
+`L0DIFFUSET0/L1USEVERTEXONLY/L2USEVERTEXPIXEL`. It is one of four stock
+single-BMP records found with the `L0DIFFUSET0` profile; the four occurrences
+were `SHED1`, `SHED2`, `SHED3`, and `TOWER01` in `Zhuhai.gtr`. The common
+single-BMP profile (`L0NOLIGHTING/L1DIFFUSET0/L2USEVERTEXPIXEL`) appeared in
+53 occurrences. This supports stage/table shape and BMP handling, not semantic
+fit for every SCGT surface.
+
+All 129 `ATLNMAP.MAS` BMP payloads were checked: 128 decode directly as
+24-bit uncompressed RGB with varied dimensions (the observed profile ranges
+from 16x16 through 256x256); `AMBC.BMP` decodes after the documented SCGT
+type-2 short-member reconstruction. The initial source-name closure check did
+not yet inspect converted map bytes; the correction below covers that. Full
+scratch conversion of `atln.mas`
+completed 465/465 members with zero failures. Its 451 named VRLs produced
+1,663 meshes, 1,663 materials, and 1,663 BMP references; every reference
+matched an `ATLNMAP.MAS` member. The remaining 14 outputs used the previous
+fallback. Persistent corpus regression covers the full archive and closure.
+
+Final affected-module verification at that stage: `tests.test_simbin_text_tool`,
+`tests.test_vrl_to_gmt`, and `tests.test_track_to_gtr2` passed 56/56 in
+134.312 seconds. This establishes offline conversion and archive-name
+closure only. No GTR2 session was run; MAS lookup of BMPs, visual texture
+fidelity, shader suitability, and ATLN4 gameplay remain unverified.
+
+## 2026-12-27 Type-0 equal-length compressed BMP correction
+
+The full map-output regression found that reconstructed `AMBC.BMP` becomes an
+822-byte Windows BMP whose zlib stream also happens to be 822 bytes. The
+type-0 MAS table's `size == zsize` convention means “stored raw”; before the
+fix, `mas_tool.write_archive()` wrote the zlib stream with those equal fields,
+and readback returned a non-BMP payload beginning `78 9c`. The writer now
+stores data raw when the compressed result is not strictly smaller. Rewriting
+`ATLNMAP.MAS` through `track_to_gtr2.convert_mas()` and reading it back yields
+**129/129** members beginning `BM`, including AMBC. The persistent full-ATLN
+test checks all generated mesh texture refs against the converted output map
+archive. This verifies archive bytes and names offline, not GTR2's runtime
+lookup across the separate mesh and map archives.
+
+After this correction, the affected modules (`tests.test_mas_tool`,
+`tests.test_simbin_text_tool`, `tests.test_vrl_to_gmt`,
+`tests.test_track_to_gtr2`) passed **72 tests, 1 skipped, 144.048 s**. The
+single skip is the optional GSC archive cache test, whose corpus is absent.
+
+## 2026-12-27 ATLN4 full package fallback texture closure
+
+The first full package audit resolved all named BMP refs but found 12 active
+`RMBLA.TGA` refs from no-name helper VRLs. The source track template's
+Anderstorp location archive ships `RMBLA.DDS`, not `RMBLA.TGA`, and the SCGT
+package already copied that DDS loose. The SCGT writer now processes complete
+face arrays even when their name table is absent, emitting a single
+`SCGT_FALLBACK` material using `RMBLA.DDS`. Named VRLs continue to emit their
+selector-derived BMP materials. After this change, a scratch ATLN4 package
+full closure audit reported 422/422 referenced GMTs parsed, 1,604/1,604
+active texture refs resolved, zero unresolved texture names, zero unproven
+shader stages, and zero missing MAS/TRK mesh refs. This is offline package
+closure only; runtime archive lookup and visual fidelity remain open.
