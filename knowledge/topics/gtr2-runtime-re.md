@@ -630,17 +630,28 @@ query coordinates and compare that wheel against the exact Kroger HAT. This
 script design is untested and should remain bounded so debugger overhead does
 not turn into a runtime result.
 
-### 2026-12-27 reusable GDB correlation script prepared (untested)
+### 2026-12-27 GDB correlation helper rejected after auto-resume fault
 
-Added `tools/kroger_hat_query_capture.gdb` from the capture refinement above.
-It computes the runtime addresses as static PE VA plus
-`($imagebase - 0x400000)`, logs each post-call wheel pointer, candidate parent,
-query result and stored slot up to 512 calls, then logs the reader pointer,
-candidate parent, and slot at `0x51d61f` before detaching. The image base is
-currently a manually edited value (`0x740000` from the retained v4 run); it
-must be set from the new process's own harness/GDB log before sourcing. The
-script has not been run or syntax-validated under GDB. Runtime acceptance and
-the selected-player mapping remain open.
+The first v5 Ferrari condition used the helper that logged up to 512 query
+calls and automatically continued after each hardware breakpoint. `/proc` map
+rebasing yielded the 32-bit GTR2 runtime image base `0x600000`; GDB accepted
+breakpoints at `0x78053c` (static PE VA `0x58053c`) and `0x71d61f` (static PE
+VA `0x51d61f`). On the first query, GDB logged wheel pointer `0xb42cc4`,
+candidate parent `0xb3eda0`, and NULL result/store; auto-resume then caused an
+access violation at `0x78053c` before `PlayerFile::Restart`. The runner parsed
+one minidump and classified the run FAIL, but this is debugger perturbation,
+not a game result. Evidence:
+`../gtr2-project-archive/runtime-evidence/kroger-query-capture-20261227/
+ferrari-control-v5/`.
+
+Retired `tools/kroger_hat_query_capture.gdb` rather than reuse the unsafe
+auto-resume loop. The v4 immediate-detach method remains the only demonstrated
+safe query capture, but its first-query pointer did not match the faulting
+reader parent. A new strategy must identify the selected driver's wheel
+before or at a single query breakpoint without auto-resuming through repeated
+hardware breakpoints. V5 is closed inconclusive after the Ferrari condition;
+the NSR condition was not run and must not be counted as spent. Runtime
+question remains open.
 
 ## 2026-12-24 Root cause of `VidMan::Init()` static `0x616146` crash (`tier_count > gfx.gtr Pass(0) stages`)
 
