@@ -442,3 +442,43 @@ Evidence `../gtr2-project-archive/runtime-evidence/atln4-rebuild8-normals-gdb-cl
 Residual white skybox/floating car visual artifact remains; full-lap,
 telemetry-movement and real texture fidelity (VRL material/group -> ATLNMAP
 BMP mapping) remain open. All 465 GMTs still use placeholder `RMBL8`/`RMBLA`.
+
+## 2026-12-27 VRL texture-name inventory probe
+
+Read-only probe of `../isimotor/SportsCarGtUsa/Mas/atln.mas` and
+`ATLNMAP.MAS` using `mas_tool.read_archive()` and
+`simbin_text_tool.read_vrl()` examined all 465 ATLN4 VRLs and all 129 map
+BMP members. **Observed:** 451/465 raw VRLs contain one or more ASCII tokens
+matching an ATLNMAP BMP stem; `TRK01.VRL` contains `ROADA`, `RSA`, `GRASA`,
+`DIRTB`, `ROADPC`, `ROADPA`, `CWALA`, `TIREA`, `SANDA`, `TIREAT`, and `WOODA`.
+These names occur near the end of the file (for TRK01, offsets `0x46a0`–
+`0x472b`), after the exposed VRL arrays, so the prior statement that the
+VRLs have no direct map-name evidence is too broad. This does **not** yet
+establish how names map to faces or GTR2 materials.
+
+The exposed `group_ids` array has 23,155 vertex values across the family,
+with IDs 0–12; IDs 1–6 are common and 7–12 sparse. In TRK01 the tail contains
+11 null-padded map-name strings while the group IDs reach 10. The relation
+between the per-vertex IDs, other post-array records, and this string table
+is not decoded. Testing every ID as a direct texture index would therefore
+be guesswork. The current converter still emits one template material per
+mesh and does not use these strings.
+
+Additional table-shape check on `TRK01`, `TRK10`–`TRK12`, `FNCE01`, and
+`SIDA08`: table entries 15/16 act as a count/offset pair (91 records for
+TRK01, 62 for TRK10, 60 for TRK11/12, 6 for FNCE01, and 131 for SIDA08).
+Entries 16–23 delimit eight same-count 32-bit arrays. In TRK01 their observed
+value shapes are respectively mostly 3/4, multiples of 4 up to 340, values
+0–88, float-like bit patterns, three all-zero arrays, and a constant 52.
+This locates structured post-array records but does not identify their field
+semantics; no array was treated as a material map. Repeated TRK11/TRK12 table
+shapes match, while their float-like array values differ, making that pair a
+useful control for later field tracing.
+
+**Next discriminating probe:** trace the remaining table entries and
+post-array record boundaries in several VRLs, then establish whether IDs
+index the name table or whether a face/group table supplies a separate map.
+Compare repeated mesh families (e.g. `TRK10`, `TRK11`, `TRK12`) and their
+table shapes before changing `read_vrl()` or the GMT material writer. No
+converter code changed and no tests/runtime runs were performed in this
+probe.

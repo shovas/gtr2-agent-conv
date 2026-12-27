@@ -247,6 +247,16 @@ characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.
   `simbin_text_tool.read_vrl()` accepts the F1 variant only when every arithmetic
   invariant holds, indices are in range and coordinates are finite. Converting all
   25,392 F1 2000 VRL members wrote 25,392 verified GTR2 GMTs.
+- **SCGT tail texture-name evidence (2026-12-27, ATLN4):** raw scan of all
+  465 `atln.mas` VRLs found an ASCII token matching an `ATLNMAP.MAS` BMP
+  stem in 451 members. `TRK01.VRL` contains 11 null-padded stems at
+  `0x46a0`–`0x472b`; the decoded per-vertex `group_ids` range 0–12. The
+  string-table and group-ID relationship is not decoded. Entries 15/16
+  delimit count/offset-like post-array records; entries 16–23 delimit eight
+  same-count 32-bit arrays in examined layouts, but their fields are
+  unassigned. This is evidence for a follow-up format probe and not yet a
+  texture assignment rule. See
+  `knowledge/topics/scgt-track-runtime.md` for full scope and next probe.
 - `batch_convert.py` includes a `gsc` family; all written meshes are re-parsed
   and pass `validate_materials.check_gmt()`. Round-tripping 40 converted
   meshes through `gmt_format.relayout_gmt()` preserves vertex and stream bytes

@@ -7697,3 +7697,27 @@ its substantive MAS/mesh residuals are superseded by this rerun. Evidence:
 `../gtr2-project-archive/conversion-reports/vehicles/
 nsr_full_shared_mas_20261227.json`. This remains offline package/install
 evidence; runtime effect is not established.
+
+#### Worker follow-up — SCGT VRL texture-name inventory (2026-12-27)
+
+Before attempting the remaining ATLN4 texture-fidelity work, inspected all 465
+members in `../isimotor/SportsCarGtUsa/Mas/atln.mas` and all 129 BMPs in
+`ATLNMAP.MAS` with the existing archive reader and VRL decoder. The map-name
+probe found an ASCII token matching an ATLNMAP BMP stem in 451/465 VRLs.
+`TRK01.VRL` has 11 null-padded names (`ROADA`, `RSA`, `GRASA`, `DIRTB`,
+`ROADPC`, `ROADPA`, `CWALA`, `TIREA`, `SANDA`, `TIREAT`, `WOODA`) near file
+offset `0x46a0`. The decoder exposes a 23,155-value family-wide `group_ids`
+array with values 0–12, but its relation to those strings is not yet known;
+the tail also has other post-array data. A table-shape check of TRK01,
+TRK10–TRK12, FNCE01 and SIDA08 found entries 15/16 form count/offset-like
+pairs and entries 16–23 delimit eight same-count 32-bit arrays (91, 62, 60,
+60, 6 and 131 records respectively). Their value shapes vary from small
+counts/indices through float-like bits and zero/constant arrays; semantics
+remain unassigned. TRK11 and TRK12 share table shape with differing float-like
+values, a useful later control. No texture assignment was made by guessing
+numeric ID order. The texture mapping work remains actionable: trace these
+record fields against repeated mesh families, then confirm whether the IDs
+index the strings or a separate face/group table.
+Details and examination boundary are recorded in
+`knowledge/topics/scgt-track-runtime.md`. No code/tests/runtime runs in this
+probe.
