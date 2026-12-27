@@ -128,7 +128,9 @@ format vocabulary, expanded with path/context-aware categories:
 | Audio media and sound banks | WAV/MP3/OGG/FLAC/WMA, NASCAR `.hdr/.dat`, music/effects/voice | unique files, referenced files, resolved/staged/wired refs, bank decode status |
 | UI and menus | UIData/uiData, `.uit`, icons, menu graphics and referenced video | installed/inventoried files and known GTR2 wiring; do not infer UI conversion from file presence |
 | Video and presentation | `.bik` and other video/media not already classified as UI | decode/inventory and target integration state |
-| Configurations and archives | MAS/GTR/GTL/BMW archives and non-major config formats | containers/members, parsed formats, unsupported members; do not add these counts to cars/tracks |
+| Other configuration | `.veh/.hdv/.gen/.scn/.aiw/.gdb/.cam/.plr` and other configs not already counted as major logical entities | files/records parsed, references resolved, converted or passed through |
+| Archive containers | MAS/GTR/GTL/BMW/RAR and other wrappers | wrapper count and member count separately; unsupported members visible |
+| Runtime dependencies | game executables, DLLs, codecs and exposed embedded-resource tables | identity/format/dependency evidence and decode status; never copied into project outputs |
 | Other / unclassified | extensions or members not yet mapped | count and examples; show this as inventory debt, never silently discard it |
 
 Classification must be exclusive for file totals: use semantic path and
@@ -275,33 +277,154 @@ and category scope are identical. A game missing tracks from the source is not
 
 ## Implementation sequence for the worker
 
-1. **Catalog reconciliation.** Inspect AGENTS/inventory/coverage/SOURCES,
-   resolve aliases, grouped entries, known absent titles, and the GTR2 target.
-   Add schema and consistency tests before inserting the corrected game count.
-2. **Taxonomy and metric contract.** Add machine-readable definitions for major
-   and minor categories, unit semantics, applicability, source completeness,
-   shared/duplicate policy, level crosswalk, and count invariants.
-3. **Structured baseline import.** Read existing report JSON and conduct the
-   non-destructive exhaustive extension/member inventory where current
-   snapshots are sampled. Reconcile records to game identities and category
-   denominators. Keep archive outputs outside git; commit compact snapshots.
-4. **Report renderer.** Add default executive text, Markdown detail, JSON API,
-   per-game/category selectors, freshness/completeness indicators, and
-   category-specific metrics. Keep runtime smoke and pair outcomes separate.
-5. **Guards.** Test duplicate game IDs, target excluded from game totals,
-   aliases not double-counting, absent-vs-zero, unknown applicability,
-   partial denominator labels, category count reconciliation, monotone maturity
-   counts, mixed-unit aggregation rejection, and stale/sample evidence flags.
-6. **Documentation reconciliation.** Update this plan to implemented status,
-   progress-report protocol, `FEATURES.md`, `knowledge/INDEX.md`, current
-   mission, and changelog. Ensure old `35/35` wording is either validated as a
-   game catalog fact or clearly renamed to declared-entry reconciliation.
-7. **Run scoped tests and inspect real reports.** Read `docs/testing-protocol.md`
-   first, use quick-first/risk-based tiers, inspect text/Markdown/JSON output,
-   and verify it against at least one present corpus, one alias/shared-corpus
-   game, one absent-corpus game, one game with mature car+track data, and a
-   game with an unresolved asset category. Commit one coherent, verified
-   change at a time.
+Deliver this as a sequence of reviewable work packages. Each package writes a
+small machine-readable artifact or a converter/report improvement, then updates
+the compact progress snapshot and mission evidence. Keep source corpora
+read-only; large raw inventories and per-file manifests belong in the sibling
+evidence archive, while git tracks schemas, compact summaries, tests and docs.
+
+### Package C1 — Freeze scope and collection roots
+
+- Reconcile the 35 canonical products against `simulator-inventory.md`,
+  `SOURCES.md`, `corpus_paths.py`, `docs/conversion-matrix.md`, and
+  `docs/simulator-coverage.md`. Record each title's canonical ID, physical root
+  or roots, shared/alias relationship, corpus presence, and whether it is
+  independently countable.
+- Enumerate top-level and nested source roots without copying data. Include
+  loose files, supported MAS/GTR/GTL/BMW members, RAR configuration overlays,
+  EXE-embedded resources when a decoder already exposes them, and unreadable or
+  unsupported containers as explicit inventory rows. Treat GTR2 only as the
+  target/reference corpus.
+- Emit `inventory_status` per root (`complete`, `partial`, `unreadable`,
+  `unsupported`, `absent`, or `unknown`) and preserve command, timestamp,
+  source path relative to the corpus, scanner version and failure counts.
+- **Done when:** every canonical title has an explicit root/state record;
+  aliases/shared roots do not duplicate an independent corpus denominator;
+  no failed or skipped root disappears from the summary.
+
+### Package C2 — Exhaustive physical-file and archive-member census
+
+- Build one deterministic read-only census over all loose files and every
+  member of every supported archive. Do not use the default five-archive media
+  sample for this package. Record archive container and member counts
+  separately; retain archive/member identity, relative path, extension (or no
+  extension), size, signature/format probe, and extraction/parse status.
+- Include extensionless files and embedded resource tables. Where payload
+  decoding is unsupported or unsafe, count the container/member and record the
+  reason instead of guessing its contents.
+- Compute hashes only where needed to identify byte-identical duplicates and
+  shared assets; report both per-title occurrences and deduplicated corpus
+  payloads. Never treat archive wrappers and their members as the same unit.
+- **Done when:** for each completed root, loose-file counts reconcile to the
+  filesystem walk and archive-member counts reconcile to archive readers;
+  unknown/failed containers remain visible; repeated runs are byte-stable
+  except for declared timestamps.
+
+### Package C3 — Context-aware exclusive classification
+
+- Implement an ordered classifier using path, archive, references and content
+  signatures before extension. Assign every census row exactly one
+  `primary_category`, with optional secondary tags. Resolve ambiguous cases
+  with fixtures (for example UI BMP versus track texture, sound-bank payload
+  versus generic data, embedded config versus archive container).
+- Use these top-level physical-file categories: `geometry_mesh`,
+  `texture_material`, `animation_camera`, `audio_config`, `audio_media_bank`,
+  `ui_menu`, `video_presentation`, `configuration_other`, `archive_container`,
+  `runtime_dependency`, and `other_unclassified`. Keep archive members in
+  their semantic category; `archive_container` is for the wrapper file only.
+- Record logical `content_domains` separately (`track`, `vehicle`, `talent`,
+  `session_global`, `shared_game`, `runtime`, `unknown`). A referenced GMT may
+  be a geometry file associated with a track; it must not become both a
+  geometry-file count and a second physical track-file count. Logical layout,
+  selectable vehicle, talent-profile and session-metadata denominators remain
+  separately counted entities with links to their supporting files.
+- Add subtype/format tags without turning every extension into a separate
+  progress category. Preserve unknown formats as `other_unclassified` with
+  extension, signature, examples and count so new rules can be prioritized.
+- **Done when:** category totals sum exactly to census rows for each unit and
+  scope; content-domain tags do not inflate physical-file totals; no row is
+  double-counted or dropped; classifier fixtures cover
+  extensionless, ambiguous, archived, embedded, duplicate and unsupported
+  examples.
+
+### Package C4 — Category contracts, denominators and conversion evidence
+
+- For each category, define the progress unit and applicable title/root scope.
+  Examples: selectable vehicle descriptor, layout, talent profile, session
+  record, mesh member, active texture reference, animation asset, audio map,
+  resolved audio reference, UI file, video file, config record, archive member.
+  Do not substitute physical file counts for logical content counts.
+- Keep two views linked but separate: physical-file inventory by exclusive
+  `primary_category`, and logical conversion work by entity/category
+  (tracks/layouts, selectable vehicles, talent profiles, session/global
+  metadata). Report cross-domain asset references as dependencies, not as
+  extra converted entities.
+- Normalize existing vehicle, track, talent, metadata, audio/UI, media and
+  runtime reports into per-title/category measurements with provenance. Reuse
+  audited family reports; do not rerun conversions just to rebuild counts.
+  Run all-archive media inventory where the current evidence is sampled, and
+  full dependency closure only where the metric is reference-based.
+- Record applicability and inventory completeness separately from conversion
+  state. Per-unit states must partition the denominator into verified maturity
+  or explicit `source_invalid`, `source_missing`, `blocked`, and
+  `not_assessed` outcomes. If evidence is unavailable, record `unknown` and
+  its reconsideration condition rather than zero.
+- Keep non-convertible but important categories (for example UI/video/runtime
+  dependencies) reportable with inventory, parser/decoder, packaging/wiring,
+  and target-integration outcomes; do not force them into track/car levels.
+- **Done when:** every reported number has a unit, scope, completeness state,
+  source evidence and timestamp; category-specific totals reconcile; runtime
+  samples stay separate from corpus-wide maturity.
+
+### Package C5 — Progress snapshot and report drill-downs
+
+- Extend `progress/catalog.json` with canonical category definitions and
+  per-title applicability. Extend `progress/measurements.json` with inventory
+  totals, classified totals, unresolved counts, category-specific conversion
+  outcomes, completeness and provenance. Keep `progress/ledger.json` for work
+  and runtime cases.
+- Add `--category` detail for all defined categories and `--game` detail for
+  all category rows. The default report should show measured/total title
+  coverage per category, the major conversion gates, sampled/unknown warnings,
+  and the highest-value unresolved inventory debt without dumping every file.
+  Provide machine-readable JSON/Markdown details for audits.
+- The report command must read committed snapshots only. A separately invoked
+  refresh command may scan corpora; it must write atomically only after selected
+  scans complete and preserve partial failure states.
+- **Done when:** text, JSON and Markdown views agree; category filters expose
+  the same underlying measurements; a sampled or partial report can never
+  appear complete; refresh failure cannot replace the last good snapshot.
+
+### Package C6 — Reconciliation guards and corpus acceptance
+
+- Add quick-tier guards for: unique canonical title IDs; target exclusion;
+  shared-root de-duplication; every physical census row classified once;
+  archive wrapper/member unit separation; count conservation; no-extension and
+  unsupported rows retained; applicability versus zero; unknown versus absent;
+  partial/sampled evidence labels; per-category state partition and monotone
+  maturity counts; mixed-unit aggregate rejection; provenance/freshness.
+- Inspect rendered reports for at least one independently present corpus,
+  shared/alias title, absent corpus, title with mature cars and tracks, and
+  title with a known unresolved asset category. Include one archive-heavy
+  legacy title and one title with EXE-embedded resources in the census/classifier
+  validation set.
+- **Done when:** every complete corpus reconciles end-to-end from source roots
+  through census, classification, normalized measurement and report; known
+  incomplete corpora clearly state why and what remains.
+
+### Package C7 — Publish the workflow and maintain it
+
+- Update `progress-reporting.md`, this plan, `knowledge/INDEX.md`,
+  `docs/current-mission.md`, `FEATURES.md`, and changelog when behavior lands.
+  Keep `SOURCES.md` as the source-root and licensing inventory, not a dump of
+  every file. Archive detailed scan manifests and link compact summaries.
+- Add a repeatable refresh/review procedure: run inventory, inspect failed
+  roots and unclassified rows, review rule changes, refresh measurements,
+  inspect report output, and record new evidence. Keep report scope open-ended
+  as new simulators or source trees are discovered.
+- **Done when:** a later contributor can regenerate, audit and extend the
+  inventory without re-deriving category semantics; all category claims link
+  to a dated source/evidence report.
 
 Continue autonomously through every independent phase and useful fallback.
 If one category's denominator cannot be measured, keep that category explicitly

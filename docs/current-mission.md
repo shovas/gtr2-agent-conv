@@ -8841,3 +8841,31 @@ unchanged. A broader scan of all out-of-root descriptors hit a permission
 error inside the shared `hand_selected/sce_stage2` tree, so no global
 out-of-root denominator is claimed; title-scoped verified candidates were
 retained and scratch/test copies excluded from coverage claims.
+
+
+#### Worker plan — exhaustive secondary file-category inventory and reporting (2026-12-27)
+
+The user requested a plan to categorize all collected isiMotor file types and
+report conversion progress by category. Expanded
+`docs/progress-reporting-hierarchy-plan.md` into executable packages **C1–C7**;
+this is planned work, not an inventory result. Preserve two linked counting
+layers: an exclusive physical-file category (geometry, textures/materials,
+animation/camera, audio config/media, UI, video, other config, archive
+container, runtime dependency, unclassified) and logical conversion domains
+(track, vehicle, talent, session/global, shared/game, runtime). File totals
+must reconcile without counting a referenced mesh twice as both a physical
+file and a logical content item.
+
+Execution order: **C1** reconcile title/source roots and shared/absent states;
+**C2** exhaustively census loose files, supported archive members and exposed
+embedded resources, preserving unsupported/unreadable cases; **C3** implement
+context-aware exclusive classification plus domain tags and fixtures; **C4**
+define per-category units/applicability and import conversion evidence;
+**C5** update compact progress snapshots and per-game/category report views;
+**C6** enforce count conservation and inspect independent, shared, absent,
+archive-heavy, embedded-resource and unresolved-category examples; **C7**
+document repeatable refresh/review and maintain the open-ended inventory.
+Detailed deliverables and done-when gates are in the linked plan. Existing
+media/archive samples cannot satisfy C2; categories with incomplete or
+unsupported source coverage remain explicitly partial/unknown until the
+evidence closes them.
