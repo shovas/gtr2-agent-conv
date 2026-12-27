@@ -44,6 +44,37 @@ class ScgtTrackToGtr2Test(unittest.TestCase):
         entries.append(self._e("ATLN4.SCN", scn))
         mas_tool.write_archive(str(path), entries, mas_type=1)
 
+    def test_shared_scgt_flga_payload_is_corpus_verified(self):
+        from corpus_paths import CORPUS_ROOT
+        root = CORPUS_ROOT / "SportsCarGtUsa"
+        if not (root / "Mas/ATLNMAP.MAS").is_file():
+            self.skipTest("SportsCarGtUsa map archives not present")
+        bmp = scgt_track_to_gtr2._verified_shared_scgt_flga_bmp(root)
+        self.assertIsNotNone(bmp)
+        self.assertEqual(bmp[:2], b"BM")
+
+    def test_ship_shared_scgt_flga_only_to_measured_map_archives(self):
+        from corpus_paths import CORPUS_ROOT
+        root = CORPUS_ROOT / "SportsCarGtUsa"
+        if not (root / "Mas/ATLNMAP.MAS").is_file():
+            self.skipTest("SportsCarGtUsa map archives not present")
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "octamap.gtr"
+            mas_tool.write_archive(target, [self._e("BASE.GMT", b"mesh")])
+            self.assertEqual(
+                scgt_track_to_gtr2._ship_verified_shared_scgt_flga(
+                    root, root / "Mas/octamap.mas", target),
+                ["FLGA.BMP"])
+            _kind, entries = mas_tool.read_archive(target)
+            bmp = next(e.data for e in entries if e.name == "FLGA.BMP")
+            self.assertEqual(bmp[:2], b"BM")
+            self.assertEqual(
+                scgt_track_to_gtr2._ship_verified_shared_scgt_flga(
+                    root, root / "Mas/octamap.mas", target), [])
+            self.assertEqual(
+                scgt_track_to_gtr2._ship_verified_shared_scgt_flga(
+                    root, root / "Mas/ATLNMAP.MAS", target), [])
+
     def test_resolve_aiw_name_explicit(self):
         entries = [mas_tool.Entry(name="ATLD.AIW", offset=0, size=0, zsize=0, data=b""),
                    mas_tool.Entry(name="ATLW.AIW", offset=0, size=0, zsize=0, data=b"")]

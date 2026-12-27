@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 regular cars plus separately validated Options/Earnhardt3 (70 loose `.veh` total)**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 2026-12-27 selector-material sweep regenerated all 40 SCN4 layouts with zero structural audit problems; a 2026-12-27 parser correction for `VEGA.MAS::FNCE02.VRL` was followed by a fresh 40/40 selector-material rerun (27,063 VRLs, 5,113 copied-member placements, 21,361 TRK instances, 0 failed members, 0 omitted OBJ instances, 0 structural audit problems); sampled texture closure still finds `cloudb.bmp` unresolved in five layouts; the 14 selector-only/helper members now use the packaged `RMBLA.DDS` fallback. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. Offline structure/dependency closure is verified. A 2026-12-27 Wine diagnostic with only `ATLNMAP.gtr` fails on global AMBC; adding the exact loose `AMBC.BMP` reaches `PlayerFile::Restart` with no minidump and a nonblack drive view, and a registered input probe measures 0.602 m of short movement. Archive-internal BMP resolution, visible track-surface fidelity, sustained driving, and native-Windows acceptance remain unproven; this diagnostic loose-file package is not a production acceptance promotion. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **2,786/2,786 across 18 comparable `.veh` report products**, excluding seven native `.car` schemas including GTR1 (see the current §13.5 correction); source-schema field totals remain separately labeled. The separate completion proxy is **16/35 (45.71%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. Archive manifest synchronized (**7,256 files; 5,609,921,634 bytes**, 2026-12-27); broader simulator maturity remains open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 regular cars plus separately validated Options/Earnhardt3 (70 loose `.veh` total)**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 2026-12-27 parser correction for `VEGA.MAS::FNCE02.VRL` was followed by a fresh 40/40 SCN4 selector-material rerun (27,063 VRLs, 5,113 copied-member placements, 21,361 TRK instances, 0 failed members, 0 omitted OBJ instances, 0 structural audit problems). A subsequent full material-closure audit parsed all **21,338/21,338 unique TRK-referenced GMTs**. After a guarded shared-texture addition, **73,081/73,097 active refs resolve** across all 40 layouts; **32/40** have full material closure. The remaining 16 refs are `FLGB.BMP` (2 each) in OCTA/OCTN/OCTV/OCTW and SEBA/SEBN/SEBV/SEBW; `FLGB.BMP` is absent from all 61 SCGT MAS member tables. The 52 `FLGA.BMP` refs now resolve: the same 1,552-byte source payload (SHA-256 `bcc184452a6e9c0c93630fa6ef6860106d90da2df0d0cdbd03e9c17931916cbe`) was present in eight SCGT map archives, and the writer adds the verified BMP only to OCT/SEB map outputs. The five prior sampled `cloudb.bmp` misses all resolve in full context, so those sample warnings are superseded. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. Offline structure is verified, while full 40-layout texture closure is partial. A 2026-12-27 Wine diagnostic with only `ATLNMAP.gtr` fails on global AMBC; adding the exact loose `AMBC.BMP` reaches `PlayerFile::Restart` with no minidump and a nonblack drive view, and a registered input probe measures 0.602 m of short movement. Archive-internal BMP resolution, visible track-surface fidelity, sustained driving, and native-Windows acceptance remain unproven; this diagnostic loose-file package is not a production acceptance promotion. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **2,786/2,786 across 18 comparable `.veh` report products**, excluding seven native `.car` schemas including GTR1 (see the current §13.5 correction); source-schema field totals remain separately labeled. The separate completion proxy is **16/35 (45.71%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. Archive manifest synchronized (**7,257 files; 5,609,997,681 bytes**, 2026-12-27); broader simulator maturity remains open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -333,16 +333,16 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 625 tests in 65 modules | 60 s | 2026-12-27 run: 156.1 s, 0 failures, 1 skipped; wall budget exceeded by 96.1 s. |
-| Normal | 844 cases in 88 modules | 300 s | 2026-12-27 run: 722.3 s, 0 failures, 3 skipped; wall budget exceeded by 422.3 s. |
-| Full | 1,520 tests in 122 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding the SCGT VRL regression. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 627 tests in 65 modules | 60 s | 2026-12-27 run: 154.2 s, 0 failures, 1 skipped; wall budget exceeded by 94.2 s. |
+| Normal | 846 cases in 88 modules | 300 s | 2026-12-27 run: 673.4 s, 0 failures, 3 skipped; wall budget exceeded by 373.4 s. |
+| Full | 1,522 tests in 122 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding two SCGT shared-texture regressions. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
 explicit unresolved bucket. ASAR names are indexed; `.pak`, `.gpk`, and
 InstallShield packages keep three roots partial. The report snapshot passes
 `--check`. Per-file conversion outcome measurement is separate follow-on work.
-Latest quick run passed 625 tests with one optional skip in 156.1 s. Latest normal run passed 844 tests with three optional skips in 722.3 s.
+Latest quick run passed 627 tests with one optional skip in 154.2 s. Latest normal run passed 846 tests with three optional skips in 673.4 s. Both exceeded their wall budgets under shared host load.
 
 ---
 
@@ -9479,3 +9479,64 @@ aggregate (6,892 copied and 40,022 written); archive manifest sync passed at
 7,256 files / 5,609,921,634 bytes.
 This advances offline SCGT package conversion only; AIW mapping, runtime, and
 complete texture closure remain separate.
+
+#### Worker result — SCGT all-layout full material closure (2026-12-27)
+
+Ran a serial fresh conversion and `track_package_report.audit_package(...,
+full_material_closure=True)` for every one of the 40 SCN4 layouts. The audit
+parsed **21,338/21,338 unique TRK-referenced GMTs** and examined **73,097
+active texture refs**. **73,029 resolved; 68 remained unresolved**, with 32/40
+layouts fully closed. The only unresolved names are `FLGA.BMP` (52 active
+occurrences) and `FLGB.BMP` (16), appearing in OCTA/OCTN/OCTV/OCTW and
+SEBA/SEBN/SEBV/SEBW. Their source `octamap.mas` and `SEBAMAP.MAS` contain
+neither exact member. `FLGA.BMP` also occurs in several unrelated SCGT map archives, but those
+package contexts do not establish a valid substitute for OCT/SEB. `FLGB.BMP`
+was absent from all 61 recursively scanned SCGT MAS member tables. No cross-layout
+substitution was made. All 40 fresh conversions had zero conversion errors,
+failed members, and structural audit problems; shader-stage unresolved and
+sequence-mismatch counts were both zero. Runtime behavior is not implied.
+
+This full audit resolves the five earlier sampled `cloudb.bmp` warnings in
+LIMV4, LIMW4, MOSP4, MOSW4, and RMSP4; the bounded sample had omitted source
+map context and is superseded for those layouts. Detailed per-layout evidence
+is `../gtr2-project-archive/conversion-reports/tracks/scgt_full_texture_closure_20261227.json`.
+The run took 289.84 s; scratch packages were removed after each audit. The
+corrected JSON rollup records 32 fully closed layouts and the 68 exact
+unresolved occurrences. Archive manifest synchronized to **7,257 files /
+5,610,005,498 bytes**. The only remaining full-closure gap is `FLGB.BMP` in those eight OCT/SEB
+layouts; no source payload is available to synthesize it.
+
+
+#### Worker result — verified shared SCGT FLGA carryover and refreshed closure (2026-12-27)
+
+The eight SCGT map archives that contain `FLGA.BMP` all have the same
+1,552-byte raw payload and SHA-256
+`bcc184452a6e9c0c93630fa6ef6860106d90da2df0d0cdbd03e9c17931916cbe`.
+A recursive member-table scan parsed all 61 SCGT MAS archives with zero errors;
+none contained `FLGB.BMP`. OCTA and SEBA map archives contain neither exact
+flag name. Because the repeated FLGA payloads are byte-identical and referenced
+by the same material name in the OCT/SEB outputs, the converter now inserts
+that verified BMP only into `OCTAMAP.MAS` and `SEBAMAP.MAS` outputs, and only
+when all eight measured source payloads still match the pinned digest. Other
+map families are untouched.
+
+Fresh serial conversion and full closure across all 40 SCN4 layouts confirmed
+the rule: 40 conversions, **0 conversion errors, 0 failed members, and 0
+structural audit problems**; all **21,338/21,338 unique TRK-referenced GMTs**
+parsed; **73,081/73,097 active texture refs resolve**; only 16 `FLGB.BMP`
+refs remain (two in each of the eight OCT/SEB layouts). **32/40 packages**
+have complete texture closure; the other eight have only that unresolved flag
+name. Stage audits report zero unproven names and zero sequence mismatches.
+The former 52 FLGA misses and five sampled `cloudb.bmp` warnings are resolved
+or superseded by full evidence. Per-layout report:
+`../gtr2-project-archive/conversion-reports/tracks/scgt_full_texture_closure_20261227.json`.
+The representative package experiment showed that the inserted file resolves
+exactly six FLGA references in each OCTA4 and SEBA4 package while leaving its
+two FLGB references visible.
+The archive manifest now records **7,257 files / 5,609,997,681 bytes**.
+
+Validation after the converter change: quick **627/627**, one optional skip,
+154.2 s; normal **846/846**, three optional skips, 673.4 s. Both exceeded
+wall budgets under shared host load. The full tier was not run. This remains
+offline dependency evidence; no BMP rendering or runtime acceptance claim
+changes.

@@ -1019,3 +1019,44 @@ placements, 21,361 instances, 0 failed members, 0 omitted OBJ instances, and
 texture refs with `cloudb.bmp` unresolved in five layouts; the source-asset
 check above still rejects unsupported cross-layout substitutions. Runtime
 acceptance and full texture closure remain separate.
+
+
+## 2026-12-27 SCGT full material-closure sweep
+
+A fresh serial conversion plus `track_package_report.audit_package(...,
+full_material_closure=True)` covered all 40 SCN4 layout packages. All
+**21,338/21,338 unique TRK-referenced GMTs** parsed; **73,029/73,097 active
+texture refs resolved**, with 32/40 layouts fully closed. The residual 68
+occurrences are `FLGA.BMP` (52) and `FLGB.BMP` (16) in OCTA/OCTN/OCTV/OCTW
+and SEBA/SEBN/SEBV/SEBW. The source `octamap.mas` and `SEBAMAP.MAS` member
+tables contain neither exact name. `FLGA.BMP` also occurs in unrelated SCGT map archives, but those package
+contexts do not prove compatible content; no substitution was made. `FLGB.BMP`
+was absent from all 61 recursively scanned SCGT MAS member tables.
+
+The previous five-GMT sample's `cloudb.bmp` misses in LIMV4/LIMW4/MOSP4/MOSW4/
+RMSP4 do not reproduce with full package context: those five layouts resolve
+all active texture refs. This is a sample limitation, not evidence that their
+source map assets are absent. All packages had zero structural audit problems
+and zero unproven-stage or stage-sequence findings. Full closure evidence:
+`../gtr2-project-archive/conversion-reports/tracks/
+scgt_full_texture_closure_20261227.json`. This is offline material closure
+only; runtime lookup/rendering is a separate question.
+
+
+## 2026-12-27 verified shared FLGA carryover
+
+The 52 missing `FLGA.BMP` occurrences across OCTA/OCTN/OCTV/OCTW and
+SEBA/SEBN/SEBV/SEBW were traced to an exact-name asset carried by eight other
+SCGT map archives. The eight raw entries are byte-identical (1,552 bytes,
+SHA-256 `bcc184452a6e9c0c93630fa6ef6860106d90da2df0d0cdbd03e9c17931916cbe`).
+A recursive scan parsed all 61 SCGT MAS archives without errors and found no
+`FLGB.BMP`. `scgt_track_to_gtr2.py` now verifies every measured FLGA source
+against the digest and adds the decoded BMP only to OCT/SEB map outputs. A
+fresh 40-layout full-closure run parsed 21,338/21,338 unique referenced GMTs;
+73,081/73,097 active texture refs resolved, leaving 16 FLGB refs. The 32/40
+fully closed layout count is unchanged because FLGB is referenced in each of
+the same eight packages. All 40 outputs had zero conversion failures and
+structural problems. Offline closure does not prove rendering; the prior ATLN4
+runtime remains the only SCGT runtime evidence, with visible BMP fidelity open.
+Evidence: `../gtr2-project-archive/conversion-reports/tracks/
+scgt_full_texture_closure_20261227.json`.

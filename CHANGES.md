@@ -3,6 +3,14 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 16:32:35 -0500
+
+- SCGT track conversion now carries `FLGA.BMP` into OCT/SEB map archives only after verifying all eight known source copies against one shared SHA-256. Full closure across 40 layouts now resolves 73,081/73,097 active refs; only 16 source-absent `FLGB.BMP` refs remain. Quick and normal tiers passed; runtime BMP rendering remains unproven.
+
+## 2026-12-27 15:53:53 -0500
+
+- Measured full active-texture closure across all 40 SCGT SCN4 layouts: 73,029/73,097 refs resolved, with 32/40 packages fully closed. The 68 residual references are OCT/SEB `FLGA.BMP` and `FLGB.BMP`; the earlier five-layout sampled `cloudb.bmp` misses all resolved with full package context. This is offline evidence; runtime rendering remains separate.
+
 ## 2026-12-27 15:37:34 -0500
 
 - SCGT track conversion now accepts the source-valid `VEGA.MAS::FNCE02.VRL`

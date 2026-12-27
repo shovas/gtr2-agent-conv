@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -44,6 +45,13 @@ import track_to_gtr2  # noqa: E402
 
 SHARED_ARCHIVES = frozenset({"cdb.mas", "cmaps.mas", "font.mas", "patch.mas"})
 _TRUE_VALUES = frozenset({"true", "yes", "1"})
+_SHARED_SCGT_FLGA_ARCHIVES = (
+    "ATLNMAP.MAS", "CHTAMAP.MAS", "DONIMAP.MAS", "LIMEMAP.MAS",
+    "Mospmap.mas", "Nortmap.mas", "SARDMAP.MAS", "SECAMAP.MAS",
+)
+_SHARED_SCGT_FLGA_SHA256 = (
+    "bcc184452a6e9c0c93630fa6ef6860106d90da2df0d0cdbd03e9c17931916cbe")
+_SHARED_SCGT_FLGA_TARGET_MAPS = frozenset({"octamap.mas", "sebamap.mas"})
 _DROP_LINE_RE = re.compile(
     r"(?i)^\s*(DataBase\w*|TexMap\w*|FontFile|IncludeFile)\s*=")
 
@@ -69,6 +77,63 @@ def _ship_vrl_template_textures(target: Path) -> list[str]:
             (target / entry.name.upper()).write_bytes(entry.data)
             shipped.append(entry.name.upper())
     return shipped
+
+
+def _verified_shared_scgt_flga_bmp(scgt_root: Path) -> bytes | None:
+    """Return the BMP if all measured shared SCGT FLGA sources still match.
+
+    Eight unrelated SCGT map archives carry the same 1,552-byte raw FLGA
+    payload.  Only use it as a shared dependency when every provenance source
+    is present and the bytes still match the corpus-verified digest.
+    """
+    from corpus_paths import CORPUS_ROOT
+    root = Path(scgt_root)
+    expected_root = CORPUS_ROOT / "SportsCarGtUsa"
+    if root.resolve() != expected_root.resolve():
+        return None
+    payloads = []
+    first_source = None
+    first_entry = None
+    for archive_name in _SHARED_SCGT_FLGA_ARCHIVES:
+        source = _ci_mas_path(root, archive_name)
+        if source is None:
+            return None
+        _kind, entries = mas_tool.read_archive(source)
+        matches = [entry for entry in entries
+                   if Path(entry.name.replace("\\", "/")).name.upper()
+                   == "FLGA.BMP" and entry.data is not None]
+        if len(matches) != 1:
+            return None
+        entry = matches[0]
+        if hashlib.sha256(entry.data).hexdigest() != _SHARED_SCGT_FLGA_SHA256:
+            return None
+        payloads.append(entry.data)
+        if first_source is None:
+            first_source, first_entry = source, entry
+    if not payloads or any(data != payloads[0] for data in payloads[1:]):
+        return None
+    bmp = track_to_gtr2._decode_archive_bmp_member(first_source, first_entry)
+    return bmp if bmp.startswith(b"BM") else None
+
+
+def _ship_verified_shared_scgt_flga(scgt_root: Path, source_archive: Path,
+                                    target_archive: Path) -> list[str]:
+    """Add the proven shared FLGA bitmap to an OCT/SEB map archive only."""
+    if source_archive.name.lower() not in _SHARED_SCGT_FLGA_TARGET_MAPS:
+        return []
+    bmp = _verified_shared_scgt_flga_bmp(scgt_root)
+    if bmp is None or not target_archive.is_file():
+        return []
+    kind, entries = mas_tool.read_archive(target_archive)
+    names = {Path(entry.name.replace("\\", "/")).name.lower()
+             for entry in entries}
+    if "flga.bmp" in names:
+        return []
+    entries.append(mas_tool.Entry(
+        name="FLGA.BMP", offset=0, size=len(bmp), zsize=0, type=18,
+        data=bmp))
+    mas_tool.write_archive(target_archive, entries, mas_type=kind)
+    return ["FLGA.BMP"]
 
 
 def _ci_mas_path(root: Path, filename: str) -> Path | None:
@@ -670,6 +735,11 @@ def convert_layout(scene_mas: str | Path, scgt_root: str | Path,
             report["errors"].append(f"{mas_name}: convert failed: {exc}")
             continue
         report["archives"][source.name] = dict(conv, output=destination.name)
+        shared_textures = _ship_verified_shared_scgt_flga(
+            root, source, destination)
+        if shared_textures:
+            report["archives"][source.name][
+                "verified_shared_textures_added"] = shared_textures
         converted_archives.append(destination.name)
         _mt, members = mas_tool.read_archive(destination, read_data=False)
         for entry in members:
