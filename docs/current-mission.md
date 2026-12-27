@@ -9710,5 +9710,23 @@ evidence regressions.
 - A temporary-directory round trip verifies the JSON object and recomputed
   results are identical; focused tests are now **13/13 passed**. Configured
   full count is **1,537**; full was not run.
-- No production outcome snapshot has been written yet. `progress_sync.py`
-  ingestion and scope-labeled CLI/report rendering remain the next CT3 steps.
+- The ATLN archive pilot is now persisted as
+  `progress/outcomes/scgt_atln_geometry_v1.json`, with its raw member outcomes
+  under `progress/outcomes/source_reports/`. Revalidation returned 465/465
+  assessed and complete. `progress_sync.py` ingestion and scope-labeled
+  CLI/report rendering remain the next CT3 steps; no global metric changes.
+
+#### Worker result — CT3 persisted ATLN scope pilot (2026-12-27 17:58 -0500)
+
+- Re-ran the read-only ATLN MAS conversion after the focused suite passed and
+  persisted a versioned 465-row scope snapshot plus the hashed raw per-member
+  report. Every output member read back and all **465/465** GMTs parsed with
+  nonempty mesh arrays. `write_snapshot()` revalidated the current census hash,
+  source-report hash, exact membership, and output evidence: **465/465 assessed,
+  465/465 complete** for this archive scope.
+- The converted target archive remained temporary; the persistent evidence
+  stores identity, disposition, report provenance, output member identities,
+  and structural-gate evidence. This is not a persistent converted package.
+- Next: have `progress_sync.py` load scope snapshots using the retained census,
+  and show their measures as explicitly scoped evidence without folding the
+  ATLN archive into global category denominators.

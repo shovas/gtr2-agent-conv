@@ -1,0 +1,3266 @@
+{
+  "converted": 465,
+  "copied": 0,
+  "decrypted": 0,
+  "extracted": 0,
+  "failed": 0,
+  "member_outcomes": [
+    {
+      "disposition": "converted",
+      "member_index": 0,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|0",
+      "source_member": "TRK01.VRL",
+      "target_member": "TRK01.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 1,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|1",
+      "source_member": "FNCE01.VRL",
+      "target_member": "FNCE01.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 2,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|2",
+      "source_member": "FNCE03.VRL",
+      "target_member": "FNCE03.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 3,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|3",
+      "source_member": "TRK10.VRL",
+      "target_member": "TRK10.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 4,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|4",
+      "source_member": "SIDA08.VRL",
+      "target_member": "SIDA08.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 5,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|5",
+      "source_member": "FNCE04.VRL",
+      "target_member": "FNCE04.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 6,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|6",
+      "source_member": "TRK11.VRL",
+      "target_member": "TRK11.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 7,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|7",
+      "source_member": "SIDA09.VRL",
+      "target_member": "SIDA09.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 8,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|8",
+      "source_member": "FNCE05.VRL",
+      "target_member": "FNCE05.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 9,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|9",
+      "source_member": "TRK12.VRL",
+      "target_member": "TRK12.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 10,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|10",
+      "source_member": "SIDA10.VRL",
+      "target_member": "SIDA10.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 11,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|11",
+      "source_member": "FNCE06.VRL",
+      "target_member": "FNCE06.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 12,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|12",
+      "source_member": "TRK13.VRL",
+      "target_member": "TRK13.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 13,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|13",
+      "source_member": "SIDA11.VRL",
+      "target_member": "SIDA11.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 14,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|14",
+      "source_member": "FNCE07.VRL",
+      "target_member": "FNCE07.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 15,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|15",
+      "source_member": "TRK14.VRL",
+      "target_member": "TRK14.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 16,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|16",
+      "source_member": "FNCL08.VRL",
+      "target_member": "FNCL08.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 17,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|17",
+      "source_member": "TRK15.VRL",
+      "target_member": "TRK15.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 18,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|18",
+      "source_member": "SIDA13.VRL",
+      "target_member": "SIDA13.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 19,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|19",
+      "source_member": "SIDA18.VRL",
+      "target_member": "SIDA18.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 20,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|20",
+      "source_member": "TRK20.VRL",
+      "target_member": "TRK20.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 21,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|21",
+      "source_member": "SIDA19.VRL",
+      "target_member": "SIDA19.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 22,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|22",
+      "source_member": "TRK18.VRL",
+      "target_member": "TRK18.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 23,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|23",
+      "source_member": "SIDA29.VRL",
+      "target_member": "SIDA29.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 24,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|24",
+      "source_member": "TRK31.VRL",
+      "target_member": "TRK31.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 25,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|25",
+      "source_member": "SIDA30.VRL",
+      "target_member": "SIDA30.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 26,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|26",
+      "source_member": "TRK32.VRL",
+      "target_member": "TRK32.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 27,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|27",
+      "source_member": "TRK33.VRL",
+      "target_member": "TRK33.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 28,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|28",
+      "source_member": "TRK34.VRL",
+      "target_member": "TRK34.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 29,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|29",
+      "source_member": "TRK35.VRL",
+      "target_member": "TRK35.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 30,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|30",
+      "source_member": "SIDA20.VRL",
+      "target_member": "SIDA20.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 31,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|31",
+      "source_member": "TRK19.VRL",
+      "target_member": "TRK19.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 32,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|32",
+      "source_member": "SIDA34.VRL",
+      "target_member": "SIDA34.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 33,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|33",
+      "source_member": "TRK36.VRL",
+      "target_member": "TRK36.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 34,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|34",
+      "source_member": "TRK37.VRL",
+      "target_member": "TRK37.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 35,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|35",
+      "source_member": "SIDA21.VRL",
+      "target_member": "SIDA21.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 36,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|36",
+      "source_member": "SIDA36.VRL",
+      "target_member": "SIDA36.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 37,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|37",
+      "source_member": "SIDA37.VRL",
+      "target_member": "SIDA37.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 38,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|38",
+      "source_member": "SIDA38.VRL",
+      "target_member": "SIDA38.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 39,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|39",
+      "source_member": "SIDA39.VRL",
+      "target_member": "SIDA39.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 40,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|40",
+      "source_member": "SIDA40.VRL",
+      "target_member": "SIDA40.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 41,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|41",
+      "source_member": "TRK42.VRL",
+      "target_member": "TRK42.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 42,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|42",
+      "source_member": "TRK43.VRL",
+      "target_member": "TRK43.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 43,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|43",
+      "source_member": "SIDA42.VRL",
+      "target_member": "SIDA42.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 44,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|44",
+      "source_member": "TRK44.VRL",
+      "target_member": "TRK44.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 45,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|45",
+      "source_member": "SIDA50.VRL",
+      "target_member": "SIDA50.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 46,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|46",
+      "source_member": "TRK52.VRL",
+      "target_member": "TRK52.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 47,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|47",
+      "source_member": "SIDC554.VRL",
+      "target_member": "SIDC554.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 48,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|48",
+      "source_member": "TRE01.VRL",
+      "target_member": "TRE01.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 49,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|49",
+      "source_member": "SIDB554.VRL",
+      "target_member": "SIDB554.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 50,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|50",
+      "source_member": "SIDA51.VRL",
+      "target_member": "SIDA51.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 51,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|51",
+      "source_member": "SIDA52.VRL",
+      "target_member": "SIDA52.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 52,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|52",
+      "source_member": "SIDA26.VRL",
+      "target_member": "SIDA26.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 53,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|53",
+      "source_member": "SIDA27.VRL",
+      "target_member": "SIDA27.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 54,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|54",
+      "source_member": "TRK27.VRL",
+      "target_member": "TRK27.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 55,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|55",
+      "source_member": "SIDA54.VRL",
+      "target_member": "SIDA54.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 56,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|56",
+      "source_member": "TRK56.VRL",
+      "target_member": "TRK56.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 57,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|57",
+      "source_member": "SIDA55.VRL",
+      "target_member": "SIDA55.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 58,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|58",
+      "source_member": "SIDA56.VRL",
+      "target_member": "SIDA56.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 59,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|59",
+      "source_member": "SIDA57.VRL",
+      "target_member": "SIDA57.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 60,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|60",
+      "source_member": "TRK59.VRL",
+      "target_member": "TRK59.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 61,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|61",
+      "source_member": "SIDA58.VRL",
+      "target_member": "SIDA58.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 62,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|62",
+      "source_member": "TRK60.VRL",
+      "target_member": "TRK60.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 63,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|63",
+      "source_member": "SIDA59.VRL",
+      "target_member": "SIDA59.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 64,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|64",
+      "source_member": "TRK28.VRL",
+      "target_member": "TRK28.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 65,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|65",
+      "source_member": "TRK70.VRL",
+      "target_member": "TRK70.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 66,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|66",
+      "source_member": "TRK72.VRL",
+      "target_member": "TRK72.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 67,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|67",
+      "source_member": "TRK401.VRL",
+      "target_member": "TRK401.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 68,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|68",
+      "source_member": "TRK402.VRL",
+      "target_member": "TRK402.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 69,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|69",
+      "source_member": "TRK403.VRL",
+      "target_member": "TRK403.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 70,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|70",
+      "source_member": "TRK404.VRL",
+      "target_member": "TRK404.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 71,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|71",
+      "source_member": "SIDA200.VRL",
+      "target_member": "SIDA200.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 72,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|72",
+      "source_member": "TRK200.VRL",
+      "target_member": "TRK200.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 73,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|73",
+      "source_member": "SIDA02.VRL",
+      "target_member": "SIDA02.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 74,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|74",
+      "source_member": "TRK04.VRL",
+      "target_member": "TRK04.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 75,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|75",
+      "source_member": "SIDA405.VRL",
+      "target_member": "SIDA405.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 76,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|76",
+      "source_member": "TRK405.VRL",
+      "target_member": "TRK405.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 77,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|77",
+      "source_member": "TRK406.VRL",
+      "target_member": "TRK406.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 78,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|78",
+      "source_member": "TRK407.VRL",
+      "target_member": "TRK407.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 79,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|79",
+      "source_member": "TRK408.VRL",
+      "target_member": "TRK408.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 80,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|80",
+      "source_member": "TRK409.VRL",
+      "target_member": "TRK409.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 81,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|81",
+      "source_member": "TRK410.VRL",
+      "target_member": "TRK410.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 82,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|82",
+      "source_member": "TRK411.VRL",
+      "target_member": "TRK411.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 83,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|83",
+      "source_member": "SIDA412.VRL",
+      "target_member": "SIDA412.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 84,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|84",
+      "source_member": "TRK412.VRL",
+      "target_member": "TRK412.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 85,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|85",
+      "source_member": "SIDA301.VRL",
+      "target_member": "SIDA301.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 86,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|86",
+      "source_member": "TRK301.VRL",
+      "target_member": "TRK301.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 87,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|87",
+      "source_member": "SIDA413.VRL",
+      "target_member": "SIDA413.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 88,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|88",
+      "source_member": "TRK413.VRL",
+      "target_member": "TRK413.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 89,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|89",
+      "source_member": "SIDA414.VRL",
+      "target_member": "SIDA414.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 90,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|90",
+      "source_member": "TRK414.VRL",
+      "target_member": "TRK414.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 91,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|91",
+      "source_member": "SIDA03.VRL",
+      "target_member": "SIDA03.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 92,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|92",
+      "source_member": "TRK02.VRL",
+      "target_member": "TRK02.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 93,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|93",
+      "source_member": "SIDA04.VRL",
+      "target_member": "SIDA04.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 94,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|94",
+      "source_member": "TRK03.VRL",
+      "target_member": "TRK03.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 95,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|95",
+      "source_member": "SIDA415.VRL",
+      "target_member": "SIDA415.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 96,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|96",
+      "source_member": "TRK415.VRL",
+      "target_member": "TRK415.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 97,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|97",
+      "source_member": "SIDA416.VRL",
+      "target_member": "SIDA416.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 98,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|98",
+      "source_member": "TRK416.VRL",
+      "target_member": "TRK416.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 99,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|99",
+      "source_member": "SIDA417.VRL",
+      "target_member": "SIDA417.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 100,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|100",
+      "source_member": "TRK417.VRL",
+      "target_member": "TRK417.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 101,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|101",
+      "source_member": "SIDA418.VRL",
+      "target_member": "SIDA418.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 102,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|102",
+      "source_member": "TRK418.VRL",
+      "target_member": "TRK418.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 103,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|103",
+      "source_member": "SIDA05.VRL",
+      "target_member": "SIDA05.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 104,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|104",
+      "source_member": "TRK05.VRL",
+      "target_member": "TRK05.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 105,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|105",
+      "source_member": "TRK419.VRL",
+      "target_member": "TRK419.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 106,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|106",
+      "source_member": "TRK420.VRL",
+      "target_member": "TRK420.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 107,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|107",
+      "source_member": "SIDA06.VRL",
+      "target_member": "SIDA06.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 108,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|108",
+      "source_member": "SIDA422.VRL",
+      "target_member": "SIDA422.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 109,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|109",
+      "source_member": "TRK97.VRL",
+      "target_member": "TRK97.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 110,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|110",
+      "source_member": "TRK08.VRL",
+      "target_member": "TRK08.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 111,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|111",
+      "source_member": "TRK09.VRL",
+      "target_member": "TRK09.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 112,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|112",
+      "source_member": "TRK16.VRL",
+      "target_member": "TRK16.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 113,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|113",
+      "source_member": "TRK17.VRL",
+      "target_member": "TRK17.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 114,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|114",
+      "source_member": "TRK21.VRL",
+      "target_member": "TRK21.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 115,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|115",
+      "source_member": "TRK22.VRL",
+      "target_member": "TRK22.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 116,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|116",
+      "source_member": "TRK23.VRL",
+      "target_member": "TRK23.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 117,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|117",
+      "source_member": "TRK24.VRL",
+      "target_member": "TRK24.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 118,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|118",
+      "source_member": "TRK26.VRL",
+      "target_member": "TRK26.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 119,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|119",
+      "source_member": "TRK30.VRL",
+      "target_member": "TRK30.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 120,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|120",
+      "source_member": "TRK38.VRL",
+      "target_member": "TRK38.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 121,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|121",
+      "source_member": "TRK07.VRL",
+      "target_member": "TRK07.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 122,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|122",
+      "source_member": "TRK39.VRL",
+      "target_member": "TRK39.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 123,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|123",
+      "source_member": "TRK41.VRL",
+      "target_member": "TRK41.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 124,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|124",
+      "source_member": "TRK29.VRL",
+      "target_member": "TRK29.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 125,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|125",
+      "source_member": "TRK06.VRL",
+      "target_member": "TRK06.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 126,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|126",
+      "source_member": "TRK46.VRL",
+      "target_member": "TRK46.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 127,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|127",
+      "source_member": "SIDA89.VRL",
+      "target_member": "SIDA89.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 128,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|128",
+      "source_member": "FNCL50.VRL",
+      "target_member": "FNCL50.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 129,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|129",
+      "source_member": "FNCL51.VRL",
+      "target_member": "FNCL51.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 130,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|130",
+      "source_member": "TREL94.VRL",
+      "target_member": "TREL94.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 131,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|131",
+      "source_member": "FNCL52.VRL",
+      "target_member": "FNCL52.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 132,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|132",
+      "source_member": "TRE23.VRL",
+      "target_member": "TRE23.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 133,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|133",
+      "source_member": "FNCL53.VRL",
+      "target_member": "FNCL53.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 134,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|134",
+      "source_member": "TREL67.VRL",
+      "target_member": "TREL67.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 135,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|135",
+      "source_member": "FNCL30.VRL",
+      "target_member": "FNCL30.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 136,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|136",
+      "source_member": "FNCL12.VRL",
+      "target_member": "FNCL12.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 137,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|137",
+      "source_member": "TRE28.VRL",
+      "target_member": "TRE28.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 138,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|138",
+      "source_member": "TREL30.VRL",
+      "target_member": "TREL30.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 139,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|139",
+      "source_member": "FNCL70.VRL",
+      "target_member": "FNCL70.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 140,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|140",
+      "source_member": "TRE38.VRL",
+      "target_member": "TRE38.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 141,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|141",
+      "source_member": "TREL41.VRL",
+      "target_member": "TREL41.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 142,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|142",
+      "source_member": "TREL43.VRL",
+      "target_member": "TREL43.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 143,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|143",
+      "source_member": "TRE53.VRL",
+      "target_member": "TRE53.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 144,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|144",
+      "source_member": "TREL60.VRL",
+      "target_member": "TREL60.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 145,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|145",
+      "source_member": "TRE57.VRL",
+      "target_member": "TRE57.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 146,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|146",
+      "source_member": "TREL72.VRL",
+      "target_member": "TREL72.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 147,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|147",
+      "source_member": "TRE73.VRL",
+      "target_member": "TRE73.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 148,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|148",
+      "source_member": "TRE82.VRL",
+      "target_member": "TRE82.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 149,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|149",
+      "source_member": "TRE91.VRL",
+      "target_member": "TRE91.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 150,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|150",
+      "source_member": "TREL93.VRL",
+      "target_member": "TREL93.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 151,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|151",
+      "source_member": "TREL96.VRL",
+      "target_member": "TREL96.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 152,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|152",
+      "source_member": "TREL98.VRL",
+      "target_member": "TREL98.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 153,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|153",
+      "source_member": "TREL100.VRL",
+      "target_member": "TREL100.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 154,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|154",
+      "source_member": "TRE102.VRL",
+      "target_member": "TRE102.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 155,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|155",
+      "source_member": "TRE111.VRL",
+      "target_member": "TRE111.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 156,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|156",
+      "source_member": "TRE118.VRL",
+      "target_member": "TRE118.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 157,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|157",
+      "source_member": "TRE124.VRL",
+      "target_member": "TRE124.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 158,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|158",
+      "source_member": "SIDB448.VRL",
+      "target_member": "SIDB448.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 159,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|159",
+      "source_member": "SIDB05.VRL",
+      "target_member": "SIDB05.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 160,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|160",
+      "source_member": "SIDC04.VRL",
+      "target_member": "SIDC04.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 161,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|161",
+      "source_member": "SIDC430.VRL",
+      "target_member": "SIDC430.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 162,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|162",
+      "source_member": "TREL29.VRL",
+      "target_member": "TREL29.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 163,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|163",
+      "source_member": "TREL32.VRL",
+      "target_member": "TREL32.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 164,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|164",
+      "source_member": "TREL33.VRL",
+      "target_member": "TREL33.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 165,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|165",
+      "source_member": "TREL35.VRL",
+      "target_member": "TREL35.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 166,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|166",
+      "source_member": "TRE137.VRL",
+      "target_member": "TRE137.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 167,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|167",
+      "source_member": "TRE141.VRL",
+      "target_member": "TRE141.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 168,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|168",
+      "source_member": "TRE144.VRL",
+      "target_member": "TRE144.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 169,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|169",
+      "source_member": "HALO02.VRL",
+      "target_member": "HALO02.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 170,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|170",
+      "source_member": "HALO03.VRL",
+      "target_member": "HALO03.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 171,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|171",
+      "source_member": "HALO04.VRL",
+      "target_member": "HALO04.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 172,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|172",
+      "source_member": "SIDB04.VRL",
+      "target_member": "SIDB04.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 173,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|173",
+      "source_member": "HALO01.VRL",
+      "target_member": "HALO01.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 174,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|174",
+      "source_member": "SIDC01.VRL",
+      "target_member": "SIDC01.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 175,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|175",
+      "source_member": "SIDB03.VRL",
+      "target_member": "SIDB03.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 176,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|176",
+      "source_member": "SIDB02.VRL",
+      "target_member": "SIDB02.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 177,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|177",
+      "source_member": "SIDB01.VRL",
+      "target_member": "SIDB01.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 178,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|178",
+      "source_member": "SIDC02.VRL",
+      "target_member": "SIDC02.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 179,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|179",
+      "source_member": "SIDC03.VRL",
+      "target_member": "SIDC03.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 180,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|180",
+      "source_member": "TRE162.VRL",
+      "target_member": "TRE162.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 181,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|181",
+      "source_member": "HALO06.VRL",
+      "target_member": "HALO06.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 182,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|182",
+      "source_member": "HALO07.VRL",
+      "target_member": "HALO07.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 183,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|183",
+      "source_member": "HALO08.VRL",
+      "target_member": "HALO08.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 184,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|184",
+      "source_member": "HALO09.VRL",
+      "target_member": "HALO09.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 185,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|185",
+      "source_member": "TRE200.VRL",
+      "target_member": "TRE200.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 186,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|186",
+      "source_member": "TRE544.VRL",
+      "target_member": "TRE544.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 187,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|187",
+      "source_member": "SHAD125.VRL",
+      "target_member": "SHAD125.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 188,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|188",
+      "source_member": "SHAD126.VRL",
+      "target_member": "SHAD126.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 189,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|189",
+      "source_member": "TRE165.VRL",
+      "target_member": "TRE165.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 190,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|190",
+      "source_member": "SHAD01.VRL",
+      "target_member": "SHAD01.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 191,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|191",
+      "source_member": "SHAD02.VRL",
+      "target_member": "SHAD02.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 192,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|192",
+      "source_member": "TREL177.VRL",
+      "target_member": "TREL177.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 193,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|193",
+      "source_member": "TREL179.VRL",
+      "target_member": "TREL179.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 194,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|194",
+      "source_member": "TREL180.VRL",
+      "target_member": "TREL180.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 195,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|195",
+      "source_member": "TREL182.VRL",
+      "target_member": "TREL182.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 196,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|196",
+      "source_member": "TREL183.VRL",
+      "target_member": "TREL183.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 197,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|197",
+      "source_member": "TREL185.VRL",
+      "target_member": "TREL185.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 198,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|198",
+      "source_member": "TRK400.VRL",
+      "target_member": "TRK400.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 199,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|199",
+      "source_member": "TRK51.VRL",
+      "target_member": "TRK51.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 200,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|200",
+      "source_member": "TRK25.VRL",
+      "target_member": "TRK25.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 201,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|201",
+      "source_member": "TRE169.VRL",
+      "target_member": "TRE169.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 202,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|202",
+      "source_member": "TRE170.VRL",
+      "target_member": "TRE170.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 203,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|203",
+      "source_member": "TRE176.VRL",
+      "target_member": "TRE176.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 204,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|204",
+      "source_member": "TRE537.VRL",
+      "target_member": "TRE537.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 205,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|205",
+      "source_member": "HILL01.VRL",
+      "target_member": "HILL01.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 206,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|206",
+      "source_member": "HILL02.VRL",
+      "target_member": "HILL02.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 207,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|207",
+      "source_member": "HILL03.VRL",
+      "target_member": "HILL03.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 208,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|208",
+      "source_member": "HILL04.VRL",
+      "target_member": "HILL04.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 209,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|209",
+      "source_member": "TREL190.VRL",
+      "target_member": "TREL190.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 210,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|210",
+      "source_member": "TREL193.VRL",
+      "target_member": "TREL193.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 211,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|211",
+      "source_member": "TREL196.VRL",
+      "target_member": "TREL196.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 212,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|212",
+      "source_member": "TRE198.VRL",
+      "target_member": "TRE198.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 213,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|213",
+      "source_member": "TRE202.VRL",
+      "target_member": "TRE202.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 214,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|214",
+      "source_member": "TRE208.VRL",
+      "target_member": "TRE208.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 215,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|215",
+      "source_member": "TRE211.VRL",
+      "target_member": "TRE211.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 216,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|216",
+      "source_member": "TRE217.VRL",
+      "target_member": "TRE217.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 217,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|217",
+      "source_member": "TRE220.VRL",
+      "target_member": "TRE220.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 218,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|218",
+      "source_member": "TREL701.VRL",
+      "target_member": "TREL701.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 219,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|219",
+      "source_member": "TREL230.VRL",
+      "target_member": "TREL230.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 220,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|220",
+      "source_member": "TREL231.VRL",
+      "target_member": "TREL231.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 221,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|221",
+      "source_member": "TREL02.VRL",
+      "target_member": "TREL02.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 222,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|222",
+      "source_member": "TREL09.VRL",
+      "target_member": "TREL09.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 223,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|223",
+      "source_member": "TREL10.VRL",
+      "target_member": "TREL10.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 224,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|224",
+      "source_member": "TREL238.VRL",
+      "target_member": "TREL238.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 225,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|225",
+      "source_member": "TRE244.VRL",
+      "target_member": "TRE244.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 226,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|226",
+      "source_member": "TRE251.VRL",
+      "target_member": "TRE251.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 227,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|227",
+      "source_member": "TRE258.VRL",
+      "target_member": "TRE258.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 228,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|228",
+      "source_member": "TRE263.VRL",
+      "target_member": "TRE263.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 229,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|229",
+      "source_member": "TRE279.VRL",
+      "target_member": "TRE279.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 230,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|230",
+      "source_member": "TRE281.VRL",
+      "target_member": "TRE281.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 231,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|231",
+      "source_member": "TRE289.VRL",
+      "target_member": "TRE289.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 232,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|232",
+      "source_member": "SIDB60.VRL",
+      "target_member": "SIDB60.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 233,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|233",
+      "source_member": "SIDC60.VRL",
+      "target_member": "SIDC60.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 234,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|234",
+      "source_member": "SIDC84.VRL",
+      "target_member": "SIDC84.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 235,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|235",
+      "source_member": "SIDB84.VRL",
+      "target_member": "SIDB84.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 236,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|236",
+      "source_member": "TREL15.VRL",
+      "target_member": "TREL15.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 237,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|237",
+      "source_member": "HALO10.VRL",
+      "target_member": "HALO10.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 238,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|238",
+      "source_member": "HALO11.VRL",
+      "target_member": "HALO11.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 239,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|239",
+      "source_member": "HALO12.VRL",
+      "target_member": "HALO12.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 240,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|240",
+      "source_member": "HALO13.VRL",
+      "target_member": "HALO13.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 241,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|241",
+      "source_member": "TREL17.VRL",
+      "target_member": "TREL17.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 242,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|242",
+      "source_member": "TREL18.VRL",
+      "target_member": "TREL18.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 243,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|243",
+      "source_member": "TRE297.VRL",
+      "target_member": "TRE297.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 244,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|244",
+      "source_member": "TREL45.VRL",
+      "target_member": "TREL45.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 245,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|245",
+      "source_member": "TREL21.VRL",
+      "target_member": "TREL21.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 246,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|246",
+      "source_member": "TRE308.VRL",
+      "target_member": "TRE308.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 247,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|247",
+      "source_member": "TRE310.VRL",
+      "target_member": "TRE310.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 248,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|248",
+      "source_member": "SIDC223.VRL",
+      "target_member": "SIDC223.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 249,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|249",
+      "source_member": "SIDB223.VRL",
+      "target_member": "SIDB223.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 250,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|250",
+      "source_member": "SIDB443.VRL",
+      "target_member": "SIDB443.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 251,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|251",
+      "source_member": "TREL23.VRL",
+      "target_member": "TREL23.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 252,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|252",
+      "source_member": "HALO15.VRL",
+      "target_member": "HALO15.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 253,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|253",
+      "source_member": "HALO16.VRL",
+      "target_member": "HALO16.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 254,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|254",
+      "source_member": "HALO17.VRL",
+      "target_member": "HALO17.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 255,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|255",
+      "source_member": "HALO18.VRL",
+      "target_member": "HALO18.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 256,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|256",
+      "source_member": "FNCE10.VRL",
+      "target_member": "FNCE10.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 257,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|257",
+      "source_member": "SIDB44.VRL",
+      "target_member": "SIDB44.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 258,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|258",
+      "source_member": "SIDB33.VRL",
+      "target_member": "SIDB33.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 259,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|259",
+      "source_member": "FNCE67.VRL",
+      "target_member": "FNCE67.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 260,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|260",
+      "source_member": "HALO19.VRL",
+      "target_member": "HALO19.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 261,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|261",
+      "source_member": "HALO20.VRL",
+      "target_member": "HALO20.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 262,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|262",
+      "source_member": "HALO21.VRL",
+      "target_member": "HALO21.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 263,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|263",
+      "source_member": "HALO22.VRL",
+      "target_member": "HALO22.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 264,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|264",
+      "source_member": "FNCE11.VRL",
+      "target_member": "FNCE11.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 265,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|265",
+      "source_member": "FNCE15.VRL",
+      "target_member": "FNCE15.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 266,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|266",
+      "source_member": "SIDC34.VRL",
+      "target_member": "SIDC34.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 267,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|267",
+      "source_member": "SIDB50.VRL",
+      "target_member": "SIDB50.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 268,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|268",
+      "source_member": "FNCE16.VRL",
+      "target_member": "FNCE16.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 269,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|269",
+      "source_member": "FNCE17.VRL",
+      "target_member": "FNCE17.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 270,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|270",
+      "source_member": "SIDB40.VRL",
+      "target_member": "SIDB40.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 271,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|271",
+      "source_member": "SIDC40.VRL",
+      "target_member": "SIDC40.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 272,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|272",
+      "source_member": "SIDC50.VRL",
+      "target_member": "SIDC50.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 273,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|273",
+      "source_member": "FNCE18.VRL",
+      "target_member": "FNCE18.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 274,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|274",
+      "source_member": "FNCE19.VRL",
+      "target_member": "FNCE19.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 275,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|275",
+      "source_member": "FNCE20.VRL",
+      "target_member": "FNCE20.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 276,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|276",
+      "source_member": "FNCE21.VRL",
+      "target_member": "FNCE21.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 277,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|277",
+      "source_member": "FNCE22.VRL",
+      "target_member": "FNCE22.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 278,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|278",
+      "source_member": "SIDC91.VRL",
+      "target_member": "SIDC91.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 279,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|279",
+      "source_member": "SIDC31.VRL",
+      "target_member": "SIDC31.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 280,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|280",
+      "source_member": "SIDB90.VRL",
+      "target_member": "SIDB90.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 281,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|281",
+      "source_member": "FNCE23.VRL",
+      "target_member": "FNCE23.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 282,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|282",
+      "source_member": "FNCE24.VRL",
+      "target_member": "FNCE24.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 283,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|283",
+      "source_member": "FNCE71.VRL",
+      "target_member": "FNCE71.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 284,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|284",
+      "source_member": "FNCE72.VRL",
+      "target_member": "FNCE72.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 285,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|285",
+      "source_member": "FNCE73.VRL",
+      "target_member": "FNCE73.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 286,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|286",
+      "source_member": "FNCE25.VRL",
+      "target_member": "FNCE25.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 287,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|287",
+      "source_member": "FNCE26.VRL",
+      "target_member": "FNCE26.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 288,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|288",
+      "source_member": "SIDB19.VRL",
+      "target_member": "SIDB19.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 289,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|289",
+      "source_member": "SIDB34.VRL",
+      "target_member": "SIDB34.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 290,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|290",
+      "source_member": "HALO14.VRL",
+      "target_member": "HALO14.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 291,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|291",
+      "source_member": "SIDB20.VRL",
+      "target_member": "SIDB20.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 292,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|292",
+      "source_member": "HALO23.VRL",
+      "target_member": "HALO23.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 293,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|293",
+      "source_member": "SIDC55.VRL",
+      "target_member": "SIDC55.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 294,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|294",
+      "source_member": "HALO24.VRL",
+      "target_member": "HALO24.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 295,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|295",
+      "source_member": "HALO25.VRL",
+      "target_member": "HALO25.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 296,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|296",
+      "source_member": "SIDC21.VRL",
+      "target_member": "SIDC21.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 297,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|297",
+      "source_member": "SIDB432.VRL",
+      "target_member": "SIDB432.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 298,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|298",
+      "source_member": "SIDC431.VRL",
+      "target_member": "SIDC431.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 299,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|299",
+      "source_member": "SIDC32.VRL",
+      "target_member": "SIDC32.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 300,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|300",
+      "source_member": "SIDC22.VRL",
+      "target_member": "SIDC22.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 301,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|301",
+      "source_member": "SIDB22.VRL",
+      "target_member": "SIDB22.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 302,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|302",
+      "source_member": "SIDB21.VRL",
+      "target_member": "SIDB21.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 303,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|303",
+      "source_member": "SIDC20.VRL",
+      "target_member": "SIDC20.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 304,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|304",
+      "source_member": "SIDB32.VRL",
+      "target_member": "SIDB32.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 305,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|305",
+      "source_member": "TRK90.VRL",
+      "target_member": "TRK90.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 306,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|306",
+      "source_member": "FNCE27.VRL",
+      "target_member": "FNCE27.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 307,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|307",
+      "source_member": "FNCE28.VRL",
+      "target_member": "FNCE28.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 308,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|308",
+      "source_member": "FNCE29.VRL",
+      "target_member": "FNCE29.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 309,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|309",
+      "source_member": "FNCE31.VRL",
+      "target_member": "FNCE31.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 310,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|310",
+      "source_member": "FNCE32.VRL",
+      "target_member": "FNCE32.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 311,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|311",
+      "source_member": "FNCE33.VRL",
+      "target_member": "FNCE33.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 312,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|312",
+      "source_member": "SIDC13.VRL",
+      "target_member": "SIDC13.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 313,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|313",
+      "source_member": "SIDB10.VRL",
+      "target_member": "SIDB10.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 314,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|314",
+      "source_member": "SIDC09.VRL",
+      "target_member": "SIDC09.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 315,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|315",
+      "source_member": "SIDC12.VRL",
+      "target_member": "SIDC12.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 316,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|316",
+      "source_member": "SIDC45.VRL",
+      "target_member": "SIDC45.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 317,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|317",
+      "source_member": "SIDC14.VRL",
+      "target_member": "SIDC14.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 318,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|318",
+      "source_member": "FNCE35.VRL",
+      "target_member": "FNCE35.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 319,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|319",
+      "source_member": "FNCE37.VRL",
+      "target_member": "FNCE37.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 320,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|320",
+      "source_member": "FNCE38.VRL",
+      "target_member": "FNCE38.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 321,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|321",
+      "source_member": "FNCE39.VRL",
+      "target_member": "FNCE39.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 322,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|322",
+      "source_member": "FNCE40.VRL",
+      "target_member": "FNCE40.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 323,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|323",
+      "source_member": "FNCE42.VRL",
+      "target_member": "FNCE42.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 324,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|324",
+      "source_member": "FNCE76.VRL",
+      "target_member": "FNCE76.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 325,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|325",
+      "source_member": "FNCE43.VRL",
+      "target_member": "FNCE43.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 326,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|326",
+      "source_member": "FNCE44.VRL",
+      "target_member": "FNCE44.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 327,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|327",
+      "source_member": "FNCE45.VRL",
+      "target_member": "FNCE45.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 328,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|328",
+      "source_member": "FNCE46.VRL",
+      "target_member": "FNCE46.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 329,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|329",
+      "source_member": "FNCE47.VRL",
+      "target_member": "FNCE47.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 330,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|330",
+      "source_member": "FNCE48.VRL",
+      "target_member": "FNCE48.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 331,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|331",
+      "source_member": "SIDA340.VRL",
+      "target_member": "SIDA340.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 332,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|332",
+      "source_member": "SIDA300.VRL",
+      "target_member": "SIDA300.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 333,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|333",
+      "source_member": "FNCE49.VRL",
+      "target_member": "FNCE49.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 334,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|334",
+      "source_member": "FNCE55.VRL",
+      "target_member": "FNCE55.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 335,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|335",
+      "source_member": "FNCE56.VRL",
+      "target_member": "FNCE56.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 336,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|336",
+      "source_member": "SIDB35.VRL",
+      "target_member": "SIDB35.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 337,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|337",
+      "source_member": "SIDB65.VRL",
+      "target_member": "SIDB65.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 338,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|338",
+      "source_member": "SIDB67.VRL",
+      "target_member": "SIDB67.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 339,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|339",
+      "source_member": "SIDB66.VRL",
+      "target_member": "SIDB66.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 340,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|340",
+      "source_member": "SIDB63.VRL",
+      "target_member": "SIDB63.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 341,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|341",
+      "source_member": "SIDB77.VRL",
+      "target_member": "SIDB77.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 342,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|342",
+      "source_member": "SIDB54.VRL",
+      "target_member": "SIDB54.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 343,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|343",
+      "source_member": "SIDB543.VRL",
+      "target_member": "SIDB543.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 344,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|344",
+      "source_member": "SIDC44.VRL",
+      "target_member": "SIDC44.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 345,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|345",
+      "source_member": "SIDC445.VRL",
+      "target_member": "SIDC445.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 346,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|346",
+      "source_member": "SIDC90.VRL",
+      "target_member": "SIDC90.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 347,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|347",
+      "source_member": "SIDC43.VRL",
+      "target_member": "SIDC43.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 348,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|348",
+      "source_member": "SIDB43.VRL",
+      "target_member": "SIDB43.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 349,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|349",
+      "source_member": "SIDC65.VRL",
+      "target_member": "SIDC65.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 350,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|350",
+      "source_member": "SIDC87.VRL",
+      "target_member": "SIDC87.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 351,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|351",
+      "source_member": "SIDC54.VRL",
+      "target_member": "SIDC54.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 352,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|352",
+      "source_member": "SIDC67.VRL",
+      "target_member": "SIDC67.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 353,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|353",
+      "source_member": "SIDC88.VRL",
+      "target_member": "SIDC88.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 354,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|354",
+      "source_member": "SIDC33.VRL",
+      "target_member": "SIDC33.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 355,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|355",
+      "source_member": "SIDC89.VRL",
+      "target_member": "SIDC89.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 356,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|356",
+      "source_member": "SIDB69.VRL",
+      "target_member": "SIDB69.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 357,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|357",
+      "source_member": "SIDB55.VRL",
+      "target_member": "SIDB55.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 358,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|358",
+      "source_member": "HALO26.VRL",
+      "target_member": "HALO26.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 359,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|359",
+      "source_member": "HALO27.VRL",
+      "target_member": "HALO27.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 360,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|360",
+      "source_member": "HALO28.VRL",
+      "target_member": "HALO28.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 361,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|361",
+      "source_member": "HALO31.VRL",
+      "target_member": "HALO31.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 362,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|362",
+      "source_member": "HALO32.VRL",
+      "target_member": "HALO32.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 363,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|363",
+      "source_member": "HALO33.VRL",
+      "target_member": "HALO33.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 364,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|364",
+      "source_member": "SIDB11.VRL",
+      "target_member": "SIDB11.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 365,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|365",
+      "source_member": "SIDB08.VRL",
+      "target_member": "SIDB08.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 366,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|366",
+      "source_member": "HALO30.VRL",
+      "target_member": "HALO30.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 367,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|367",
+      "source_member": "HALO34.VRL",
+      "target_member": "HALO34.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 368,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|368",
+      "source_member": "HALO35.VRL",
+      "target_member": "HALO35.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 369,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|369",
+      "source_member": "HALO36.VRL",
+      "target_member": "HALO36.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 370,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|370",
+      "source_member": "SIDB09.VRL",
+      "target_member": "SIDB09.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 371,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|371",
+      "source_member": "SIGN002.VRL",
+      "target_member": "SIGN002.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 372,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|372",
+      "source_member": "SIGN001.VRL",
+      "target_member": "SIGN001.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 373,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|373",
+      "source_member": "SIGN000.VRL",
+      "target_member": "SIGN000.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 374,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|374",
+      "source_member": "CONE026.VRL",
+      "target_member": "CONE026.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 375,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|375",
+      "source_member": "CONE027.VRL",
+      "target_member": "CONE027.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 376,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|376",
+      "source_member": "CONE028.VRL",
+      "target_member": "CONE028.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 377,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|377",
+      "source_member": "CONE025.VRL",
+      "target_member": "CONE025.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 378,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|378",
+      "source_member": "CONE024.VRL",
+      "target_member": "CONE024.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 379,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|379",
+      "source_member": "CONE023.VRL",
+      "target_member": "CONE023.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 380,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|380",
+      "source_member": "CONE022.VRL",
+      "target_member": "CONE022.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 381,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|381",
+      "source_member": "CONE021.VRL",
+      "target_member": "CONE021.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 382,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|382",
+      "source_member": "CONE003.VRL",
+      "target_member": "CONE003.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 383,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|383",
+      "source_member": "CONE002.VRL",
+      "target_member": "CONE002.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 384,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|384",
+      "source_member": "CONE001.VRL",
+      "target_member": "CONE001.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 385,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|385",
+      "source_member": "CONE000.VRL",
+      "target_member": "CONE000.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 386,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|386",
+      "source_member": "CONE004.VRL",
+      "target_member": "CONE004.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 387,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|387",
+      "source_member": "CONE005.VRL",
+      "target_member": "CONE005.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 388,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|388",
+      "source_member": "CONE006.VRL",
+      "target_member": "CONE006.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 389,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|389",
+      "source_member": "CONE007.VRL",
+      "target_member": "CONE007.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 390,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|390",
+      "source_member": "CONE008.VRL",
+      "target_member": "CONE008.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 391,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|391",
+      "source_member": "CONE009.VRL",
+      "target_member": "CONE009.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 392,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|392",
+      "source_member": "CONE010.VRL",
+      "target_member": "CONE010.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 393,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|393",
+      "source_member": "CONE011.VRL",
+      "target_member": "CONE011.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 394,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|394",
+      "source_member": "CONE012.VRL",
+      "target_member": "CONE012.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 395,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|395",
+      "source_member": "CONE013.VRL",
+      "target_member": "CONE013.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 396,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|396",
+      "source_member": "CONE014.VRL",
+      "target_member": "CONE014.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 397,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|397",
+      "source_member": "CONE015.VRL",
+      "target_member": "CONE015.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 398,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|398",
+      "source_member": "CONE016.VRL",
+      "target_member": "CONE016.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 399,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|399",
+      "source_member": "CONE017.VRL",
+      "target_member": "CONE017.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 400,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|400",
+      "source_member": "CONE018.VRL",
+      "target_member": "CONE018.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 401,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|401",
+      "source_member": "CONE019.VRL",
+      "target_member": "CONE019.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 402,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|402",
+      "source_member": "CONE020.VRL",
+      "target_member": "CONE020.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 403,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|403",
+      "source_member": "FNCL02.VRL",
+      "target_member": "FNCL02.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 404,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|404",
+      "source_member": "FNCL01.VRL",
+      "target_member": "FNCL01.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 405,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|405",
+      "source_member": "FNCL03.VRL",
+      "target_member": "FNCL03.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 406,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|406",
+      "source_member": "FNCL04.VRL",
+      "target_member": "FNCL04.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 407,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|407",
+      "source_member": "FNCL05.VRL",
+      "target_member": "FNCL05.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 408,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|408",
+      "source_member": "FNCL06.VRL",
+      "target_member": "FNCL06.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 409,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|409",
+      "source_member": "SIDA400.VRL",
+      "target_member": "SIDA400.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 410,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|410",
+      "source_member": "SIDA12.VRL",
+      "target_member": "SIDA12.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 411,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|411",
+      "source_member": "SIDA14.VRL",
+      "target_member": "SIDA14.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 412,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|412",
+      "source_member": "SIDA16.VRL",
+      "target_member": "SIDA16.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 413,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|413",
+      "source_member": "SIDA15.VRL",
+      "target_member": "SIDA15.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 414,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|414",
+      "source_member": "SIDA17.VRL",
+      "target_member": "SIDA17.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 415,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|415",
+      "source_member": "SIDA23.VRL",
+      "target_member": "SIDA23.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 416,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|416",
+      "source_member": "SIDA24.VRL",
+      "target_member": "SIDA24.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 417,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|417",
+      "source_member": "SIDA28.VRL",
+      "target_member": "SIDA28.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 418,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|418",
+      "source_member": "SIDA31.VRL",
+      "target_member": "SIDA31.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 419,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|419",
+      "source_member": "SIDA32.VRL",
+      "target_member": "SIDA32.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 420,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|420",
+      "source_member": "SIDA33.VRL",
+      "target_member": "SIDA33.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 421,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|421",
+      "source_member": "SIDA07.VRL",
+      "target_member": "SIDA07.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 422,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|422",
+      "source_member": "SIDA22.VRL",
+      "target_member": "SIDA22.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 423,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|423",
+      "source_member": "SIDA25.VRL",
+      "target_member": "SIDA25.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 424,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|424",
+      "source_member": "SIDA41.VRL",
+      "target_member": "SIDA41.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 425,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|425",
+      "source_member": "SIDA35.VRL",
+      "target_member": "SIDA35.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 426,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|426",
+      "source_member": "SIDB163.VRL",
+      "target_member": "SIDB163.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 427,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|427",
+      "source_member": "SIDA43.VRL",
+      "target_member": "SIDA43.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 428,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|428",
+      "source_member": "SIDA01.VRL",
+      "target_member": "SIDA01.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 429,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|429",
+      "source_member": "SIDA44.VRL",
+      "target_member": "SIDA44.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 430,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|430",
+      "source_member": "SIDA45.VRL",
+      "target_member": "SIDA45.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 431,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|431",
+      "source_member": "SIDA46.VRL",
+      "target_member": "SIDA46.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 432,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|432",
+      "source_member": "SIDA47.VRL",
+      "target_member": "SIDA47.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 433,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|433",
+      "source_member": "SIDA48.VRL",
+      "target_member": "SIDA48.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 434,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|434",
+      "source_member": "SIDA49.VRL",
+      "target_member": "SIDA49.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 435,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|435",
+      "source_member": "SIDA53.VRL",
+      "target_member": "SIDA53.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 436,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|436",
+      "source_member": "SIDA60.VRL",
+      "target_member": "SIDA60.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 437,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|437",
+      "source_member": "SIDA61.VRL",
+      "target_member": "SIDA61.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 438,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|438",
+      "source_member": "SIDA62.VRL",
+      "target_member": "SIDA62.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 439,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|439",
+      "source_member": "SIDA65.VRL",
+      "target_member": "SIDA65.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 440,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|440",
+      "source_member": "SIDA66.VRL",
+      "target_member": "SIDA66.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 441,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|441",
+      "source_member": "SIDA68.VRL",
+      "target_member": "SIDA68.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 442,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|442",
+      "source_member": "SIDA67.VRL",
+      "target_member": "SIDA67.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 443,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|443",
+      "source_member": "CAMERA01.VRL",
+      "target_member": "CAMERA01.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 444,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|444",
+      "source_member": "CONE10.VRL",
+      "target_member": "CONE10.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 445,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|445",
+      "source_member": "COPYOF~1.VRL",
+      "target_member": "COPYOF~1.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 446,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|446",
+      "source_member": "COPYOF~2.VRL",
+      "target_member": "COPYOF~2.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 447,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|447",
+      "source_member": "OBJECT01.VRL",
+      "target_member": "OBJECT01.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 448,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|448",
+      "source_member": "XPITIN.VRL",
+      "target_member": "XPITIN.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 449,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|449",
+      "source_member": "XPITOUT.VRL",
+      "target_member": "XPITOUT.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 450,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|450",
+      "source_member": "XCHK007.VRL",
+      "target_member": "XCHK007.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 451,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|451",
+      "source_member": "XCHK008.VRL",
+      "target_member": "XCHK008.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 452,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|452",
+      "source_member": "XCHK009.VRL",
+      "target_member": "XCHK009.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 453,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|453",
+      "source_member": "BKB.VRL",
+      "target_member": "BKB.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 454,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|454",
+      "source_member": "XCHK005.VRL",
+      "target_member": "XCHK005.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 455,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|455",
+      "source_member": "XCHK004.VRL",
+      "target_member": "XCHK004.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 456,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|456",
+      "source_member": "XCHK003.VRL",
+      "target_member": "XCHK003.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 457,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|457",
+      "source_member": "XCHK002.VRL",
+      "target_member": "XCHK002.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 458,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|458",
+      "source_member": "XCHK001.VRL",
+      "target_member": "XCHK001.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 459,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|459",
+      "source_member": "XCHK000.VRL",
+      "target_member": "XCHK000.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 460,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|460",
+      "source_member": "XCHK006.VRL",
+      "target_member": "XCHK006.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 461,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|461",
+      "source_member": "XSTFN.VRL",
+      "target_member": "XSTFN.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 462,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|462",
+      "source_member": "CLOUDSB.VRL",
+      "target_member": "CLOUDSB.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 463,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|463",
+      "source_member": "SKBOX.VRL",
+      "target_member": "SKBOX.gmt"
+    },
+    {
+      "disposition": "converted",
+      "member_index": 464,
+      "record_id": "SportsCarGtUsa|member|Mas/atln.mas|464",
+      "source_member": "CLOUDSA.VRL",
+      "target_member": "CLOUDSA.gmt"
+    }
+  ],
+  "skipped_by_limit": 0,
+  "written": 465
+}

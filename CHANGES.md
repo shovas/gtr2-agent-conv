@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 17:58:39 -0500
+
+- Persisted the SCGT ATLN geometry outcome pilot as a versioned, exact-join
+  snapshot with hashed raw report provenance; measures remain archive-scoped.
+
 ## 2026-12-27 17:56:38 -0500
 
 - Added atomic persistence helpers for validated versioned outcome snapshots;

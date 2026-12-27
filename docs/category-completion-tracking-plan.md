@@ -1,9 +1,10 @@
 # Category completion tracking plan
 
 Status: **CT2 geometry identity pilot complete for one ATLN MAS archive
-(2026-12-27); 465/465 member outcomes joined through the normalized validator,
-all 465 converted outputs read back and parsed with nonempty meshes. Normalized
-report storage and broader root coverage remain open under CT3/CT5.** This is a
+(2026-12-27); 465/465 member outcomes joined and stored in a versioned scoped
+snapshot, all 465 converted outputs read back and parsed with nonempty meshes.
+`progress_sync.py` ingestion, report rendering, and broader root coverage remain
+open under CT3/CT5.** This is a
 reporting side project. C1–C3 file discovery,
 classification, and category inventory are already complete for the readable
 census; this plan covers C4 outcome measurement and reporting only.
@@ -132,9 +133,9 @@ turning `not_assessed` into a failed conversion. The real ATLN pilot used the
 rows, 465 current conversion outcomes, 465/465 output members read back, and
 465/465 output GMTs parsed with nonempty mesh arrays. The exact-join result is
 100% assessed and 465/465 complete at `offline_structural_validation` for this
-archive only. The raw run report and converted archive were temporary; no
-normalized snapshot has been persisted and no wider-root or project-wide
-completion claim follows.
+archive only. The raw member-outcome report and normalized snapshot are now
+persisted under `progress/outcomes/`; the converted target archive itself was
+temporary. No wider-root or project-wide completion claim follows.
 
 - Start with `geometry_mesh` in one fully inventoried, bounded source root with
   recent conversion evidence. SCGT ATLN4 is a candidate because the package has
