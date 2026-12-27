@@ -2993,11 +2993,25 @@ def convert_car(source: str | Path, target: str | Path,
             return chosen
         return None
 
-    def _resolve_mas_ref(ref: str, from_rel: Path | None):
+    def _resolve_mas_ref(ref: str, from_rel: Path | None,
+                         search_dirs: list[Path] | None = None):
         local = _find_local_mas(ref, from_rel)
         if local is not None:
             return local, None
         clean = _clean_ref_value(ref).replace("\\", "/")
+        # A vehicle CAS can name shared source archives through the same
+        # SearchPath directories used for its meshes. Resolve those exact
+        # paths first, preserving declared SearchPath order; otherwise valid
+        # sibling archives are left as stale .mas refs even though their
+        # contents are available to the package.
+        for search_dir in search_dirs or ():
+            found = _ci_resolve(search_dir, clean)
+            if found is not None and found.is_file() and found.suffix.lower() in (
+                    ".mas", ".gtr", ".gtl", ".bmw"):
+                resolved = found.resolve()
+                if resolved == src.resolve() or src.resolve() in resolved.parents:
+                    return None, resolved
+                return _convert_external_mas(resolved), resolved
         matches = []
         seen_paths = set()
         for base_dir in search_roots:
@@ -3227,7 +3241,8 @@ def convert_car(source: str | Path, target: str | Path,
         lines.insert(idx, f" MASFile={value}{line_ending}")
         return "".join(lines)
 
-    def _rewrite_masfile_refs(text: str, from_rel: Path) -> str:
+    def _rewrite_masfile_refs(text: str, from_rel: Path,
+                              search_dirs: list[Path] | None = None) -> str:
         out: list[str] = []
         for line in text.splitlines(keepends=True):
             body = line.rstrip("\r\n")
@@ -3244,7 +3259,8 @@ def convert_car(source: str | Path, target: str | Path,
                 continue
             suffix = Path(value.replace("\\", "/")).suffix.lower()
             if suffix in (".mas", ".gtl", ".bmw", ".gtr"):
-                target_rel, resolved_path = _resolve_mas_ref(value, from_rel)
+                target_rel, resolved_path = _resolve_mas_ref(
+                    value, from_rel, search_dirs)
                 if target_rel is not None:
                     newval = target_rel.as_posix().replace("/", "\\")
                     report["resolved_mas_refs"].append(
@@ -3364,7 +3380,8 @@ def convert_car(source: str | Path, target: str | Path,
         # relative to the vehicle/team directory (e.g. F1 ``Team.mas`` in
         # each team folder), not the common GEN file at the model root.
         mas_context = veh_rel if veh_rel is not None else src_rel
-        text = _rewrite_masfile_refs(text, mas_context)
+        text = _rewrite_masfile_refs(
+            text, mas_context, _cas_search_dirs(src, text))
         text = _rewrite_mesh_extensions(text)
         _collect_cas_texture_refs(text)
         text = _ensure_searchpaths(text)

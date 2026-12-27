@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 03:38:47 -0500
+
+- Vehicle CAS conversion now resolves shared source MAS archives through the
+  declared SearchPath order and packages them as local `.gtr` archives. Focused
+  NSR 2004 CTS/NNS output removes stale PaceCar MAS refs and unresolved shadow
+  mesh refs; the 2004 NNS PaceCar's two cross-root physics/audio references
+  remain an install-tree closure item.
+
 ## 2026-12-27 01:59:58 -0500
 
 - Completed full dependency and material-stage audits for both Volvo track

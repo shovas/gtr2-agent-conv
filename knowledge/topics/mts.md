@@ -58,3 +58,27 @@ This is structural/material-reference evidence only. It does not establish
 that clearing every such slot fixes the remaining MTS global-material runtime
 failures; apply the rule to other source shapes only when their declared image
 lists and target material structure match this tested condition.
+
+## 2026-12-27 NSR PaceCar shared-archive SearchPath closure
+
+The prior NSR audit's stale MAS and `shadcast.gmt` findings for the 2004 CTS
+PaceCar were converter misses, not absent source assets. Source
+`NascarSimRacing/GameData/Vehicles/2004 CTS/PaceCar/pacecar.gen` declares
+`SearchPath=<VEHDIR>2004 NEXTEL Cup\` and MAS refs for
+`2004_NEXTEL_Cup_Common.mas`, `Chevy\Chevy.mas`, and `Ford\Ford.mas`.
+All three archives exist under that explicit source SearchPath; their members
+include the PaceCar's shared shadow mesh. `race07_vehicle_to_gtr2.py` now
+resolves MAS refs through CAS SearchPaths in declared order and converts
+external archives to local `.gtr` files.
+
+Focused `vehicle_batch.run_batch()` regeneration of NSR `2004 CTS` and `2004
+NNS` (one worker, explicit `GameData/Vehicles` content root) produced 85 cars,
+398 meshes, and 2,193 archive members with zero stale MAS refs and zero
+unresolved mesh members. The 2004 CTS root now has no package problems (one
+existing physics advisory). The 2004 NNS PaceCar still has two package-level
+references to `2004_CTS.hdc` / `2004_CTS.aud`, which are present in the sibling
+converted 2004 CTS root; resolving their install-tree relationship is separate
+from the SearchPath archive fix. Evidence and retained packages:
+`../gtr2-project-archive/conversion-reports/vehicles/
+nsr_pacecar_searchpath_20261227.tK4M8l/`. Structural audit only; no runtime
+claim.
