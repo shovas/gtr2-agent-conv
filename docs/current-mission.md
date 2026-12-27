@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 14 selector-only/helper members now use the packaged `RMBLA.DDS` fallback. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. This is offline structure/dependency evidence only; shader fidelity, material rendering, and runtime track acceptance remain unproven. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **16/35 (45.71%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. Archive manifest synchronized (**7,112 files; 5,403,461,206 bytes**); broader simulator maturity remains open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 14 selector-only/helper members now use the packaged `RMBLA.DDS` fallback. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. Offline structure/dependency closure is verified. A 2026-12-27 Wine diagnostic with only `ATLNMAP.gtr` fails on global AMBC; adding the exact loose `AMBC.BMP` reaches `PlayerFile::Restart` with no minidump and a nonblack drive view, and a registered input probe measures 0.602 m of short movement. Archive-internal BMP resolution, visible track-surface fidelity, sustained driving, and native-Windows acceptance remain unproven; this diagnostic loose-file package is not a production acceptance promotion. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **16/35 (45.71%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. Archive manifest synchronized (**7,144 files; 5,565,976,494 bytes**); broader simulator maturity remains open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -8290,3 +8290,82 @@ separate offline completion proxy is now **16/35 (45.71%)**. Progress
 measurements were refreshed from 34 archived source reports with zero warnings.
 Focused progress tests passed **15/15** and `progress_report.py --check` passes.
 The runtime status remains separate and unchanged.
+
+#### Worker result — ATLN4 BMP runtime condition A (2026-12-27)
+
+Corrected the earlier scratch estimate: the documented 32 GB soft threshold is
+for this worker's scratch usage, not the shared filesystem-wide `df` total.
+Prepared a new 2.8 GB full-copy GTR2 sandbox with zero symlinks; `df` remained
+at 49 GB used / 16 GB free. The SCGT converter regenerated `ATLN4.SCN` with
+experimental synthetic AIW, 465/465 geometry members converted, and 129 map
+members written. The isolated Wine environment preflight passed 24/24. Fresh
+registration and input hashes were written before the single NVIDIA `:82`
+launch in `../gtr2-project-archive/runtime-evidence/
+atln4-bmp-runtime-20261227/`.
+
+The run failed after 31.1 s before `PlayerFile::Restart`; there was no
+minidump, rendered frame or telemetry. GTR2's trace says
+`CUBE error loading TRK file UserData\\Log\\tmp.TRK: Error loading global
+material AMBC`. A captured 45 MB Wine `+file` log shows successful opens of
+the sandbox's `ATLN4.trk`, `atln.gtr`, and `ATLNMAP.gtr`, followed by repeated
+loose-path `AMBC.BMP` probes ending in `c0000034` (not found). This establishes
+that GTR2 opened the map archive path but does not show whether it attempted
+the member before the loose-file fallback. Do not promote runtime acceptance
+or claim archive-internal BMP lookup unsupported from this evidence. The
+condition is closed with no retry.
+
+This note's proposed follow-up was completed below as a separate registered
+loose-AMBC condition and then a short-input probe. No production packaging or
+maturity change is justified yet.
+
+
+#### Worker result — ATLN4 BMP resolution and short movement diagnostics (2026-12-27)
+
+The package-only condition A is a registered **FAIL** before
+`PlayerFile::Restart`: `Error loading global material AMBC`, zero minidumps,
+and no render or telemetry. Wine `+file` evidence shows the game opened the
+track's `ATLNMAP.gtr` file but later attempted loose `AMBC.BMP` paths that
+returned `c0000034`. It does not reveal whether the archive member itself was
+queried.
+
+A separately preregistered one-file condition added the exact reconstructed
+822-byte `AMBC.BMP` loose in a fresh full-copy sandbox. It removed the global
+AMBC error; the file-open returned `ret 0`; GTR2 reached
+`PlayerFile::Restart` in 33.1 s, built a 445,224-byte HAT, had zero minidumps,
+a 94.67% nonblack drive screenshot, and live Ferrari 550 telemetry. The
+runner's raw `FAIL` is a classifier false positive for this registered
+condition: it counted the unrelated `SteeringAnim Error loading
+ExtDriver-ShiftR_M.lma` line as a CUBE error. The track surface is not visible
+in the saved cockpit frame, so BMP rendering/fidelity is not established.
+
+A third registered input probe kept that loose-BMP condition and added only
+clutch `Q`, first gear `F`, and a 2.0 s mouse-throttle pulse. It again reached
+Restart with no minidump and measured **0.602 m XZ displacement**; gear moved
+from neutral to first, but final speed and RPM were zero. Count this only as a
+brief movement response, not sustained driving or a lap. The same unrelated LMA
+warning caused the raw harness verdict to say FAIL; criteria review and raw
+output are retained separately.
+
+Evidence and exact preregistrations, package hashes, logs and screenshots are
+under `../gtr2-project-archive/runtime-evidence/atln4-bmp-runtime-20261227/`.
+Do not promote production runtime/maturity status from a loose-file diagnostic.
+Next: inspect the GTR2 global-material/texture resolution path and compare how
+stock GTR archives supply bitmap references; distinguish archive-member lookup
+from its loose fallback, then return to the earliest unblocked breadth package.
+No retries of the three closed conditions.
+
+#### Worker follow-up — stock BMP reference has no matching payload (2026-12-27)
+
+Checked the existing structural template candidate against the stock GTR2
+install. `Zhuhai.gtr` is a type-0 archive with 787 members; `SHED1.GMT`
+contains material `TWRFENCE` referencing `TWRFENCE.BMP`, but no member of that
+archive has that name, and a case-insensitive scan of the full GTR2Steam tree
+found no loose or archived `TWRFENCE` file. This is only a material-record
+shape example, not a valid runtime BMP payload control. The earlier 87 stock
+active-BMP-reference count establishes use of BMP-named fields in stock
+material records, not payload presence or successful runtime resolution.
+Next useful step is a matched stock reference+payload search or targeted
+consumer lookup analysis; then resume project-wide breadth. No additional
+runtime condition was launched in this follow-up.
+
+The shared project archive was synchronized after all three ATLN4 conditions and controls were retained: **7,144 files / 5,565,976,494 bytes**.

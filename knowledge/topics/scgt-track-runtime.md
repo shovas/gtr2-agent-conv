@@ -866,3 +866,74 @@ full closure audit reported 422/422 referenced GMTs parsed, 1,604/1,604
 active texture refs resolved, zero unresolved texture names, zero unproven
 shader stages, and zero missing MAS/TRK mesh refs. This is offline package
 closure only; runtime archive lookup and visual fidelity remain open.
+
+## 2026-12-27 ATLN4 BMP runtime condition A — global AMBC lookup failure
+
+Fresh preregistration and evidence are in
+`../../gtr2-project-archive/runtime-evidence/atln4-bmp-runtime-20261227/`.
+The current selector-material package was regenerated from the read-only SCGT
+`ATLN4.SCN`; all six installed package files and the converter report are
+hashed in `pre_registration.json`. A 2.8 GB full-copy sandbox had zero
+symlinks. The read-only Wine environment check passed 24/24. The one NVIDIA
+`:82` condition used the installed Ferrari 550 control and a 90-second load
+deadline; it exited after 31.1 seconds with **FAIL**, before
+`PlayerFile::Restart`, without a minidump or render/telemetry evidence.
+
+The captured `+file` log (45 MB) confirms GTR2 opened the copied
+`ATLN4.trk`, `atln.gtr`, and `ATLNMAP.gtr` paths. The engine trace then reports
+`CUBE error loading TRK file UserData\\Log\\tmp.TRK: Error loading global
+material AMBC`. Wine's file trace shows repeated `AMBC.BMP` loose-path probes
+ending with `STATUS_OBJECT_NAME_NOT_FOUND` (`c0000034`). This proves the map
+archive file itself was found and opened, while the observed texture path
+failed; Wine's file trace does not show whether GTR2 queried the archive member
+before its loose-file fallback. It therefore does **not** establish that
+archive-internal BMP lookup is generally unsupported.
+
+The attempted condition is closed and will not be repeated. Its separately
+registered one-variable follow-up added the exact `AMBC.BMP` payload as a loose
+file under the copied ATLN4 location. That control reached `PlayerFile::Restart`
+and removed the AMBC error; the short movement probe and limits are detailed
+below. This diagnostic is not a production packaging change and must not
+upgrade runtime acceptance or project maturity by itself.
+
+## 2026-12-27 ATLN4 loose-BMP and short-input controls
+
+The one-file follow-up is archived at
+`../../gtr2-project-archive/runtime-evidence/atln4-bmp-runtime-20261227/loose-ambc-control/`.
+With the exact 822-byte `AMBC.BMP` extracted from the converted map archive and
+copied loose under the ATLN4 location, the prior global AMBC error disappears.
+Wine `+file` records a successful loose open (`ret 0`); the game reaches
+`PlayerFile::Restart`, builds a 445,224-byte HAT, produces a nonblack drive
+frame and live Ferrari 550 telemetry, with no minidump. The raw smoke runner
+says FAIL because its `cube_errors` collector includes an unrelated
+`SteeringAnim Error loading ExtDriver-ShiftR_M.lma` warning. Review of the
+registered criteria therefore records `PASS_DIAGNOSTIC`, not a general Level 5
+or production-package promotion. The archived frame shows cockpit and sky but
+no track surface, so it does not prove visible BMP fidelity. The successful
+loose-file open demonstrates the treatment was used; it does not prove that
+all BMP members inside `ATLNMAP.gtr` are unresolvable.
+
+A separately registered input probe at
+`../../gtr2-project-archive/runtime-evidence/atln4-bmp-runtime-20261227/short-drive-control/`
+held clutch Q, selected first gear F, and applied 2.0 s mouse throttle. XZ
+position changed by **0.602 m** and gear changed 0→1; final speed and RPM were
+zero. This passes the preregistered short movement threshold only. No lap or
+sustained-driving claim. Same non-material steering-animation warning remains;
+no minidump or global AMBC error was observed. Current next question is the
+GTR2 global-material/texture lookup path: distinguish archive-member handling
+from the loose fallback using stock archive controls, then resume project-wide
+breadth. All three runtime conditions are closed and must not be retried.
+
+## 2026-12-27 stock BMP payload control review
+
+The structural stock candidate `Zhuhai.gtr::SHED1.GMT` contains material
+`TWRFENCE` with a `TWRFENCE.BMP` texture record, but the selected
+`Zhuhai.gtr` archive (type 0, 787 members) contains no `TWRFENCE.BMP`, and a
+case-insensitive filename scan of the entire read-only GTR2Steam tree found
+no loose or archived file with that stem. Thus this is a shape/material-table
+example only, not a controlled runtime BMP payload or proof that a stock
+bitmap reference resolves. Keep the 87 stock active-BMP-reference inventory
+separate from texture-payload existence and runtime resolution. Next useful
+control must pair a stock BMP reference with an actual payload and document
+which archive or loose search path supplies it, or pursue the consumer lookup
+path directly.
