@@ -7227,3 +7227,18 @@ generalized HDC/gear behavior transfers to an adjacent F1 product family; the
 sample is bounded and does not replace the existing full F1 2002 corpus report.
 Refreshed progress data (32 reports, 0 warnings), validated the report inputs,
 and synchronized the archive manifest (**3,484 files / 3,994,012,218 bytes**).
+
+#### Worker update — Kroger query capture preregistration gate (2026-12-27)
+
+Rechecked the §13.5 matched Ferrari+Kroger PASS / MTS+Kroger FAIL experiment
+before launch. `python3 tools/gtr2_wine_env.py --check` passed all **24**
+environment checks, and the source and archive mounts are reachable. The three
+existing pair directories (`nsr-pair-cts105-kroger200-20261226`,
+`pair-nt2003-kroger200-20261226`, `pair-nt2004-kroger200-20261226`) contain
+PLR, logs, screenshots, crash report and summary, but no preregistration or
+attempt ledger for query instrumentation. Therefore the planned GDB capture is
+not launched: current package hashes, attempt counts, predictions, timeout and
+single-variable controls must first be reconstructed from those run records
+and recorded in a new preregistration. Reconsider immediately after that
+prelaunch evidence packet is complete. This blocks only the runtime branch;
+project-wide offline breadth work remains open and should proceed independently.
