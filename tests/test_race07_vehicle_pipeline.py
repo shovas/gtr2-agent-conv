@@ -1985,6 +1985,28 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual(rep["resolved_shared_refs"], [])
             self.assertFalse((dst / "collide.grb").exists())
 
+    def test_resolve_shared_gear_files_prefers_nearest_ancestor(self):
+        # Same basename present at both SeriesA (distance 1) and Teams root
+        # (distance 2) with no local copy in src; nearest ancestor must win.
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            teams = Path(td) / "Teams"
+            series = teams / "SeriesA"
+            src = series / "CarA"
+            src.mkdir(parents=True)
+            near_bytes = b"[GEAR_RATIOS]\r\ndist=1\r\n"
+            far_bytes = b"[GEAR_RATIOS]\r\ndist=2\r\n"
+            (series / "shared.grb").write_bytes(near_bytes)
+            (teams / "shared.grb").write_bytes(far_bytes)
+            dst = Path(td) / "out" / "CarA"
+            dst.mkdir(parents=True)
+            rep = {"resolved_shared_refs": [], "unresolved_shared_refs": []}
+            pipeline._resolve_shared_gear_files(
+                src, dst, {Path("car.hdv"): b"GearFile=shared.grb\r\n"}, rep
+            )
+            self.assertEqual(rep["unresolved_shared_refs"], [])
+            self.assertEqual((dst / "shared.grb").read_bytes(), near_bytes)
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl
