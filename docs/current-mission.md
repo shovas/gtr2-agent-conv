@@ -5937,7 +5937,55 @@ repair regressions, commit verified work, and pivot immediately when a dependenc
 is genuinely unavailable. Preserve runtime attempt accounting and all existing
 no-push rules.
 
-#### Rolling worker queue — refresh after `2bbc1436` (2026-12-26 23:49 -0500)
+#### Rolling worker queue — refresh after `9a93c89d` (2026-12-26 23:51 -0500)
+
+`9a93c89d` implements the pair-local TireBrand policy proposed below the
+previous queue: a generated `.hdc` suppresses only its own same-parent/stem
+`.hdv` fallback when it contains a usable brand. An unrelated HDC no longer
+suppresses that fallback. Its synthetic cases pin same-brand, conflicting
+brand, and missing-HDC-brand behavior; the commit reports **44 vehicle tests
+passed / 29 environment-dependent skips**. This is a good semantic improvement
+over global or insertion-order precedence, but its pair key assumes source
+`.hdv` and generated `.hdc` remain same-parent/same-stem in `configs`. Verify
+that assumption at `convert_car()` and family-batch construction before
+claiming the generic rule is integration-safe.
+
+1. **Verify pair-key identity at the consumer boundary (P0, mount-independent).**
+   Trace each `configs` insertion and `target_rel_of` mapping through
+   `convert_car()`. Establish whether generated `.hdc` is stored under the
+   source `.hdv` key, target `.hdc` key, or both; how upgrades/virtual variants
+   alter stems; and how case/path normalization is applied. Add a synthetic
+   converted package case where source and target stems differ or an upgrade
+   generates multiple HDCs. If pair identity cannot be inferred from same
+   parent/stem, use the explicit source-to-target mapping to pair configs rather
+   than widening or weakening the fallback. **Done when:** pair-local fallback
+   remains correct with renamed targets, upgrades, and unrelated teams, and
+   source and target provenance is visible in resolver results.
+2. **Run the worker's focused evidence gate if it is not already recorded.**
+   Preserve the 44-pass/29-skip result and verify the `.hdc`/`.hdv` semantic
+   fixtures, including unrelated HDC plus omitted paired HDC brand. Confirm the
+   progress-report exclusions are unaffected. Do not rerun modules needlessly
+   once their latest commit evidence is authoritative.
+3. **Mount-return gates remain unchanged:** quick tests, real F1 2001 batch
+   (all 29 outputs, `Normal=ARROWS`, `GearFile` and `TireBrand` package closure),
+   archive-backed `progress_sync.py` refresh with provenance checks, then the
+   registered Kroger HAT-query capture. Keep synthetic tests distinct from
+   package and runtime acceptance.
+4. **Continue broad shared-converter work.** Review adjacent source/target
+   configuration pairing for `.eng`, `.grb`, `.dmg`, `.sp`, `.tyr`, and `.aud`
+   refs. Create a dependency taxonomy by producer field, consumer file,
+   resolution scope, target location, and audit evidence. Only prioritize fixes
+   that remove a measured cross-family failure or close an explicit dependency
+   gap; do not turn one successful HDC/HVD heuristic into a global rule for
+   fields with different consumers.
+
+Worker should carry every unblocked step through unit, package-consumer and
+documentation evidence, then continue the breadth queue without waiting on
+runtime mounts. Return to batch, archive and runtime gates as soon as their
+dependencies are available; if the pair-key assumption fails, fix that model
+before extending the resolver to further fields.
+
+#### Rolling worker queue — refresh after `2bbc1436` (2026-12-26 23:49 -0500; historical)
 
 `2bbc1436` makes TireBrand discovery deterministic: generated `.hdc` entries
 precede source `.hdv` entries, with a stable path sort for ties. The worker

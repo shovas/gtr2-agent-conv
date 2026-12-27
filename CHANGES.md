@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 23:51:15 -0500
+
+- Updated the rolling worker queue after `9a93c89d` introduced pair-local HDC
+  over HDV TireBrand fallback, with 44 vehicle tests passing and 29 environment
+  skips reported. Added a consumer-boundary check for the assumption that
+  source and target config pairs share parent/stem, including upgrade/renamed
+  output cases, then the existing mount-gated batch and cross-family work.
+
 ## 2026-12-26 23:49:52 -0500
 
 - Updated the worker queue after `2bbc1436` set deterministic `.hdc` over
