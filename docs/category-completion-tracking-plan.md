@@ -1,0 +1,217 @@
+# Category completion tracking plan
+
+Status: **planned; no file-level conversion outcomes are currently joined to
+the physical census.** This is a reporting side project. C1–C3 file discovery,
+classification, and category inventory are already complete for the readable
+census; this plan covers C4 outcome measurement and reporting only.
+
+## Goal
+
+Give each physical file category a defensible view of how much source content
+has a known disposition and how much has reached its category-specific GTR2
+completion gate. Preserve separate logical measures for cars, tracks, talent,
+and references when their units differ from physical files.
+
+The report must never turn missing evidence into a failed conversion or treat
+an aggregate output count as proof that particular source records converted.
+
+## Metrics and outcome contract
+
+Keep these measures distinct for each category, title, and source-root scope:
+
+1. **Inventory records** — the census denominator from the exclusive physical
+   category. A shared source root is counted once in project-wide totals, even
+   when it appears in multiple product views.
+2. **Outcome assessment coverage** — source records with a validated,
+   identity-linked terminal outcome divided by census records in scope. This
+   measures evidence coverage, not conversion success.
+3. **Conversion completion** — records meeting the category's accepted GTR2
+   completion gate divided by records established as applicable to that gate.
+   Publish numerator and denominator with the percentage. If applicability or
+   evidence coverage is not established, show `Not measured` rather than 0%.
+4. **Disposition counts** — exclusive counts for `complete`, `partial`,
+   `source_invalid`, `source_missing`, `unsupported`, `blocked`, and
+   `not_assessed`. A record gets one current outcome; evidence history remains
+   in its source report.
+
+`complete` means the named gate passed; `partial` means work was performed but
+the gate did not pass. `unsupported` and `blocked` are assessed outcomes but do
+not count as complete. `not_assessed` means no reliable outcome is connected.
+Applicability (`applicable`, `not_applicable`, `unknown`) is a separate field;
+only applicable records enter the completion denominator. If a missing source
+unit has no census record to join, report it in the logical-unit view or an
+explicit inventory gap, not as a fabricated physical-file outcome.
+
+An outcome row must carry the census `record_id` (or enough canonical identity
+fields to resolve it exactly), category, product/source-root scope, outcome,
+category-specific gate, source report path and SHA-256, report timestamp,
+adapter/schema version, and optional target output identities. Names alone,
+basenames, totals, or material-reference counts do not establish a join.
+
+The canonical physical identity is `(root_id, relative_path)` as emitted by
+`file_inventory.py`; archive members use the archive-relative path plus member
+name. Do not join by content hash unless a future deduplication design explicitly
+changes the denominator. Reject duplicate outcomes, unknown IDs, category
+mismatches, scope mismatches, and stale inventory hashes. Keep source-root
+completeness separate from conversion outcome completeness.
+
+## Category completion gates
+
+Finalize these gates with converter owners before ingesting outcomes. The
+candidate units below are deliberately not interchangeable.
+
+| Category | Candidate unit and success gate | Important boundary |
+|---|---|---|
+| `geometry_mesh` | One source mesh record; converted, written, and structurally validated in the target package | Output mesh count can differ from source-file count; join each input record |
+| `texture_material` | Physical texture record packaged/readable by GTR2, plus a separate active-reference closure measure | Active material references are not physical texture files |
+| `animation_camera` | One source asset parsed and converted or preserved in a target-consumable form | Runtime use and visual correctness remain separate evidence |
+| `audio_config` | One config parsed/adapted and all required references resolved | Count files and referenced audio separately |
+| `audio_media_bank` | One media/bank record readable or validly carried into target package | Archive members and bank containers are separate physical records |
+| `ui_menu` | One asset decoded/adapted and wired into a supported target path, or explicitly unsupported | A readable image is not proof of UI integration |
+| `video_presentation` | One file validated and either target-compatible/carryover or explicitly unsupported | May have no active GTR2 presentation path |
+| `replay_telemetry` | One record parsed/adapted into the supported target replay or telemetry path | Replay frames, files, and sessions are different units |
+| `documentation_localization` | One record assigned a documented disposition; conversion success is reported only for a defined target use | Retained documentation must not inflate playable-content completion |
+| `configuration_other` | One record assigned a subtype contract and a validated target disposition | Split by subtype before reporting a single conversion percentage |
+| `archive_container` | Container indexed and members handled according to a declared extraction/carryover policy | Container handling is not equivalent to converting every member |
+| `runtime_dependency` | Dependency identified and compatible target dependency present/verified | Platform compatibility and client acceptance are separate gates |
+| `other_unclassified` | No conversion score until category is resolved; retain as unclassified inventory debt | Never count unknown content as complete or failed |
+
+The completion gate may be structural/offline for an initial metric. Semantic,
+package-closure, and runtime gates must be separate fields when available; a
+category's percentage must name which gate it measures. Do not label offline
+validation as runtime acceptance.
+
+## Ordered work packages
+
+### CT1 — Audit evidence and lock category contracts
+
+- Inventory existing converters and archived reports by category. Mark each
+  source as `identity_level`: exact record identity, deterministic resolvable
+  identity, aggregate-only, or no evidence.
+- For each category, record its denominator unit, applicability rule, accepted
+  outcome states, success gate, source-root scope, partial-inventory behavior,
+  and authoritative report producer.
+- Identify every report that currently has counts but no source-record mapping.
+- **Done when:** all 13 categories have a reviewed contract or an explicit
+  `not measurable yet` reason and reconsider condition; no aggregate count is
+  presented as file-level evidence.
+
+### CT2 — Add a stable outcome export and exact-join pilot
+
+- Start with `geometry_mesh` in one fully inventoried, bounded source root with
+  recent conversion evidence. SCGT ATLN4 is a candidate because the package has
+  detailed conversion and closure reports; first verify that its source inputs
+  can be named at census-record granularity. If they cannot, add source identity
+  fields to the converter report before attempting the join.
+- Export one outcome per source mesh record, including records converted,
+  copied, skipped, failed, and not reached. Map converter outcomes to the
+  contract states without assuming that one input equals one output mesh.
+- Join to the census and prove: every joined ID exists once; category and root
+  match; no census record is silently dropped; outcome counts partition the
+  assessed set; generated target outputs have evidence links.
+- **Done when:** pilot `assessment coverage` and `conversion completion` can be
+  independently recomputed from the exported rows, and a deliberately malformed
+  or duplicate join is rejected.
+
+### CT3 — Store normalized outcomes and report the measures
+
+- Add a versioned outcome snapshot or normalized report adapter under
+  `progress_sync.py`; preserve the source report hash, timestamp, inventory
+  hash, category contract version, and exact denominator scope.
+- Validate count conservation and duplicate/unknown identity guards at load
+  time. Keep per-product shared-root views from inflating unique-root totals.
+- Render category, product, and project views with records, assessed count,
+  assessment coverage, applicable count, completed count, conversion
+  completion, explicit dispositions, and inventory completeness.
+- Keep `Not measured`, zero records, and a measured 0% completion distinct in
+  both text/Markdown and JSON.
+- **Done when:** an independent recomputation from outcome rows matches report
+  numbers, filters preserve global unique-root totals, and tests cover exact
+  joins, duplicate outcomes, stale hashes, missing outcomes, partial roots, and
+  denominator conservation.
+
+### CT4 — Extend adapters by evidence readiness
+
+After CT2/CT3 pass, integrate categories in this order:
+
+1. `texture_material`, keeping physical texture records separate from active
+   texture-reference closure.
+2. `animation_camera` and `audio_config` / `audio_media_bank`.
+3. `configuration_other`, after subtype-specific contracts are defined.
+4. `ui_menu`, `video_presentation`, and `replay_telemetry`.
+5. `runtime_dependency`, `archive_container`, and
+   `documentation_localization` using disposition/compatibility gates where
+   conversion itself is not meaningful.
+6. `other_unclassified` remains unscored until classification evidence resolves
+   the record.
+
+Reuse audited reports where they contain exact source identities. Where they
+only contain counts, add identity export at the producer or keep the category
+unmeasured; do not rerun conversions solely to make historical aggregates look
+like per-file evidence.
+
+### CT5 — Reconcile breadth and publish limitations
+
+- Run adapters across all available roots, retaining partial/opaque inventory
+  state and missing-corpus status.
+- Audit representative success and failure cases per converter family; compare
+  report totals to source records and generated target manifests.
+- Publish coverage for every category, even when the value is explicitly
+  unmeasured, with the exact reason and reconsider condition.
+- **Done when:** each applicable category has a reproducible denominator,
+  source-linked outcome coverage, a named completion gate, and verified
+  numerator/denominator; categories without sufficient evidence remain visibly
+  unmeasured instead of receiving invented percentages.
+
+## Data model and safeguards
+
+Recommended outcome row:
+
+```json
+{
+  "record_id": "root-id|member|archive.mas|42",
+  "category": "geometry_mesh",
+  "outcome": "complete",
+  "method": "converted",
+  "applicability": "applicable",
+  "gate": "offline_structural_validation",
+  "source_report": "conversion-reports/example.json",
+  "source_report_sha256": "<lowercase sha256>",
+  "inventory_sha256": "<classified census sha256>",
+  "contract_version": 1,
+  "target_outputs": ["GameData/Locations/Example/EXAMPLE.gtr"]
+}
+```
+
+Use a source-root-relative identity in stored data; absolute workstation paths
+are not stable provenance. Keep evidence rows separate from summary percentages
+so that every reported value can be rebuilt and audited.
+
+Required checks:
+
+- outcome identity uniqueness and exact census membership;
+- exclusive category agreement and root-scope agreement;
+- one outcome per in-scope physical record per gate/version;
+- assessed + `not_assessed` equals the in-scope record count;
+- completion numerator is a subset of applicable, assessed records;
+- no product-view shared root is counted twice in unique-root totals;
+- inventory partiality and unsupported archive wrappers stay visible;
+- filtered text, Markdown, and JSON agree on all numerator/denominator values.
+
+## Current constraint
+
+The latest report shows 908,189 physical census records and 0% outcome
+assessment coverage for every category. Existing conversion evidence includes
+package counts and reference closure counts, but the inspected SCGT selector
+report records aggregate values such as converted meshes and copied members,
+not a source census ID on each input. Those totals are useful conversion
+evidence at their own unit; they are not yet a safe physical-file join. The
+first implementation task is therefore CT1's schema audit followed by CT2's
+identity-export pilot, not changing the percentage formula or reclassifying the
+census.
+
+## Links
+
+- [Progress reporting protocol](progress-reporting.md)
+- [Progress-report hierarchy and C1–C5 design](progress-reporting-hierarchy-plan.md)
+- [Physical category inventory index](../knowledge/INDEX.md)

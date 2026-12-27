@@ -430,6 +430,11 @@ conservation, then extend adapters by category. This is a separate reporting
 integration gap; it does not block C1–C3 file categorization or per-category
 inventory reporting, and it is not evidence that source assets failed conversion.
 
+The detailed execution plan for C4 outcome tracking is now maintained in
+[Category completion tracking](category-completion-tracking-plan.md). It defines
+assessment coverage separately from conversion completion and starts with an
+exact-identity geometry pilot before widening the adapters.
+
 - For each category, define the progress unit and applicable title/root scope.
   Examples: selectable vehicle descriptor, layout, talent profile, session
   record, mesh member, active texture reference, animation asset, audio map,

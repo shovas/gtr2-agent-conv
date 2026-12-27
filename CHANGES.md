@@ -3,6 +3,10 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 17:11:23 -0500
+
+- Added an execution plan for identity-linked category outcome tracking and auditable completion percentages.
+
 ## 2026-12-27 17:05:58 -0500
 
 - Added per-category physical-file assessment percentages and explicit verified-completion status to the progress report.

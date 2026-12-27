@@ -102,6 +102,9 @@ the same per-category values under `category_progress`, with null completion
 values while the outcome mapping is absent. A zero-record category has no
 assessment denominator and displays a dash.
 
+The implementation plan for adding identity-linked outcomes and category
+completion gates is [Category completion tracking](category-completion-tracking-plan.md).
+
 ## What the report means
 
 ### Project completion proxy
@@ -164,6 +167,8 @@ matrix maturity changes.
 - Detailed category inventories retain their distinct units and uncertainty;
   they do not feed the coarse top-line proxy until comparable category maturity
   is recorded in `progress/conversion_maturity.json`.
+- Physical-file completion tracking follows category-specific units and gates;
+  see [Category completion tracking](category-completion-tracking-plan.md).
 
 ## Data ownership and refresh
 
