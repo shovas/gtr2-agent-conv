@@ -757,9 +757,11 @@ def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
     ancestor chain are checked first, then a unique corpus payload by basename.
     """
     brand_sources: dict[str, Path] = {}
-    # Deterministic precedence: .hdc (runtime consumer) always beats .hdv
-    # (source fallback), with ties broken by sorted posix path rather than
-    # dict insertion order.
+    hdc_with_brand: set[tuple[str, str]] = set()
+    # Deterministic, pair-local precedence: .hdc (runtime consumer) always
+    # beats its paired .hdv (source fallback). An .hdv fallback is only used
+    # when its paired (parent, stem) .hdc omits TireBrand=, so an unrelated
+    # team's .hdc never suppresses another vehicle's .hdv brand.
     ordered = sorted(
         ((rel, data) for rel, data in configs.items()
          if rel.suffix.lower() in (".hdc", ".hdv")),
@@ -767,11 +769,19 @@ def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
                           item[0].as_posix().lower()),
     )
     for rel, data in ordered:
+        pair_key = (rel.parent.as_posix().lower(), rel.stem.lower())
+        is_hdc = rel.suffix.lower() == ".hdc"
+        if not is_hdc and pair_key in hdc_with_brand:
+            continue
         text = data.decode("latin-1")
+        found_any = False
         for raw in re.findall(r"(?im)^\s*TireBrand\s*=\s*(.+)$", text):
             token = re.match(r"[\w\-.]+", raw.split("//")[0].strip())
             if token:
                 brand_sources.setdefault(token.group(), rel)
+                found_any = True
+        if is_hdc and found_any:
+            hdc_with_brand.add(pair_key)
     if not brand_sources:
         return
     from corpus_assets import AssetIndex

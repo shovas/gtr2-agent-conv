@@ -2079,6 +2079,33 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                 self.assertEqual((dst / "SameBrand.tyr").read_bytes(), hdc_bytes)
                 self.assertEqual(rep["resolved_tires"][0]["source"], str(dir_hdc / "SameBrand.tyr"))
 
+    def test_resolve_shared_tires_pair_local_fallback_semantics(self):
+        # Three single-vehicle cases + unrelated second vehicle pair:
+        # 1) HDC=A, HDV=A -> {A}
+        # 2) HDC=A, HDV=B -> {A} (paired HDV does NOT leak stale B)
+        # 3) HDC omits TireBrand, HDV=B -> {B} (pair-local fallback works even
+        #    when an unrelated other.hdc names A)
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            teams = Path(td) / "Teams"
+            src = teams / "SeriesA" / "CarA"
+            src.mkdir(parents=True)
+            (src / "BrandA.tyr").write_bytes(b"[COMPOUND]\r\nName=\"A\"\r\n")
+            (src / "BrandB.tyr").write_bytes(b"[COMPOUND]\r\nName=\"B\"\r\n")
+            cases = [
+                ("same", {Path("car.hdc"): b"TireBrand=BrandA\r\n", Path("car.hdv"): b"TireBrand=BrandA\r\n"}, ["BrandA"]),
+                ("conflict", {Path("car.hdc"): b"TireBrand=BrandA\r\n", Path("car.hdv"): b"TireBrand=BrandB\r\n"}, ["BrandA"]),
+                ("fallback_with_unrelated", {Path("other.hdc"): b"TireBrand=BrandA\r\n", Path("car.hdc"): b"[GENERAL]\r\n", Path("car.hdv"): b"TireBrand=BrandB\r\n"}, ["BrandA", "BrandB"]),
+            ]
+            for label, cfg, expected in cases:
+                dst = Path(td) / f"out_{label}" / "CarA"
+                dst.mkdir(parents=True)
+                rep = {"resolved_tires": []}
+                pipeline._resolve_shared_tires(src, dst, cfg, rep)
+                got = [r["brand"] for r in rep["resolved_tires"]]
+                self.assertEqual(got, expected, label)
+                self.assertEqual(sorted(p.stem for p in dst.glob("*.tyr")), expected, label)
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl
