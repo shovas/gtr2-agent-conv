@@ -7843,3 +7843,16 @@ or share the pattern for selector-grouped SCGT materials. Do not reuse GTR1's
 DDS/animation normalization for SCGT BMPs. The unresolved runtime question is
 whether GTR2 resolves `<stem>.BMP` from the converted ATLNMAP archive and
 whether the track shader template suits these maps. No code changed.
+
+#### Worker follow-up — stock GTR2 BMP material evidence (2026-12-27)
+
+Scanned 78 stock GTR2 location archives: all 13,526 GMT members parsed, with
+87 active `.BMP` references. Single-texture profiles are 53 occurrences of
+`L0NOLIGHTING/L1DIFFUSET0/L2USEVERTEXPIXEL` and 4 of
+`L0DIFFUSET0/L1USEVERTEXONLY/L2USEVERTEXPIXEL`; 30 references use a nine-slot
+CMAP/alpha-reflect chain. This establishes stock BMP use but not converted
+ATLNMAP archive closure. The current RMBL8 template's
+`L0NOLIGHTING/L1USEVERTEXONLY/L2DIFFUSET0` differs from both single-BMP
+profiles. A closer material template should be chosen after classifying the
+SCGT BMP/alpha semantics, and then checked for closure/runtime. Evidence and
+scope: `knowledge/topics/scgt-track-runtime.md`.

@@ -626,3 +626,22 @@ implementing a new GTR2 material serializer: `gtr1_to_gmt._template_material_inf
 extracts the 8-byte tail header, first raw material record, and active texture
 field offsets; `build_gtr1_material_tail()` clones the record per source
 material, patches name/texture fields, and updates the count. `mts_format.build_material_tail()` uses a similar record-clone approach. These are implementation precedents, though the GTR1 texture normalizer's DDS/animated-frame conventions should not be copied for SCGT BMPs. A small shared/public builder or SCGT-specific wrapper can clone the stock track material, set one texture field to the selected `<stem>.BMP`, and emit one record per used texture; use `relayout_gmt()` with meshes' `raw[2]` material indices. Remaining acceptance questions are supported `.BMP` lookup and shader/material suitability in GTR2. No code changed in this search.
+
+## 2026-12-27 stock GTR2 BMP references and shader candidates
+
+Bounded scan of all 78 stock GTR2 `GameData/Locations/**/*.gtr` archives
+parsed 13,526/13,526 GMT members and inspected their active material texture
+records. It found 87 active `.BMP` references, establishing that BMP filenames
+are used in stock track material records. Profile by reference occurrence:
+53 use one texture with `L0NOLIGHTING / L1DIFFUSET0 / L2USEVERTEXPIXEL`,
+4 use one texture with `L0DIFFUSET0 / L1USEVERTEXONLY / L2USEVERTEXPIXEL`,
+and 30 occur in a nine-record chain with
+`L0CMAPT0 / L1CMAPADDALPHAREFLECTT0 / L2CMAPADDALPHAREFLECTT0` (repeated
+slots refer to the same BMP). The current `RMBL8` fallback is
+`L0NOLIGHTING / L1USEVERTEXONLY / L2DIFFUSET0`, so it is not the common
+single-BMP chain. Candidate closer single-BMP material templates exist in
+stock tracks, but source map alpha/shading roles have not been classified;
+choose a template from actual image/material semantics and validate texture
+closure/runtime before claiming fidelity. Stock BMP-reference evidence does
+not by itself prove that converted ATLNMAP archive mounting or every SCGT BMP
+resolves.
