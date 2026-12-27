@@ -7981,6 +7981,17 @@ do not assume vehicle ordering or compare raw pointers across runs. This is
 an untested capture design, not new runtime evidence. Full details:
 `knowledge/topics/gtr2-runtime-re.md`.
 
+#### Worker result — N22 archive manifest and README verified (2026-12-27)
+
+Ran `python3 archive_manifest_sync.py ../gtr2-project-archive`; the archive
+reports **7,209 manifest entries / 5,566,571,400 bytes** and **7,210 files on
+disk including `MANIFEST.json`**. Independently re-read every manifest entry
+and recomputed its size and SHA-256: **0 mismatches**. Confirmed the README
+contains the same entries, byte total, and on-disk count. The helper did not
+change the counts, so no archive bytes or game data were added. This clears
+the previously listed README-count drift in the N22 hygiene check; recurring
+manifest verification remains part of ongoing evidence handling.
+
 #### Worker change — reusable Kroger HAT-query GDB script (2026-12-27)
 
 Added `tools/kroger_hat_query_capture.gdb` to implement the bounded capture
