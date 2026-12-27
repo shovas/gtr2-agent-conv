@@ -7659,3 +7659,12 @@ precheck still needs a content-tree-aware dependency pass before the regular
 assembler can accept this combination. Evidence:
 `../gtr2-project-archive/conversion-reports/vehicles/
 nsr_pacecar_searchpath_20261227.tK4M8l/nsr_combined_install.2FfrBg/`.
+
+Code-path review confirms the rejection point: `assemble_install()` audits
+each car source independently and returns before copying if any package has
+problems; `audit_install_tree()` later checks car metadata but does not rerun
+car dependency closure against the combined `Teams/` tree. A safe follow-up
+should give the package auditor explicit sibling content roots and resolve
+only unique case-insensitive basenames there, retaining ambiguous refs as
+problems. This keeps the package-local gate strict while allowing verified
+cross-package dependencies.
