@@ -9101,3 +9101,27 @@ passed **3/3** before refresh; then `tests.test_progress_report` passed **22/22*
 and `progress_report.py --check` passed for 35 products, 35 game rows, and 6 work
 items. No test cases were added; full tier remains explicit-only. C6 state
 partition and end-to-end corpus acceptance remain open.
+
+#### Worker result — per-product inventory rows reject malformed counts (2026-12-27)
+
+Tightened the C6 measurement guard: each per-product physical-record count must
+be a nonnegative integer, and an `unknown` applicability state must include a
+nonblank explanation. Regressions reject negative counts and whitespace-only
+reasons. Verification: `tests.test_progress_report` passed **22/22**;
+`git diff --check` passed. No test cases were added and the measurement schema
+did not change. Remaining C6 work includes broader state-partition and
+corpus-acceptance coverage.
+
+#### Worker result — inventory conversion state is explicitly not assessed (2026-12-27)
+
+Completed the C6 physical-inventory state-partition guard. Every counted physical
+file or readable archive-member record is assigned to `not_assessed`, with the
+assessment unit stated separately from conversion maturity. The loader rejects
+missing, malformed, negative, or non-conserving state counts; text detail shows
+the partition. This records that physical inventory is not conversion evidence
+and does not claim a conversion result. Verification: the changed importer,
+loader, and renderer fixtures passed **3/3** before refresh; then
+`tests.test_progress_report` passed **22/22** and `progress_report.py --check`
+passed for 35 products, 35 game rows, and 6 work items. Snapshot refresh imported
+41 reports with zero warnings. No test cases were added; full tier remains
+explicit-only. Other C6 census-to-corpus acceptance checks remain open.

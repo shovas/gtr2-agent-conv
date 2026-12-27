@@ -492,7 +492,13 @@ duplicate roots, missing root status, and complete/partial zero rows. Per-title
 applicability is separate: observed category records establish `applicable`,
 while a zero count stays `unknown` with a reason because absence does not prove
 non-applicability. The measurement loader guards this relationship and text
-detail prints it. Broader C6 reconciliation guards remain open.
+detail prints it. Per-product record counts must be nonnegative integers, and
+unknown applicability requires a nonblank reason. Broader C6 reconciliation
+guards remain open. Physical-file conversion assessments now explicitly assign
+every counted record to `not_assessed`; `load_measurements()` verifies the
+state-count partition sums to the physical denominator, and text detail shows
+the partition and its unit. This states that inventory is not conversion
+evidence; it does not promote any physical record to a conversion result.
 
 - Add quick-tier guards for: unique canonical title IDs; target exclusion;
   shared-root de-duplication; every physical census row classified once;

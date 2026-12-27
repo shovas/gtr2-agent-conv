@@ -27,6 +27,7 @@ NON_AGGREGATE_FIELDS = {
     "inventory_status", "loose_files_complete", "archive_containers_total",
     "archive_containers_scanned", "archive_members_sampled", "source_report",
     "conversion_report", "classification_basis", "unit_note",
+    "conversion_status_counts",
 }
 
 
@@ -156,15 +157,37 @@ def validate_file_inventory_snapshot(data: dict[str, Any]) -> None:
             if not isinstance(row, dict) or "inventory_file_records" not in row:
                 continue
             count = row["inventory_file_records"]
+            if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+                raise ProgressError(
+                    f"inventory file records for {product_id}/{category_id} must be a non-negative integer"
+                )
             applicability = row.get("inventory_applicability")
-            expected = "applicable" if isinstance(count, int) and not isinstance(count, bool) and count > 0 else "unknown"
+            expected = "applicable" if count > 0 else "unknown"
             if applicability != expected:
                 raise ProgressError(
                     f"inventory applicability for {product_id}/{category_id} must be {expected}"
                 )
-            if expected == "unknown" and not isinstance(row.get("applicability_note"), str):
+            if expected == "unknown" and not (
+                isinstance(row.get("applicability_note"), str)
+                and row["applicability_note"].strip()
+            ):
                 raise ProgressError(
                     f"unknown inventory applicability for {product_id}/{category_id} needs a reason"
+                )
+            partition = row.get("conversion_status_counts")
+            if not isinstance(partition, dict) or any(
+                not isinstance(key, str) or not isinstance(value, int)
+                or isinstance(value, bool) or value < 0
+                for key, value in partition.items()
+            ) or sum(partition.values()) != count:
+                raise ProgressError(
+                    f"conversion status partition for {product_id}/{category_id} must sum to {count}"
+                )
+            if row.get("conversion_assessment_status") != "not_assessed" or (
+                partition != ({"not_assessed": count} if count else {})
+            ):
+                raise ProgressError(
+                    f"not-assessed conversion partition for {product_id}/{category_id} disagrees with denominator"
                 )
 
 
@@ -443,6 +466,13 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
                     lines.append(f"    Inventory applicability: unknown — {row.get('applicability_note')}.")
                 elif applicability == "applicable":
                     lines.append("    Inventory applicability: applicable; source records were observed.")
+                partition = row.get("conversion_status_counts", {})
+                if partition:
+                    lines.append(
+                        "    Conversion assessment: " + ", ".join(
+                            f"{state} {count}" for state, count in sorted(partition.items())
+                        ) + f" ({row.get('conversion_status_unit', 'source records')})."
+                    )
             if cid == "tracks":
                 lines.append("    Mesh-member totals are conversion workload/results, not counts of successfully converted layouts.")
         if not detail_defs:

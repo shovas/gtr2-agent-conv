@@ -116,6 +116,9 @@ class ProgressReportTest(unittest.TestCase):
             "inventory_unit": "loose file or archive member",
             "source_roots": ["f12001", "shared_base"],
             "shared_source_roots": ["shared_base"],
+            "conversion_assessment_status": "not_assessed",
+            "conversion_status_counts": {"not_assessed": 70},
+            "conversion_status_unit": "physical file or readable archive-member record",
         }
         detail = progress_report.render_text(
             catalog, measurements, progress_report.load_ledger(),
@@ -126,6 +129,7 @@ class ProgressReportTest(unittest.TestCase):
         self.assertIn("source roots f12001, shared_base", detail)
         self.assertIn("shared roots reused: shared_base", detail)
         self.assertIn("Inventory applicability: applicable; source records were observed.", detail)
+        self.assertIn("Conversion assessment: not_assessed 70", detail)
 
     def test_progress_sync_preserves_physical_inventory_and_shared_root_provenance(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -156,6 +160,10 @@ class ProgressReportTest(unittest.TestCase):
             self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_file_records"], 8)
             self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_status"], "partial_nested_opaque")
             self.assertEqual(games["one"]["categories"]["geometry_mesh"]["shared_source_roots"], ["Shared"])
+            self.assertEqual(
+                games["one"]["categories"]["geometry_mesh"]["conversion_status_counts"],
+                {"not_assessed": 8},
+            )
             self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_applicability"], "applicable")
             self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_file_records"], 0)
             self.assertEqual(games["one"]["categories"]["texture_material"]["inventory_applicability"], "unknown")
@@ -461,6 +469,28 @@ class ProgressReportTest(unittest.TestCase):
             path = Path(tmp) / "measurements.json"
             path.write_text(json.dumps(base), encoding="utf-8")
             self.assertEqual(progress_report.load_measurements(path)["file_inventory_snapshot"]["rows"], 10)
+            base["games"] = {"sample": {"categories": {"geometry_mesh": {
+                "inventory_file_records": 3,
+                "inventory_applicability": "applicable",
+                "conversion_assessment_status": "not_assessed",
+                "conversion_status_counts": {"not_assessed": 3},
+            }}}}
+            path.write_text(json.dumps(base), encoding="utf-8")
+            progress_report.load_measurements(path)
+            del base["games"]["sample"]["categories"]["geometry_mesh"]["conversion_assessment_status"]
+            path.write_text(json.dumps(base), encoding="utf-8")
+            with self.assertRaisesRegex(progress_report.ProgressError, "not-assessed conversion partition"):
+                progress_report.load_measurements(path)
+            base["games"]["sample"]["categories"]["geometry_mesh"]["conversion_assessment_status"] = "not_assessed"
+            base["games"]["sample"]["categories"]["geometry_mesh"]["conversion_status_counts"] = {
+                "not_assessed": 2,
+            }
+            path.write_text(json.dumps(base), encoding="utf-8")
+            with self.assertRaisesRegex(progress_report.ProgressError, "conversion status partition"):
+                progress_report.load_measurements(path)
+            base["games"]["sample"]["categories"]["geometry_mesh"]["conversion_status_counts"] = {
+                "not_assessed": 3,
+            }
             base["file_inventory_snapshot"]["primary_category_counts"]["geometry_mesh"] = 4
             path.write_text(json.dumps(base), encoding="utf-8")
             with self.assertRaisesRegex(progress_report.ProgressError, "count conservation failed"):
@@ -480,6 +510,8 @@ class ProgressReportTest(unittest.TestCase):
                 "inventory_file_records": 0,
                 "inventory_applicability": "unknown",
                 "applicability_note": "No records; applicability is not established.",
+                "conversion_assessment_status": "not_assessed",
+                "conversion_status_counts": {},
             }}}}
             path.write_text(json.dumps(base), encoding="utf-8")
             self.assertEqual(progress_report.load_measurements(path)["games"]["f12000"]
@@ -492,6 +524,16 @@ class ProgressReportTest(unittest.TestCase):
             base["games"]["f12000"]["categories"]["texture_material"]["inventory_applicability"] = "applicable"
             path.write_text(json.dumps(base), encoding="utf-8")
             with self.assertRaisesRegex(progress_report.ProgressError, "must be unknown"):
+                progress_report.load_measurements(path)
+            base["games"]["f12000"]["categories"]["texture_material"]["inventory_file_records"] = -1
+            base["games"]["f12000"]["categories"]["texture_material"]["inventory_applicability"] = "unknown"
+            path.write_text(json.dumps(base), encoding="utf-8")
+            with self.assertRaisesRegex(progress_report.ProgressError, "non-negative integer"):
+                progress_report.load_measurements(path)
+            base["games"]["f12000"]["categories"]["texture_material"]["inventory_file_records"] = 0
+            base["games"]["f12000"]["categories"]["texture_material"]["applicability_note"] = "   "
+            path.write_text(json.dumps(base), encoding="utf-8")
+            with self.assertRaisesRegex(progress_report.ProgressError, "needs a reason"):
                 progress_report.load_measurements(path)
 
     def test_checked_in_measurements_cars_ratio_has_no_mixed_schema(self):

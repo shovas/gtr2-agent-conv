@@ -187,6 +187,9 @@ def _attach_file_inventory(games: dict[str, Any], catalog: dict[str, Any]) -> di
                 "applicability_note": None if count else (
                     "No category records found; this does not establish non-applicability."
                 ),
+                "conversion_assessment_status": "not_assessed",
+                "conversion_status_counts": {"not_assessed": count} if count else {},
+                "conversion_status_unit": "physical file or readable archive-member record",
                 "inventory_status": "complete" if all(
                     scan_status.get(root_id) == "complete" for root_id in root_ids
                 ) else "partial_nested_opaque",
