@@ -23,6 +23,18 @@ from media_tool import decrypt_jca_text  # noqa: E402
 _KV = re.compile(r"(?m)^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=")
 _KEY_WEIRD = re.compile(r"(?m)^\s*\(?\s*([A-Za-z_][A-Za-z0-9_]*)\s*=")
 _STOCK_KEYS: dict[str, set[str]] | None = None
+_GDB_RGB_PREFIXES = (
+    "Sunrise", "Sunset", "Day", "Night", "RainDay", "RainNight",
+    "RainSunrise", "RainSunset",
+)
+_GDB_RGB_CHANNELS = ("Ambient", "Directional", "Fog")
+_GDB_KEY_RENAMES = {
+    (prefix + channel + "rgb").lower():
+    (prefix + channel + "colour").lower()
+    for prefix in _GDB_RGB_PREFIXES
+    for channel in _GDB_RGB_CHANNELS
+}
+_GDB_KEY_RENAMES["northdirection"] = "northdir"
 
 
 def _text(path: Path) -> str:
@@ -153,12 +165,20 @@ def analyze_pair(family: str, name: str, source_dir: str | Path,
     src_g = _union_keys(src_gdb)
     dst_g = _union_keys(dst_gdb)
     stk_g = _union_keys(stock_gdb) if stock_gdb else set()
+    gdb_renamed = {
+        source_key: target_key
+        for source_key, target_key in sorted(_GDB_KEY_RENAMES.items())
+        if source_key in src_g - dst_g and target_key in dst_g
+    }
+    gdb_dropped = sorted(src_g - dst_g)
+    gdb_unexplained = sorted(set(gdb_dropped) - set(gdb_renamed))
     gdb_report = {
         "source_files": [p.name for p in src_gdb],
         "converted_files": [p.name for p in dst_gdb],
         "source_keys": len(src_g), "converted_keys": len(dst_g),
-        "dropped": sorted(src_g - dst_g),
-        "unexplained_dropped": sorted(src_g - dst_g),
+        "dropped": gdb_dropped,
+        "renamed_keys": gdb_renamed,
+        "unexplained_dropped": gdb_unexplained,
         "added": sorted(dst_g - src_g),
         "stock_same_layout_keys": len(stk_g),
         "missing_vs_stock_same_layout": sorted(stk_g - dst_g) if stk_g else [],

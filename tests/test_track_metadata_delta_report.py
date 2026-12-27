@@ -66,6 +66,28 @@ class TrackMetadataDeltaReportTest(unittest.TestCase):
             self.assertEqual(res["trk"]["dropped"], [])
             self.assertEqual(res["status"], "clean")
 
+    def test_gdb_converter_key_renames_are_classified(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            src = base / "src"; dst = base / "dst"
+            src.mkdir(); dst.mkdir()
+            (src / "Track.gdb").write_text(
+                "DayAmbientRGB=(1,2,3)\n"
+                "NorthDirection=90\n"
+                "RaceLaps=5\n")
+            (dst / "Track.gdb").write_text(
+                "DayAmbientColour=(1,2,3)\n"
+                "NorthDir=90\n"
+                "RaceLaps=5\n")
+            res = report.analyze_pair("test", "Track", src, dst)
+            self.assertEqual(res["status"], "clean", res["unexplained_drops"])
+            self.assertEqual(
+                res["gdb"]["renamed_keys"],
+                {"dayambientrgb": "dayambientcolour",
+                 "northdirection": "northdir"})
+            self.assertEqual(res["gdb"]["unexplained_dropped"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

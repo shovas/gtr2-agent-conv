@@ -322,9 +322,9 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 622 tests in 65 modules | 60 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests (2026-12-27 rerun: 152.0 s, 0 failures/1 skip; over budget). |
-| Normal | 841 tests in 88 modules | 300 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests (2026-12-27 count). |
-| Full | 1,496 tests in 119 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests + write-watch + `skipped_by_limit` tests. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 623 tests in 65 modules | 60 s | loader-authoritative after GDB metadata-alias regression; 2026-12-27 rerun: 185.6 s, 0 failures/1 skip (over budget). |
+| Normal | 842 tests in 88 modules | 300 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests (2026-12-27 count). |
+| Full | 1,497 tests in 119 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests + write-watch + `skipped_by_limit` tests. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 
@@ -8456,3 +8456,19 @@ Evidence is in `../gtr2-project-archive/conversion-reports/tracks/`:
 `toprace_track_harness_<location>_<layout>_20261227.json` reports. The project
 archive manifest was synchronized afterward: **7,169 files / 5,566,181,376
 bytes**. Runtime acceptance and GDB semantic equivalence remain separate work.
+
+#### Worker result — classify GDB metadata aliases in delta reports (2026-12-27)
+
+The Top Race reports showed the delta analyzer treated converter-renamed GDB
+keys as unexplained losses. `track_metadata_delta_report.py` now classifies the
+same `RGB`→`Colour` and `NorthDirection`→`NorthDir` aliases implemented in
+`track_to_gtr2._complete_gdb_for_gtr2`; genuinely missing keys still cause
+`review`. A regression test covers both aliases. The Top Race JSON reports
+above were generated before this analyzer change and retain their original
+`review` status; they were not regenerated or edited. This is a comparator
+classification fix, not evidence that converted lighting renders equivalently.
+
+Quick verification passed: 623 tests / 65 modules, 0 failures, 1 existing
+optional GSC sample skip, 185.6 s (over the 60 s budget). The intermediate
+quick run first exposed stale normal/full docs counts; counts are now 623/842/
+1,497 for quick/normal/full. No normal or full run was made.
