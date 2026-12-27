@@ -7435,3 +7435,16 @@ bytes**. The Cabalen candidate branch is closed for these pairs; next work stays
 on the ordered §13.4.3 breadth queue or a separately preregistered different
 qualified pair. Do not treat the local driver-corridor failure as a project-wide
 blocker.
+
+#### Worker update — runtime preflight after Cabalen closure (2026-12-27)
+
+Re-read the investigation-adjusted §13.4 order and runtime acceptance protocol
+before choosing another runtime unit. The read-only canonical check
+`python3 tools/gtr2_wine_env.py --check` passed **24/24** on the current host:
+Wine 11.22/Vulkan/DXVK assets, private full-copy sandbox, stock executable
+hashes, and NVIDIA driver are available. No game was launched and no runtime
+budget was spent. Cabalen's two registered pairs remain closed; the next
+runtime experiment must use a different qualified pair with its own
+pre-registration, pair/package identity, success/failure criteria, and bounded
+attempt count. This leaves runtime execution available and does not block the
+independent project-wide queue.
