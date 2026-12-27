@@ -410,6 +410,9 @@ class ProgressReportTest(unittest.TestCase):
 
     def test_file_inventory_snapshot_count_conservation(self):
         base = {"schema_version": 1, "games": {}, "file_inventory_snapshot": {
+            "source_generated_at": "2026-12-27T17:00:00+00:00",
+            "source_report": {"path": "inventory.jsonl.gz", "sha256": "a" * 64},
+            "rules_sha256": "b" * 64,
             "rows": 10, "non_file_directory_entries": 2,
             "primary_category_counts": {"geometry_mesh": 5,
                                          "other_unclassified": 3,
@@ -422,6 +425,11 @@ class ProgressReportTest(unittest.TestCase):
             base["file_inventory_snapshot"]["primary_category_counts"]["geometry_mesh"] = 4
             path.write_text(json.dumps(base), encoding="utf-8")
             with self.assertRaisesRegex(progress_report.ProgressError, "count conservation failed"):
+                progress_report.load_measurements(path)
+            base["file_inventory_snapshot"]["primary_category_counts"]["geometry_mesh"] = 5
+            base["file_inventory_snapshot"]["rules_sha256"] = "invalid"
+            path.write_text(json.dumps(base), encoding="utf-8")
+            with self.assertRaisesRegex(progress_report.ProgressError, "lowercase SHA-256"):
                 progress_report.load_measurements(path)
 
     def test_checked_in_measurements_cars_ratio_has_no_mixed_schema(self):

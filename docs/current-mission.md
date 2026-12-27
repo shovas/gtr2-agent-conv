@@ -327,7 +327,7 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 |---|---|---|---|
 | Quick | 624 cases in 65 modules | 60 s | loader-authoritative count after track-harness regression; last full run predates it (623 tests, 185.6 s, 0 failures/1 skip); changed module passed 10/10 targeted. |
 | Normal | 843 cases in 88 modules | 300 s | loader-authoritative count; no normal run after track-harness regression. |
-| Full | 1,515 tests in 122 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after the Kroger capture-preparation, vehicle CLI overlay, and file-inventory classification tests. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,516 tests in 122 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after the inventory JSON-filter and census count-conservation guards. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 
@@ -9040,3 +9040,15 @@ reconciled fixture and rejects a one-record mismatch. Verification:
 passed. Loader-authoritative counts are quick 624/65, normal 843/88, full
 **1,516/122**; no full tier was run. The testing protocol was updated. Broader C6
 guards and corpus acceptance remain open.
+
+#### Worker result — inventory snapshot provenance and freshness guard (2026-12-27)
+
+Extended C6 snapshot validation beyond count conservation: a physical inventory
+snapshot now requires a nonempty source-report path, lowercase SHA-256 digests for
+the census and classification rules, and an ISO-8601 source generation timestamp.
+`progress_sync.py` imports the classifier timestamp, and the committed measurement
+snapshot was refreshed. The first focused run correctly rejected the pre-refresh
+snapshot for missing provenance; after refresh, `tests.test_progress_report`
+passed **22/22** and `progress_report.py --check` passed (35 products, 41 reports,
+zero warnings). No full tier was run. This guard prevents an unattributed or stale
+inventory view from silently appearing valid; other C6 guards remain open.

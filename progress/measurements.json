@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T17:07:42Z",
+  "generated_at_utc": "2026-12-27T17:15:47Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -8945,6 +8945,7 @@
   "media_scan_requested": false,
   "file_inventory_snapshot": {
     "status": "classified_with_unresolved",
+    "source_generated_at": "2026-12-27T17:04:18+00:00",
     "rows": 908079,
     "primary_category_counts": {
       "animation_camera": 4706,

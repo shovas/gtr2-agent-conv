@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime
 import re
 import sys
 from collections import Counter
@@ -117,6 +118,20 @@ def validate_file_inventory_snapshot(data: dict[str, Any]) -> None:
         or isinstance(value, bool) or value < 0 for key, value in counts.items()
     ):
         raise ProgressError("file inventory category counts must be non-negative integers")
+    source_report = snapshot.get("source_report")
+    if not isinstance(source_report, dict) or not isinstance(source_report.get("path"), str) or not source_report["path"]:
+        raise ProgressError("file inventory snapshot needs a source report path")
+    for label, value in (("source report", source_report.get("sha256")),
+                         ("classification rules", snapshot.get("rules_sha256"))):
+        if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+            raise ProgressError(f"file inventory {label} needs a lowercase SHA-256")
+    generated_at = snapshot.get("source_generated_at")
+    if not isinstance(generated_at, str):
+        raise ProgressError("file inventory snapshot needs source_generated_at")
+    try:
+        datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ProgressError("file inventory source_generated_at must be ISO-8601") from exc
     count_total = sum(counts.values())
     directory_category_count = counts.get("non_file_directory_entry")
     if directory_category_count is not None and directory_category_count != directories:

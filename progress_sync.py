@@ -188,6 +188,7 @@ def _attach_file_inventory(games: dict[str, Any], catalog: dict[str, Any]) -> di
             }
     return {
         "status": inventory["status"],
+        "source_generated_at": inventory.get("generated_at"),
         "rows": inventory["rows"],
         "primary_category_counts": inventory["primary_category_counts"],
         "non_file_directory_entries": inventory["primary_category_counts"].get("non_file_directory_entry", 0),
