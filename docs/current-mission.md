@@ -8388,3 +8388,21 @@ method and evidence boundary are in `knowledge/topics/gtr2-runtime-re.md`;
 cross-document summary is in `docs/format-findings.md` and the bounded negative
 is indexed in `docs/negative-results-index.md`. No new runtime condition or
 test was run.
+
+#### Worker breadth follow-up — Top Race track aggregate provenance (2026-12-27)
+
+Read-only `progress_report.py --category tracks` and
+`track_coverage_report.py --tracks-root ../gtr2-project-archive/conversion-reports/tracks
+--json` show Top Race's archived `tr2009_tracks` suite still aggregates 24
+layout reports as 36,588 converted / 2 failed. Inspection of the two failing
+reports shows each repeats the same pre-fix `Baires.mas::JET.GMT` failure
+(2,141 converted, 1 failed); these are not two distinct source members. The
+later `toprace_tc2000_baires_jet_20261216.json` report records a full 2,142
+member Baires archive conversion with zero failures for both Top Race and TC
+2000. Therefore the suite aggregate is stale for that archive, but this does
+not establish a fresh 24-layout package audit or close other layout/runtime
+gates. No conversion or tests were run. Keep broad Top Race regeneration and
+report refresh available as breadth work; do not count two independent current
+source failures from the stale aggregate. See §13.4.1 N12, the shared track
+packaging entry in `knowledge/INDEX.md`, and the historical Baires evidence in
+`../gtr2-project-archive/conversion-reports/tracks/toprace_tc2000_baires_jet_20261216.json`.
