@@ -333,16 +333,16 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 627 tests in 65 modules | 60 s | 2026-12-27 run: 154.2 s, 0 failures, 1 skipped; wall budget exceeded by 94.2 s. |
-| Normal | 846 cases in 88 modules | 300 s | 2026-12-27 run: 673.4 s, 0 failures, 3 skipped; wall budget exceeded by 373.4 s. |
-| Full | 1,522 tests in 122 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding two SCGT shared-texture regressions. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 627 tests in 65 modules | 60 s | 2026-12-27 run: 160.2 s, 0 failures, 1 skipped; wall budget exceeded by 100.2 s. |
+| Normal | 846 cases in 88 modules | 300 s | 2026-12-27 run: 762.1 s, 0 failures, 3 skipped; wall budget exceeded by 462.1 s. |
+| Full | 1,523 tests in 122 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding one TGA truncation regression. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
 explicit unresolved bucket. ASAR names are indexed; `.pak`, `.gpk`, and
 InstallShield packages keep three roots partial. The report snapshot passes
 `--check`. Per-file conversion outcome measurement is separate follow-on work.
-Latest quick run passed 627 tests with one optional skip in 154.2 s. Latest normal run passed 846 tests with three optional skips in 673.4 s. Both exceeded their wall budgets under shared host load.
+Latest quick run passed 627 tests with one optional skip in 160.2 s. Latest normal run passed 846 tests with three optional skips in 762.1 s. Both exceeded their wall budgets under shared host load.
 
 ---
 
@@ -9569,3 +9569,19 @@ artifact; no category or source-role rule is justified. It remains
 `other_unclassified`, so the N19 residual count remains two. A whole-Race07
 reference search was stopped after it proved too broad for this question; the
 bounded same-directory check is the evidence recorded here.
+
+#### Worker result — reject truncated TGA pixel payloads (2026-12-27)
+
+The malformed F1C `PP916976.TGATEST` payload exposed that `media_tool.read_tga()`
+returned a short pixel buffer for uncompressed TGA types 2/3 instead of rejecting
+it. The reader now requires the decoded pixel buffer to match the byte count
+implied by width, height, and bpp; this also rejects incomplete type-10 RLE
+streams while preserving existing complete-payload behavior. Added focused
+regressions for a 15/16-byte type-2 payload and an RLE packet declaring four
+32-bit pixels but supplying three. The focused test passed **1/1**. Quick first
+ran **627 tests, 1 failure, 1 skip** because `docs/testing-protocol.md` still
+claimed full tier 1,522 instead of the loader-authoritative 1,523; the count was
+corrected and quick then passed **627/627, 0 failures, 1 skip** in **160.2 s**.
+The 60 s quick wall budget was exceeded by 100.2 s under shared host load; no
+normal tier then passed **846/846, 0 failures, 3 skips** in **762.1 s** (462.1 s over budget). No full tier was run. The direct F1C census residual remains unclassified;
+this parser guard does not establish its intended semantics.

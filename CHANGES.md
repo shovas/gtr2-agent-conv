@@ -3,6 +3,10 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 17:04:17 -0500
+
+- TGA parsing now rejects truncated pixel payloads; the focused parser regression and quick/normal tiers pass, with test counts reconciled.
+
 ## 2026-12-27 16:42:08 -0500
 
 - Recorded the scoped context check for the zero-byte `audi_r8_hpdriver` census residual; no role could be established, so it remains unclassified.

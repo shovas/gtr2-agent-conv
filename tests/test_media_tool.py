@@ -740,6 +740,26 @@ class MediaToolTest(unittest.TestCase):
             self.assertEqual(info.format, "tga")
             self.assertEqual(src.read_bytes(), dst.read_bytes())
 
+    def test_tga_reader_rejects_truncated_uncompressed_and_rle_pixels(self):
+        import struct
+        hdr_type2 = struct.pack(
+            '<BBB5sHHHHBB', 0, 0, 2, b'\x00' * 5, 0, 0, 2, 2, 32, 0)
+        hdr_type10 = struct.pack(
+            '<BBB5sHHHHBB', 0, 0, 10, b'\x00' * 5, 0, 0, 2, 2, 32, 0)
+        cases = (
+            (hdr_type2 + bytes(15), 'expected 16 bytes, got 15'),
+            # One raw RLE packet advertises four pixels but carries only three.
+            (hdr_type10 + bytes([0x03]) + bytes(12),
+             'expected 16 bytes, got 12'),
+        )
+        with tempfile.TemporaryDirectory() as td:
+            for index, (payload, message) in enumerate(cases):
+                path = Path(td) / f'truncated-{index}.tga'
+                path.write_bytes(payload)
+                with self.subTest(image_type=payload[2]), self.assertRaisesRegex(
+                        ValueError, message):
+                    media_tool.read_tga(path)
+
     def test_tga_rle_corpus_roundtrip(self):
         import glob
         sample = next((p for p in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*"), recursive=True)

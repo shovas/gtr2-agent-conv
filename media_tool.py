@@ -2642,6 +2642,9 @@ def read_tga(path: str | Path) -> TgaImage:
         pixels = _decode_tga_rle(b[pos:], pixel_count, bytespp)
     else:
         raise ValueError(f'Unsupported TGA image type {image_type}')
+    if len(pixels) != total:
+        raise ValueError(
+            f'TGA pixel data is truncated: expected {total} bytes, got {len(pixels)}')
     return TgaImage(id_len, cmap_type, image_type, cmap_spec, x_origin, y_origin, width, height, bpp, descriptor, image_id, cmap_data, pixels, footer)
 
 
