@@ -7900,3 +7900,18 @@ F1 2000 variant returns empty fields. Conversion output is unchanged. No
 post-change tests or corpus parse run was performed, so parser integration is
 unverified; structural tests should cover named, zero-only/no-name, and
 malformed-tail cases before wiring selectors into GMT output.
+
+#### Worker finding — SCGT mixed polygon sizes invalidate count-modulo triangulation (2026-12-27)
+
+Compared the inferred per-face size/offset arrays with the current
+`vrl_to_gmt.prepare_geometry_with_uvs()` heuristic. All 465 ATLN4 VRLs have
+per-face records; **252 have mixed polygon sizes** (typically triangle and
+quad faces, with 5/8-corner cases in SIDA08). The current converter treats an
+entire index buffer as quads when total corner count is divisible by 4, else
+as triangles; on those 252 mixed files this necessarily misinterprets some
+faces: 121 select the all-quad branch and 131 the all-triangle branch. This
+means correcting material grouping alone would not preserve geometry. The
+next structural work must consume per-face sizes and offsets, fan-triangulate
+each polygon, and carry each face selector through corner/UV expansion. The
+mission's structural-test gate remains before changing conversion output.
+No code changed in this finding.

@@ -693,3 +693,19 @@ tails return empty fields. The F1 2000 variant returns empty tuples. Existing
 conversion behavior does not consume these new values. No post-change test or
 corpus run was performed; named, zero-only, and malformed-tail cases need
 structural regression coverage before downstream use.
+
+## 2026-12-27 mixed polygon topology in current converter
+
+A corpus-wide comparison of all 465 ATLN4 face-record tables with
+`vrl_to_gmt.prepare_geometry_with_uvs()` found **252 VRLs with mixed polygon
+sizes**. The source face sizes include 4,652 triangles, 9,928 quads, 66
+six-corner faces, two five-corner faces, and one eight-corner face. The
+current helper chooses one topology for the entire index buffer from total
+index-count divisibility; among the 252 mixed-size files, 121 take its
+all-quad branch and 131 its all-triangle branch, so each branch misreads at
+least one source face size. This is a geometry correctness issue independent
+of the new material selectors. A correct downstream path must use per-face
+size/offset records, triangulate each polygon (fan for sizes >3 unless source
+winding evidence says otherwise), and retain per-corner UVs and the selector
+for that face. Structural tests are required before replacing conversion
+behavior; no converter code changed in this finding.

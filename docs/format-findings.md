@@ -2542,3 +2542,12 @@ Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed c
 - **Disassembly (objdump / Capstone `i386`):** function `0x6160b0..0x6161ce` stores the active DX shader level (`1`=DX7/L0, `2`=DX8/L1, `3`=DX9/L2) into `[mat+0xfc]`, then calls `0x5e53c0(0x63)` and `0x5e5450(0x63)` on `mat` (`[esi+4]`). Argument `0x63` selects `[mat+0xfc]` (for DX9=`3`: returns `t3_start` at `[mat+0x320]` and `t3_count` at `[mat+0x324]`). The loop `0x616134..0x6161c0` iterates `ebx = 0 .. tier_count - 1`, fetches shader `Pass=(0)` via `0x5fa040([esi+0x58], 0)`, calls `0x5f7d10(pass0, ebx)` (`[pass0 + 0x158 + ebx*4]`, NULL if `ebx > 7` or stage slot unpopulated), and unguardedly dereferences `[eax + 0xD8]`, `[eax + 0xDC]`, `[eax + 0xE0]` into `mat->GetTexture(edi)` (`0x5e5260`) at `+0x8C/+0x90/+0x94`. Faulting instruction: `0x616146: mov 0xd8(%eax),%eax` with `EAX=NULL`.
 - **Root cause (verified offline 2026-12-24, `knowledge/topics/gtr2-runtime-re.md`):** any GMT material whose active `tier_count` exceeds the target shader's `Pass=(0)` stage count in GTR2 `gfx.gtr` triggers `0x5f7d10(pass0, ebx) == NULL` → `0x616146` AV read `0xD8`. Stock GTR2 control (115 parsed `gfx.gtr` `ShaderName`s vs Anderstorp/Barcelona/Monza): **0** violations. Scanning all 1,592 GMTs in `rr2_imola_fixed_south` found **exactly 1** violating class — **139 materials** (`RMBL01.gmt` `RMBL01_BAKE`, etc.) where `raceroom_to_gtr2.apply_stage_name_remaps()` renamed 6-stage `L2BUMPSPECMAPT0SHADOW` (`t3=(7,6)`: Diffuse/Spec/Bump/BakeShadow/MATH/MATH) to 5-stage GTR2 `L2BUMPSPECMAPT0` (`BUMPMAP.GFX` stages `0..4`: Diffuse/Spec/Bump/MATH/MATH) without clamping `t3_count` from `6` to `5` (and moving `MATH` into stage 3). At `ebx = 5`, `pass0->slot[5]` is `NULL` → crash.
 - **Evidence:** `../gtr2-project-archive/runtime-evidence/rr2-imola-runtime-fail-20261224/a3_crash_report.json`, `attempt3_failure.json`, `a3_trace.txt`.
+- **SCGT VRL face topology (2026-12-27):** corpus comparison of all 465
+  ATLN4 VRLs found 252 mixed-size face lists. Face sizes include 4,652
+  triangles, 9,928 quads, 66 six-corner faces, two five-corner faces and one
+  eight-corner face. `vrl_to_gmt.prepare_geometry_with_uvs()` currently
+  selects all-quads vs all-triangles from total index-count divisibility, so
+  it misreads at least one polygon in every mixed-size file (121 all-quad
+  branch, 131 all-triangle). Use face size/offset records and preserve
+  per-corner UV/texture selector when updating geometry conversion; add
+  structural regression coverage before changing output.
