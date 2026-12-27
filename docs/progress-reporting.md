@@ -46,7 +46,8 @@ payloads. `progress/file_category_rules.json` assigns one exclusive category
 and separate logical content-domain/source-role annotations. The 2026-12-27
 census contains 908,189 records across 27 roots; category counts include 2
 records that remain `other_unclassified`: F1C's `PP916976.TGATEST` member and
-one empty extensionless driver placeholder. `PP916976.TGATEST` is in
+one zero-byte extensionless Audi R8 file named `audi_r8_hpdriver`.
+`PP916976.TGATEST` is in
 `F1C/SeasonData/Circuits/Austria/Austriamap.mas` (MAS type 3, member type 20);
 its TGA-like header says 124×256×32-bit but the payload has only 6,944 pixel
 bytes instead of 126,976. The extension/type signal suggests an image-family

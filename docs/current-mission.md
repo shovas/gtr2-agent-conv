@@ -9557,3 +9557,15 @@ or damaged content. No category rule was added; it remains `other_unclassified`
 and the two-record census debt is unchanged. Do not mark this as a valid TGA
 texture from member type alone. The zero-byte `audi_r8_hpdriver` placeholder
 also remains unclassified because its role is not established by empty content.
+
+#### Worker follow-up — N19 Audi R8 placeholder context check (2026-12-27)
+
+Checked the retained census row and the source directory around
+`GameData/Teams/Production_Cars/Audi_R8/audi_r8_hpdriver`: it is a zero-byte
+loose file, and a bounded search of the adjacent non-mesh/non-archive files and
+the usual vehicle text/config extensions found no reference to the name. This
+does not establish whether it is a marker, generated placeholder, or stale
+artifact; no category or source-role rule is justified. It remains
+`other_unclassified`, so the N19 residual count remains two. A whole-Race07
+reference search was stopped after it proved too broad for this question; the
+bounded same-directory check is the evidence recorded here.

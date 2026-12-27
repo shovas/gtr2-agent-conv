@@ -3,6 +3,10 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 16:42:08 -0500
+
+- Recorded the scoped context check for the zero-byte `audi_r8_hpdriver` census residual; no role could be established, so it remains unclassified.
+
 ## 2026-12-27 16:39:15 -0500
 
 - Documented the remaining F1C `.tgatest` inventory record as a malformed/incomplete TGA-like payload (type 20, 124×256×32 header, 6,944 pixel bytes present vs. 126,976 expected). It remains unclassified pending semantic evidence.
