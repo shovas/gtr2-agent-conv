@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 03:55:05 -0500
+
+- Reran the complete NSR vehicle family after shared MAS SearchPath and
+  combined-install fixes: 181/181 cars converted with no errors, stale MAS
+  refs, or unresolved mesh members. The two NNS PaceCar HDC/AUD references
+  resolve through the sibling CTS package in combined install preflight.
+
 ## 2026-12-27 03:49:05 -0500
 
 - Install preflight now resolves unique car config references from explicitly

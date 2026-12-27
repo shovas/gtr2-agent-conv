@@ -43,13 +43,14 @@ NT2003/NT2004 MTS materials plus the non-image fallback. Focused MTS module:
 **41/41 passed, 170.620s**. An NT2004 `Aarons99` package regenerated with the
 change parsed **141 GMTs**, had **0** remaining `DRIVER_ARMS_BUMP2.DDS` refs,
 and audited with 0 package problems/unresolved refs; its one physics warning
-remains. A full NSR vehicle output parsed **588 GMTs** with **0**
-`DRIVER_ARMS_BUMP2.DDS` or `DRIVER_ARMS_MASK.DDS` refs. Its package audit still
-reports two PaceCar roots with stale source MAS refs and missing shared HDV/AUD
-refs (8 problems total); these are separate dependency-closure residuals, not
-evidence against the material-tail change. Evidence: `../gtr2-project-archive/
-conversion-reports/vehicles/nt2004_aarons99_material_tail_20261227/`,
-`vehicles/nsr_full_material_tail_20261227/`, and adjacent JSON reports. The F1
+remains. A full NSR material audit parsed **588 GMTs** with **0**
+`DRIVER_ARMS_BUMP2.DDS` or `DRIVER_ARMS_MASK.DDS` refs. The subsequent complete
+NSR vehicle batch found **0** stale MAS refs and **0** unresolved mesh members;
+the sole package audit residual is two 2004 NNS PaceCar HDC/AUD refs, resolved
+against the sibling CTS root by combined install preflight. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/nt2004_aarons99_material_tail_20261227/`,
+`vehicles/nsr_full_material_tail_20261227/`, and
+`vehicles/nsr_full_shared_mas_20261227.json`. The F1
 2001 Arrows/School_Arrows subset also regenerated cleanly: **803 GMTs**, 0
 audit problems, and 0 driver-arm bump/mask refs. Evidence:
 `vehicles/f12001_arrows_material_tail_20261227/` and adjacent JSON report.
