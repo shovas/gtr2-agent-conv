@@ -663,3 +663,14 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
   - `7616a1d6`: nearest-ancestor precedence test (`test_resolve_shared_gear_files_prefers_nearest_ancestor`); `tests.test_race07_vehicle_pipeline` **70 ran: 41 passed, 29 env skips** (unmounted corpora/GTR2Steam, `0.189s`); `tests.test_progress_report` **`12/12 OK (0.011s)`**; cars report confirms **`3058/3058 (100.00%)`** across 19 comparable `.veh` products.
 - **Active external blocker:** `../isimotor` and `../gtr2-project-archive` remain unmounted in this sandbox view (only `project/` and `/tmp/opencode/` visible). Note for next mount-independent breadth pass: `_resolve_shared_tires()` (`race07_vehicle_to_gtr2.py:759`) still filters `rel.suffix.lower() != ".hdc"`.
 - **Reconsider condition:** remount `../isimotor` and `../gtr2-project-archive` to run the F1 2001 29-car batch (`Normal=ARROWS` + `gear_ratios.ini`), refresh `progress_sync.py`, and run the unconditional `0x580537`/`0x580542` `Kroger_200` `gdb` capture.
+
+## Update 2026-12-26 (session 20, after `53e75c3d`) — Pair-key synthetic coverage marked done; blocker report for unmounted corpora/archive
+- **All mount-independent TireBrand/GearFile/Progress P0s closed & verified:**
+  - `14247858`: `_resolve_shared_tires()` scans `(".hdc", ".hdv")` (`42 ok / 29 env-skip`).
+  - `2bbc1436`: deterministic `.hdc > .hdv` ordering (`43 ok / 29 env-skip`).
+  - `9a93c89d`: pair-local fallback scoping (`44 ok / 29 env-skip`).
+  - `1d1889ce`: explicit `target_rel_of` pairing for renamed targets (`45 ok / 29 env-skip`).
+  - `debbcd96`: multi-variant, case-norm, and missing-mapping fallback (`46 ok / 29 env-skip`, `0.242s`; 29 skips are unmounted `../isimotor`/`../GTR2Steam`).
+  - `progress_report.py` / `progress_sync.py`: `4e4797a4` + `8282402d` + `f64cba5a` (`12/12 OK`; cars report `3058/3058 = 100.00%` across 19 comparable `.veh` products; excluded 6 legacy `.car`-native + 1 missing-denominator `scgt`).
+- **Active external blocker:** `../isimotor` and `../gtr2-project-archive` remain unmounted in this sandbox view (only `project/` and `/tmp/opencode/` visible). No further generic TireBrand pairing fixtures needed per `53e75c3d`.
+- **Reconsider condition:** remount `../isimotor` and `../gtr2-project-archive` to execute real F1 2001 29-car batch verification (`Normal`, `GearFile`, `TireBrand` closure), cross-family variant sample, `progress_sync.py` refresh, and the unconditional `0x580537`/`0x580542` `Kroger_200` `gdb` capture.
