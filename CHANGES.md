@@ -5,7 +5,7 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 
 ## 2026-12-27 17:34:30 -0500
 
-- MAS track conversion reports now preserve per-source-member dispositions and stable optional census identities for geometry outcome tracking.
+- MAS track conversion reports now preserve per-source-member dispositions and stable optional census identities; a full 465-member ATLN archive pilot joined to the census and verified converted outputs.
 
 ## 2026-12-27 17:11:23 -0500
 

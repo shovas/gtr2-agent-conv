@@ -1,8 +1,9 @@
 # Category completion tracking plan
 
-Status: **CT2 geometry identity pilot in progress (2026-12-27); a limited ATLN4
-sample joined 465/465 member outcomes to the physical census, but whole-input
-coverage and normalized report storage are not yet implemented.** This is a
+Status: **CT2 geometry identity pilot in progress (2026-12-27); full conversion
+of one ATLN MAS archive joined 465/465 member outcomes to the physical census,
+but normalized report storage and broader root coverage are not yet
+implemented.** This is a
 reporting side project. C1–C3 file discovery,
 classification, and category inventory are already complete for the readable
 census; this plan covers C4 outcome measurement and reporting only.
@@ -105,15 +106,17 @@ outcome row with archive entry index, source member, disposition, and target
 member where one exists. The SCGT caller supplies the stable census root ID and
 root-relative source archive path; IDs use
 `root_id|member|archive_relative_path|member_index`. A synthetic MAS regression
-confirms failed and copied outcomes are identical for serial and parallel
-modes. A limited read of `SportsCarGtUsa/Mas/atln.mas` (limit 1) exported one
-converted and 464 `skipped_by_limit` rows; all **465/465** IDs matched that
-archive's census records, with no duplicates or missing IDs. This proves the
-identity scheme and limit accounting for this bounded input, not full conversion
-completion or an all-member ATLN4 audit. The remaining gate is to exercise a
-complete conversion with explicit failed/copy/extract cases, verify output
-members against rows, and add a normalized exact-join conservation test before
-reporting category completion.
+confirms failed, copied, and extracted outcomes are identical for serial and
+parallel modes. A limited read of `SportsCarGtUsa/Mas/atln.mas` (limit 1)
+exported one converted and 464 `skipped_by_limit` rows; all **465/465** IDs
+matched that archive's census records. A full conversion of this archive then
+emitted 465 converted rows and 465 output members. All IDs were unique, all
+465 matched census rows and `geometry_mesh` categories, and source member names
+matched; every converted target member was present in the output archive. This
+closes the exact identity/output pilot for one archive, not root-wide ATLN4
+completion. The remaining gate is a normalized exact-join conservation
+validator with duplicate, unknown-ID, category/root mismatch, missing-outcome,
+and output-evidence regressions before reporting category completion.
 
 - Start with `geometry_mesh` in one fully inventoried, bounded source root with
   recent conversion evidence. SCGT ATLN4 is a candidate because the package has

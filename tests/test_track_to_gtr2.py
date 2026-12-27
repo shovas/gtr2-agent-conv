@@ -205,6 +205,8 @@ class AmsTrackPackageTest(unittest.TestCase):
                                type=0, flags=0, data=b"x"),
                 mas_tool.Entry(name="KEEP.BMP", offset=0, size=6, zsize=0,
                                type=0, flags=0, data=b"BMdata"),
+                mas_tool.Entry(name="TRACK.SCN", offset=0, size=10, zsize=0,
+                               type=0, flags=0, data=b"CUBEASF\n{}"),
             ]
             mas_tool.write_archive(src, entries, mas_type=2)
             reports = []
@@ -220,11 +222,16 @@ class AmsTrackPackageTest(unittest.TestCase):
                 {"member_index": 1, "source_member": "KEEP.BMP",
                  "disposition": "copied", "target_member": "KEEP.BMP",
                  "record_id": "SportsCarGtUsa|member|Mas/Pilot.mas|1"},
+                {"member_index": 2, "source_member": "TRACK.SCN",
+                 "disposition": "extracted", "target_member": "TRACK.SCN",
+                 "record_id": "SportsCarGtUsa|member|Mas/Pilot.mas|2"},
             ]
             for report in reports:
                 self.assertEqual(report["member_outcomes"], expected)
                 self.assertEqual((report["converted"], report["failed"],
-                                  report["copied"]), (0, 1, 1))
+                                  report["copied"], report["extracted"]),
+                                 (0, 1, 1, 1))
+            self.assertEqual((root / "TRACK.SCN").read_bytes(), b"CUBEASF\n{}")
 
     def test_gtr1_shared_trk_names_rewritten(self):
         """GTR1 Skies/TeamMaps shared names become GTR2 conventions."""

@@ -9644,15 +9644,18 @@ member, including source member index/name, disposition, and target member when
 present. The SCGT caller supplies `SportsCarGtUsa` and a source archive path
 relative to that root; this constructs the inventory's
 `root_id|member|archive_relative_path|member_index` IDs without absolute paths.
-A synthetic MAS fixture with a failed VRL and copied BMP produced identical
-per-member rows in serial and parallel modes. A limited read of the real,
-read-only `Mas/atln.mas` with `limit=1` emitted one converted row and 464
-limit-skipped rows; all **465/465** IDs matched the retained census records for
-that archive. This validates source identity and explicit limit dispositions
-for that sample only; no full conversion completion percentage is inferred.
-The focused test passed **1/1**. Quick passed **627/627, 0 failures, 1 skip**
-in **168.8 s** (108.8 s over the 60 s budget). Normal passed **846/846, 0
-failures, 3 skips** in **909.9 s** (609.9 s over 300 s); it ran with four
-workers at nice 10 / ionice idle. Full was not run. The next gate is an
-all-member conversion fixture with copied/extracted/failure cases and output
-member verification, followed by normalized join conservation guards.
+A synthetic MAS fixture with a failed VRL, copied BMP, and extracted SCN
+produced identical per-member rows in serial and parallel modes. A limited read
+of the real, read-only `Mas/atln.mas` with `limit=1` emitted one converted row
+and 464 limit-skipped rows; all **465/465** IDs matched the retained census.
+A full serial conversion emitted 465 converted rows and 465 output members;
+all IDs were unique, category and member names matched the census, and every
+reported converted target member existed in the output archive. This closes
+the source-identity and output-evidence pilot for this archive, not root-wide
+ATLN4 completion. The focused regression passed **1/1**. Quick passed
+**627/627, 0 failures, 1 skip** in **168.8 s** (108.8 s over the 60 s budget).
+Normal passed **846/846, 0 failures, 3 skips** in **909.9 s** (609.9 s over
+300 s), with four workers at nice 10 / ionice idle. The full tier was not run.
+The remaining CT2 gate is normalized exact-join conservation validation with
+duplicate/unknown ID, root/category mismatch, missing outcome, and target-output
+evidence regressions.
