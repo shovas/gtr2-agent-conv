@@ -8968,3 +8968,15 @@ was run. The progress catalog/snapshot import the classification, and
 `progress_report.py --check` is the final snapshot consistency gate. This resolves
 the earlier N19 ownership/count blocker. Archive manifest synchronized at
 **7,240 files / 5,609,819,635 bytes**.
+
+#### Worker blocker — per-title inventory import is an unowned partial change (2026-12-27)
+
+After the C3 classification commit, the shared worktree gained uncommitted changes
+in `progress_sync.py` and `tests/test_progress_report.py` for per-title file
+inventory views. No related process is running, and the change has not refreshed
+`progress/measurements.json` or been validated in a recorded work result. This
+worker did not stage or execute the partial importer. Reconsider when its owner
+finishes the tests, regenerates the snapshot, checks `progress_report.py --check`,
+and records provenance/coverage limits; then reconcile the documentation and
+commit the complete unit. C3's aggregate inventory remains valid; only per-title
+views are pending. This is a scoped handoff gate, not a project-wide blocker.
