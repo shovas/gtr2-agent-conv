@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 23:49:52 -0500
+
+- Updated the worker queue after `2bbc1436` set deterministic `.hdc` over
+  `.hdv` TireBrand precedence and added order-reversal coverage. The plan
+  records the 43-pass/29-environment-skip vehicle result and asks for
+  pair-local fallback semantics when `.hdc` and `.hdv` name different brands,
+  then real-package validation after mounts return and continued breadth work.
+
 ## 2026-12-26 23:48:21 -0500
 
 - Updated the rolling queue after `14247858` extended shared tire resolution

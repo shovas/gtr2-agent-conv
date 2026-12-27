@@ -5937,7 +5937,56 @@ repair regressions, commit verified work, and pivot immediately when a dependenc
 is genuinely unavailable. Preserve runtime attempt accounting and all existing
 no-push rules.
 
-#### Rolling worker queue — refresh after `14247858` (2026-12-26 23:48 -0500)
+#### Rolling worker queue — refresh after `2bbc1436` (2026-12-26 23:49 -0500)
+
+`2bbc1436` makes TireBrand discovery deterministic: generated `.hdc` entries
+precede source `.hdv` entries, with a stable path sort for ties. The worker
+reports **43 vehicle tests passed / 29 environment-dependent skips**. Its new
+test proves the same brand resolves from the `.hdc` source location regardless
+of map insertion order. That closes order dependence for duplicate brand keys.
+However, the implementation stores brands by brand token, so a source `.hdv`
+and its generated `.hdc` naming *different* brands both remain candidates.
+Whether this is correct depends on the intended fallback semantics: if HDC is
+the runtime consumer, HDV should probably supply a brand only when the
+corresponding HDC omits it, rather than adding a second tire merely because the
+source contained an older value. Confirm this against conversion semantics.
+
+1. **Pin paired-config TireBrand fallback semantics (P0, synthetic).** Create
+   three cases for one source vehicle: HDC and HDV name the same brand; HDC
+   names Brand-A while HDV names Brand-B; and HDC omits TireBrand while HDV
+   names Brand-B. Decide from the emitted HDC and runtime lookup contract whether
+   result sets should be `{A}`, `{B}`, or `{A,B}` for each. Assert exact copied
+   outputs and provenance. If HDC is authoritative, scope HDV fallback to the
+   corresponding HDC with no usable brand; do not let unrelated teams' HDC
+   suppress an HDV brand globally. Test multiple vehicle pairs so the rule is
+   per vehicle, not global. **Done when:** output tires follow a documented
+   pair-local precedence rule, independent of mapping order, with missing and
+   ambiguous refs still classified.
+2. **Verify the worker's focused result.** The commit records 43 vehicle tests
+   and 29 environmental skips; retain that count/reason as mount-independent.
+   Inspect `resolved_tires` for duplicate brands and for direct-VFS / ancestor /
+   corpus resolution source provenance. Do not claim real-family closure yet.
+3. **After remount, validate real F1 2001 and cross-family consumers.** Run the
+   test gate, then regenerate F1 2001 and check `.hdc` TireBrand/gear dependencies
+   in all 29 package outputs. Follow with representative NT/NSR or another
+   `.hdv` family that has a shared tire reference; compare output with its source
+   package and physics audit. Refresh archived progress only after tests and
+   preserve source report hashes. Runtime HAT capture remains a later,
+   separately gated task.
+4. **Broader queue:** after pair-local semantics are stable, return to current
+   §13.4.3 and select the next high-reach shared dependency or converter work
+   item. Prefer a change with multiple simulator consumers and a measurable
+   reduction in unresolved package refs. If no corpus is mounted, continue only
+   those investigations that can establish producer/consumer semantics with
+   checked-in fixtures; otherwise document the precise mount dependency and
+   maintain the ordered breadth queue.
+
+Worker should continue through all mount-independent items, then execute the
+real-package and report gates as soon as mounts return. Do not stop at a
+passing test module; complete semantic review, consumer-boundary checks,
+documentation and the next breadth item autonomously.
+
+#### Rolling worker queue — refresh after `14247858` (2026-12-26 23:48 -0500; historical)
 
 `14247858` implements the `.hdv` TireBrand hypothesis and reports **42 vehicle
 tests passed / 29 environment-dependent skips**. Its paired synthetic test
