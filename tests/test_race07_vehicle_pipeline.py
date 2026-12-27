@@ -1801,6 +1801,23 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual((dst / "gear_ratios.ini").read_bytes(), gear_bytes)
             self.assertEqual(len(rep["resolved_shared_refs"]), 1)
 
+    def test_hdc_synthesizes_normal_when_engine_omits_it(self):
+        hdc_data = b"[GENERAL]\r\nMass=600.0\r\n[ENGINE]\r\nClutchInertia=0.0143\r\n"
+        eng_rel = Path("ARROWS.eng")
+        configs = {Path("ARROWS.hdv"): hdc_data, eng_rel: b"EngineInertia=0.109\r\n"}
+        config_roles = {Path("ARROWS.hdv"): ".hdc", eng_rel: ".eng"}
+        target_rel_of = {Path("ARROWS.hdv"): Path("ARROWS.hdc"), eng_rel: Path("ARROWS.eng")}
+        report = {"unresolved_hdc_refs": [], "derived_hdc_keys": [], "dropped_hdc_keys": []}
+        out = pipeline._rewrite_hdc_file_refs(
+            hdc_data, hdc_data, Path("ARROWS.hdv"), Path("ARROWS.hdc"),
+            configs, config_roles, target_rel_of, report,
+        ).decode("latin-1")
+        self.assertIn("[ENGINE]\r\nNormal=ARROWS\r\n", out)
+        self.assertEqual(
+            report["derived_hdc_keys"],
+            [{"file": "ARROWS.hdc", "key": "Normal", "ref": "ARROWS.eng"}],
+        )
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl

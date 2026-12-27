@@ -1283,6 +1283,7 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
     }
     text = data.decode("latin-1")
     out: list[str] = []
+    saw_normal = False
     for line in text.splitlines(keepends=True):
         body = line.rstrip("\r\n")
         ending = line[len(body):]
@@ -1292,6 +1293,8 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
             continue
         indent, key, eq, rest = match.groups()
         lk = key.lower()
+        if lk == "normal":
+            saw_normal = True
         expected_role, stem_only = ref_roles[lk]
         _old, trailing = _split_gdb_parts(rest)
         raw = src_clean.get(lk)
@@ -1348,6 +1351,36 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
             # converted package does not ship.
             report["dropped_hdc_keys"].append(
                 {"file": target_rel.name, "key": key})
+    # If an HDV embedded [ENGINE] inline without a Normal= line (e.g. F1 2001),
+    # link the unambiguous synthesized/companion .eng so GTR2 loads
+    # EngineInertia instead of leaving it 0.0 (1/0.0 -> inf -> NaN settle loop).
+    if not saw_normal:
+        eng_matches = [r for r in configs if config_roles.get(r) == ".eng"]
+        same_stem = [
+            r for r in eng_matches
+            if target_rel_of.get(r) is not None
+            and target_rel_of[r].stem.lower() == target_rel.stem.lower()
+        ]
+        if len(same_stem) == 1:
+            eng_matches = same_stem
+        elif len(eng_matches) > 1:
+            same_dir = [
+                r for r in eng_matches
+                if r.parent.as_posix().lower()
+                == source_rel.parent.as_posix().lower()
+            ]
+            if len(same_dir) == 1:
+                eng_matches = same_dir
+        if len(eng_matches) == 1 and target_rel_of.get(eng_matches[0]) is not None:
+            eng_target = target_rel_of[eng_matches[0]]
+            for idx, ln in enumerate(out):
+                if re.match(r"^\s*\[ENGINE\]\s*$", ln, re.I):
+                    ending = "\r\n" if ln.endswith("\r\n") else "\n"
+                    out.insert(idx + 1, f"Normal={eng_target.stem}{ending}")
+                    report["derived_hdc_keys"].append(
+                        {"file": target_rel.name, "key": "Normal",
+                         "ref": eng_target.name})
+                    break
     return "".join(out).encode("latin-1")
 
 
