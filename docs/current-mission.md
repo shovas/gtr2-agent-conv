@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1 OFFLINE BATCHES VERIFIED / RUNTIME AND BROADER BREADTH REMAIN OPEN — updated 2026-12-27.** The F1 shared gear-table fix is covered by the synthetic `convert_car()` regression (pipeline suite **75/75, 8.117s**) and by the real F1 2001 family batch: **14 roots, 29 cars, 5,567 meshes, 7,476 archive members; 0 errors, invalid packages, failed meshes, unresolved CAS/HDC/MAS/VEH refs, or package audit problems; 14/14 source comparisons with 0 differences**. Retained Arrows evidence confirms `ARROWS.hdc` emits `Normal=ARROWS`, and all three Arrows HDCs reference existing engine files and `gear_ratios.ini`. An adjacent F1 2002 Arrows/School_Arrows sample also passed: 2 roots / 5 cars, 0 unresolved refs/audit problems, 2/2 source comparisons. Evidence is under `../gtr2-project-archive/conversion-reports/vehicles/f12001_*_post_hdc_fix_20261227*` and `f12002_arrows_cross_family_20261227*`. `progress_sync.py` refreshed 32 reports with 0 warnings; `progress_report.py --check` passed; comparable `.veh` ratio remains **3058/3058 across 19 products**, with six `.car`-native exclusions and one missing-denominator exclusion; completion proxy remains **15/35 (42.86%)**. Archive manifest synchronized (3,484 files; 3,994,012,218 bytes). These are offline package results, not runtime/playability acceptance. Kroger query capture and project-wide breadth work remain open.
+Status: **F1 2001/2002 OFFLINE BATCHES VERIFIED / RUNTIME AND BROADER BREADTH REMAIN OPEN — updated 2026-12-27.** The shared gear-table fix is covered by the synthetic `convert_car()` regression (pipeline suite **75/75, 9.178s**) and full family batches: F1 2001 **14 roots, 29 cars, 5,567 meshes, 7,476 archive members**; F1 2002 **14 roots, 29 cars, 5,168 meshes, 8,274 archive members**. Both have 0 errors, invalid packages, failed meshes, unresolved CAS/HDC/MAS/VEH refs, or audit problems; both have 14/14 source comparisons with 0 differences. Each reports 28 physics validation warnings, kept distinct from package errors. Retained Arrows evidence confirms the expected `Normal=` and shared `gear_ratios.ini` references resolve in both families. Reports are under `../gtr2-project-archive/conversion-reports/vehicles/f12001_*_post_hdc_fix_20261227*` and `f12002_*_20261227*`. `progress_sync.py` refreshed 32 reports with 0 warnings; `progress_report.py --check` passed; comparable `.veh` ratio remains **3058/3058 across 19 products**, with six `.car`-native exclusions and one missing-denominator exclusion; completion proxy remains **15/35 (42.86%)**. Archive manifest synchronized (3,485 files; 3,994,084,703 bytes). These are offline package results, not runtime/playability acceptance. Kroger query capture and project-wide breadth work remain open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -7227,6 +7227,23 @@ generalized HDC/gear behavior transfers to an adjacent F1 product family; the
 sample is bounded and does not replace the existing full F1 2002 corpus report.
 Refreshed progress data (32 reports, 0 warnings), validated the report inputs,
 and synchronized the archive manifest (**3,484 files / 3,994,012,218 bytes**).
+
+#### Worker update — full F1 2002 family verification (2026-12-27)
+
+Extended the §13.5 adjacent-family check from Arrows/School_Arrows to the full
+F1 2002 source family after the focused vehicle gate passed (**75/75, 9.178s**).
+`vehicle_batch.py --family f12002 --no-resume --jobs 4 --source-compare`
+produced archived report `conversion-reports/vehicles/
+f12002_post_hdc_fix_20261227.json`: **14 roots, 29/29 cars, 5,168 meshes,
+8,274 archive members; 0 errors, invalid packages, failed meshes, unresolved
+CAS/HDC/MAS/VEH refs, or package audit problems; source comparison 14/14, 0
+differences**. The batch reports 28 physics-validation warnings, retained as
+warnings. This matches the F1 2001 batch's clean consumer result and extends
+evidence beyond the one-root F1 2002 sample; both still require runtime evidence
+for any playability claim. Refreshed progress data (32 reports, 0 warnings),
+`progress_report.py --check` passed, and archive manifest now records **3,485
+files / 3,994,084,703 bytes**. The comparable `.veh` ratio and 15/35 completion
+proxy did not change.
 
 #### Worker update — Kroger query capture preregistration gate (2026-12-27)
 
