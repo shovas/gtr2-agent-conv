@@ -618,3 +618,11 @@ texture name, `CONEA`, which exists in ATLNMAP.MAS. Its SCN instance is
 choice to `CONEA`; the unreferenced 239-vertex `CONE10.VRL` remains an
 unclassified archive member and does not require a track-instance fallback.
 The 13 small X-marker VRLs remain the zero-selector/no-name helpers.
+
+## 2026-12-27 reusable material-tail builder found
+
+Repository search found existing proven template-clone builders that avoid
+implementing a new GTR2 material serializer: `gtr1_to_gmt._template_material_info()`
+extracts the 8-byte tail header, first raw material record, and active texture
+field offsets; `build_gtr1_material_tail()` clones the record per source
+material, patches name/texture fields, and updates the count. `mts_format.build_material_tail()` uses a similar record-clone approach. These are implementation precedents, though the GTR1 texture normalizer's DDS/animated-frame conventions should not be copied for SCGT BMPs. A small shared/public builder or SCGT-specific wrapper can clone the stock track material, set one texture field to the selected `<stem>.BMP`, and emit one record per used texture; use `relayout_gmt()` with meshes' `raw[2]` material indices. Remaining acceptance questions are supported `.BMP` lookup and shader/material suitability in GTR2. No code changed in this search.

@@ -7831,3 +7831,15 @@ referenced `cone010` instance (`SphereTarget=True`, `HatTarget=False`,
 candidate. The 239-vertex `CONE10.VRL` is an unreferenced archive member; its
 414 zero selectors/no names are not a track-instance blocker. See the SCGT
 topic for the correction and evidence boundary.
+
+#### Worker follow-up — material-tail builder reuse path found (2026-12-27)
+
+Repository search found existing template-clone material-tail builders:
+`gtr1_to_gmt._template_material_info()` captures the stock 8-byte header,
+first raw record and active texture field offsets; `build_gtr1_material_tail()`
+clones records, patches names/texture slots and updates count. `mts_format`
+has a similar builder. This makes a new binary serializer unnecessary; adapt
+or share the pattern for selector-grouped SCGT materials. Do not reuse GTR1's
+DDS/animation normalization for SCGT BMPs. The unresolved runtime question is
+whether GTR2 resolves `<stem>.BMP` from the converted ATLNMAP archive and
+whether the track shader template suits these maps. No code changed.
