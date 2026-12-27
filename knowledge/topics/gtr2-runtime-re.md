@@ -863,3 +863,27 @@ breadth queue while this runtime branch awaits a sound rebase method.
   - `81c8c77c`: `track_to_gtr2._convert_member_bytes()` prefers clean 1-slot `L2DIFFUSET0` `XCORNERL1S.GMT` (`0x20004011`, zero empty stages) for CUBE MTS meshes.
   - **F1 2001 `Austria` (266 decoded BMPs):** `BKA` and `BKAA` completely eliminated → `PlayerFile::Restart=True`, 0 CUBE/material errors, fresh `Austria.hat` (280,541 B), then separate `0x51d61f` (both NGT 360 and GT 550).
   - **F1 2001 `Arrows Bo14gpxa.car` (414/414 GMTs on `XCORNERL1S.GMT` + 127 decoded BMPs):** `CARBONFBR` and `ARRBODY` (`0x5d53e1`) completely eliminated → **0 minidumps, 0 CUBE errors**; menu timed out at `Options::Setup()` with `No compounds found in generic.tyr`.
+
+## 2026-12-27 PE-section-aware watchpoint rebasing (offline implementation)
+
+- **Target:** stock GTR2 PE32, preferred image base `0x400000`; known executable
+  identity is SHA-256 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`
+  (3,541,504 bytes), as indexed above. The v6 NSR #105 dump independently
+  reports loaded base `0x230000` and fault RVA `0x11d61f`.
+- **Prior defect:** `tools/gtr2_write_watch.py:image_base_from_maps()` chose the
+  first mapping start; the temporary v6 wrapper instead minimized
+  `mapping_start-file_offset`. Both ignore PE section RVA/raw-offset
+  correspondence; the latter gave `0xbe0000`, so breakpoints at `0xd5f97e` and
+  `0xcfd61f` missed.
+- **Change:** parse PE32 headers and section raw-pointer/size/virtual-address
+  tuples, then derive a candidate base from each matching file-backed map row.
+  Header mappings are considered separately. Conflicting or absent page-aligned
+  candidates now fail closed instead of arming a guessed address.
+- **Verification:** `tests.test_gtr2_write_watch` passes 7/7, including a
+  synthetic PE32 with two section mappings resolving to base `0x230000` and a
+  conflicting-section case that is rejected. This is synthetic arithmetic
+  verification only. The archived v6 bundle has no raw `/proc/<pid>/maps` rows,
+  so the new resolver has **not** been validated against that real process or
+  independently confirmed against its dump. No runtime was launched. Require a
+  fresh registration that archives map rows and compares the resolver result
+  with that run's minidump module list before breakpoints are armed.

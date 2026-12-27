@@ -9,8 +9,8 @@ window. Offline logic (address arithmetic, DR7 encoding) is unit-tested.
 
 Usage:
   gtr2_write_watch.py --pid PID --static-va 0x947e48 --out LOG [--seconds 60]
-  --static-va is the PE static address; the image base is read from
-  /proc/PID/maps (first GTR2.exe mapping), so per-run ASLR is handled.
+  --static-va is the PE static address; the image base is resolved from the
+  mapped PE sections' RVA/file-offset relation in /proc/PID/maps.
 
 Safety: read-only attach/detach; never kills the game; detaches all threads on exit.
 """
@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import ctypes
 import os
+from pathlib import Path
 import signal
 import struct
 import sys
@@ -38,6 +39,80 @@ _libc.ptrace.restype = ctypes.c_long
 _libc.ptrace.argtypes = [ctypes.c_long, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p]
 
 PE_PREFERRED_BASE = 0x400000
+
+
+def _pe_image_layout(path: str | os.PathLike[str]) -> tuple[int, int, int, list[tuple[int, int, int]]]:
+    """Return PE image base, header size, file alignment and section raw/RVA spans."""
+    data = Path(path).read_bytes()
+    if len(data) < 0x40 or data[:2] != b"MZ":
+        raise ValueError(f"not a PE image: {path}")
+    pe_offset = struct.unpack_from("<I", data, 0x3C)[0]
+    if pe_offset + 24 > len(data) or data[pe_offset:pe_offset + 4] != b"PE\0\0":
+        raise ValueError(f"invalid PE signature: {path}")
+    coff = pe_offset + 4
+    section_count = struct.unpack_from("<H", data, coff + 2)[0]
+    optional_size = struct.unpack_from("<H", data, coff + 16)[0]
+    optional = coff + 20
+    if optional + optional_size > len(data) or optional_size < 64:
+        raise ValueError(f"truncated PE optional header: {path}")
+    magic = struct.unpack_from("<H", data, optional)[0]
+    if magic != 0x10B:
+        raise ValueError(f"expected PE32 image, got optional-header magic {magic:#x}")
+    image_base = struct.unpack_from("<I", data, optional + 28)[0]
+    file_alignment = struct.unpack_from("<I", data, optional + 36)[0]
+    size_of_headers = struct.unpack_from("<I", data, optional + 60)[0]
+    if not file_alignment or not size_of_headers:
+        raise ValueError("invalid PE file alignment or header size")
+    section_table = optional + optional_size
+    sections = []
+    for index in range(section_count):
+        pos = section_table + index * 40
+        if pos + 40 > len(data):
+            raise ValueError("truncated PE section table")
+        virtual_size, virtual_address, raw_size, raw_pointer = struct.unpack_from(
+            "<IIII", data, pos + 8)
+        if raw_size:
+            sections.append((raw_pointer, raw_size, virtual_address))
+    if image_base != PE_PREFERRED_BASE:
+        raise ValueError(f"unexpected GTR2 PE preferred base {image_base:#x}")
+    return image_base, size_of_headers, sections
+
+
+def image_base_from_map_lines(lines: list[str], pe_path: str | os.PathLike[str],
+                              page_size: int = 4096, name: str = "GTR2.exe") -> int:
+    """Resolve a PE load base from file-backed map rows using section RVA/raw offsets."""
+    if page_size <= 0 or page_size & (page_size - 1):
+        raise ValueError("page_size must be a positive power of two")
+    _image_base, header_size, sections = _pe_image_layout(pe_path)
+    candidates: set[int] = set()
+    saw_module = False
+    for line in lines:
+        fields = line.split(maxsplit=5)
+        mapped_path = fields[5].strip() if len(fields) >= 6 else ""
+        if not mapped_path.removesuffix(" (deleted)").endswith(name):
+            continue
+        saw_module = True
+        try:
+            start = int(fields[0].split("-", 1)[0], 16)
+            offset = int(fields[2], 16)
+        except (ValueError, IndexError) as exc:
+            raise ValueError(f"malformed map row: {line.rstrip()}") from exc
+        if offset < header_size:
+            candidates.add(start - offset)
+        for raw_pointer, raw_size, virtual_address in sections:
+            raw_page = raw_pointer & -page_size
+            raw_end = (raw_pointer + raw_size + page_size - 1) & -page_size
+            rva_page = virtual_address & -page_size
+            if raw_page <= offset < raw_end:
+                candidates.add(start - rva_page - (offset - raw_page))
+    if not saw_module:
+        raise RuntimeError(f"no {name} mapping in process maps")
+    candidates = {base for base in candidates if base >= 0 and base % page_size == 0}
+    if len(candidates) != 1:
+        raise RuntimeError(
+            f"PE section mappings for {name} resolve to {sorted(candidates)!r}; refusing ambiguous base")
+    base = candidates.pop()
+    return base
 
 
 def dr7_write_watch(slot: int = 0, length: int = 4) -> int:
@@ -68,12 +143,15 @@ def guest_address(image_base: int, static_va: int) -> int:
 
 
 def image_base_from_maps(pid: int, name: str = "GTR2.exe") -> int:
-    with open(f"/proc/{pid}/maps") as fh:
-        for line in fh:
-            parts = line.split()
-            if parts[-1].endswith(name):
-                return int(parts[0].split("-")[0], 16)
-    raise RuntimeError(f"no {name} mapping in /proc/{pid}/maps")
+    with open(f"/proc/{pid}/maps", encoding="utf-8") as fh:
+        lines = fh.readlines()
+    rows = [line.split(maxsplit=5) for line in lines]
+    module_paths = {row[5].strip().removesuffix(" (deleted)") for row in rows
+                    if len(row) >= 6 and row[5].strip().removesuffix(" (deleted)").endswith(name)}
+    if len(module_paths) != 1:
+        raise RuntimeError(f"expected one mapped {name} path, found {sorted(module_paths)!r}")
+    path = module_paths.pop()
+    return image_base_from_map_lines(lines, path, os.sysconf("SC_PAGE_SIZE"), name)
 
 
 def _ptrace(req: int, pid: int, addr: int = 0, data: int = 0) -> int:

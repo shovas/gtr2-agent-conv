@@ -8689,3 +8689,16 @@ rows and executable identity/PE section table, and validates the derived base
 against that run's minidump module list before arming breakpoints. This blocks
 the specific Kroger v6 discriminator, not project-wide breadth or unrelated
 runtime candidates.
+
+#### Worker result — PE-section-aware watchpoint resolver implemented offline (2026-12-27)
+
+Advanced the blocker prerequisite without spending a runtime condition.
+`tools/gtr2_write_watch.py` now parses the PE32 preferred base and section
+raw-offset/RVA ranges, derives candidates from matching file-backed map rows,
+and refuses absent or conflicting bases. Synthetic tests resolve a two-section
+fixture to the known `0x230000` test base and reject conflicting mappings;
+`tests.test_gtr2_write_watch` passed 7/7. This does not validate the resolver
+against Kroger v6: its raw map rows were not archived. Future registered runs
+must preserve map rows and compare the derived base with the run's minidump
+module list before arming. The HAT query remains unanswered and v6 remains
+closed. Detailed code/evidence limits are in `knowledge/topics/gtr2-runtime-re.md`.
