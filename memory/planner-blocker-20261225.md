@@ -568,3 +568,18 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
   - `NT2004 Aarons99`: 65 active tex refs, 168 avail, **1 missing** (`FLAPS.JPG`, 2 uses in `Chevy.gtr:CHEVFLAPSMID.gmt`/`CHEVFLAPSUP.gmt`). Confirmed absent everywhere in `NT2004/` (loose and all `.mas` archives).
   - `NSR 2004 CTS`: 33 active tex refs, 787 avail, **15 missing** (`BLACK.BMP`, `CHEVY.TGA`, `DRIVER.BMP`, `ENGINE.BMP`, `FORD.TGA`, `PACECAR.TGA`, `RAINGLOW.TGA`, `TRUC.BMP`, `VIEWSHAD.TGA`, `WC_PCREW_{ARM,PANTS,TORSOFRONT}.{BMP,TGA}` across `2004_CTS.gtr`, `2004_CTS_Common.gtr`, `Drivers.gtr`, and `pacecar.gtr`).
 - **Archive synced:** `3,353 files / 3,934,451,778 B`.
+
+## Update 2026-12-26 (session 11, responding to planner `97e74c0e`) — `Cabalen` ZERO-EDIT Level 5 PASS (stale `Cabalen2` confound retracted!), Arrows clears `0x44b748` & `0x5695a2` to 0-dump 123s hang
+- **Top Race 2009 `Cabalen` — RETRACTION & CLEAN ZERO-EDIT LEVEL 5 PASS:**
+  - The repeatability check (`cabalen_2p_phase1`) caught a stale Dec 25 directory in the sandbox: **`GameData/Locations/Cabalen2`** containing a **1,200 B, 0-instance `Cabalen.trk`**. That colliding `Cabalen.trk` caused the `searchgrid.c 327: numInstances=0` / 123 B HAT / `0x45c793` failure whenever `GameData\Locations\Cabalen` was loaded.
+  - The earlier `Instance=skyboxi` / two-phase HAT hypothesis is **RETRACTED**.
+  - After moving `GameData/Locations/Cabalen2` -> `/tmp/opencode/stale_Cabalen2_from_dec25`, **zero-edit `tr_cabalen_clean.0m3duz/Cabalen`** passed Level 5 on the first run:
+    - **`[PASS] toprace_cabalen_zeroedit_noc2 | restart=True dmps=0 crash=[] cube_err=0 hat=2,270,517 B monitor=91.52% (33,604 colors) drive=29.32% (9,698 colors, sky+clouds+PIT OUT) tel=Ferrari Teams - 360 Modena rpm=1190.9 pos=[-474.11,-0.51,-27.51] t=45.4s`**
+  - Evidence: `../gtr2-project-archive/runtime-evidence/toprace-cabalen-zeroedit-pass-20261226/`.
+- **F1 2001 `Arrows Bo14gpxa.car` (`../gtr2-project-archive/runtime-evidence/f12001-arrows-dynman-20261226/`):**
+  - `0x44b748` (`DynMan::Restart()`, `eax=0`): `0x44b73f` loads `esi+0x200` (looked up by name **`b'fuel_tank'`** at `0x442ac7`; `esi+0x218` is **`b'driver_head'`** at `0x442add`) and writes `1.0` to `0xb0(%eax)`/`0xb8(%eax)` with no null check. `F1SUSP.sp` lacks both `[BODY]` entries.
+  - Appending `fuel_tank` and `driver_head` after `rr_wheel` cleared `0x44b748` completely and hit **`0x5695a2`** (`esi=0`, after `hdvehicle.cp 4712: Could not find one of tire slip curves //`).
+  - Prepending `[SLIPCURVE]` (`Lateral`, `Longitudinal`, `Braking` from `Oval-CTS.tyr`) + adding `LatCurve`/`BrakingCurve`/`TractiveCurve` keys to every `Front:`/`Rear:` block of `generic.tyr` cleared `0x5695a2` and `0x5695de` completely -> **`dmps=0 crash=[] cube_err=0`**, hanging to `123.0s` timeout right after `driver.cpp 628` #2.
+  - Swapping `generic.tyr` -> stock `Michelin_GT.tyr` reproduced the exact same `dmps=0 crash=[] cube_err=0 t=123.0s` hang, ruling out `generic.tyr` `LoadSens`/`Peak` keys.
+- **NSR `2004 CTS` missing texture split (Item 4):**
+  - Of 15 missing refs: **8** are used by `#105`'s active `2004_CTS__105.cas` (`BLACK.BMP`, `ENGINE.BMP`, `FORD.TGA`, `TRUC.BMP`, `VIEWSHAD.TGA`, `WC_PCREW_{ARM,PANTS,TORSOFRONT}.BMP`); **7** are non-`#105` (`CHEVY.TGA`, `DRIVER.BMP`, `PACECAR.TGA`, `RAINGLOW.TGA`, `WC_PCREW_{ARM,PANTS,TORSOFRONT}.TGA`).
