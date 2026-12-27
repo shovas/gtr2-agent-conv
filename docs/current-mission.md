@@ -7881,3 +7881,11 @@ payload is not a Windows BMP and did not decode; on failure it preserves the
 original. Both serial and parallel `convert_mas()` copy/extract paths call it.
 No post-change tests or converted outputs were run; integration remains
 unverified. Evidence/limits in the SCGT topic.
+
+#### Worker refinement — bound short-BMP reconstruction to type-2 truncation (2026-12-27)
+
+Inspection of the source MAS entries shows ATLNMAP/CHTAMAP AMBC are
+`type=2, orig_size=784, len(data)=779`; SECAMAP is `type=2, orig_size=400,
+len(data)=395`. Tightened the reconstruction retry to entries explicitly
+marked type 2 with `orig_size > loaded bytes`, avoiding whole-archive rereads
+for arbitrary unsupported BMP payloads. No post-change tests/conversion runs.

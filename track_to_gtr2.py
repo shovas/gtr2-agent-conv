@@ -1835,7 +1835,8 @@ def _decode_archive_bmp_member(archive: Path, entry: mas_tool.Entry) -> bytes:
     data = entry.data or b""
     decoded = _decode_raw_bmp_member(entry.name, data)
     if (decoded is not data or not entry.name.lower().endswith(".bmp")
-            or data[:2] == b"BM"):
+            or data[:2] == b"BM" or entry.type != 2
+            or entry.orig_size <= len(data)):
         return decoded
     try:
         reconstructed = mas_tool.reconstruct_type2_member(archive, entry)

@@ -674,3 +674,9 @@ conversion path now retries decode on reconstructed archive bytes after a raw
 BMP decoder rejects an entry. This is a code-path change only: no post-change
 test, conversion, or runtime check was run, so ATLN AMBC integration remains
 unverified.
+
+The reconstruction fallback is now guarded by archive metadata:
+`entry.type == 2` and `entry.orig_size > len(entry.data)`. This matches the
+observed ATLNMAP/CHTAMAP AMBC entries (`784` declared / `779` loaded) and
+SECAMAP's `400` / `395` variant, and avoids rereading other archives for
+unsupported but complete BMP payloads. Integration remains untested.
