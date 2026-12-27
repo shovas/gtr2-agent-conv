@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **BLOCKED ON EXTERNAL MOUNTS / OFFLINE F1 SYNTHETIC INTEGRATION IMPROVED — updated 2026-12-27.** The P0 offline fixes from `f3ff39c6`/`9366e26a` remain committed and unit-tested: **`d1f30899`** (HDC `Normal=` fallback) and **`4e4797a4`** (legacy `.car`-native metric typing; cars batch ratio **`3058/3058 = 100.00%`** across 19 comparable `.veh` products; proxy **`15/35 = 42.86%`**). A source-independent F1 2001 integration regression now also checks that shared `GearFile=gear_ratios.ini` is copied and leaves no unresolved HDC refs; an initially overbroad `.ini` exception regressed per-car `.ini`→`.grb` conversion, was narrowed to unmatched shared references, and the focused pipeline suite then passed **75/75 in 8.117s**. **Current external blocker:** `../isimotor` and `../gtr2-project-archive` are not mounted, preventing real F1 2001 batch regeneration/audit, `progress_sync.py` refresh, and corpus breadth runs. Reconsider when those mounts return. Prior runtime/matrix evidence below remains unchanged; keep Wine distinct from native-Windows acceptance.
+Status: **PARTIAL ARCHIVE RESTORE / SOURCE CORPUS STILL UNAVAILABLE — updated 2026-12-27.** The P0 offline fixes from `f3ff39c6`/`9366e26a` remain committed and unit-tested: **`d1f30899`** (HDC `Normal=` fallback) and **`4e4797a4`** (legacy `.car`-native metric typing; cars batch ratio **`3058/3058 = 100.00%`** across 19 comparable `.veh` products; proxy **`15/35 = 42.86%`**). The F1 2001 synthetic integration case now checks shared `GearFile=gear_ratios.ini` copy and no unresolved HDC refs; the narrowly scoped fix preserves per-car `.ini`→`.grb` conversion; focused pipeline suite **75/75 in 8.117s**. The `../gtr2-project-archive` mount has returned: `progress_sync.py` refreshed `progress/measurements.json` from **32 source reports, 0 warnings**; `progress_report.py --check` passed; six legacy `.car` batches remain explicitly excluded from the comparable ratio, which is **3058/3058 across 19 `.veh` products**, and the proxy remains **15/35**. `../isimotor` is a symlink to an unavailable mount, so the real F1 2001 batch and corpus breadth runs remain blocked. Prior runtime/matrix evidence below remains unchanged; keep Wine distinct from native-Windows acceptance.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -7164,3 +7164,19 @@ gear/HDC dependencies are regenerated and audited. Next independent work remains
 the §13.5 mount-independent breadth pass; mount-dependent batch, report refresh,
 and Kroger query capture remain blocked on `../isimotor` and
 `../gtr2-project-archive`.
+
+#### Worker update — progress snapshot refreshed after archive remount (2026-12-27)
+
+`../gtr2-project-archive` is visible again; `../isimotor` resolves to a symlink
+whose target is unavailable. After the focused `tests.test_progress_report`
+gate (**12/12, 0.010s**), `python3 progress_sync.py` refreshed
+`progress/measurements.json` from **32 source reports, 0 warnings**.
+`python3 progress_report.py --check` passed (35 products, 35 game rows, 6 work
+items). Text and JSON category output confirm the 6 legacy `.car`-native
+products carry `converted_descriptors: null` and remain excluded from the
+comparable `.veh` ratio (**3,058/3,058, 19 products**); the 15/35 completion
+proxy is unchanged. The failed exploratory `--json` CLI spelling was corrected
+to documented `--format json`; no project output was affected by that CLI error.
+Real F1 batch regeneration and corpus breadth remain blocked on the absent
+`../isimotor` target. Resume there when it is reachable; do not repeat the
+progress refresh until new source reports arrive.
