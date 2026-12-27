@@ -325,7 +325,7 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 624 cases in 65 modules | 60 s | loader-authoritative count after track-harness regression; last full run predates it (623 tests, 185.6 s, 0 failures/1 skip); changed module passed 10/10 targeted. |
+| Quick | 624 tests in 65 modules | 60 s | 2026-12-27 run: 195.1 s, 0 failures, 1 skipped; wall budget exceeded by 135.1 s. |
 | Normal | 843 cases in 88 modules | 300 s | loader-authoritative count; no normal run after track-harness regression. |
 | Full | 1,516 tests in 122 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after the inventory JSON-filter and census count-conservation guards. Full rerun explicit-only. **Explicit prompt only** |
 
