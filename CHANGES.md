@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 23:21:41 -0500
+
+- Refreshed the rolling worker queue after checking commits through
+  `6ef9f062`. The latest conversion evidence still shows the F1 2001 Arrows
+  family batch emitting `Normal=[]` and `gear_ratios.ini=False` despite passing
+  isolated pipeline tests, and the progress report still aggregates unlike
+  legacy `.car` and `.veh` counters into a misleading 75.04% ratio. The queue
+  prioritizes closing those offline gaps, then a matched HAT-query discriminator
+  and a project-wide breadth pivot, with explicit done-when criteria and
+  continuation/fallback instructions.
+
 ## 2026-12-26 23:02:19 -0500
 
 - Added a project completion proxy to the progress report. It counts the share

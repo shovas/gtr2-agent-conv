@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **ACTIVE PLAN — updated 2026-12-26 23:02 -0500.** Plan Items 1–4 of §13.5 (Dec 24) are **CLOSED AND VERIFIED ON NVIDIA `:82` (Wine 11.22 + DXVK, 1280×1024, 0 minidumps, 0 CUBE errors).** **Wave 2 Level 5 progress (2026-12-26):** 3 CUBE MTS-era cars PASS individually (NSR `2004 CTS #105`, NT2004 `Chevy/Aarons99 #99`, NT2003 `Chevy/ACDelco2 #2`; zero-manual-edit and 100% nonblack drive). F1 2001 `Arrows Bo14gpxa #14` also has a **diagnostic Level 5 PASS** (`restart=True`, `dmps=0`, `cube_err=0`, 100% nonblack, telemetry #14); commit `0623af36` now emits `Normal=<stem>` in generated HDC when the HDV omits it and a unique companion engine is identified. The focused regression test and full F1 2001 batch/runtime reproduction are pending. The remaining one-off bundle includes `ARMS→F1_ARMS`, `gear_ratios.ini` [`bbc54f4f`], `fuel_tank`/`driver_head` `[BODY]` in `F1SUSP.sp`, and stock `Michelin_GT.tyr`; live `gdb` identified `1/0.0` (`EngineInertia=0`) as the NaN settle-loop cause. Level 5 does not establish a full lap. Two track Level 5 PASSes remain NSR `IRP/Kroger_200` (`7b46bdbe`) and Top Race `Cabalen` (fresh 2,270,517 B HAT; 29.32% drive). In the 3×2 pair matrix, all three MTS cars PASS on Anderstorp, Ferrari 360 PASSes on Kroger_200, and all three MTS cars FAIL post-restart at `0x51d61f` on Kroger_200. **Root cause is identified:** the crash reader dereferences a null `wheel[i].current_hat_triangle` written from `HATManager::Query`; live `gdb` hardware watchpoint on `base+0x3046b0` (`0x7046b0`) verified the actual writer in this path is **`0x580542`** (`0x580537: call 0x45dec0`, valid `0xa113600` on Ferrari+Kroger; `NSR #105+Kroger`: 0 writes, slot stayed `nil`; `0x57f97e` fired 0 times on both runs). **`[ENGINE] Normal=<stem>` (`0623af36`):** `test_race07_vehicle_pipeline` **64/64 OK (13.564s)**; isolated F1 2001 batch **14/14 roots, 29/29 cars, 0 errors, 0 audit problems** (15 unresolved HDC refs) — **caught `Arrows/ARROWS.hdc` still emitting `Normal=[]` and `gear_ratios.ini=False` in real batch** (next offline fix). Keep Wine status distinct from native-Windows acceptance.
+Status: **ACTIVE PLAN — updated 2026-12-26 23:21 -0500.** Plan Items 1–4 of §13.5 (Dec 24) are **CLOSED AND VERIFIED ON NVIDIA `:82` (Wine 11.22 + DXVK, 1280×1024, 0 minidumps, 0 CUBE errors).** **Wave 2 Level 5 progress (2026-12-26):** 3 CUBE MTS-era cars PASS individually (NSR `2004 CTS #105`, NT2004 `Chevy/Aarons99 #99`, NT2003 `Chevy/ACDelco2 #2`; zero-manual-edit and 100% nonblack drive). F1 2001 `Arrows Bo14gpxa #14` also has a **diagnostic Level 5 PASS** (`restart=True`, `dmps=0`, `cube_err=0`, 100% nonblack, telemetry #14); commit `0623af36` now emits `Normal=<stem>` in generated HDC when the HDV omits it and a unique companion engine is identified. The focused regression test and full F1 2001 batch/runtime reproduction are pending. The remaining one-off bundle includes `ARMS→F1_ARMS`, `gear_ratios.ini` [`bbc54f4f`], `fuel_tank`/`driver_head` `[BODY]` in `F1SUSP.sp`, and stock `Michelin_GT.tyr`; live `gdb` identified `1/0.0` (`EngineInertia=0`) as the NaN settle-loop cause. Level 5 does not establish a full lap. Two track Level 5 PASSes remain NSR `IRP/Kroger_200` (`7b46bdbe`) and Top Race `Cabalen` (fresh 2,270,517 B HAT; 29.32% drive). In the 3×2 pair matrix, all three MTS cars PASS on Anderstorp, Ferrari 360 PASSes on Kroger_200, and all three MTS cars FAIL post-restart at `0x51d61f` on Kroger_200. **Root cause is identified:** the crash reader dereferences a null `wheel[i].current_hat_triangle` written from `HATManager::Query`; live `gdb` hardware watchpoint on `base+0x3046b0` (`0x7046b0`) verified the actual writer in this path is **`0x580542`** (`0x580537: call 0x45dec0`, valid `0xa113600` on Ferrari+Kroger; `NSR #105+Kroger`: 0 writes, slot stayed `nil`; `0x57f97e` fired 0 times on both runs). **`[ENGINE] Normal=<stem>` (`0623af36`):** `test_race07_vehicle_pipeline` **64/64 OK (13.564s)**; isolated F1 2001 batch **14/14 roots, 29/29 cars, 0 errors, 0 audit problems** (15 unresolved HDC refs) — **caught `Arrows/ARROWS.hdc` still emitting `Normal=[]` and `gear_ratios.ini=False` in real batch** (next offline fix). Keep Wine status distinct from native-Windows acceptance.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -5776,6 +5776,93 @@ each verified change; commit coherent changes; push only on fresh explicit promp
 - **Runtime lane (unblocked 2026-12-16):** N17/N18 run on standalone Wine 11.22 + DXVK
   with layered probes; native Windows remains a separate reference status. N23 only with
   new evidence or explicit prompt. Reassess priorities periodically per AGENTS rules.
+
+#### Rolling worker queue — refresh 2026-12-26 23:21 -0500 (supersedes the stale Sprint 1 order above)
+
+The last worker-side commits are `0623af36` (generic HDC `Normal=<stem>` fallback),
+`c1bab1d1` (64/64 focused pipeline tests and 14/14 F1 2001 roots / 29/29 cars
+offline batch), and `6ef9f062` (progress completion proxy). The latest meaningful
+converter result is mixed: the generic regression passes, but the real F1 2001
+batch still emits `Arrows/ARROWS.hdc` with `Normal=[]` and
+`gear_ratios.ini=False`. The NSR watchpoint also narrows the Kroger crash: unlike
+Ferrari on the same track, NSR #105's target slot had zero writes at `base+0x3046b0`.
+The project is not globally blocked; take these work units in order and continue
+through the queue, using the fallback below whenever one item is genuinely blocked.
+
+1. **Close the F1 2001 batch integration gap (P0, offline).** Trace the Arrows
+   source `ARROWS.hdv` `[ENGINE]` reference and `vehicle_batch`'s call into
+   `convert_car`; compare the exact `source_rel`, `target_rel`, engine companion,
+   `config_roles`, and shared-gear resolver inputs against the passing isolated
+   fixture. Establish which side fails to identify the `.eng`/gear file before
+   changing code. Add an integration regression asserting generated Arrows HDC
+   has the expected non-empty `Normal=<stem>` and its `.ini` gear reference
+   resolves in the actual package. Run the focused tests, then regenerate the
+   F1 2001 family batch and audit it. **Done when:** 29/29 outputs have correct
+   HDC/gear wiring, clean validation, and the new report distinguishes expected
+   source-absent refs from converter gaps. Only then lift the Arrows runtime
+   workaround into general conversion behavior; do not spend a runtime launch
+   to diagnose an offline package defect.
+
+2. **Repair the progress report's incompatible vehicle aggregate (P0, offline).**
+   `progress_report.py` still displays 3,114/4,150 (75.04%) from a field adapter
+   that treats unlike family schemas as descriptors: legacy `.car` batch rows
+   can expose `coverage.cars` as roots and `veh_converted=0` without representing
+   zero converted cars. Inspect the raw archived reports and type each source
+   metric by `report_kind`/schema before aggregation. For each family, retain
+   explicit units and include only numerator/denominator pairs proven comparable;
+   otherwise suppress the ratio and show the per-family counts with a warning.
+   Add fixtures for `.veh` and legacy `.car` schemas and a stale-claim guard. Then
+   refresh `measurements.json`, inspect text/Markdown/JSON and filtered output,
+   and update docs. Do not alter the new 15/35 completion proxy unless matrix
+   evidence itself changes. **Done when:** no cross-schema ratio is presented
+   as a conversion rate, all archived source counters remain visible, and tests
+   prove the adapter's field semantics.
+
+3. **Discriminate the Kroger HAT-query failure (P1, runtime/RE lane).** Reuse
+   the exact stock Ferrari+Kroger PASS and NSR #105+Kroger FAIL controls. At the
+   already identified `0x580537` call / `0x580542` writer, capture unconditional
+   call counts, slot identity, world query coordinates, and return value for
+   every wheel; compare the failing NSR slot with the valid Ferrari slot. Pair
+   this with offline HAT coverage at the captured world coordinates and source
+   wheel transforms. The key branch is whether the query is skipped, called and
+   returns null, or returns a valid pointer that is not stored. Keep the scene,
+   HAT, car and session constant within each A/B; account for the earlier
+   rejected GarPos/spawn-floor/AIW/session hypotheses. **Done when:** one branch
+   is discriminated by traces and a matched control or a reproducible missing
+   precondition is documented. Do not synthesize HAT triangles or alter wheel
+   physics before evidence identifies the missing condition.
+
+4. **Resume project-wide breadth from the live matrix, not this historical sprint
+   list (P1, offline first).** After P0 items, read the current §13.4 cards and
+   matrix again. Pick the earliest unblocked package that increases supported
+   source content across titles (not more one-car diagnosis): finish an existing
+   family batch/coverage denominator, package a currently unsupported category,
+   or close a cross-family install/metadata gap. Establish source denominator,
+   representative cases, strict validator and audit criteria before generation;
+   choose the next title by newly convertible corpus share and infrastructure
+   reuse, not convenience. If only a title-specific source defect remains,
+   classify it and pivot to the next title. Update the conversion matrix,
+   source coverage, report evidence and category maturity snapshot together.
+
+5. **Reconcile metric drift as evidence lands (ongoing, per change).** Keep the
+   proxy's policy explicit: equal-weight tracks/cars, Level 4 complete,
+   partial Level 4 = 75, shared Race07 rows inherited, absent corpora = 0; do
+   not silently upgrade it into full-asset/runtime completion. When a matrix
+   row changes, update `progress/conversion_maturity.json`, recompute bins,
+   verify all 35 products are assigned exactly once, and inspect whether the
+   change moved the 100% numerator. If useful comparable talent/config/media
+   conversion evidence becomes available, first add those dimensions as
+   separately reported category scores; propose a new weighting only after
+   showing its impact against the current baseline.
+
+**Continuation rule:** worker should execute every unblocked step above in order
+and then continue into the next current-mission work package without stopping
+after a plan item or a single passing test. At each step, repair regressions,
+refresh evidence, update the queue, and commit coherent verified changes. When a
+step blocks, record the exact missing evidence and reconsider condition, then
+move to the next independent item; return to the blocked item only when new
+evidence arrives. Runtime launches stay separately preregistered and one at a
+time under existing guards. No push without a fresh prompt.
 
 #### 13.4.4 Guards and no-go list
 
