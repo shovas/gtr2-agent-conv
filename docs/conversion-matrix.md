@@ -151,12 +151,16 @@ single attempt for registration 2 is spent; do not retry this pair. The earlier
 setup abort and fresh registration are detailed in the archive ledger. Wine
 evidence only, not native-Windows acceptance.
 
-A distinct stock Ferrari 360 #03052 + Gothenburg pair has a prior Level 5 PASS
-and a fresh one-attempt Level 6 registration to distinguish car-specific box
-stall from shared track/driver behavior. It is **PENDING_UNSPENT** while the
-shared GTR2 runtime slot is occupied. Its prior Level 5 trace also warned
-`No pit-spot assigned`, despite `PitGroup=JMB360`; see
-`runtime-evidence/stock-ferrari-gothenburg-level6-20261227/preregistration.json`.
+A distinct stock Ferrari 360 #03052 + Gothenburg pair passed Level 5 and was
+run once under its own Level 6 registration. It failed at the box too: stall
+at `(-213.2,218.5)` after one bounded UNSTICK, no merge/main movement,
+`FROZEN_EVENTS=0`, `UNRESOLVED=0`, zero minidumps/CUBE errors. Its trace also
+warned `No pit-spot assigned` despite `PitGroup=JMB360`. Together with the
+Volvo stall, this suggests a shared Gothenburg box/driver issue more than a
+Volvo-only problem, but does not identify whether the cause is track AIW/GDB or
+controller behavior. No retry for either pair. Evidence:
+`runtime-evidence/stock-ferrari-gothenburg-level6-20261227/attempt1/` and
+`preregistration.json`.
 
 ## Declared simulators without a local corpus
 
