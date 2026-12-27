@@ -409,6 +409,9 @@ def classify_record(row: dict[str, Any]) -> dict[str, Any]:
         category, rule, confidence = "configuration_other", "support.os_metadata", "medium"
     elif basename.startswith(".hide_from_image_selector"):
         category, rule, confidence = "ui_menu", "ui.image_selector_marker", "medium"
+    elif (row.get("root_id") == "SportsCarGtUsa" and kind == "loose_file"
+          and basename in {"gizmo.frn", "options.frn"}):
+        category, rule, confidence = "ui_menu", "ui.scgt_localized_bitmap_resources", "medium"
     elif "userdata/" in path and "_bak" in basename:
         category, rule, confidence = "configuration_other", "configuration.user_backup", "medium"
     elif basename in {"copyright", "license", "readme"}:

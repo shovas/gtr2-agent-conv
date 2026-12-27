@@ -9372,3 +9372,21 @@ now matches the classification summary. Counts remain 908,189 rows and 4
 unclassified records: the additional rules classify only their matching
 evidence-backed names and do not justify guesses for the residual `.tgatest`,
 extensionless `hpdriver`, or `.frn` records.
+
+#### Worker result — SCGT localized FRN resources classified (2026-12-27)
+
+The two remaining `.frn` records are `SportsCarGtUsa/Mas/GIZMO.FRN` and
+`options.frn`; their payload strings enumerate bitmap names. The SCGT file
+guide describes `gizmo.frn` as the French-language gizmo resource and identifies
+the gizmo family as HUD/menu bitmaps ([source](https://www.thepits.us/files/museum/2001_05/fbody/scgt/guide13.html)).
+Added a root-and-basename-scoped `ui_menu` rule for these two files, recorded it
+in rule version `2026-12-27.7`, and reclassified the census. The two remaining
+unknowns are the F1C `.tgatest` archive member and the zero-byte extensionless
+Race07Complete `hpdriver` file; both remain unclassified pending format or
+semantic evidence. Verification: `tests.test_file_inventory` plus
+`tests.test_progress_report` passed **27/27** before refresh;
+`progress_report.py --check` passed after refresh. Census: 908,189 rows, 907,611
+classified, 576 directory entries, 2 unclassified. The first manifest sync
+captured the classifier's temporary output file; a second sync after that file
+disappeared restored exact on-disk parity, and the archive consistency test
+passed. Final archive manifest: **7,255 files / 5,609,913,517 bytes**.

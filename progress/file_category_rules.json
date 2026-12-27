@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "rule_version": "2026-12-27.6",
+  "rule_version": "2026-12-27.7",
   "primary_categories": [
     {
       "id": "geometry_mesh",
@@ -114,7 +114,8 @@
         ".woff",
         ".woff2",
         "ASAR SVG and path-context assets",
-        "ASAR SVG and autorun path-context assets"
+        "ASAR SVG and autorun path-context assets",
+        "SCGT localized bitmap resources (`GIZMO.FRN`, `options.frn`)"
       ]
     },
     {
@@ -384,6 +385,7 @@
     "HDR/DAT audio-bank identification uses sound/audio/music/commentary path context and is not a payload decoder.",
     "Extension/content classification does not prove the asset is referenced, converted, installed, or runtime-valid.",
     "Obscure legacy types and members remain unclassified unless signatures or path context support a defensible primary category.",
-    "`.mag` is classified as visual only for the observed PMBELTITE member; `.mb` requires GRASSSHADER basename context; `.mc` is configuration only for dat/Matrix.mc; SDF is visual only inside a track map MAS."
+    "`.mag` is classified as visual only for the observed PMBELTITE member; `.mb` requires GRASSSHADER basename context; `.mc` is configuration only for dat/Matrix.mc; SDF is visual only inside a track map MAS.",
+    "SCGT `.frn` classification is limited to the two observed locale-specific menu/gizmo resource files whose payloads expose bitmap names."
   ]
 }

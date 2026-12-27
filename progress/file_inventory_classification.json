@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "status": "classified_with_unresolved",
-  "generated_at": "2026-12-27T19:07:27+00:00",
+  "generated_at": "2026-12-27T19:11:57+00:00",
   "input_path": "file_census_20261227.jsonl.gz",
   "input_sha256": "0b991cd7c78de8a69e4e6a1d717c3d15f354b709e6664ec7eb9ce5496f1b78bb",
   "rules_path": "file_category_rules.json",
-  "rules_sha256": "59ecb4f0f8b9185ff761bb0da415682a5cbc95028657618792f0b46284955c41",
+  "rules_sha256": "182432b8943f54943dbb161f1e3ed1096becbc10ae78e5b92ce8f4f5e2740b77",
   "output_path": "classified_file_census_20261227.jsonl.gz",
-  "output_sha256": "97ccc98c64f4606566114de0847bd5c69d6673b73e6710b4b4f1c53e8c4082e4",
-  "output_bytes": 17978869,
+  "output_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+  "output_bytes": 17978926,
   "rows": 908189,
   "primary_category_counts": {
     "animation_camera": 4707,
@@ -19,11 +19,11 @@
     "documentation_localization": 1120,
     "geometry_mesh": 570541,
     "non_file_directory_entry": 576,
-    "other_unclassified": 4,
+    "other_unclassified": 2,
     "replay_telemetry": 233,
     "runtime_dependency": 38383,
     "texture_material": 206337,
-    "ui_menu": 15697,
+    "ui_menu": 15699,
     "video_presentation": 1021
   },
   "source_root_category_counts": {
@@ -326,11 +326,10 @@
       "configuration_other": 375,
       "documentation_localization": 70,
       "geometry_mesh": 13293,
-      "other_unclassified": 2,
       "replay_telemetry": 15,
       "runtime_dependency": 285,
       "texture_material": 2758,
-      "ui_menu": 132,
+      "ui_menu": 134,
       "video_presentation": 3
     },
     "StockCarExtreme": {
@@ -389,16 +388,16 @@
   "content_domain_counts": {
     "runtime": 38351,
     "session_global": 20074,
-    "shared_game": 33979,
+    "shared_game": 33981,
     "talent": 2918,
     "track": 647226,
-    "unknown": 56998,
+    "unknown": 56996,
     "vehicle": 108067
   },
   "classification_status_counts": {
-    "classified": 907609,
+    "classified": 907611,
     "non_file_directory_entry": 576,
-    "unclassified": 4
+    "unclassified": 2
   },
   "category_definitions": [
     {
@@ -513,7 +512,8 @@
         ".woff",
         ".woff2",
         "ASAR SVG and path-context assets",
-        "ASAR SVG and autorun path-context assets"
+        "ASAR SVG and autorun path-context assets",
+        "SCGT localized bitmap resources (`GIZMO.FRN`, `options.frn`)"
       ]
     },
     {
