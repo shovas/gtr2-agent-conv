@@ -71,7 +71,7 @@ class WriteWatchMathTest(unittest.TestCase):
                 f"00231000-00232000 r-xp 00001000 08:01 123 {pe}\n",
                 f"00433000-00434000 r--p 00003000 08:01 123 {pe}\n",
             ]
-            with self.assertRaisesRegex(RuntimeError, "ambiguous base"):
+            with self.assertRaisesRegex(RuntimeError, "resolve ambiguously"):
                 w.image_base_from_map_lines(lines, pe)
 
 

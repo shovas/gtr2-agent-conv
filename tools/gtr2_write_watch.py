@@ -17,6 +17,7 @@ Safety: read-only attach/detach; never kills the game; detaches all threads on e
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import ctypes
 import os
 from pathlib import Path
@@ -84,7 +85,8 @@ def image_base_from_map_lines(lines: list[str], pe_path: str | os.PathLike[str],
     if page_size <= 0 or page_size & (page_size - 1):
         raise ValueError("page_size must be a positive power of two")
     _image_base, header_size, sections = _pe_image_layout(pe_path)
-    candidates: set[int] = set()
+    section_candidates: list[int] = []
+    header_candidates: list[int] = []
     saw_module = False
     for line in lines:
         fields = line.split(maxsplit=5)
@@ -97,21 +99,37 @@ def image_base_from_map_lines(lines: list[str], pe_path: str | os.PathLike[str],
             offset = int(fields[2], 16)
         except (ValueError, IndexError) as exc:
             raise ValueError(f"malformed map row: {line.rstrip()}") from exc
-        if offset < header_size:
-            candidates.add(start - offset)
+        map_size = int(fields[0].split("-", 1)[1], 16) - start
+        if offset < header_size and map_size <= page_size:
+            header_candidates.append(start - offset)
         for raw_pointer, raw_size, virtual_address in sections:
             raw_page = raw_pointer & -page_size
             raw_end = (raw_pointer + raw_size + page_size - 1) & -page_size
             rva_page = virtual_address & -page_size
-            if raw_page <= offset < raw_end:
-                candidates.add(start - rva_page - (offset - raw_page))
+            # Page-rounded tails can overlap the next PE section's first page.
+            # Prefer section-page starts; only accept later offsets when they
+            # lie inside the section's exact raw byte range.
+            exact_section_offset = (
+                offset == raw_page
+                or (raw_pointer <= offset < raw_pointer + raw_size
+                    and offset < raw_end)
+            )
+            if exact_section_offset and raw_page <= offset < raw_end:
+                section_candidates.append(start - rva_page - (offset - raw_page))
     if not saw_module:
         raise RuntimeError(f"no {name} mapping in process maps")
-    candidates = {base for base in candidates if base >= 0 and base % page_size == 0}
-    if len(candidates) != 1:
+    candidates = section_candidates or header_candidates
+    counts = Counter(base for base in candidates
+                     if base >= 0 and base % page_size == 0)
+    if not counts:
+        raise RuntimeError(f"PE section mappings for {name} yielded no page-aligned base")
+    best_count = max(counts.values())
+    winners = [base for base, count in counts.items() if count == best_count]
+    if len(winners) != 1 or best_count < 2:
         raise RuntimeError(
-            f"PE section mappings for {name} resolve to {sorted(candidates)!r}; refusing ambiguous base")
-    base = candidates.pop()
+            f"PE section mappings for {name} resolve ambiguously: "
+            f"{sorted(counts.items())!r}; need a unique base supported by two mappings")
+    base = winners[0]
     return base
 
 

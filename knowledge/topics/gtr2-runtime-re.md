@@ -879,11 +879,15 @@ breadth queue while this runtime branch awaits a sound rebase method.
   tuples, then derive a candidate base from each matching file-backed map row.
   Header mappings are considered separately. Conflicting or absent page-aligned
   candidates now fail closed instead of arming a guessed address.
-- **Verification:** `tests.test_gtr2_write_watch` passes 7/7, including a
-  synthetic PE32 with two section mappings resolving to base `0x230000` and a
-  conflicting-section case that is rejected. This is synthetic arithmetic
-  verification only. The archived v6 bundle has no raw `/proc/<pid>/maps` rows,
-  so the new resolver has **not** been validated against that real process or
-  independently confirmed against its dump. No runtime was launched. Require a
-  fresh registration that archives map rows and compares the resolver result
-  with that run's minidump module list before breakpoints are armed.
+- **Verification:** a preserved runtime-sandbox `GTR2.exe` readback is
+  3,541,504 bytes, SHA-256
+  `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`, PE32
+  preferred base `0x400000`, `SizeOfHeaders=0x400`, and five raw-backed
+  sections. Generated synthetic map rows from that real section table resolve
+  to `0x230000`, matching the v6 dump's module-list base; the two-section
+  fixture and conflict-rejection test also pass. `tests.test_gtr2_write_watch`
+  passes 7/7. This still does **not** validate the resolver against v6's real
+  process mappings, because those `/proc/<pid>/maps` rows were not archived.
+  No runtime was launched. Require a fresh registration that archives map rows
+  and compares the resolver result with that run's minidump module list before
+  breakpoints are armed.

@@ -8695,10 +8695,14 @@ runtime candidates.
 Advanced the blocker prerequisite without spending a runtime condition.
 `tools/gtr2_write_watch.py` now parses the PE32 preferred base and section
 raw-offset/RVA ranges, derives candidates from matching file-backed map rows,
-and refuses absent or conflicting bases. Synthetic tests resolve a two-section
-fixture to the known `0x230000` test base and reject conflicting mappings;
-`tests.test_gtr2_write_watch` passed 7/7. This does not validate the resolver
-against Kroger v6: its raw map rows were not archived. Future registered runs
-must preserve map rows and compare the derived base with the run's minidump
-module list before arming. The HAT query remains unanswered and v6 remains
-closed. Detailed code/evidence limits are in `knowledge/topics/gtr2-runtime-re.md`.
+and refuses absent or conflicting bases. The preserved runtime-sandbox GTR2
+binary readback matches the indexed stock SHA-256, is 3,541,504 bytes with PE
+base `0x400000`, `SizeOfHeaders=0x400`, and five raw-backed sections. Synthetic
+map rows generated from that real section table resolve to `0x230000`, matching
+the v6 minidump module-list base; the two-section fixture and conflict-rejection
+test also pass. `tests.test_gtr2_write_watch` passed 7/7. This still does not
+validate the resolver against Kroger v6's real process mappings: its raw map
+rows were not archived. Future registered runs must preserve map rows and
+compare the derived base with that run's minidump module list before arming.
+The HAT query remains unanswered and v6 remains closed. Detailed code/evidence
+limits are in `knowledge/topics/gtr2-runtime-re.md`.
