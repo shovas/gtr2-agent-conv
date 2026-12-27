@@ -4484,12 +4484,13 @@ below is an executable next step; update the matching card/queue when it lands.
   `docs/testing-protocol.md`/handoff/mission counts after each run. Done-when: new
   behavior covered; selected tiers recorded with mode/duration/counts; docs match.
 
-**N20 — Documentation/dashboard/evidence truth pass (P1; partial)**
-- Remaining: execute §6.1 #12–#27 (grouped commits/tests), refresh `conversion_status.py`
-  and its stale-claim tests, reconcile README/INDEX pointers, mark historical docs
-  clearly, remove/redirect stale “next task” claims. Done-when: docs/dashboard agree
-  with §2/§13.4 and tests guard drift. Budget: 1 session + follow-ups (split into
-  N24/N25 for execution).
+**N20 — Documentation/dashboard/evidence truth pass (P1; DONE 2026-12-20)**
+- Closure: the §6.1 #12–#27 drift items were handled through the N20 truth pass
+  and N24/N25 follow-ups; tests guard dashboard, cross-document, and archive
+  consistency. The `/tmp/opencode` reference audit found only intentional
+  historical, placeholder, or command-output paths, so those records were kept
+  unchanged. See the detailed completion record in §13.2 and N24/N25 cards below.
+  Optional consistency checks remain optional; no stale N20 work item remains.
 
 **N21 — Media/texture/audio/sound-bank gaps (P2; DONE/CLASSIFIED 2026-12-16 via N31)**
 - Closure: refreshed 25-title `media_gap_20261216.json` with truthful statuses;
