@@ -8264,9 +8264,16 @@ directory was moved because this review did not establish a safe dependency-
 free staging set. No files were deleted, and `df` usage did not change. Next
 reconsideration: map old scratch trees to completed evidence and handoffs,
 stage only confirmed disposable owner-owned outputs after the grace period,
-then ask the user to review/delete the staged set before scheduling a large
-runtime preparation. The unexplained filesystem usage remains outside this
-worker's cleanup scope.
+then ask the user to review/delete the staged set. **Correction from the
+06:32 owner-visible usage recheck:** the documented soft limit applies to our
+scratch excluding other users, not the filesystem-wide `df` total. The
+visible `/tmp/opencode` footprint is about **21 GB**, below the 32 GB soft
+limit, and `/tmp` has **16 GB free**. The 06:16 capacity blocker was therefore
+over-conservative and is superseded for a bounded runtime preparation: make a
+new full-copy sandbox, monitor `df` during package/copy writes, and stop if
+free space cannot retain safe headroom. Do not stage the evidence-referenced
+family-track tree merely to reclaim space. The unexplained shared filesystem
+usage remains outside this worker's cleanup scope.
 
 
 #### Worker result — NSR car maturity promotion after combined install closure (2026-12-27)
