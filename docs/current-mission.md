@@ -8807,3 +8807,18 @@ warning residuals; the proxy remains **16/35 (45.71%)** because Level 4
 partial scores 75%. Verification: `tests.test_progress_report` passed 18/18
 before the data refresh; `progress_report.py --check` passed afterward. The
 archive manifest now lists **7,225 entries / 5,575,006,194 bytes**.
+
+#### Worker result — shared vehicle CLI accepts explicit source overlays (2026-12-27)
+
+Added repeatable `--source-overlay RELATIVE=FILE` to `vehicle_to_gtr2.py` so
+standalone sources can mount a precisely selected shared config without
+copying a broader game tree into the model root. Overlay paths normalize
+Windows separators, reject absolute/parent traversal paths and duplicate
+case-insensitive keys, and read only the named source file. The exact
+NT2003 `Earnhardt3` command now passes `Chevy\chevy.gen` and
+`nascar_sounds.sfx` from `NT2003/Vehicles`; it reports **237 meshes, 363
+archive members, validation_ok=True, 0 problems**. Its 15 output files are
+byte-identical to the previously archived API-produced package. The three CLI
+tests pass; `run_tests.py --list --count` now reports quick 624/65, normal
+843/88, full 1,509/121 (no full-tier run). `docs/testing-protocol.md` is
+updated with the loader-authoritative full count. Runtime remains untested.

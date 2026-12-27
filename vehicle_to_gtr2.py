@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 # Re-export the shared implementation so callers import one stable module
 # regardless of which family produced the source tree.
@@ -40,6 +40,31 @@ FAMILIES = ("Race07", "rFactor 1", "BMW M3 Challenge", "Volvo The Game",
             "Copa Petrobras de Marcas")
 
 
+def parse_source_overlays(values: list[str]) -> dict[Path, bytes]:
+    """Read explicit RELATIVE=FILE config payloads for the source VFS."""
+    overlays: dict[Path, bytes] = {}
+    seen: set[str] = set()
+    for value in values:
+        if "=" not in value:
+            raise ValueError(f"overlay must be RELATIVE=FILE: {value}")
+        rel_text, file_text = value.split("=", 1)
+        rel_text = rel_text.replace("\\", "/")
+        rel = PurePosixPath(rel_text)
+        if (not rel_text or rel.is_absolute()
+                or PureWindowsPath(rel_text).is_absolute()
+                or any(part in ("", ".", "..") for part in rel.parts)):
+            raise ValueError(f"overlay path must be a safe relative path: {rel_text}")
+        key = rel.as_posix().casefold()
+        if key in seen:
+            raise ValueError(f"duplicate source overlay path: {rel_text}")
+        seen.add(key)
+        path = Path(file_text)
+        if not path.is_file():
+            raise ValueError(f"source overlay file not found: {path}")
+        overlays[Path(rel.as_posix())] = path.read_bytes()
+    return overlays
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("source", help="source vehicle directory (any ISIMotor family)")
@@ -52,12 +77,21 @@ def main(argv=None) -> int:
                     help="disable automatic GSC-family embedded EXE discovery")
     ap.add_argument("--prefer-embedded", action="store_true",
                     help="use embedded configs when loose files also exist")
+    ap.add_argument("--source-overlay", action="append", default=[],
+                    metavar="RELATIVE=FILE",
+                    help="mount one config payload into the source VFS; repeatable")
     args = ap.parse_args(argv)
+    try:
+        source_overlays = parse_source_overlays(args.source_overlay)
+    except (OSError, ValueError) as exc:
+        print(f"vehicle_to_gtr2: {exc}", file=sys.stderr)
+        return 2
     report = convert_car(
         args.source, args.target, content_root=args.content_root,
         embedded_exe=args.embedded_exe,
         auto_embedded=not args.no_auto_embedded,
-        prefer_embedded=args.prefer_embedded)
+        prefer_embedded=args.prefer_embedded,
+        source_overlays=source_overlays or None)
     if "error" in report:
         print(f"vehicle_to_gtr2: {report['error']}", file=sys.stderr)
         return 2

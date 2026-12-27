@@ -16,7 +16,7 @@ Maintain three testing tiers with strict execution policies:
 - **Normal (843 cases in 88 modules, loader-authoritative `--list --count`; no normal run was made after the latest harness regression):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (1,500 cases in 119 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding the track-harness failed-member regression. Full rerun explicit-only).**
+- **Full (1,509 cases in 121 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding the Kroger capture-preparation and vehicle CLI overlay tests. Full rerun explicit-only).**
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.
