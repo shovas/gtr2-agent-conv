@@ -7856,3 +7856,15 @@ ATLNMAP archive closure. The current RMBL8 template's
 profiles. A closer material template should be chosen after classifying the
 SCGT BMP/alpha semantics, and then checked for closure/runtime. Evidence and
 scope: `knowledge/topics/scgt-track-runtime.md`.
+
+#### Worker change — SCGT raw BMP decode wired into track archive conversion (2026-12-27)
+
+The pre-change probe found the existing SCGT decoder accepts 128/129
+`ATLNMAP.MAS` payloads; the track conversion hook previously tried only the
+F1 2001 decoder and left all 129 raw. Updated
+`track_to_gtr2._decode_raw_bmp_member()` to try the SCGT decoder first, then
+the F1 2001 aligned-row decoder, preserving unmatched data. `AMBC.BMP`
+(32x8, 779 bytes) remains the known SCGT decode exception. This mirrors the
+existing `mas_tool extract --as-bmp` order. No post-change tests or converted
+outputs were run, so integration and AMBC behavior are unverified. Existing
+generated outputs were left untouched.

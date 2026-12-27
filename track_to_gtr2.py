@@ -1807,14 +1807,18 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
 
 
 def _decode_raw_bmp_member(name: str, data: bytes) -> bytes:
-    """Decode raw 16-byte-header F1 2001 `.bmp` RGB blobs to Windows BMP.
+    """Decode raw 16-byte-header SCGT/F1 `.bmp` RGB blobs to Windows BMP.
 
-    Leaving them undecoded makes GTR2 abort with
-    ``Error loading global material <NAME>`` (verified on F1 2001 Austria
+    Try the strict SCGT RGB layout first, then the F1 2001 4-byte-row-aligned
+    layout. A payload that matches neither format is preserved unchanged.
+    Leaving F1 2001 payloads undecoded makes GTR2 abort with
+    ``Error loading global material <NAME>`` (verified on Austria
     ``BKA``/``BKAA`` and Arrows ``CARBONFBR``).
     """
     if name.lower().endswith(".bmp") and len(data) > 16 and data[:2] != b"BM":
-        bmp = mas_tool.f12001_texture_to_bmp(data)
+        bmp = mas_tool.scgt_raw_texture_to_bmp(data)
+        if bmp is None:
+            bmp = mas_tool.f12001_texture_to_bmp(data)
         if bmp is not None:
             return bmp
     return data

@@ -645,3 +645,16 @@ choose a template from actual image/material semantics and validate texture
 closure/runtime before claiming fidelity. Stock BMP-reference evidence does
 not by itself prove that converted ATLNMAP archive mounting or every SCGT BMP
 resolves.
+
+## 2026-12-27 SCGT raw BMP conversion hook added (untested integration)
+
+`track_to_gtr2._decode_raw_bmp_member()` now tries the existing strict
+`mas_tool.scgt_raw_texture_to_bmp()` decoder before the F1 2001 decoder. A
+pre-change read-only corpus probe found 128/129 `ATLNMAP.MAS` payloads decode
+with the SCGT function; `AMBC.BMP` (32x8, 779 bytes) is the single exception
+and remains raw when neither decoder accepts it. Before this change the
+track-conversion hook returned all 129 unchanged because it only called the
+F1 decoder. The change mirrors the existing `mas_tool extract --as-bmp`
+decoder order. No post-change tests or conversion runs were performed, so
+integration and the AMBC exception remain unverified. Generated outputs were
+not modified.
