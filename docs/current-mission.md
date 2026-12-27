@@ -8247,3 +8247,21 @@ for user review under `docs/tmpdir-policy.md`, and confirming adequate
 headroom. The working tree was clean before this note; no runtime outputs or
 attempt evidence were created. This is a local resource blocker, not a
 project-wide blocker; offline breadth work remains available.
+
+#### Worker result — N22 scratch review (2026-12-27)
+
+Reviewed `/tmp` and `/tmp/opencode` after the soft-limit trigger. The
+filesystem still reports 49 GB used / 16 GB available; `du -xhd1 /tmp`
+accounts for about 22 GB, with 21 GB under `/tmp/opencode`. The owner-only
+inventory identifies large old trees, but the breadth tree and Cabalen
+sandbox are named by archived runtime preregistrations, family track outputs
+are referenced by archived material reports, and the standalone Wine prefix,
+sandbox, and overlay are preserved runtime assets. No active `isiconv` GTR2
+process was found; an unrelated `opengtr2` Wine smoke remains active. No
+directory was moved because this review did not establish a safe dependency-
+free staging set. No files were deleted, and `df` usage did not change. Next
+reconsideration: map old scratch trees to completed evidence and handoffs,
+stage only confirmed disposable owner-owned outputs after the grace period,
+then ask the user to review/delete the staged set before scheduling a large
+runtime preparation. The unexplained filesystem usage remains outside this
+worker's cleanup scope.
