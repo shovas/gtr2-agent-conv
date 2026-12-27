@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "status": "classified_with_unresolved",
-  "generated_at": "2026-12-27T19:03:09+00:00",
+  "generated_at": "2026-12-27T19:07:27+00:00",
   "input_path": "file_census_20261227.jsonl.gz",
   "input_sha256": "0b991cd7c78de8a69e4e6a1d717c3d15f354b709e6664ec7eb9ce5496f1b78bb",
   "rules_path": "file_category_rules.json",
-  "rules_sha256": "1c145cef82b3c8747bbe2dba7255543d4e6b04fa4738261bf6b893df3936eeb3",
+  "rules_sha256": "59ecb4f0f8b9185ff761bb0da415682a5cbc95028657618792f0b46284955c41",
   "output_path": "classified_file_census_20261227.jsonl.gz",
   "output_sha256": "97ccc98c64f4606566114de0847bd5c69d6673b73e6710b4b4f1c53e8c4082e4",
   "output_bytes": 17978869,
@@ -440,7 +440,10 @@
         ".pcx",
         ".fx",
         ".bss",
-        ".wmf"
+        ".wmf",
+        ".mag",
+        ".mb",
+        "SDF member in track map MAS"
       ]
     },
     {
@@ -664,6 +667,7 @@
         ".w2k",
         ".cpl",
         ".csp",
+        ".mc",
         ".pf",
         ".rsa",
         ".sf",

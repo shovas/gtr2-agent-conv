@@ -9360,3 +9360,15 @@ recorded in `progress/file_inventory_classification.json`; `progress_report.py
 manifest: **7,255 files / 5,609,913,460 bytes**. The inventory guide was updated
 to expose the remaining taxonomy debt; broader census-to-corpus acceptance is
 still open.
+
+#### Worker follow-up — canonicalized the latest N19 rule set (2026-12-27)
+
+Added the four targeted inventory rules to `progress/file_category_rules.json`
+as version `2026-12-27.6`, with each basename/path restriction documented.
+Re-ran the **27/27** focused inventory/progress tests before classification,
+then regenerated the retained classification, synchronized the archive manifest,
+refreshed measurements, and passed `progress_report.py --check`. The rule hash
+now matches the classification summary. Counts remain 908,189 rows and 4
+unclassified records: the additional rules classify only their matching
+evidence-backed names and do not justify guesses for the residual `.tgatest`,
+extensionless `hpdriver`, or `.frn` records.
