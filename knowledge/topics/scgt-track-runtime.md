@@ -602,3 +602,19 @@ files, but the data does not identify a texture name. X-marker instances are
 non-rendered SCN helpers; CONE10's rendered/texture role must be checked in
 SCN before choosing fallback behavior. Do not treat missing names as a
 parse error without that context.
+
+## 2026-12-27 CONE10 SCN role resolved
+
+`../isimotor/SportsCarGtUsa/dat/Scene.mas` ATLN4 SCN references
+`cone010.vrl` as the `cone010` instance in group `~atlndbx`, with
+`Response=Vehicle,Cone`, `HatTarget=False`, `SphereTarget=True`, and no
+explicit `Render=False`. This distinguishes it from the XCHK/XPIT marker
+helpers. `CONE10.VRL` has 414 face selectors, all zero, and no trailing
+texture-name slots. It is a referenced cone object with collision response;
+its appearance/fallback material cannot be safely inferred from the SCN
+flags. The multi-material converter should preserve a one-material fallback
+for this zero-only/no-name case and keep the output texture/material choice
+explicitly unresolved until runtime or sibling cone-material evidence is
+available. The other 13 tiny X-marker cases are likewise zero-only/no-name,
+but their instances are non-rendered timing/collision helpers per prior SCN
+classification.

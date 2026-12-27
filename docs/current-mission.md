@@ -7817,3 +7817,14 @@ zero and whose file ends directly after the selector array. A default single
 material is plausible but not proven; X-markers are non-rendered SCN helpers,
 while CONE10's SCN role needs checking before fallback choice. Preserve this
 case distinction in the selector implementation. No code changed.
+
+#### Worker follow-up — CONE10 source-instance context (2026-12-27)
+
+ATLN4's SCN references `cone010.vrl` as instance `cone010` in `~atlndbx`,
+with `Response=Vehicle,Cone`, `HatTarget=False`, and `SphereTarget=True`; it
+has no explicit `Render=False`. Therefore CONE10 is not in the same clearly
+non-rendered category as the XCHK/XPIT marker helpers. Its 414 face selectors
+are all zero but it has no texture-name list. Preserve a one-material fallback
+for this case, but leave its actual fallback material choice unresolved until
+runtime or sibling cone-material evidence supports a mapping. Source context
+and limitations are in the SCGT topic.
