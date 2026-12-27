@@ -4467,13 +4467,16 @@ below is an executable next step; update the matching card/queue when it lands.
   minidumps), with a residual Wine black-3D-frame rendering issue
   (`negative-results-index` §11). Evidence archived under
   `../gtr2-project-archive/runtime-evidence/converted-velopark-20261216/`.
-- Remaining: fix the black-3D-frame residual, then run the converted car/track
-  matrix (cell 2: converted car on stock track) and full-lap confirmation; then
-  execute N18 subtasks:
-  FootController/telemetry, inertia `arr244` trace, pit-spot breakpoint,
-  global-material rejection, Brno/HAT/render checks, representative N8/N15 packages.
-  Use standalone Wine / probe-validated runtime; do not repeat configuration-specific
-  dead ends as Wine negatives and do not relabel Wine results as native-Windows.
+- **Remaining (reassessed 2026-12-27):** the generic black-3D-frame issue is
+  superseded by later package-specific evidence. ATLN4 normalization reached a
+  nonblack drive view; the loose-AMBC diagnostic also reached a nonblack view but
+  did not show the track surface. Archive-internal BMP lookup, visible texture
+  fidelity, sustained driving, and native-Windows acceptance remain unproven.
+  Continue only with fresh registered conditions and do not retry the three closed
+  ATLN4 conditions. Remaining N18 work includes FootController/telemetry, inertia
+  `arr244`, pit-spot breakpoint, global-material rejection, Brno/HAT/render checks,
+  and representative N8/N15 packages. Use the probe-validated runtime; keep Wine
+  results distinct from native-Windows acceptance.
 
 **N19 — Test expansion + tier maintenance (P1; ongoing)**
 - **Progress 2026-12-20 (quick-skip audit):** quick tier 579/65, 0 failures/errors, **1 skipped** (was 8), 204.3 s. Seven skips enabled: six `test_gmt_tool` tests used the stale sibling-directory glob instead of `corpus_paths.CORPUS_ROOT` (which also resolves the `isimotor/` corpus layout), and `test_matches_rfactordec_if_present` now builds the reference `rfactordec.c` on demand with `cc` into a temp dir (no `/tmp/opencode` writes). The remaining quick skip needs a regenerated converted GameStockCar sample (`rf1_whole_game.py <GameStockCar>/GameData ${TMPDIR:-/tmp}/opencode/gsc_whole`), documented in `docs/testing-protocol.md`.
