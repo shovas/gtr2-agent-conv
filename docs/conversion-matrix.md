@@ -151,6 +151,13 @@ single attempt for registration 2 is spent; do not retry this pair. The earlier
 setup abort and fresh registration are detailed in the archive ledger. Wine
 evidence only, not native-Windows acceptance.
 
+A distinct stock Ferrari 360 #03052 + Gothenburg pair has a prior Level 5 PASS
+and a fresh one-attempt Level 6 registration to distinguish car-specific box
+stall from shared track/driver behavior. It is **PENDING_UNSPENT** while the
+shared GTR2 runtime slot is occupied. Its prior Level 5 trace also warned
+`No pit-spot assigned`, despite `PitGroup=JMB360`; see
+`runtime-evidence/stock-ferrari-gothenburg-level6-20261227/preregistration.json`.
+
 ## Declared simulators without a local corpus
 
 The declared scope list (`knowledge/topics/simulator-inventory.md`) is reconciled against
