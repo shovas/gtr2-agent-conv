@@ -8743,6 +8743,22 @@ and one representative NT2003 car has a separate Level 5 PASS. However, the
 progress record has no independent source `.veh` denominator for this legacy
 family (`source_veh_files`, `source_core_complete`, and
 `source_core_incomplete` are null). The representative runtime pass does not
-establish complete offline corpus coverage; keep the partial category score
-until an independent source inventory closes that denominator. No matrix or
-completion-proxy change was warranted.
+establish whole-corpus coverage by itself. The immediate source-count follow-up
+below resolves the main `Vehicles/` denominator and identifies a separate
+`Options/` descriptor; the category score stays partial pending classification
+of that option path. No matrix or completion-proxy change was warranted.
+
+#### Worker follow-up — NT2003 source descriptor denominator split (2026-12-27)
+
+Read-only filesystem inventory resolved the primary `Vehicles/` denominator:
+`rg --files ../isimotor/NT2003/Vehicles | rg -i '\.veh$'` returns **69**,
+matching the 69 descriptors in the five-root 2026-12-27 clean batch. A separate
+single `.veh` exists at `NT2003/Options/Earnhardt3/Earnhardt3.veh`; it is not
+under the `Vehicles/` batch root and is therefore outside that 69-car
+denominator. Its config points to the shared Chevy GEN and is an option-path
+case, not evidence of a missing one of the 69 regular vehicle packages. Keep
+the main-vehicle batch denominator at 69, retain the separate Options item as
+unclassified scope, and do not promote whole-category maturity until the
+option's role/package semantics are classified. This refines the earlier
+"source denominator null" note: the regular Vehicles denominator is now
+independently counted, while whole-title option coverage remains unresolved.
