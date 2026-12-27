@@ -7975,3 +7975,11 @@ the **7,087** manifest paths match **7,087** files on disk, with zero missing,
 extra, or byte-size-mismatched entries. The manifest declared **5,401,363,520
 bytes**. This check compared paths and sizes only; it did not recompute
 SHA-256 values and did not modify the archive. No manifest sync was needed.
+
+#### Worker follow-up — archive manifest SHA-256 audit (2026-12-27)
+
+Recomputed SHA-256 for each of the **7,087** files listed in the archive
+manifest after the path/size audit. All **7,087** hashes match; zero mismatches.
+The complete manifest consistency check is now verified for path presence,
+file count, byte sizes, and recorded SHA-256 values. No archive file or
+manifest was modified.
