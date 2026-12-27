@@ -653,6 +653,36 @@ hardware breakpoints. V5 is closed inconclusive after the Ferrari condition;
 the NSR condition was not run and must not be counted as spent. Runtime
 question remains open.
 
+### 2026-12-27 distinction between general query and wheel-query call sites
+
+Re-read the same stock binary disassembly (SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`, PE
+ImageBase `0x400000`) after v5. The GTR2 executable has two distinct
+`HATManager::Query` call/store paths:
+
+- `0x580537` calls `0x45dec0`; `0x58053c` begins `mov [esi+0xec],eax`.
+  The v4 NULL query came from this path, but its reconstructed object parent
+  differed from the faulting reader parent.
+- The per-vehicle updater at `0x581170` runs a four-wheel loop at
+  `0x5812ac..0x5812d3`: it sets `edi=esi+0x3f14`, calls `0x57f930`, and adds
+  `0xfc` per record. `0x57f930` copies `ecx` (the wheel-record pointer) to
+  `esi`, calls `0x45dec0` at `0x57f977`, stores `eax` at `[esi+0xec]` at
+  `0x57f97e`, and tests the result. File offsets are respectively
+  `0x17ed77` and `0x17ed7e` (PE `.text` start VA `0x400c00`). The updater is
+  called from `0x58c08f` within a count-controlled loop.
+
+This makes `0x57f977/0x57f97e` the stronger static candidate for the four
+wheel-record updates; it does not prove this caller executes before the
+`0x51d61f` reader in the failing session. The v2 hardware breakpoints at
+these addresses were correctly rebased (`0xecf977/0xecf984` and
+`0xddf977/0xddf984`) but produced no hits, so do not reinterpret those runs as
+evidence that the loop ran. The v5 AV at `0x58053c` was an auto-resume debugger
+fault, not evidence about the wheel updater. Next capture should first verify
+whether `0x581170`/`0x57f977` executes, using a single-shot immediate-detach
+breakpoint or a non-auto-resuming method; correlate its wheel record to the
+reader only if both are observed in the same process. Runtime identity and
+query outcome remain unresolved.
+
 ## 2026-12-24 Root cause of `VidMan::Init()` static `0x616146` crash (`tier_count > gfx.gtr Pass(0) stages`)
 
 - **Target identity / ASLR caveat:** Unpatched stock `GTR2.exe` SHA-256

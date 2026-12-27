@@ -8030,6 +8030,22 @@ manifest/README are synchronized to **7,088 files / 5,401,437,660 bytes**.
 Recheck the slot immediately before each condition. No runtime was launched in
 this follow-up.
 
+#### Worker follow-up — separate general HAT query from wheel updater (2026-12-27)
+
+Read-only reinspection of the stock executable distinguishes two query paths.
+`0x580537/0x58053c` is the general call/store observed in v4; the static
+per-vehicle wheel updater is `0x581170`, whose four-record loop calls
+`0x57f930`, and that function calls HAT query at `0x57f977` and stores at
+`0x57f97e` (`+0xfc` wheel stride). This better explains why the v4 NULL
+pointer did not match the faulting reader parent: it was observed at a
+different call/store site. However, v2 breakpoints at `0x57f977/0x57f984`
+were correctly rebased and saw no hits; this is evidence the specific run did
+not capture that path, not proof the loop executed. Next runtime work should
+first establish whether the wheel updater executes, using single-shot
+immediate detach or a non-auto-resuming method. No new runtime result or
+converter change. Full disassembly evidence and exact offsets are in
+`knowledge/topics/gtr2-runtime-re.md`.
+
 #### Worker result — Kroger v5 auto-resume capture rejected (2026-12-27 05:00 -0500)
 
 Spent only the Ferrari v5 condition. The helper derived runtime image base

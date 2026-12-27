@@ -338,3 +338,7 @@ and handle `SIGUSR1/SIGUSR2/SIGCHLD/SIGPIPE/SIGWINCH/SIGALRM` `nostop noprint
 pass`. Put Python `gdb.Breakpoint` classes at `delta+PE_VA`; read registers/
 stack/memory in `stop()` and return False to continue. Observed deltas
 `-0x2a0000` and `-0x240000` in two runs — never hardcode runtime addresses.
+
+### Distinguish call sites before tracing similar HAT queries
+
+When a runtime crash follows a query returning NULL, distinguish each static call/store pair before treating a captured return as the writer for the faulting consumer. For GTR2, the v4 one-shot at `0x58053c` did not match the later reader parent; static disassembly found a separate four-wheel caller at `0x57f977/0x57f97e`. Validate caller reachability and same-process object identity. Avoid repeated GDB auto-resume at Wine breakpoints when a prior run showed the debugger itself faulting; prefer a safe one-shot/detach or another non-auto-resuming method. Evidence: `knowledge/topics/gtr2-runtime-re.md`.

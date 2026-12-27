@@ -2561,3 +2561,7 @@ Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed c
   two SIDA08 faces contain collinear runs and yield zero-area fan triangles.
   A converter must handle degenerate triangles explicitly and preserve corner
   UV/selector alignment; no runtime acceptance is inferred.
+
+### GTR2 HAT query/update call-site distinction (2026-12-27)
+
+For stock `GTR2.exe` SHA-256 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f` (PE ImageBase `0x400000`), do not conflate the general query/store at PE VAs `0x580537/0x58053c` with the four-wheel updater: `0x581170` loops through four `0x57f930` calls (`+0xfc` stride), and `0x57f930` calls HAT query at `0x57f977`, storing at `0x57f97e`. The v4 NULL at `0x58053c` had a different reconstructed parent from the faulting reader. Exact examination depth, file offsets, negative evidence, and runtime limits: [`knowledge/topics/gtr2-runtime-re.md`](../knowledge/topics/gtr2-runtime-re.md).
