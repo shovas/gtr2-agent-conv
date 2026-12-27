@@ -1,28 +1,28 @@
 {
   "schema_version": 1,
   "status": "classified_with_unresolved",
-  "generated_at": "2026-12-27T18:59:05+00:00",
+  "generated_at": "2026-12-27T19:03:09+00:00",
   "input_path": "file_census_20261227.jsonl.gz",
   "input_sha256": "0b991cd7c78de8a69e4e6a1d717c3d15f354b709e6664ec7eb9ce5496f1b78bb",
   "rules_path": "file_category_rules.json",
   "rules_sha256": "1c145cef82b3c8747bbe2dba7255543d4e6b04fa4738261bf6b893df3936eeb3",
   "output_path": "classified_file_census_20261227.jsonl.gz",
-  "output_sha256": "ddb13407d6821c10cb2298eee09e820d45063322fbba5784509ec80ef48df3e7",
-  "output_bytes": 17978966,
+  "output_sha256": "97ccc98c64f4606566114de0847bd5c69d6673b73e6710b4b4f1c53e8c4082e4",
+  "output_bytes": 17978869,
   "rows": 908189,
   "primary_category_counts": {
     "animation_camera": 4707,
     "archive_container": 4410,
     "audio_config": 585,
     "audio_media_bank": 19729,
-    "configuration_other": 44845,
+    "configuration_other": 44846,
     "documentation_localization": 1120,
     "geometry_mesh": 570541,
     "non_file_directory_entry": 576,
-    "other_unclassified": 10,
+    "other_unclassified": 4,
     "replay_telemetry": 233,
     "runtime_dependency": 38383,
-    "texture_material": 206332,
+    "texture_material": 206337,
     "ui_menu": 15697,
     "video_presentation": 1021
   },
@@ -116,10 +116,10 @@
       "documentation_localization": 76,
       "geometry_mesh": 14835,
       "non_file_directory_entry": 152,
-      "other_unclassified": 2,
+      "other_unclassified": 1,
       "replay_telemetry": 83,
       "runtime_dependency": 250,
-      "texture_material": 7831,
+      "texture_material": 7832,
       "ui_menu": 167,
       "video_presentation": 89
     },
@@ -208,9 +208,8 @@
       "configuration_other": 759,
       "documentation_localization": 2,
       "geometry_mesh": 10397,
-      "other_unclassified": 4,
       "runtime_dependency": 5,
-      "texture_material": 8688,
+      "texture_material": 8692,
       "ui_menu": 84,
       "video_presentation": 81
     },
@@ -324,10 +323,10 @@
       "animation_camera": 1,
       "archive_container": 68,
       "audio_media_bank": 146,
-      "configuration_other": 374,
+      "configuration_other": 375,
       "documentation_localization": 70,
       "geometry_mesh": 13293,
-      "other_unclassified": 3,
+      "other_unclassified": 2,
       "replay_telemetry": 15,
       "runtime_dependency": 285,
       "texture_material": 2758,
@@ -397,9 +396,9 @@
     "vehicle": 108067
   },
   "classification_status_counts": {
-    "classified": 907603,
+    "classified": 907609,
     "non_file_directory_entry": 576,
-    "unclassified": 10
+    "unclassified": 4
   },
   "category_definitions": [
     {

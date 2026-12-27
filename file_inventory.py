@@ -429,6 +429,12 @@ def classify_record(row: dict[str, Any]) -> dict[str, Any]:
         category, rule, confidence = "replay_telemetry", "replay.telemetry_path_context", "medium"
     elif ext == ".dat" and any(token in path for token in ("options/", "support/", "uninstall/", "config.dat")):
         category, rule, confidence = "configuration_other", "configuration.data_path_context", "medium"
+    elif ext == ".mc" and "dat/matrix.mc" in path:
+        category, rule, confidence = "configuration_other", "configuration.compressed_matrix_data", "medium"
+    elif (ext == ".mag" and basename == "pmbeltite.mag") or (basename == "sdf" and "map.mas::sdf" in path):
+        category, rule, confidence = "texture_material", "visual.asset_signature_probe", "high"
+    elif ext == ".mb" and basename == "grassshader.mb":
+        category, rule, confidence = "texture_material", "visual.shader_scene_context", "medium"
     elif "motec/interpreter/" in path and ext in {".bi1", ".cf1"}:
         category, rule, confidence = "runtime_dependency", "runtime.motec_interpreter_data", "medium"
     elif ext in {".bik", ".cin", ".smk", ".avi", ".mp4", ".mpeg", ".mpg", ".wmv", ".mov", ".mkv"}:

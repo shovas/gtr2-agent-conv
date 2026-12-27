@@ -9345,3 +9345,18 @@ speculative categories. The inventory and progress-report modules passed
 **27/27** targeted tests after the refresh; `progress_report.py --check` passed
 for 35 products, 35 game rows, and 6 work items. Loader-authoritative counts
 remain quick 624/65 modules, normal 843/88, full 1,518/122; no full tier ran.
+
+#### Worker follow-up — N19 remaining context-qualified inventory types (2026-12-27)
+
+Added four narrow rules from retained census evidence: compressed `dat/Matrix.mc`,
+two texture/material signatures or package contexts (`PMBELTITE.MAG` and `map.mas::SDF`),
+and the `GRASSSHADER.MB` map member. After the focused tests passed **27/27**,
+reclassified the census and refreshed the archive manifest and progress snapshot.
+The 908,189 rows now include 907,609 classified files, 576 directory entries,
+and **4 unclassified** records: one `.tgatest` archive member, one extensionless
+`hpdriver`, and two `.frn` files. The classification output and rule hashes are
+recorded in `progress/file_inventory_classification.json`; `progress_report.py
+--check` passed for 35 products, 35 game rows, and 6 work items. Archive
+manifest: **7,255 files / 5,609,913,460 bytes**. The inventory guide was updated
+to expose the remaining taxonomy debt; broader census-to-corpus acceptance is
+still open.
