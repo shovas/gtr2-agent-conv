@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 14:15:06 -0500
+
+- Completed the context pass on the 908,189-record physical census. MSI table
+  streams, MoTeC/runtime resources, user backups, installer data, fonts, map
+  images and package resources now have category rules. Two records remain
+  explicitly unresolved: one proprietary `.tgatest` member and one empty
+  extensionless driver placeholder. Per-category reports retain those records
+  and their `not_assessed` conversion states separately.
+
 ## 2026-12-27 13:17:17 -0500
 
 - Expanded physical-file classification for JavaScript, WMF and additional

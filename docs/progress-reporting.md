@@ -46,7 +46,7 @@ payloads. `progress/file_category_rules.json` assigns one exclusive category
 and separate logical content-domain/source-role annotations. The 2026-12-27
 census contains 908,189 records across 27 roots; category counts include 2
 records that remain `other_unclassified`: one `.tgatest` member and one
-extensionless `hpdriver` file. Electron ASAR member names are
+empty extensionless driver placeholder. Electron ASAR member names are
 indexed from bounded JSON headers without reading member payloads. The remaining
 opaque set is 60 Chromium `.pak`, four Race 07 `.gpk`, two InstallShield `.cab`
 and one `.hdr`; these leave Automobilista, Race07Complete and F12002 roots

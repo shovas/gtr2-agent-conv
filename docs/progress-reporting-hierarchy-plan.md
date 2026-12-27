@@ -1,6 +1,6 @@
 # Plan: hierarchical ISIMotor-to-GTR2 progress report
 
-Status: **PHYSICAL INVENTORY BASELINE IMPLEMENTED 2026-12-27; conversion measurement coverage remains partial.**
+Status: **C1–C3 file categorization complete 2026-12-27; C4 conversion outcome measurement remains separate follow-on work.**
 The catalog, evidence snapshot importer, hierarchical report, category/game
 filters, protocol, full readable-member census, and focused validation are in
 place. Legacy media evidence still samples up to five archives per title; the
@@ -346,7 +346,7 @@ evidence archive, while git tracks schemas, compact summaries, tests and docs.
 
 ### Package C3 — Context-aware exclusive classification
 
-Status: **implemented and reconciled (2026-12-27)**. `file_inventory.py
+Status: **complete and reconciled (2026-12-27)**. `file_inventory.py
 classify` assigns every row in the 908,189-record census one exclusive physical
 category or the separate `non_file_directory_entry` unit. The rule set and
 compact snapshot live in `progress/file_category_rules.json` and
@@ -354,17 +354,18 @@ compact snapshot live in `progress/file_category_rules.json` and
 is archived at
 `../gtr2-project-archive/conversion-reports/inventory/classified_file_census_20261227.jsonl.gz`.
 The JSONL has 908,189 rows, the category counts sum to 908,189, and its output
-SHA-256 is `66ba5a9929d5b73f5251902e0362aabe9facdc2cde1120e412c3c46bc3419d67`.
+SHA-256 is `b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c`.
 
-The resulting counts are: 570,802 geometry/mesh; 206,699 texture/material;
-4,706 animation/camera; 584 audio configuration; 19,739 audio media/banks;
-15,780 UI/menu; 1,021 video/presentation; 1,139 documentation/localization;
-229 replay/telemetry; 45,402 other configuration; 4,441 archive/container
-records; 36,865 runtime dependencies; 206 other/unclassified; and 576 archive
+The resulting counts are: 570,541 geometry/mesh; 206,337 texture/material;
+4,707 animation/camera; 585 audio configuration; 19,729 audio media/banks;
+15,699 UI/menu; 1,021 video/presentation; 1,120 documentation/localization;
+233 replay/telemetry; 44,846 other configuration; 4,410 archive/container
+records; 38,383 runtime dependencies; 2 other/unclassified; and 576 archive
 directory entries (tracked separately from files). Source roles and logical
-content domains remain independent fields. Unclassified records are retained;
-the remaining tail includes extensionless legacy resources, ambiguous `.dat`/
-`.mb`, and small installer/support formats. The focused
+content domains remain independent fields. The two unresolved rows are the
+proprietary `.tgatest` member and an empty extensionless Audi driver placeholder;
+the `.frn` records and context-confirmed visual/runtime/configuration files are
+now assigned. The focused
 inventory module passed **4/4** tests, including signature-detected BMP, HAT,
 replay/user-data, UI, nested archive, Java runtime member, and ASAR header/path
 safety cases. Real Automobilista ASAR headers expose 94 file-member rows and 16
@@ -416,17 +417,18 @@ track/car/talent metrics. Archive members, embedded resources and linked logical
 entities remain distinct units; normalization of other conversion evidence is
 still open.
 
-**Remaining C4 work and current blocker:** physical inventory and category
+**Separate C4 follow-on work:** physical inventory and category
 denominators are present, but conversion outcomes remain entirely
 `not_assessed`. The current source reports use package-, layout-, vehicle-,
 reference-, and runtime-specific units; they do not provide a common
 `(source_root, relative_path) → outcome` record that can safely join every
 physical file row. Do not infer file conversion from package counts or runtime
-samples. C4 can resume when converters or audited reports export stable source
+samples. C4 can proceed when converters or audited reports export stable source
 record identities and exclusive outcome states; begin with one measurable
 category (geometry or active texture references), validate its join and
-conservation, then extend adapters by category. This is a reporting-evidence
-blocker, not evidence that the source assets failed conversion.
+conservation, then extend adapters by category. This is a separate reporting
+integration gap; it does not block C1–C3 file categorization or per-category
+inventory reporting, and it is not evidence that source assets failed conversion.
 
 - For each category, define the progress unit and applicable title/root scope.
   Examples: selectable vehicle descriptor, layout, talent profile, session
@@ -461,7 +463,7 @@ Status: **implemented for the exhaustive physical inventory baseline**. The
 default report shows category coverage and the unique-root census separately;
 `--game`/`--category` filters share the same committed measurements in text,
 Markdown and JSON. Product rows carry units, roots, hashes and complete/partial
-state. The 206 unresolved records remain visible in the default report. Existing
+state. The two unresolved records remain visible in the default report. Existing
 logical conversion outcomes still have their earlier, category-specific
 coverage and denominator limits; this package does not claim those gaps closed.
 
@@ -471,7 +473,7 @@ completeness status. JSON now applies `--game` and `--category` to detailed
 measurement rows while retaining aggregate census totals and records its filters.
 The focused progress-report test checks partial/shared-root text detail and JSON
 filter preservation; report input validation and live filtered text/JSON output
-were checked. The default text report also labels the 206 `other_unclassified`
+were checked. The default text report also labels the two `other_unclassified`
 records as inventory debt and points to the dated census for review. Broader C5
 coverage/JSON agreement remains open.
 

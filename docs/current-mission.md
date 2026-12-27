@@ -329,16 +329,16 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 624 tests in 65 modules | 60 s | 2026-12-27 run: 163.1 s, 0 failures, 1 skipped; wall budget exceeded by 103.1 s. |
+| Quick | 624 tests in 65 modules | 60 s | 2026-12-27 run: 197.1 s, 0 failures, 1 skipped; wall budget exceeded by 137.1 s. |
 | Normal | 843 cases in 88 modules | 300 s | loader-authoritative count; no normal run after track-harness regression. |
 | Full | 1,518 tests in 122 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after ASAR member-index coverage. Full rerun explicit-only. **Explicit prompt only** |
 
-Side project `docs/progress-reporting-hierarchy-plan.md`: the 908,189-row
-physical census and exclusive category view now reconcile with 206 unresolved
-records; ASAR names are indexed, while `.pak`, `.gpk`, and InstallShield
-packages keep three roots partial. The report snapshot passes `--check` and
-physical-file conversion states remain `not_assessed`. Latest quick run passed
-624 tests with one optional skip in 163.1 s.
+Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
+categorization is complete for the 908,189-row census, with two records in the
+explicit unresolved bucket. ASAR names are indexed; `.pak`, `.gpk`, and
+InstallShield packages keep three roots partial. The report snapshot passes
+`--check`. Per-file conversion outcome measurement is separate follow-on work.
+Latest quick run passed 624 tests with one optional skip in 197.1 s.
 
 ---
 
@@ -9260,15 +9260,35 @@ corpus-acceptance criteria.
 This was a temporary shared-worktree blocker while taxonomy changes and the
 quick run were active. The classifier and snapshot have since been refreshed,
 verified, and committed in `caf9d517`; the latest status is recorded above.
-The remaining C4 conversion-evidence mapping blocker is separate and is
-documented in `docs/progress-reporting-hierarchy-plan.md`.
+Per-file C4 conversion-outcome mapping is a separate follow-on and is documented
+in `docs/progress-reporting-hierarchy-plan.md`.
 
 #### Worker recheck — taxonomy handoff (SUPERSEDED 2026-12-27)
 
 This later in-flight recheck was superseded by the verified and committed
 classification result above. No additional work remains for the taxonomy
-handoff; the active C4 evidence-mapping blocker is recorded in the side-project
-plan.
+handoff; C4 conversion-outcome mapping is a separate follow-on in the side
+project plan.
+
+#### Worker result — file-type categorization completed for readable census (2026-12-27)
+
+The second context pass reduced `other_unclassified` from 206 to **2** while
+preserving all **908,189** census rows. MSI internal streams, MoTeC telemetry
+and interpreter files, Electron fonts, map-image records, support code and
+installer/user data now have explicit categories. Selected MAS members were
+read in memory to verify BMP signatures for `PMBELTITE.MAG` and `SDF`, and a
+`FOR4` header for `GRASSSHADER.MB`; no extracted files were written. The two
+remaining rows are F1C `PP916976.TGATEST` (undocumented payload) and the
+zero-byte Race 07 `audi_r8_hpdriver` placeholder (no extension or data).
+
+Rule SHA-256 `182432b8943f54943dbb161f1e3ed1096becbc10ae78e5b92ce8f4f5e2740b77`
+and classified census SHA-256
+`b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c` match the
+snapshot. `progress_report.py --check` passes; a filtered F1C unresolved query
+returns exactly one record. Quick passed **624 tests, 0 failures, 1 skip** in
+197.1 s; no full tier ran. Archive manifest is synchronized at 7,255 files /
+5,609,913,517 bytes. C1–C3 categorization is complete with the two unknowns
+visible; C4 conversion outcomes remain a separate follow-on.
 
 #### Worker result — Top Race metadata deltas reclassified (2026-12-27)
 
