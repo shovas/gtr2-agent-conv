@@ -148,7 +148,7 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
   gtr2-layout); reports `${TMPDIR:-/tmp}/opencode/rr_full/*_report.txt`, summary
   `${TMPDIR:-/tmp}/opencode/rr_full/MEASUREMENT.md`; regression tests in
   `tests/test_raceroom_to_gtr2.py`.
-- **Top Race 2009**: 118/118 GMTs decodable via `read_gsc_geometry()` with `skip=4`; full corpus 18,190/18,311 written and 24/24 track layouts. 2026-12-16: unaligned old-layout descriptor fix resolves the sole `no_gsc_geometry` skip (`Baires.mas::JET.GMT`); Baires archive rerun 2,142/2,142 converted, 0 failed (`toprace_tc2000_baires_jet_20261216.json`).
+- **Top Race 2009**: 118/118 GMTs decodable via `read_gsc_geometry()` with `skip=4`; full corpus 18,190/18,311 written. Fresh 2026-12-27 N28 regeneration + audit covers 24/24 layouts: 36,590 converted, 0 failed, 49,208 members written, 0 package-audit problems (5 GMTs sampled/layout). Baires dry/wet both now pass with 0 failed, replacing the duplicate stale failure total. Metadata is `review` on 24/24 because converter-renamed GDB `*RGB`/`NorthDirection` keys are not alias-aware in the delta comparator; 11 AIW drops are classified rFactor-only; no unexplained AIW/TRK drops. Runtime acceptance remains separate. Evidence: `../gtr2-project-archive/conversion-reports/tracks/toprace_track_harness_aggregate_20261227.json` plus 24 per-layout reports.
 - **BMW M3 Challenge**: 26/26 same-name GMTs byte-identical to GTR2; `.bmw` = GMOTORMAS10
   (identical to `.gtr`); GSM discovery blocked by `.scn`-only discovery (see §3 WS8).
 - **Superleague F2009**: 6 locations, 19 `.veh` (27 keys), 18 `.rcd` (talent, 15 values),
@@ -8436,3 +8436,23 @@ script for safely refreshing all 24 current packages is not identified in the
 checked-in tool entry points; the single-layout converter remains available.
 No Top Race package was regenerated in this work unit, and no broad fallback or
 fabricated source payload was added.
+
+#### Worker result — refreshed Top Race 24-layout track sweep (2026-12-27)
+
+Ran `track_audit_harness.run_case()` serially (`jobs=1`, full conversion, five
+GMTs sampled per package audit) for every AIW-bearing layout under the 12 Top
+Race locations. All **24/24** completed: **36,590 GMTs converted, 0 failed,
+49,208 members written, 0 harness errors, and 0 package-audit problems**.
+Each case's metadata-delta status is `review`, not a package failure: the
+converter renames 13 source GDB keys (`*RGB`, `NorthDirection`) to GTR2
+`*Colour`/`NorthDir`, while the delta analyzer does not know those aliases.
+All 11 AIW drops per layout are in the analyzer's classified rFactor-only set;
+AIW/TRK unexplained drops are zero. The semantic equivalence of GDB aliases is
+not proved by this offline report. The run supersedes the old aggregate's
+36,588 converted / 2 failed total; both Baires dry and wet now convert with
+zero failures. Scratch packages were removed by the harness after each audit.
+Evidence is in `../gtr2-project-archive/conversion-reports/tracks/`:
+`toprace_track_harness_aggregate_20261227.json` and the 24
+`toprace_track_harness_<location>_<layout>_20261227.json` reports. The project
+archive manifest was synchronized afterward: **7,169 files / 5,566,181,376
+bytes**. Runtime acceptance and GDB semantic equivalence remain separate work.
