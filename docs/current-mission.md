@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **BLOCKED ON EXTERNAL MOUNTS / P0 OFFLINE FIXES DONE — updated 2026-12-26 23:34 -0500.** Both P0 offline fixes from `f3ff39c6`/`9366e26a` are committed and unit-tested: **`d1f30899`** (`emitted_normal` + `same_stem` in `race07_vehicle_to_gtr2._rewrite_hdc_file_refs`, `tests.test_race07_vehicle_pipeline` **65/65 OK, 9.089s**) and **`4e4797a4`** (legacy `.car`-native metric typing in `progress_sync.py` + `progress_report.py`, `tests.test_progress_report` **11/11 OK, 0.009s**; cars batch ratio now **`3058/3058 = 100.00%`** across 19 comparable `.veh` reporting products instead of the invalid `75.04%` mixed ratio; proxy unchanged at `15/35 = 42.86%`). **Current blocker:** no new planner commits after `9366e26a`, and after server restart `../isimotor` and `../gtr2-project-archive` are not mounted in the sandbox — blocking F1 2001 batch regeneration (`Normal=ARROWS` + `gear_ratios.ini`), `progress_sync.py` refresh, and corpus breadth work. **Reconsider:** remount `../isimotor` and `../gtr2-project-archive`. Earlier Wave 2 Level 5 state stands: 3 zero-edit MTS cars PASS (`NSR #105`, `NT2004 #99`, `NT2003 #2`), F1 2001 `Arrows #14` diagnostic Level 5 PASS (`100.0%`), 2 zero-edit tracks PASS (`Kroger_200`, `Cabalen`), 3×2 matrix has all 3 MTS×`Kroger_200` failing `0x51d61f` (real writer `0x580542` via live `gdb` watchpoint; `NSR #105+Kroger` had 0 writes). Keep Wine status distinct from native-Windows acceptance.
+Status: **BLOCKED ON EXTERNAL MOUNTS / OFFLINE F1 SYNTHETIC INTEGRATION IMPROVED — updated 2026-12-27.** The P0 offline fixes from `f3ff39c6`/`9366e26a` remain committed and unit-tested: **`d1f30899`** (HDC `Normal=` fallback) and **`4e4797a4`** (legacy `.car`-native metric typing; cars batch ratio **`3058/3058 = 100.00%`** across 19 comparable `.veh` products; proxy **`15/35 = 42.86%`**). A source-independent F1 2001 integration regression now also checks that shared `GearFile=gear_ratios.ini` is copied and leaves no unresolved HDC refs; an initially overbroad `.ini` exception regressed per-car `.ini`→`.grb` conversion, was narrowed to unmatched shared references, and the focused pipeline suite then passed **75/75 in 8.117s**. **Current external blocker:** `../isimotor` and `../gtr2-project-archive` are not mounted, preventing real F1 2001 batch regeneration/audit, `progress_sync.py` refresh, and corpus breadth runs. Reconsider when those mounts return. Prior runtime/matrix evidence below remains unchanged; keep Wine distinct from native-Windows acceptance.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -7145,3 +7145,22 @@ F1 2000 VRL variant, per-run deltas, case-insensitivity fixes, and full-corpus
 measurements for RaceRoom/Volvo, Top Race, Superleague, TC 2000, Lexus,
 F1 2000 VRL, RaceGMT, F1C/F12002 MTS, GSC and Race07 (unresolved-ref count).
 Run `git log --oneline origin/master..HEAD` for the exact list.
+
+#### Worker update — shared F1 gear-table reference (2026-12-27)
+
+The F1 2001 synthetic `convert_car()` integration case now asserts both that
+`gear_ratios.ini` is present byte-for-byte in the output and that
+`unresolved_hdc_refs` is empty. Inspection found `_rewrite_hdc_file_refs()` was
+classifying this ancestor/shared text table as a missing binary `.grb`. The
+first broad `.ini` preservation condition failed existing
+`test_rf1_style_veh_packaging` because per-car `TinyVeh_gears.ini` must still
+convert to `.grb`; narrowing the exception to `.ini` references without a
+per-car config match preserves the shared F1 reference while retaining that
+conversion. `TMPDIR=/tmp python3 -m unittest
+tests.test_race07_vehicle_pipeline -q`: **75 tests passed, 0 failures, 8.117s**.
+This is synthetic consumer-path evidence only. Do not mark the real F1 2001
+family batch closed until the source corpus is mounted and all 29 outputs plus
+gear/HDC dependencies are regenerated and audited. Next independent work remains
+the §13.5 mount-independent breadth pass; mount-dependent batch, report refresh,
+and Kroger query capture remain blocked on `../isimotor` and
+`../gtr2-project-archive`.

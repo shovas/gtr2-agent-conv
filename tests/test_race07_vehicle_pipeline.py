@@ -1911,6 +1911,7 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertTrue((dst / "gear_ratios.ini").is_file())
             self.assertEqual((dst / "gear_ratios.ini").read_bytes(), gear_bytes)
             self.assertIn("ARROWS.hdc", {x["file"] for x in rep.get("derived_hdc_keys", [])})
+            self.assertEqual(rep["unresolved_hdc_refs"], [])
 
     def test_resolve_shared_gear_files_input_shapes_and_isolation(self):
         # Covers (a) same-dir, (b) ancestor/series, (c) case/slash normalization,

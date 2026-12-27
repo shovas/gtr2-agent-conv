@@ -1323,6 +1323,14 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
                 raw = ""
             else:
                 src_match = _find_source_config_ref(configs, raw, source_rel)
+        # Older F1 HDVs use a shared text gear table directly (e.g.
+        # GearFile=gear_ratios.ini).  Per-car gear INIs have a config match
+        # and are converted to .grb below; preserve only the unmatched shared
+        # INI reference that the shared-file resolver copies into the package.
+        if (lk == "gearfile" and raw and src_match is None
+                and Path(raw).suffix.lower() == ".ini"):
+            out.append(line)
+            continue
         if raw:
             if src_match is not None and config_roles.get(src_match) == expected_role:
                 new_target = ((ref_overrides or {}).get(src_match)
