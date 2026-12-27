@@ -9686,3 +9686,17 @@ evidence regressions.
   `primary_category`, not normalized `category`; the validator now handles the
   actual census schema and the rerun passed. CT2's pilot gate is closed. CT3
   normalized persistence/adaptation and broader root coverage remain open.
+
+#### Worker result — CT3 scoped snapshot adapter (2026-12-27 17:54 -0500)
+
+- Added `progress_outcomes.validate_snapshot()` as the first CT3 adapter step.
+  It requires a versioned snapshot envelope with root/category/gate scope,
+  source-report hash mapping, inventory hash, outcomes, and output evidence,
+  then delegates exact identity/conservation checks and recomputes scoped
+  measures from the rows.
+- Added a regression proving the versioned envelope recomputes the same
+  3-record metrics as direct exact-join validation. Focused suite is **12/12**;
+  the configured full test count is **1,536** (count only, full not run).
+- Snapshot file persistence, loading from `progress_sync.py`, and separately
+  labeled scope-level reporting remain actionable CT3 work. Do not fold the
+  465-row ATLN slice into global category percentages.

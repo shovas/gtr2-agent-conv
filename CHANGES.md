@@ -3,6 +3,12 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 17:54:55 -0500
+
+- Added a versioned-snapshot validation entry point that recomputes scoped
+  outcome measures from rows and verifies inventory/source-report provenance.
+  Persistence and report integration remain open.
+
 ## 2026-12-27 17:48:41 -0500
 
 - Added identity-linked physical-file outcome validation and verified the ATLN

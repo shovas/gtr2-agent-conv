@@ -72,6 +72,24 @@ class ProgressOutcomesTest(unittest.TestCase):
             "completion_percent": 50.0,
         })
 
+    def test_versioned_scope_snapshot_recomputes_from_rows(self):
+        snapshot = {
+            "schema_version": 1,
+            "root_id": "SportsCarGtUsa",
+            "category": "geometry_mesh",
+            "gate": "offline_structural_validation",
+            "inventory_sha256": INVENTORY_HASH,
+            "source_reports": {"conversion-reports/tracks/atln.json": {
+                "path": "conversion-reports/tracks/atln.json", "sha256": REPORT_HASH}},
+            "outcomes": self.outcomes,
+            "available_target_outputs": ["GameData/Locations/ATLN/ATLN.gtr"],
+            "validated_target_outputs": ["GameData/Locations/ATLN/ATLN.gtr"],
+        }
+        result = progress_outcomes.validate_snapshot(
+            snapshot, self.census, expected_inventory_sha256=INVENTORY_HASH)
+        self.assertEqual(result["records"], 3)
+        self.assertEqual(result["completion_percent"], 50.0)
+
     def test_duplicate_outcome_is_rejected(self):
         rows = self.outcomes + [copy.deepcopy(self.outcomes[0])]
         with self.assertRaisesRegex(progress_outcomes.OutcomeValidationError, "duplicate outcome"):

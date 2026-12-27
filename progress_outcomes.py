@@ -19,6 +19,38 @@ class OutcomeValidationError(ValueError):
     """Outcome evidence does not conserve the declared census scope."""
 
 
+def validate_snapshot(
+    snapshot: dict[str, Any],
+    census_rows: Iterable[dict[str, Any]],
+    *,
+    expected_inventory_sha256: str,
+) -> dict[str, Any]:
+    """Validate a versioned, self-describing scope snapshot against its census."""
+    if not isinstance(snapshot, dict) or snapshot.get("schema_version") != 1:
+        raise OutcomeValidationError("outcome snapshot must be an object with schema_version 1")
+    for key in ("root_id", "category", "gate"):
+        if not isinstance(snapshot.get(key), str) or not snapshot[key]:
+            raise OutcomeValidationError(f"outcome snapshot needs {key}")
+    reports = snapshot.get("source_reports")
+    if not isinstance(reports, dict):
+        raise OutcomeValidationError("outcome snapshot needs source_reports mapping")
+    hashes: dict[str, str] = {}
+    for path, report in reports.items():
+        if not isinstance(report, dict) or report.get("path") != path:
+            raise OutcomeValidationError(f"invalid source report entry: {path!r}")
+        hashes[path] = report.get("sha256")
+    if snapshot.get("inventory_sha256") != expected_inventory_sha256:
+        raise OutcomeValidationError("outcome snapshot inventory hash mismatch")
+    return validate_exact_join(
+        census_rows, snapshot.get("outcomes", []),
+        expected_root_id=snapshot["root_id"], expected_category=snapshot["category"],
+        expected_gate=snapshot["gate"], inventory_sha256=expected_inventory_sha256,
+        source_report_hashes=hashes,
+        available_target_outputs=snapshot.get("available_target_outputs", []),
+        validated_target_outputs=snapshot.get("validated_target_outputs", []),
+    )
+
+
 def _required_text(row: dict[str, Any], key: str, label: str) -> str:
     value = row.get(key)
     if not isinstance(value, str) or not value.strip():

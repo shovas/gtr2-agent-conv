@@ -153,9 +153,12 @@ completion claim follows.
 
 ### CT3 — Store normalized outcomes and report the measures
 
-- Add a versioned outcome snapshot or normalized report adapter under
-  `progress_sync.py`; preserve the source report hash, timestamp, inventory
-  hash, category contract version, and exact denominator scope.
+- `progress_outcomes.validate_snapshot()` now validates a versioned, scoped
+  snapshot envelope and recomputes measures from its rows against the census
+  and source-report hash manifest. Persistence, `progress_sync.py` loading, and
+  report rendering remain to be implemented.
+- Preserve the source report hash, timestamp, inventory hash, category contract
+  version, and exact denominator scope in stored snapshots.
 - Validate count conservation and duplicate/unknown identity guards at load
   time. Keep per-product shared-root views from inflating unique-root totals.
 - Render category, product, and project views with records, assessed count,
