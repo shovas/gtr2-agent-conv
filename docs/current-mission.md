@@ -8667,3 +8667,11 @@ reconciliation separately records seven of those regenerated and 21 remaining.
 Verification: `tests.test_progress_report` passed 18/18; `progress_report.py
 --check` passed and the snapshot refreshed with zero warnings. Overall maturity
 remains 16/35 (45.71%); runtime acceptance remains separate.
+
+The same reconciliation also supersedes SCE's pre-closure aggregate, which
+reported 1,485 failed members despite the later 70/70 clean package sweep.
+SCE now shows 70 generated clean layouts; its old converted/copied/failed
+member totals are unset because the reconciliation's mesh-reference total is
+not a converted-member count. The broad track snapshot's failed-member sum
+therefore falls from 1,490 to 5 across the remaining older report products;
+this is a reporting correction, not a new conversion run.

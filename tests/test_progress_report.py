@@ -248,16 +248,27 @@ class ProgressReportTest(unittest.TestCase):
             old.write_text(json.dumps({"suites": [{
                 "title": "Automobilista", "layouts": 122,
                 "converted": 50873, "copied": 8551, "failed": 2445,
+            }, {
+                "title": "Stock Car Extreme", "layouts": 70,
+                "converted": 140126, "copied": 17157, "failed": 1485,
             }]}), encoding="utf-8")
             (reports / "reiza_track_regen_reconciliation_20261217.json").write_text(
-                json.dumps({"summary": {"by_title": {"Automobilista": {
-                    "source_layout_dirs": 150, "regenerated_layouts": 129,
-                    "clean_layouts": 129, "no_aiw_regenerated_layouts": 7,
-                    "no_aiw_remaining": 21, "mesh_refs_total": 150060,
-                }}}}), encoding="utf-8")
+                json.dumps({"summary": {"by_title": {
+                    "Automobilista": {
+                        "source_layout_dirs": 150, "regenerated_layouts": 129,
+                        "clean_layouts": 129, "no_aiw_regenerated_layouts": 7,
+                        "no_aiw_remaining": 21, "mesh_refs_total": 150060,
+                    },
+                    "StockCarExtreme": {
+                        "source_layout_dirs": 70, "regenerated_layouts": 70,
+                        "clean_layouts": 70, "no_aiw_regenerated_layouts": 0,
+                        "no_aiw_remaining": 0, "mesh_refs_total": 80442,
+                    },
+                }}}), encoding="utf-8")
 
             snapshot = progress_sync.build_snapshot(root)
             tracks = snapshot["games"]["ams"]["categories"]["tracks"]
+            sce_tracks = snapshot["games"]["sce"]["categories"]["tracks"]
 
         self.assertEqual(tracks["source_layouts"], 150)
         self.assertEqual(tracks["generated_layout_report_entries"], 129)
@@ -270,6 +281,14 @@ class ProgressReportTest(unittest.TestCase):
         self.assertEqual(
             tracks["conversion_report"]["path"],
             "conversion-reports/tracks/reiza_track_regen_reconciliation_20261217.json")
+        self.assertEqual(sce_tracks["source_layouts"], 70)
+        self.assertEqual(sce_tracks["generated_layout_report_entries"], 70)
+        self.assertIsNone(sce_tracks["converted_mesh_members"])
+        self.assertIsNone(sce_tracks["failed_mesh_members"])
+        self.assertEqual(sce_tracks["conversion_report_status"]["clean"], 70)
+        self.assertEqual(
+            sce_tracks["conversion_report_status"]["source_layouts_without_aiw_remaining"],
+            0)
 
     def test_newest_track_harness_aggregate_overrides_historical_suite(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T15:07:26Z",
+  "generated_at_utc": "2026-12-27T15:09:38Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -3188,16 +3188,22 @@
           "layout_configs_parent_fallback": 0,
           "layouts_missing_aiw": 0,
           "generated_layout_report_entries": 70,
-          "converted_mesh_members": 140126,
-          "copied_members": 17157,
-          "failed_mesh_members": 1485,
+          "converted_mesh_members": null,
+          "copied_members": null,
+          "failed_mesh_members": null,
           "source_report": {
             "path": "conversion-reports/tracks/track_source_gap_20261215.json",
             "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
           },
           "conversion_report": {
-            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
-            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+            "path": "conversion-reports/tracks/reiza_track_regen_reconciliation_20261217.json",
+            "sha256": "3630eaf397ca482a4cd261a65f0de5a0e88b9ac9c76251280830511ea3059896"
+          },
+          "written_members": null,
+          "conversion_report_status": {
+            "clean": 70,
+            "source_layouts_without_aiw_remaining": 0,
+            "no_aiw_layouts_regenerated": 0
           }
         },
         "cars": {
