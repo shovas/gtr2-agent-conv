@@ -7512,3 +7512,14 @@ modified. Added the static evidence and inference boundary to the Level 6
 preregistration, keeping its success criteria and one-attempt budget unchanged.
 The shared-host runtime remains active; the pending attempt is still unspent.
 Archive manifest synchronized (**5,133 files / 4,564,721,510 bytes**).
+
+#### Worker blocker report — no available runtime slot (2026-12-27)
+
+Rechecked the current plan, pending preregistration, and owned/runtime process
+list. The Volvo S60 #00003 + Gothenburg Level 6 registration remains the next
+immediate runtime unit, but a separate GTR2 process continues to occupy the
+shared one-at-a-time runtime slot. It has not been touched; the registered
+attempt remains unspent. The host-level block is the only current reason this
+specific unit cannot proceed. Resume that registration as soon as the runtime
+slot is free. No project-wide blocker is claimed: other breadth work and the
+mission’s explicitly gated research remain tracked in §13.4/§13.5.
