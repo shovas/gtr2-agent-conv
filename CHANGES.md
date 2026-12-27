@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 23:54:52 -0500
+
+- Updated the worker queue after `debbcd96` completed synthetic TireBrand
+  pairing coverage for multi-variant renames, case-normalized target mappings,
+  missing mappings and stale-brand isolation. The worker reports 46 vehicle
+  tests passing with 29 environment skips. The queue marks generic pairing
+  fixtures complete and moves to real package closure after mounts return,
+  then dependency-class prioritization for broader conversion gains.
+
 ## 2026-12-26 23:52:50 -0500
 
 - Updated the rolling queue after `1d1889ce` wired explicit source-to-target

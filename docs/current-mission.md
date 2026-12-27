@@ -5937,7 +5937,55 @@ repair regressions, commit verified work, and pivot immediately when a dependenc
 is genuinely unavailable. Preserve runtime attempt accounting and all existing
 no-push rules.
 
-#### Rolling worker queue — refresh after `1d1889ce` (2026-12-26 23:52 -0500)
+#### Rolling worker queue — refresh after `debbcd96` (2026-12-26 23:54 -0500)
+
+`debbcd96` closes the queued synthetic pairing cases: multiple renamed
+variants, case-normalized target mapping, missing `target_rel_of` fallback,
+and isolation when one variant has a stale TireBrand. Worker evidence records
+**46 vehicle tests passed / 29 environment-dependent skips**. The explicit
+mapping model now has tests for both renamed and ordinary stems, and the
+per-variant fallback no longer appears to depend on insertion order. This is a
+completed mount-independent gate; do not ask the worker to repeat it without a
+newly failing case. What remains is consumer-level verification: the real
+family batch and its package dependency audit, still blocked by unmounted
+corpora/archive.
+
+1. **Finish current synthetic work efficiently.** If the latest test output is
+   not already archived, preserve the `46 passed / 29 skipped` result and exact
+   skip reasons. Review whether the missing-map fallback test matches its
+   documented same-parent/stem contract; if so, mark pair-key synthetic
+   coverage done. No more generic TireBrand pairing fixtures are needed unless
+   a specific ambiguity or real output contradicts the contract.
+2. **When mounts return, test real consumers before expanding heuristics.** Run
+   the focused gate, regenerate the 29-car F1 2001 family, and inspect each
+   generated HDC's `Normal`, `GearFile`, and `TireBrand` against emitted package
+   files. Add a compact cross-family sample with multiple variants from another
+   `.hdv` family. Audit exactly which missing refs are expected stock-shared,
+   source absent, ambiguous, or converter omissions. Then refresh progress
+   reports and archive provenance. Do not claim full family completion from
+   synthetic `convert_car()` tests.
+3. **Choose a breadth task using evidence, not resolver momentum.** Once package
+   results are available, aggregate dependency failures by key class and
+   simulator. Fix the highest-reach class that accounts for actual package
+   failures; if TireBrand/gear refs are closed, move to the next measured class
+   (engine/damage/suspension/audio or track dependencies). Require a source
+   denominator, independent validator, representative family outputs and
+   before/after unresolved counts. If no corpus is mounted, inspect the
+   project's self-contained fixtures for a different multi-family converter
+   opportunity; only proceed where semantics and success criteria can be proved
+   without inventing source data.
+4. **Keep runtime work behind offline package closure.** Kroger's HAT-query
+   investigation remains separate and requires source/runtime mounts. Resume
+   only with matched controls and per-wheel query/slot evidence; after any
+   package changes, preregister a fresh runtime cell and ensure no consumed
+   attempt budget is reused.
+
+Worker should continue through any remaining source-independent consumer tests
+and breadth work, then immediately resume the real-batch, reporting and runtime
+gates when their mounts return. Carry each item through output audit and
+documentation; do not stop after synthetic tests pass.
+
+#### Rolling worker queue — refresh after `1d1889ce` (2026-12-26 23:52 -0500; historical)
 
 `1d1889ce` closes the prior source/target pair-identity concern by passing
 `target_rel_of` into `_resolve_shared_tires()`. Pair identity now follows the
