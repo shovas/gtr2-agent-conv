@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **ACTIVE PLAN — updated 2026-12-26 22:00 -0500.** Plan Items 1–4 of §13.5 (Dec 24) are **CLOSED AND VERIFIED ON NVIDIA `:82` (Wine 11.22 + DXVK, 1280×1024, 0 minidumps, 0 CUBE errors).** **Wave 2 Level 5 progress (2026-12-26):** **4 CUBE MTS-era cars at Level 5 PASS (all 100.0% nonblack drive):** **NSR `2004 CTS #105`**, **NT2004 `Chevy/Aarons99 #99`**, **NT2003 `Chevy/ACDelco2 #2`** (all 3 zero-manual-edit), and **F1 2001 `Arrows Bo14gpxa #14`** (first F1 2001 car Level 5 PASS, diagnostic patches ready for converter promotion: `ARMS→F1_ARMS`, `gear_ratios.ini` [`bbc54f4f`], `fuel_tank`/`driver_head` `[BODY]` in `F1SUSP.sp`, stock `Michelin_GT.tyr`, and **`Normal=ARROWS`** in `ARROWS.hdc` `[ENGINE]` — live `gdb` pinned the `0x446f0e..0x447688` spin to `esi+0x21e8=inf` from missing `Normal=ARROWS`, `1/0.0`). **2 tracks at zero-manual-edit Level 5 PASS:** **NSR `IRP/Kroger_200`** (`7b46bdbe`) and **Top Race 2009 `Cabalen`** (fresh 2,270,517 B `Cabalen.hat`, `29.32%` drive, `rpm=1190.9`). **Pair-compatibility matrix (3×2):** all 3 MTS cars PASS on stock `Anderstorp`, `Ferrari 360` PASSes on `Kroger_200`, and **all 3 MTS cars FAIL post-restart `0x51d61f` (`cube_err=0`) on `Kroger_200`**. **Remaining blocker:** `0x51d61f` live wheel-query/slot-write capture (NT2003/NT2004/F1 2001 `Austria` and all 3 MTS×`Kroger_200` pairs) — now unblocked for live `gdb` inspection! Keep Wine runtime status distinct from native-Windows acceptance.
+Status: **ACTIVE PLAN — updated 2026-12-26 22:42 -0500.** Plan Items 1–4 of §13.5 (Dec 24) are **CLOSED AND VERIFIED ON NVIDIA `:82` (Wine 11.22 + DXVK, 1280×1024, 0 minidumps, 0 CUBE errors).** **Wave 2 Level 5 progress (2026-12-26):** 3 CUBE MTS-era cars PASS individually (NSR `2004 CTS #105`, NT2004 `Chevy/Aarons99 #99`, NT2003 `Chevy/ACDelco2 #2`; zero-manual-edit and 100% nonblack drive). F1 2001 `Arrows Bo14gpxa #14` also has a **diagnostic Level 5 PASS** (`restart=True`, `dmps=0`, `cube_err=0`, 100% nonblack, telemetry #14); converter promotion is pending. The one-off bundle includes `ARMS→F1_ARMS`, `gear_ratios.ini` [`bbc54f4f`], `fuel_tank`/`driver_head` `[BODY]` in `F1SUSP.sp`, stock `Michelin_GT.tyr`, and `[ENGINE] Normal=ARROWS`; live `gdb` identified `1/0.0` (`EngineInertia=0`) as the NaN settle-loop cause. Level 5 does not establish a full lap. Two track Level 5 PASSes remain NSR `IRP/Kroger_200` (`7b46bdbe`) and Top Race `Cabalen` (fresh 2,270,517 B HAT; 29.32% drive). In the 3×2 pair matrix, all three MTS cars PASS on Anderstorp, Ferrari 360 PASSes on Kroger_200, and all three MTS cars FAIL post-restart at `0x51d61f` on Kroger_200. **Root cause is identified:** the crash reader dereferences a null `wheel[i].current_hat_triangle` written from `HATManager::Query`; remaining per-case validation/fixes are queued in §13.5 below. Do not repeat the old broad writer-location investigation. Keep Wine status distinct from native-Windows acceptance.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -5798,7 +5798,143 @@ each verified change; commit coherent changes; push only on fresh explicit promp
 
 ---
 
-## 13.5 Current plan (updated 2026-12-24 21:30 -0500)
+## 13.5 Current plan (updated 2026-12-26 22:42 -0500)
+
+### Worker assistance plan — Arrows promotion, HAT-query validation, and breadth (2026-12-26 22:42 -0500)
+
+**Why this plan supersedes the older 20:35 queue:** the repository has no commits
+after `2a28c387` (progress-report implementation), so there is no newer worker
+execution to review. The latest meaningful conversion evidence is already in
+`5ea3363d`: F1 2001 Arrows reaches a diagnostic Level 5 PASS after the
+`Normal=ARROWS` fix, with `restart=True`, `dmps=0`, `cube_err=0`, 100% nonblack,
+telemetry identifying car #14, and no lap claim. The live busy-spin diagnosis in
+`54c45cd9` is superseded by the later NaN root cause recorded in
+`memory/planner-blocker-20261225.md`: `ARROWS.hdc` lacked `[ENGINE] Normal=ARROWS`,
+so the settle solver used `1/0.0`. Separately, the old header's statement that
+the `0x51d61f` writer still needs locating is stale: the exact writer and query
+are documented in `knowledge/topics/gtr2-runtime-re.md` §2026-12-24
+(`0x57f97e` stores `HATManager::Query(0x45dec0)` into
+`wheel[i].current_hat_triangle`). The remaining work is to make the Arrows pass
+reproducible through the converter and to validate/apply the known HAT-null
+mechanism to the remaining failing cases. Do not repeat broad static RE or
+retired 0x51d61f hypotheses.
+
+**Worker direction: continue through every executable step and fallback below
+autonomously.** A single fixed error or a single passing representative is not
+the end of this work cycle. If a runtime condition is exhausted or a branch has
+no discriminating next experiment, preserve the exact blocker and immediately
+continue an independent offline or breadth task. Respect existing per-condition
+runtime limits and no-go entries; never spend a closed attempt budget.
+
+1. **Reconcile the source of truth before more experiments.** Update the §2
+   status/header and this current queue so they distinguish: (a) Arrows
+   diagnostic Level 5 PASS, (b) converter integration not yet verified, and
+   (c) Level 6 lap/playability still unproven; and (d) the `0x51d61f` root cause
+   identified offline while individual track/car pairs still fail when the
+   HAT query returns null. Correct old active wording that asks to find the
+   writer or says Arrows is still a timeout. Preserve older entries as history
+   but label them superseded. The progress ledger already records the latest
+   Arrows sample; keep its result and evidence path aligned with the matrix.
+
+2. **Promote only the Arrows fixes the converter actually lacks.** In an
+   isolated scratch output, run the current source through the normal
+   `vehicle_to_gtr2.py`/`race07_vehicle_to_gtr2.py` path and compare the exact
+   `.hdc`, `.eng`, `.grb`, `.sp`, `.tyr`, `.cas`, and material/mesh output with
+   the one-off Level 5 passing package. Re-read the archived pass and the
+   source/config evidence before changing code. The diagnostic bundle includes
+   `ARMS→F1_ARMS`, `gear_ratios.ini`, `[BODY] fuel_tank`/`driver_head` in
+   `F1SUSP.sp`, stock `Michelin_GT.tyr`, and `[ENGINE] Normal=ARROWS`; some
+   related generic behavior (inline `GearFile` comments, `.tbc` compound header
+   normalization, and synthesized engine/HDC links) may already exist in code
+   and tests. Verify each independently; do not duplicate supported behavior or
+   turn source-specific names into hard-coded converter rules. Establish the
+   first output divergence and classify it as source shape, parser loss,
+   target-template default, or one-off harness/package edit. Promote only a
+   rule that is generalizable from source semantics and target templates.
+
+   **Validation ladder:** (i) add a minimal synthetic regression fixture for
+   the exact missing source shape and assert the generated target key/body;
+   (ii) run the narrow existing vehicle pipeline tests; (iii) regenerate the
+   F1 2001 family in isolated output and reconcile the 14-root/29-descriptor
+   denominator, conversion errors, package audits, and unresolved references;
+   (iv) verify the converted Arrows package hash/provenance and Level 5 with one
+   pre-registered run only if the condition's current budget permits. Require
+   `PlayerFile::Restart`, zero CUBE/material errors, stable #14 telemetry, and
+   rendered output. Record that this is Level 5 diagnostic evidence, not a
+   completed lap. If the family batch regresses, bisect the changed generated
+   files and repair before trying another runtime case. Then check one adjacent
+   older-F1 representative to test whether the generalized rule benefits more
+   than one product; if it does not apply, document that boundary rather than
+   broadening the rule.
+
+3. **Use the known `0x51d61f` mechanism for one matched runtime discriminator.**
+   Do not spend another run merely to rediscover that the reader dereferences a
+   null pointer. Select the existing same-track control pair: Ferrari 360 PASS
+   on `Kroger_200` versus an MTS car FAIL (prefer NSR #105, with exact package
+   hashes and the same session/harness). Before launch, record success/failure
+   predictions, source/output hashes, remaining attempt count, timeout, and the
+   single variable. Attach the verified Wine `gdb` path using the current
+   randomized module base; break immediately before/after the call at
+   `0x57f977`/`0x57f97e` and at the monitor reader `0x51d61f`. Capture all four
+   wheel query positions, each `HATManager::Query` return, the stored slot,
+   watched driver identity, and nearby HAT grid/triangle bounds. Do not infer
+   register roles from the old dump without rechecking the current call frame.
+
+   - If the failing MTS run gets a null return for a wheel while the control
+     gets a surface pointer, map that wheel's exact `(x,z)` query to the
+     `HATTarget=True` triangle inventory. Compare the car's generated wheel
+     placement/physics and the track's collision HAT coverage. Make one minimal
+     evidence-led fix, then validate offline against every affected wheel and
+     preserve the control.
+   - If all four queries return valid pointers but the reader still faults,
+     verify the watched driver object and slot lifetime/state at monitor update;
+     investigate a different object or stale-state path rather than editing HAT
+     geometry.
+   - If debugger attachment/breakpoint capture fails, retain logs and exact
+     failure evidence, use existing dump/source maps for offline analysis, and
+     continue steps 2 and 4; do not relaunch with ad hoc `.sp`, GDB, or spawn
+     substitutions. The prior mismatched Ferrari `.sp` experiment is
+     inconclusive and must not be counted as a discriminator.
+
+   **Done when:** the matched PASS/FAIL pair's live query results explain the
+   differing outcome, or a precise debugger/environment blocker and
+   reconsideration condition are documented. Then apply the validated
+   explanation to the other MTS×Kroger and F1 Austria cases through offline
+   wheel-to-HAT checks before proposing more launches. A null-HAT explanation
+   is not a whole-project fix unless the same invariant is checked across the
+   applicable car/track families.
+
+4. **Return to project-wide conversion breadth instead of staying in runtime
+   RE.** After steps 1–3 reach their stated branch stops, resume the earliest
+   unblocked applicable package in the investigation-adjusted §13.4.3 queue.
+   Use `progress_report.py --category cars` and `--category tracks` to select a
+   family with a real source denominator and a measurable conversion gap, then
+   read that package's N-card, its direct knowledge topic, and
+   `docs/negative-results-index.md`. Prefer one small verified converter gain
+   that applies to multiple source products over another speculative local
+   runtime tweak. Keep source inventory, converted descriptors/layouts,
+   structural audit, Level 5 load/render, pair compatibility, and Level 6 lap
+   as separate gates. For the next runtime candidate, require a fresh eligible
+   condition and remaining budget; otherwise continue offline coverage work.
+
+5. **Close the reporting and evidence loop after each verified branch.**
+   Update this mission's §2/§3/§10/§12/§13 entries, `docs/conversion-matrix.md`,
+   `docs/simulator-coverage.md`, and the relevant indexed knowledge topic with
+   exact source denominator, generated package identity, evidence path, test
+   result, and uncertainty. Refresh `progress/measurements.json` only after its
+   importer tests pass; update ledger runtime cells only when a new latest
+   result is actually established. Keep sampled media inventory, runtime scope,
+   and native-Windows status explicit. Commit each coherent verified change;
+   do not push.
+
+**Opportunity and priority rationale:** the Arrows pass crosses a whole source
+family boundary but is currently diagnostic, so promoting the exact generic
+conversion rule may convert more old-F1 vehicles with little runtime cost. The
+HAT-null root is already mapped, so one matched live query can replace broad
+speculation with a precise per-wheel mechanism. After that, the larger mission
+risk is tunnel vision: a solved failure class is not equivalent to coverage of
+the 35 known products. The worker must keep advancing the ordered breadth queue
+and independently measured category denominators.
 
 ### Rolling queue update — Cabalen collision retracted; Arrows reaches a hang (2026-12-26 20:35 -0500)
 

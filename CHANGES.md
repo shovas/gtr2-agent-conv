@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 22:42:00 -0500
+
+- Recorded a superseding worker plan after auditing the latest evidence. It
+  corrects stale mission/agent summaries: Arrows is a diagnostic Level 5 PASS
+  awaiting converter promotion, while the `0x51d61f` writer/root mechanism is
+  already mapped and needs per-case HAT-query validation. The worker is directed
+  to continue through converter regression, a matched runtime discriminator,
+  and the ordered project-wide breadth queue with explicit fallbacks.
+
 ## 2026-12-26 22:40:00 -0500
 
 - Implemented the game/category progress report. It counts 35 currently named
