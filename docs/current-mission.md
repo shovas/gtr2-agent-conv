@@ -8675,3 +8675,17 @@ member totals are unset because the reconciliation's mesh-reference total is
 not a converted-member count. The broad track snapshot's failed-member sum
 therefore falls from 1,490 to 5 across the remaining older report products;
 this is a reporting correction, not a new conversion run.
+
+#### Worker blocker — v6 PE rebase cannot be calibrated from archived maps (2026-12-27)
+
+Rechecked the v6 NSR #105 bundle before taking the next runtime work unit.
+`gdb_capture.log` preserves only `pid=3507768 image_base=0xbe0000` and the
+resulting missed breakpoint addresses; no `/proc/<pid>/maps` rows or mapping
+offsets were archived. The paired minidump independently reports GTR2 base
+`0x230000`, but that does not recover the missing map-to-PE-section relation.
+Do not infer a replacement base or spend another capture on the same condition.
+Reopen the HAT-query branch only with a fresh registration that records raw map
+rows and executable identity/PE section table, and validates the derived base
+against that run's minidump module list before arming breakpoints. This blocks
+the specific Kroger v6 discriminator, not project-wide breadth or unrelated
+runtime candidates.
