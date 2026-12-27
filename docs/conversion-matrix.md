@@ -162,10 +162,13 @@ controller behavior. No retry for either pair. Evidence:
 `runtime-evidence/stock-ferrari-gothenburg-level6-20261227/attempt1/` and
 `preregistration.json`.
 
-Another distinct candidate, Volvo S60 #00003 + stock Anderstorp, has an exact
-Level 5 PASS and uses a track with a known stock-Ferrari Level 6 PASS. A fresh
-one-attempt Level 6 registration is **PENDING_UNSPENT** while the shared GTR2
-slot is occupied. See
+Another distinct candidate, Volvo S60 #00003 + stock Anderstorp, completed a
+registered Level 6 attempt and **PASSed**: `LAP COMPLETE 0->1` at driver t=289.5
+s; 0 frozen/unresolved events, minidumps, or CUBE errors. The run lasted 338.5 s
+including load and screenshots; fresh 1,896,710-byte HAT and 99.99% nonblack
+drive view. Driver CSV/stdout recorded Volvo telemetry; runtime summary's
+telemetry field itself is null. Evidence:
+`runtime-evidence/volvo-anderstorp-level6-20261227/attempt1/`; preregistration:
 `runtime-evidence/volvo-anderstorp-level6-20261227/preregistration.json`.
 
 ## Declared simulators without a local corpus
