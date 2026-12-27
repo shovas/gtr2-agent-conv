@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+
+## 2026-12-27 15:37:34 -0500
+
+- SCGT track conversion now accepts the source-valid `VEGA.MAS::FNCE02.VRL`
+  mesh whose unused auxiliary vertex map exceeds the separate corner count.
+  A fresh 40-layout sweep is 40/40 clean, with 27,063 VRLs converted and no
+  failed members or omitted scene instances. Five-layout sampling still finds
+  a source-absent `cloudb.bmp`; this offline result does not establish runtime
+  acceptance or complete texture closure.
+
 ## 2026-12-27 15:05:31 -0500
 
 - GTR1 track conversion now preserves every source TRK variant in a location

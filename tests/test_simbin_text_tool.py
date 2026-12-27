@@ -103,6 +103,28 @@ class SimbinTextToolTest(unittest.TestCase):
                                     for selector in selectors), entry.name)
         self.assertEqual(named, 451)
 
+    def test_scgt_vrl_auxiliary_vertex_map_is_not_corner_index_count(self):
+        import mas_tool
+        archive = CORPUS_ROOT / "SportsCarGtUsa" / "Mas" / "VEGA.MAS"
+        if not archive.is_file():
+            self.skipTest("SCGT VEGA archive not present")
+        _kind, entries = mas_tool.read_archive(archive)
+        entry = next((item for item in entries
+                      if item.name.casefold() == "fnce02.vrl"), None)
+        if entry is None or entry.data is None:
+            self.skipTest("VEGA.MAS::FNCE02.VRL not present")
+        decoded = stt.read_vrl(entry.data)
+        self.assertIsNotNone(decoded)
+        self.assertEqual((decoded["vertex_count"], decoded["index_count"]),
+                         (24, 48))
+        self.assertEqual(len(decoded["vertices"]), 24)
+        self.assertEqual(len(decoded["indices"]), 48)
+        self.assertTrue(all(index < 24 for index in decoded["indices"]))
+        self.assertEqual(len(decoded["coords"]), 48)
+        self.assertEqual(decoded["vertex_map"][0], 0)
+        self.assertEqual(max(decoded["vertex_map"]), 57)
+        self.assertEqual(len(decoded["face_sizes"]), 12)
+
     def test_aiw_parse_from_reference_corpus(self):
         aiws = _files("GTR2Steam", ".aiw") + _files("GTLSteam", ".aiw")
         if not aiws:

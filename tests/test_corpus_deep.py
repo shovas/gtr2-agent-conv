@@ -471,8 +471,10 @@ class CorpusDeepTest(unittest.TestCase):
                 self.assertTrue(all(i < v["vertex_count"] for i in v["indices"]))
                 self.assertEqual(len(v["coords"]), v["index_count"])
                 self.assertEqual(len(v["vertex_map"]), v["vertex_count"])
+                # This auxiliary map is not the corner-index buffer: the
+                # real VEGA.MAS::FNCE02.VRL has valid geometry with map values
+                # up to 57 and only 48 corner indices.
                 self.assertEqual(v["vertex_map"][0], 0)
-                self.assertLess(max(v["vertex_map"]), v["index_count"])
                 self.assertLess(max(v["group_ids"]), 256)
                 self.assertEqual(v["constant_flag"], 15)
                 n += 1

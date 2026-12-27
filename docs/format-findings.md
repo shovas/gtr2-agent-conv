@@ -2570,6 +2570,16 @@ Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed c
   classify it as a size-2 case. Fresh 40-layout verification: 38 clean, 2
   review for that one member repeated in two layouts; all structural audits
   clean.
+- **SCGT auxiliary vertex-map extent (2026-12-27):** `VEGA.MAS::FNCE02.VRL`
+  has 24 vertices, 48 valid corner indices, finite UV values, and 12 complete
+  quad face records. Its per-vertex auxiliary map starts at zero but reaches
+  57, unlike the separate 48-entry corner stream. The map is not consumed by
+  geometry conversion, so treating its values as corner indices falsely
+  rejected this otherwise structurally valid source mesh. The parser retains
+  the zero-origin check and no longer applies that unsupported upper bound;
+  this does not claim the map's semantics are understood. A real-corpus
+  regression covers the exact member. Evidence and limits:
+  [`knowledge/topics/scgt-track-runtime.md`](../knowledge/topics/scgt-track-runtime.md).
 
 
 ### GTR2 HAT query/update call-site distinction (2026-12-27)

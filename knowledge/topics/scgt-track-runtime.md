@@ -994,3 +994,28 @@ remaining `VEGA.MAS::FNCE02.VRL` returns no VRL parse. After the fix, a fresh
 used by two layouts), zero structural audit problems, and the previous 27,061
 per-layout VRL conversion total. The 2-corner change has a synthetic regression
 and the combined affected modules passed 22/22.
+
+
+## 2026-12-27 VEGA fence VRL auxiliary-map bound correction
+
+The remaining selected-layout conversion failure `VEGA.MAS::FNCE02.VRL` was
+not another face-topology issue. In the local read-only archive, the member is
+3,344 bytes and its 24-u32 table at +60 describes 24 vertices, 48 corner
+indices, and 12 face records. Vertex indices are within 0..23, the two UV
+arrays are finite, and face sizes/offsets form twelve contiguous quads covering
+all 48 corners. The per-vertex auxiliary map begins with zero but reaches 57;
+nearby `FNCE01/03/04` fence VRLs pass the previous `max(map) <= index_count`
+check. No code consumes this map in geometry conversion, so the comparison to
+the distinct corner count was removed while the zero-origin invariant remains.
+
+The parser now returns the valid mesh fields; this does not establish the
+auxiliary map's meaning or endorse its values as corner indices. A corpus
+regression pins the measured counts and confirms the map maximum is 57. Quick
+tier passed 625/625 (one optional skip; 156.1 s) and normal passed 844/844
+(three optional skips; 722.3 s). The fresh serial 40-layout package sweep then
+reported 40 clean / 0 review, 27,063 VRLs converted, 5,113 copied-member
+placements, 21,361 instances, 0 failed members, 0 omitted OBJ instances, and
+0 structural audit problems in 230.68 s. Five-GMT samples remain 1,078 active
+texture refs with `cloudb.bmp` unresolved in five layouts; the source-asset
+check above still rejects unsupported cross-layout substitutions. Runtime
+acceptance and full texture closure remain separate.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T19:12:12Z",
+  "generated_at_utc": "2026-12-27T20:37:09Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -15,7 +15,7 @@
     },
     "conversion-reports/tracks/gtr1_track_harness_aggregate_20261227.json": {
       "path": "conversion-reports/tracks/gtr1_track_harness_aggregate_20261227.json",
-      "sha256": "5b643ff9041ae0290211b4268becfc7af2c6342d9fca0f07d45e78e69f0a8786"
+      "sha256": "413336e90d110b25a36f2611375237d1dac7efed5e4ceb2d34e7c837c324a718"
     },
     "conversion-reports/tracks/copa_track_harness_aggregate_20261227.json": {
       "path": "conversion-reports/tracks/copa_track_harness_aggregate_20261227.json",
@@ -43,7 +43,7 @@
     },
     "conversion-reports/tracks/scgt_track_selector_sweep_20261227.json": {
       "path": "conversion-reports/tracks/scgt_track_selector_sweep_20261227.json",
-      "sha256": "dcaabf5679e6d3400bd961bfff98fbb23aaf3ed034412a03957bd373dcdf8a69"
+      "sha256": "f8aac59f71f7347e8775eb5fdb695bfe89bdd8a7a3c2fe8f2dbbde92f7bfd10d"
     },
     "conversion-reports/tracks/reiza_track_regen_reconciliation_20261227.json": {
       "path": "conversion-reports/tracks/reiza_track_regen_reconciliation_20261227.json",
@@ -185,22 +185,22 @@
           "layout_configs_parent_fallback": null,
           "layouts_missing_aiw": null,
           "generated_layout_report_entries": 40,
-          "converted_mesh_members": 27061,
+          "converted_mesh_members": 27063,
           "copied_members": 5113,
-          "failed_mesh_members": 2,
+          "failed_mesh_members": 0,
           "source_report": {
             "path": "conversion-reports/tracks/scgt_track_all_layouts_20261216.json",
             "sha256": "93cce7e6f7b30624d11bceb38ed00a9a5e4216c327313f2ff1bf4a41ed596708"
           },
           "conversion_report": {
             "path": "conversion-reports/tracks/scgt_track_selector_sweep_20261227.json",
-            "sha256": "dcaabf5679e6d3400bd961bfff98fbb23aaf3ed034412a03957bd373dcdf8a69"
+            "sha256": "f8aac59f71f7347e8775eb5fdb695bfe89bdd8a7a3c2fe8f2dbbde92f7bfd10d"
           },
           "source_inventory_basis": "SCN4 source layouts",
-          "written_members": 32174,
+          "written_members": 32176,
           "conversion_report_status": {
-            "clean": 38,
-            "review": 2,
+            "clean": 40,
+            "review": 0,
             "problems": 0,
             "errors": 0,
             "audit_problem_count": 0
@@ -3237,7 +3237,7 @@
           "layouts_missing_aiw": 0,
           "generated_layout_report_entries": 14,
           "converted_mesh_members": 33130,
-          "copied_members": 6875,
+          "copied_members": 6892,
           "failed_mesh_members": 0,
           "source_report": {
             "path": "conversion-reports/tracks/track_source_gap_20261215.json",
@@ -3245,9 +3245,9 @@
           },
           "conversion_report": {
             "path": "conversion-reports/tracks/gtr1_track_harness_aggregate_20261227.json",
-            "sha256": "5b643ff9041ae0290211b4268becfc7af2c6342d9fca0f07d45e78e69f0a8786"
+            "sha256": "413336e90d110b25a36f2611375237d1dac7efed5e4ceb2d34e7c837c324a718"
           },
-          "written_members": 40005,
+          "written_members": 40022,
           "conversion_report_status": {
             "clean": 1,
             "review": 13,

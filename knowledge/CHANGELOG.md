@@ -1,7 +1,10 @@
+# Knowledge changelog
+
+## 2026-12-27 15:37:34 -0500
+- Corrected the SCGT VRL parser's unsupported bound between an auxiliary vertex map and the separate corner-index count. `VEGA.MAS::FNCE02.VRL` now parses; quick 625/625 and normal 844/844 passed. A fresh 40-layout run is 40 clean / 0 review with 27,063 converted VRLs, 0 failed members, and 0 omitted instances. The five-layout `cloudb.bmp` source gap is unchanged. See `topics/scgt-track-runtime.md`.
+
 ## 2026-12-27 09:51:52 -0500
 - SCGT selector writer now accepts contiguous two-corner face records as skipped zero-area faces. Source survey classified 77 unique members; one unreadable `VEGA.MAS::FNCE02.VRL` remains. Fresh 40-layout sweep is 38 clean / 2 review with all structural audits clean. See `topics/scgt-track-runtime.md`.
-
-# Knowledge changelog
 
 ## 2026-12-27 09:39:04 -0500
 - SCGT selector-material track writer regenerated all 40 SCN4 highest-detail layouts; 40/40 package audits had zero structural problems. Fixed `track_audit_harness` to mark nonzero failed-member reports `review`; refreshed statuses are 28 clean / 12 review. Repeated per-layout counters retain 267 failed members/166 omitted OBJ instances without deduplication; sampled texture audit found unresolved `cloudb.bmp` in five layouts; archive-member search found no exact payload in those layouts’ maps, only numbered LIM/MOS variants, so no substitute was invented. Full texture closure beyond ATLN4 and runtime behavior remain unproven. See `topics/scgt-track-runtime.md` and `docs/current-mission.md` §13.5.

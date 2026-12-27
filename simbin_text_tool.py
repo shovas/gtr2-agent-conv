@@ -2570,8 +2570,13 @@ def _vrl_table_problems(data: bytes) -> list[str]:
     if any(v != 15 for v in blocks[8]):
         problems.append("constant-15 flag block corrupted")
     vertex_map, group_ids = blocks[11], blocks[12]
-    if vertex_map[0] != 0 or max(vertex_map) > second:
-        problems.append("vertex map out of bounds")
+    # This auxiliary per-vertex map is not the corner/index buffer: the
+    # source member VEGA.MAS::FNCE02.VRL has 24 vertices and 48 corner indices
+    # but map values up to 57, while its actual geometry/index/UV/face ranges
+    # are internally consistent. Keep the observed origin sentinel check;
+    # do not infer an upper bound from the unrelated corner count.
+    if vertex_map[0] != 0:
+        problems.append("vertex map origin is not zero")
     if max(group_ids) >= 256:
         problems.append("group ID out of bounds")
     return problems
