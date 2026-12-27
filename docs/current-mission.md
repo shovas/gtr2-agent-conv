@@ -9251,23 +9251,17 @@ manifest sync reports 7,240 files / 5,609,825,590 bytes. No full tier ran. This
 resolves the shared-worktree handoff blocker; C6 remains open for its broader
 corpus-acceptance criteria.
 
-#### Worker blocker — shared inventory taxonomy work is active (2026-12-27)
+#### Worker blocker — shared inventory taxonomy work (RESOLVED 2026-12-27)
 
-Rechecked the current C6 plan and shared worktree. The next physical-inventory
-taxonomy refinement is already present as edits to `file_inventory.py`,
-`tests/test_file_inventory.py`, and untracked `progress/file_category_rules.json`
-and `progress/file_inventory_classification.json`; a `run_tests.py --mode
-quick` process is active in the same worktree. `progress/measurements.json` also
-has a new refresh tied to those rules. I did not edit, stage, or commit this
-shared unit because its test and snapshot refresh are still in flight. This is
-a scoped concurrency blocker, not a project-wide blocker. Reconsider when the
-quick run exits and the owner settles or hands off the rule, classification,
-and measurement files; then verify their hashes and C6 counts before commit.
+This was a temporary shared-worktree blocker while taxonomy changes and the
+quick run were active. The classifier and snapshot have since been refreshed,
+verified, and committed in `caf9d517`; the latest status is recorded above.
+The remaining C4 conversion-evidence mapping blocker is separate and is
+documented in `docs/progress-reporting-hierarchy-plan.md`.
 
-#### Worker recheck — taxonomy handoff remains active (2026-12-27)
+#### Worker recheck — taxonomy handoff (SUPERSEDED 2026-12-27)
 
-Rechecked after the prior blocker commit: the same `file_inventory.py`, test,
-rule, classification and measurement edits remain in the shared worktree, and
-another `run_tests.py --mode quick` process is active. No independent C6 change
-is safe to stage against this in-flight refresh; retain the existing
-reconsideration condition above. No new result or test claim is recorded.
+This later in-flight recheck was superseded by the verified and committed
+classification result above. No additional work remains for the taxonomy
+handoff; the active C4 evidence-mapping blocker is recorded in the side-project
+plan.

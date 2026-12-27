@@ -354,7 +354,7 @@ compact snapshot live in `progress/file_category_rules.json` and
 is archived at
 `../gtr2-project-archive/conversion-reports/inventory/classified_file_census_20261227.jsonl.gz`.
 The JSONL has 908,189 rows, the category counts sum to 908,189, and its output
-SHA-256 is `2cb23403e287bfb71f1a57fcf45f1703e79341580211dcce56f4a5dd64c7b8f6`.
+SHA-256 is `66ba5a9929d5b73f5251902e0362aabe9facdc2cde1120e412c3c46bc3419d67`.
 
 The resulting counts are: 570,802 geometry/mesh; 206,699 texture/material;
 4,706 animation/camera; 584 audio configuration; 19,739 audio media/banks;
@@ -415,6 +415,18 @@ in product views and must not be summed as unique project assets. The top-level
 track/car/talent metrics. Archive members, embedded resources and linked logical
 entities remain distinct units; normalization of other conversion evidence is
 still open.
+
+**Remaining C4 work and current blocker:** physical inventory and category
+denominators are present, but conversion outcomes remain entirely
+`not_assessed`. The current source reports use package-, layout-, vehicle-,
+reference-, and runtime-specific units; they do not provide a common
+`(source_root, relative_path) → outcome` record that can safely join every
+physical file row. Do not infer file conversion from package counts or runtime
+samples. C4 can resume when converters or audited reports export stable source
+record identities and exclusive outcome states; begin with one measurable
+category (geometry or active texture references), validate its join and
+conservation, then extend adapters by category. This is a reporting-evidence
+blocker, not evidence that the source assets failed conversion.
 
 - For each category, define the progress unit and applicable title/root scope.
   Examples: selectable vehicle descriptor, layout, talent profile, session
