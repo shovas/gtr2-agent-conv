@@ -514,6 +514,12 @@ evidence; it does not promote any physical record to a conversion result.
   title with a known unresolved asset category. Include one archive-heavy
   legacy title and one title with EXE-embedded resources in the census/classifier
   validation set.
+  2026-12-27 report review covered Sports Car GT (present independent, complete
+  root with 68 archive containers/16,155 members), Race 07 (shared source-root
+  provenance), ARCA Sim Racing (absent; category unknown/not measured), F1 2001
+  (100% tracks/cars proxy and complete geometry inventory), and Automobilista
+  (83 unclassified records, 1,274 embedded resources, partial due opaque nested
+  packages). The census root summary and filtered detail agreed on these states.
 - **Done when:** every complete corpus reconciles end-to-end from source roots
   through census, classification, normalized measurement and report; known
   incomplete corpora clearly state why and what remains.

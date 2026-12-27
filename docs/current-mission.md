@@ -9137,3 +9137,15 @@ unknown files, unsupported package wrappers, Markdown headings, and filtered
 JSON census data. Verification: `tests.test_file_inventory` plus
 `tests.test_progress_report` passed **25/25**; the snapshot report check passed
 in the preceding C6 unit. Full tier was not run.
+
+#### Worker result — representative inventory report states inspected (2026-12-27)
+
+Reviewed filtered report detail against census root evidence for the C6 acceptance
+sample. Sports Car GT is present independent with a complete root (68 archive
+containers and 16,155 members); Race 07 exposes reused shared-root provenance;
+absent ARCA reports geometry as unknown/not measured; F1 2001 shows the 100%
+tracks/cars proxy beside complete geometry inventory; Automobilista shows 83
+unclassified records, 1,274 embedded resources and partial status due opaque
+nested packages. The report check passes. These are representative
+report/census checks, not corpus-wide conversion acceptance; other root classes
+and state-partition guards remain open.
