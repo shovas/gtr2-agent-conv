@@ -1,0 +1,978 @@
+{
+  "schema_version": 1,
+  "status": "scope_reconciled_not_scanned",
+  "generated_at": "2026-12-27T16:23:13+00:00",
+  "scope_open": true,
+  "corpus_root_label": "corpus_paths.CORPUS_ROOT (absolute path omitted)",
+  "target": {
+    "id": "gtr2",
+    "source_game": false,
+    "source_roots": [
+      "GTR2Steam"
+    ]
+  },
+  "summary": {
+    "products_total": 35,
+    "products_present": 31,
+    "products_absent": 4,
+    "products_root_missing": 0,
+    "unique_source_roots": 27,
+    "present_source_roots": 27,
+    "missing_source_roots": 0,
+    "roots_with_multiple_products": 1,
+    "known_content_duplicate_roots": 2,
+    "additional_alias_roots": 1
+  },
+  "products": [
+    {
+      "id": "scgt",
+      "title": "Sports Car GT",
+      "family": "isi_ancestral",
+      "product_type": "standalone",
+      "corpus_id": "scgt",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "SportsCarGtUsa",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "f12000",
+      "title": "F1 2000",
+      "family": "isi_ancestral",
+      "product_type": "standalone",
+      "corpus_id": "f12000",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "F12000",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "f1cs2000",
+      "title": "F1 Championship Season 2000",
+      "family": "isi_ancestral",
+      "product_type": "standalone",
+      "corpus_id": "f1cs2000",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "F1CS2000",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": "f12000",
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "f12001",
+      "title": "F1 2001",
+      "family": "isi_ancestral",
+      "product_type": "standalone",
+      "corpus_id": "f12001",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "F12001",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "f12002",
+      "title": "F1 2002",
+      "family": "isi_ancestral",
+      "product_type": "standalone",
+      "corpus_id": "f12002",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "F12002",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "f1c",
+      "title": "F1 Challenge 99-02",
+      "family": "isi_ancestral",
+      "product_type": "standalone",
+      "corpus_id": "f1c",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "F1C",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "nt2003",
+      "title": "NASCAR Thunder 2003",
+      "family": "isi_ancestral",
+      "product_type": "standalone",
+      "corpus_id": "nt2003",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "NT2003",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "nt2004",
+      "title": "NASCAR Thunder 2004",
+      "family": "isi_ancestral",
+      "product_type": "standalone",
+      "corpus_id": "nt2004",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "NT2004",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "nsr",
+      "title": "NASCAR SimRacing",
+      "family": "isi_ancestral",
+      "product_type": "standalone",
+      "corpus_id": "nsr",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "NascarSimRacing",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "gtr1",
+      "title": "GTR (2004)",
+      "family": "isi_ancestral",
+      "product_type": "standalone",
+      "corpus_id": "gtr1",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "GTR1Vanilla",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "gtl",
+      "title": "GT Legends",
+      "family": "simbin",
+      "product_type": "standalone",
+      "corpus_id": "gtl",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "GTLSteam",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "race_wtcc",
+      "title": "Race – The WTCC Game",
+      "family": "simbin",
+      "product_type": "standalone",
+      "corpus_id": "race07",
+      "catalog_corpus_state": "present_shared",
+      "roots": [
+        {
+          "root_id": "Race07Complete",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "race07",
+      "title": "Race 07",
+      "family": "simbin",
+      "product_type": "standalone",
+      "corpus_id": "race07",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "Race07Complete",
+          "role": "primary"
+        },
+        {
+          "root_id": "Race07Vanilla",
+          "role": "alias"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "gtr_evolution",
+      "title": "GTR Evolution",
+      "family": "simbin",
+      "product_type": "expansion",
+      "corpus_id": "race07",
+      "catalog_corpus_state": "present_shared",
+      "roots": [
+        {
+          "root_id": "Race07Complete",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "stcc1",
+      "title": "STCC – The Game",
+      "family": "simbin",
+      "product_type": "expansion",
+      "corpus_id": "race07",
+      "catalog_corpus_state": "present_shared",
+      "roots": [
+        {
+          "root_id": "Race07Complete",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "stcc2",
+      "title": "STCC – The Game 2",
+      "family": "simbin",
+      "product_type": "expansion",
+      "corpus_id": "race07",
+      "catalog_corpus_state": "present_shared",
+      "roots": [
+        {
+          "root_id": "Race07Complete",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "race_on",
+      "title": "Race On",
+      "family": "simbin",
+      "product_type": "expansion",
+      "corpus_id": "race07",
+      "catalog_corpus_state": "present_shared",
+      "roots": [
+        {
+          "root_id": "Race07Complete",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "bmw_m3",
+      "title": "BMW M3 Challenge",
+      "family": "simbin",
+      "product_type": "standalone",
+      "corpus_id": "bmw",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "BMWM3Challenge",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "volvo",
+      "title": "Volvo – The Game",
+      "family": "simbin",
+      "product_type": "standalone",
+      "corpus_id": "volvo",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "VolvoTheGame",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "raceroom1",
+      "title": "RaceRoom The Game",
+      "family": "simbin",
+      "product_type": "standalone",
+      "corpus_id": "raceroom1",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "RaceRoomTheGame",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "raceroom2",
+      "title": "RaceRoom The Game 2",
+      "family": "simbin",
+      "product_type": "standalone",
+      "corpus_id": "raceroom2",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "RaceRoomTheGame2",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "rf1",
+      "title": "rFactor",
+      "family": "isi_derivative",
+      "product_type": "standalone",
+      "corpus_id": "rf1",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "RF1Vanilla",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "arca",
+      "title": "ARCA Sim Racing",
+      "family": "isi_derivative",
+      "product_type": "standalone",
+      "corpus_id": null,
+      "catalog_corpus_state": "absent",
+      "roots": [],
+      "same_content_as": null,
+      "inventory_scope_state": "absent"
+    },
+    {
+      "id": "gsc",
+      "title": "Game Stock Car",
+      "family": "reiza",
+      "product_type": "standalone",
+      "corpus_id": "gsc",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "GameStockCar",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "sce",
+      "title": "Stock Car Extreme",
+      "family": "reiza",
+      "product_type": "standalone",
+      "corpus_id": "sce",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "StockCarExtreme",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "copa",
+      "title": "Copa Petrobras de Marcas",
+      "family": "reiza",
+      "product_type": "standalone",
+      "corpus_id": "copa",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "CopaPetrobrasdeMarcas",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "ams",
+      "title": "Automobilista",
+      "family": "reiza",
+      "product_type": "standalone",
+      "corpus_id": "ams",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "Automobilista",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "formula_truck",
+      "title": "Formula Truck 2013",
+      "family": "reiza",
+      "product_type": "standalone",
+      "corpus_id": "formula_truck",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "FormulaTruck2013",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "lexus",
+      "title": "Lexus IS F Track Time",
+      "family": "isi_derivative",
+      "product_type": "standalone",
+      "corpus_id": "lexus",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "LexusIsfTrackTime",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "superleague",
+      "title": "Superleague Formula 2009",
+      "family": "isi_derivative",
+      "product_type": "standalone",
+      "corpus_id": "superleague",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "SuperleagueFormula2009",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "toprace",
+      "title": "Top Race 2009",
+      "family": "isi_derivative",
+      "product_type": "standalone",
+      "corpus_id": "toprace",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "SimuladorTopRace2009",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "tc2000",
+      "title": "TC 2000",
+      "family": "isi_derivative",
+      "product_type": "standalone",
+      "corpus_id": "tc2000",
+      "catalog_corpus_state": "present_independent",
+      "roots": [
+        {
+          "root_id": "TC2000",
+          "role": "primary"
+        }
+      ],
+      "same_content_as": null,
+      "inventory_scope_state": "present"
+    },
+    {
+      "id": "simulador_tc",
+      "title": "Simulador Turismo Carretera",
+      "family": "isi_derivative",
+      "product_type": "standalone",
+      "corpus_id": null,
+      "catalog_corpus_state": "absent",
+      "roots": [],
+      "same_content_as": null,
+      "inventory_scope_state": "absent"
+    },
+    {
+      "id": "stc2012",
+      "title": "STC 2012",
+      "family": "isi_derivative",
+      "product_type": "standalone",
+      "corpus_id": null,
+      "catalog_corpus_state": "absent",
+      "roots": [],
+      "same_content_as": null,
+      "inventory_scope_state": "absent"
+    },
+    {
+      "id": "rf2",
+      "title": "rFactor 2",
+      "family": "isi_derivative",
+      "product_type": "standalone",
+      "corpus_id": null,
+      "catalog_corpus_state": "absent",
+      "roots": [],
+      "same_content_as": null,
+      "inventory_scope_state": "absent"
+    }
+  ],
+  "source_roots": [
+    {
+      "root_id": "Automobilista",
+      "relative_path": "Automobilista",
+      "product_ids": [
+        "ams"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "BMWM3Challenge",
+      "relative_path": "BMWM3Challenge",
+      "product_ids": [
+        "bmw_m3"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "CopaPetrobrasdeMarcas",
+      "relative_path": "CopaPetrobrasdeMarcas",
+      "product_ids": [
+        "copa"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "F12000",
+      "relative_path": "F12000",
+      "product_ids": [
+        "f12000"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": "f12000-identical-copy"
+    },
+    {
+      "root_id": "F12001",
+      "relative_path": "F12001",
+      "product_ids": [
+        "f12001"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "F12002",
+      "relative_path": "F12002",
+      "product_ids": [
+        "f12002"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "F1C",
+      "relative_path": "F1C",
+      "product_ids": [
+        "f1c"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "F1CS2000",
+      "relative_path": "F1CS2000",
+      "product_ids": [
+        "f1cs2000"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": "f12000-identical-copy"
+    },
+    {
+      "root_id": "FormulaTruck2013",
+      "relative_path": "FormulaTruck2013",
+      "product_ids": [
+        "formula_truck"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "GameStockCar",
+      "relative_path": "GameStockCar",
+      "product_ids": [
+        "gsc"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "GTLSteam",
+      "relative_path": "GTLSteam",
+      "product_ids": [
+        "gtl"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "GTR1Vanilla",
+      "relative_path": "GTR1Vanilla",
+      "product_ids": [
+        "gtr1"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "LexusIsfTrackTime",
+      "relative_path": "LexusIsfTrackTime",
+      "product_ids": [
+        "lexus"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "NascarSimRacing",
+      "relative_path": "NascarSimRacing",
+      "product_ids": [
+        "nsr"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "NT2003",
+      "relative_path": "NT2003",
+      "product_ids": [
+        "nt2003"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "NT2004",
+      "relative_path": "NT2004",
+      "product_ids": [
+        "nt2004"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "Race07Complete",
+      "relative_path": "Race07Complete",
+      "product_ids": [
+        "gtr_evolution",
+        "race07",
+        "race_on",
+        "race_wtcc",
+        "stcc1",
+        "stcc2"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": true,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "Race07Vanilla",
+      "relative_path": "Race07Vanilla",
+      "product_ids": [
+        "race07"
+      ],
+      "roles": [
+        "alias"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "RaceRoomTheGame",
+      "relative_path": "RaceRoomTheGame",
+      "product_ids": [
+        "raceroom1"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "RaceRoomTheGame2",
+      "relative_path": "RaceRoomTheGame2",
+      "product_ids": [
+        "raceroom2"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "RF1Vanilla",
+      "relative_path": "RF1Vanilla",
+      "product_ids": [
+        "rf1"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "SimuladorTopRace2009",
+      "relative_path": "SimuladorTopRace2009",
+      "product_ids": [
+        "toprace"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "SportsCarGtUsa",
+      "relative_path": "SportsCarGtUsa",
+      "product_ids": [
+        "scgt"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "StockCarExtreme",
+      "relative_path": "StockCarExtreme",
+      "product_ids": [
+        "sce"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "SuperleagueFormula2009",
+      "relative_path": "SuperleagueFormula2009",
+      "product_ids": [
+        "superleague"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "TC2000",
+      "relative_path": "TC2000",
+      "product_ids": [
+        "tc2000"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    },
+    {
+      "root_id": "VolvoTheGame",
+      "relative_path": "VolvoTheGame",
+      "product_ids": [
+        "volvo"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "observed_state": "present",
+      "scan_status": "not_scanned",
+      "shared_product_root": false,
+      "content_dedupe_group": null
+    }
+  ],
+  "unresolved_scope": [
+    {
+      "id": "race07-unlisted-expansion-packs",
+      "group": "race07",
+      "label": "Other named/unnamed Race 07 expansion packs not listed as separate rows in the local conversion matrix",
+      "counted_as_game": false,
+      "reason": "Content scope remains under the Race 07 family; distinct title identity and separate denominator are not established here."
+    },
+    {
+      "id": "later-isimotor-products",
+      "group": "isi_derivative",
+      "label": "Other later isiMotor-derived titles beyond the identified rFactor 2 entry",
+      "counted_as_game": false,
+      "reason": "Open-ended lineage inventory; add a canonical game record when a specific title and evidence are identified."
+    }
+  ],
+  "source_sha256": {
+    "progress/catalog.json": "04f1b94e5ef2fef72015290af647c3928f2fc2dd38dd4b28a85a78f5027fb5c3",
+    "knowledge/SOURCES.md": "9b3c0f92206d9e10e0110df61e23ca7ab1c6950113cc06ba48cd4330bfb7b0e2",
+    "knowledge/topics/simulator-inventory.md": "32f8532b640a38bd07acd44a14cc100cb564f9b7a042fe7a9617fdfb69262f4d"
+  }
+}

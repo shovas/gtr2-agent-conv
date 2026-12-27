@@ -283,7 +283,7 @@ the compact progress snapshot and mission evidence. Keep source corpora
 read-only; large raw inventories and per-file manifests belong in the sibling
 evidence archive, while git tracks schemas, compact summaries, tests and docs.
 
-### Package C1 — Freeze scope and collection roots
+### Package C1 — Freeze scope and collection roots — DONE 2026-12-27
 
 - Reconcile the 35 canonical products against `simulator-inventory.md`,
   `SOURCES.md`, `corpus_paths.py`, `docs/conversion-matrix.md`, and
@@ -301,6 +301,14 @@ evidence archive, while git tracks schemas, compact summaries, tests and docs.
 - **Done when:** every canonical title has an explicit root/state record;
   aliases/shared roots do not duplicate an independent corpus denominator;
   no failed or skipped root disappears from the summary.
+- **Evidence:** `file_inventory.py scope` wrote
+  `progress/file_inventory_scope.json`: 35 products (31 present/4 absent),
+  27/27 expected source roots present, one root shared by six products,
+  one additional Race07Vanilla alias root, and the F12000/F1CS2000 known
+  identical-content pair preserved as two roots in one deduplication group.
+  The two open-ended scope records remain explicit and outside the 35-row
+  product denominator. Root paths are relative IDs; no absolute user path is
+  stored.
 
 ### Package C2 — Exhaustive physical-file and archive-member census
 
