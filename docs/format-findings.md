@@ -2551,3 +2551,8 @@ Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed c
   branch, 131 all-triangle). Use face size/offset records and preserve
   per-corner UV/texture selector when updating geometry conversion; add
   structural regression coverage before changing output.
+- **SCGT face-offset partition (2026-12-27):** all 465 ATLN4 VRLs / 14,649
+  inferred face records have contiguous, in-bounds, non-overlapping face
+  ranges covering every index/UV corner exactly once. This supports ordered
+  per-face fan triangulation with UV preservation; converter output remains
+  unchanged pending structural regression coverage.

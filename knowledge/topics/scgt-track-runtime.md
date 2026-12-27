@@ -709,3 +709,16 @@ size/offset records, triangulate each polygon (fan for sizes >3 unless source
 winding evidence says otherwise), and retain per-corner UVs and the selector
 for that face. Structural tests are required before replacing conversion
 behavior; no converter code changed in this finding.
+
+## 2026-12-27 face-record partition validated corpus-wide
+
+Validated all 465 ATLN4 VRLs and 14,649 inferred face records: for every file,
+face offset/size slices are in record order, contiguous, in bounds, and cover
+every decoded index corner exactly once. There are zero overlapping and zero
+uncovered corner slots. The same corner positions index the per-corner UV
+stream, so per-face triangulation can preserve UV association by emitting
+corners in source order. Polygon-size histogram: 4,652 triangles, 9,928
+quads, 66 six-corner, two five-corner, one eight-corner. This confirms the
+face-table ranges are a safe partition input for a converter rewrite, while
+the actual polygon triangulation/geometry output remains unimplemented and
+must pass structural regressions first.

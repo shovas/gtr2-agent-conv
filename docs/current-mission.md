@@ -7915,3 +7915,15 @@ next structural work must consume per-face sizes and offsets, fan-triangulate
 each polygon, and carry each face selector through corner/UV expansion. The
 mission's structural-test gate remains before changing conversion output.
 No code changed in this finding.
+
+#### Worker result — face records exactly partition ATLN4 corner streams (2026-12-27)
+
+Validated all 465 VRLs/14,649 face records. In every file, each face's
+`offset .. offset+size` lies in the decoded index stream, the ranges are in
+record order and contiguous, and their union covers every index/UV corner
+exactly once (zero overlaps and zero gaps). The corpus size histogram is
+4,652 triangles, 9,928 quads, 66 six-corner polygons, two five-corner and one
+eight-corner polygon. This supports a per-face fan-triangulation path without
+corner reordering; material selectors can stay aligned one-to-one with face
+records. The previous regression-test gate still applies before changing
+converter output.
