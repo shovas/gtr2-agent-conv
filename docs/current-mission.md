@@ -8888,3 +8888,15 @@ The per-layout member-table lists are now recorded in
 `../gtr2-project-archive/conversion-reports/tracks/ams_noaiw_remaining_20261227.json`.
 This classifies the four package-review residuals as source-location omissions
 in the mounted AMS corpus; runtime and raceability status are unchanged.
+
+#### Worker blocker — matched stock BMP payload follow-up unavailable in this workspace (2026-12-27 11:55 -0500)
+
+The next suggested stock BMP reference+payload search cannot be completed from
+this worker's current filesystem view: the documented read-only reference tree
+`../GTR2Steam` is absent (`Path.exists()` false), and the `GTR2Steam` directory
+is not listed beside the project. The earlier 78-archive/13,526-GMT scan remains
+evidence of BMP material references only; the `TWRFENCE.BMP` candidate has no
+matching payload and is not a runtime control. No broader payload-resolution
+claim is made. Reconsider this narrow follow-up when the GTR2Steam corpus is
+mounted; meanwhile the project queue still has other offline breadth and
+runtime work, so this is not a project-wide blocker.
