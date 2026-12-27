@@ -153,7 +153,7 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
   (identical to `.gtr`); GSM discovery blocked by `.scn`-only discovery (see §3 WS8).
 - **Superleague F2009**: 6 locations, 19 `.veh` (27 keys), 18 `.rcd` (talent, 15 values),
   3 `.cam`, 6 `.scn` — all parse successfully.
-- **TC 2000**: 34 `.mas`, 36 `.veh`, 35 `.rcd` with distinct 12-key talent family; parser implemented; full corpus 18,574/18,888 written and 24/24 track layouts. 2026-12-16: the same `Baires.mas::JET.GMT` skip is resolved; Baires archive rerun 2,142/2,142 converted, 0 failed.
+- **TC 2000**: 34 `.mas`, 36 `.veh`, 35 `.rcd` with distinct 12-key talent family; parser implemented; full corpus 18,574/18,888 written. Fresh 2026-12-27 N28 regeneration + audit completed 24/24 layouts: 38,245 converted, 0 failed, 52,855 members written, 0 package-audit problems (5 GMTs sampled/layout); all 24 metadata deltas are clean under the alias-aware GDB comparator. Both Baires layouts pass with 0 failed. Runtime acceptance remains separate. Evidence: `../gtr2-project-archive/conversion-reports/tracks/tc2000_track_harness_aggregate_20261227.json` and 24 per-layout reports.
 - **F1 2000/2001/2002**: MAS type-2/5/6 readers verified (118/80/63 archives); MTS
   fully decoded (the 2026-12-12 "nested MAS" reading of prefixed `.mts` was wrong:
   the prefix is MTS material/name metadata, the CUBE header sits inside).
@@ -8472,3 +8472,20 @@ Quick verification passed: 623 tests / 65 modules, 0 failures, 1 existing
 optional GSC sample skip, 185.6 s (over the 60 s budget). The intermediate
 quick run first exposed stale normal/full docs counts; counts are now 623/842/
 1,497 for quick/normal/full. No normal or full run was made.
+
+#### Worker result — refreshed TC 2000 24-layout track sweep (2026-12-27)
+
+Ran the N28 harness serially (`jobs=1`, full conversion, five GMTs sampled per
+package audit) for all AIW-bearing layouts under the 12 TC 2000 locations. All
+**24/24 cases are clean**: **38,245 GMTs converted, 0 failed, 52,855 members
+written, 0 harness errors, 0 package-audit problems**, and zero unexplained
+AIW/GDB/TRK metadata drops. The alias-aware comparator classifies source GDB
+`*RGB`/`NorthDirection` keys as the converter's `*Colour`/`NorthDir` renames;
+this does not independently prove lighting behavior at runtime. Both Baires
+dry/wet layouts now convert with no failures, replacing the historical
+duplicated failure count. Scratch packages were removed after each audit.
+Evidence: `../gtr2-project-archive/conversion-reports/tracks/`
+`tc2000_track_harness_aggregate_20261227.json` and its 24 per-layout reports.
+Runtime acceptance remains separate.
+
+The project archive manifest was synchronized after this sweep: **7,194 files / 5,566,379,341 bytes**.
