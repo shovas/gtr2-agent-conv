@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-27 09:39:04 -0500
+- SCGT selector-material track writer regenerated all 40 SCN4 highest-detail layouts; 40/40 package audits had zero structural problems. Fixed `track_audit_harness` to mark nonzero failed-member reports `review`; refreshed statuses are 28 clean / 12 review. Repeated per-layout counters retain 267 failed members/166 omitted OBJ instances without deduplication; sampled texture audit found unresolved `cloudb.bmp` in five layouts; archive-member search found no exact payload in those layouts’ maps, only numbered LIM/MOS variants, so no substitute was invented. Full texture closure beyond ATLN4 and runtime behavior remain unproven. See `topics/scgt-track-runtime.md` and `docs/current-mission.md` §13.5.
+
 ## 2026-12-27 01:12:36 -0500
 - MTS material-tail audit: clear template-only image refs beyond an explicitly all-image source list; preserve fallback for non-image refs. Real NT2003/NT2004 samples, NT2004 output, and 588-GMT NSR output verified offline; separate NSR PaceCar dependency failures remain. Runtime effect remains unproven. See `topics/mts.md`.
 

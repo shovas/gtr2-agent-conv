@@ -937,3 +937,46 @@ separate from texture-payload existence and runtime resolution. Next useful
 control must pair a stock BMP reference with an actual payload and document
 which archive or loose search path supplies it, or pursue the consumer lookup
 path directly.
+
+
+## 2026-12-27 selector-material regeneration across SCGT layouts
+
+A serial fresh conversion via `track_audit_harness.run_case` covered all 40
+SCN4 highest-detail layouts with five GMTs sampled per package audit. All 40
+package audits reported zero structural problems. Summed per-layout counts are
+26,796 VRL conversions, 5,113 copied-member placements, and 21,195 emitted TRK instances.
+This package-level check applies the selector-material writer beyond ATLN4.
+
+The counters are not a complete closure result: per-layout archive summaries
+sum 267 failed-member counts and 166 omitted unresolved OBJ instances across
+repeated conversions, without deduplicating member identities. Sampled texture
+checks covered 1,078 refs and found `cloudb.bmp` unresolved in LIMV4, LIMW4,
+MOSP4, MOSW4 and RMSP4. Full texture closure outside ATLN4 remains unproven.
+The report is `../../gtr2-project-archive/conversion-reports/tracks/
+scgt_track_selector_sweep_20261227.json`.
+
+
+## SCGT `cloudb.bmp` source-asset check (2026-12-27)
+
+Searched loose SCGT filenames and archive member names across the 61 local
+SCGT MAS files. No exact `CLOUDB.BMP` member appears in the map archives used
+by the five sampled cases: LIMV/LIMW maps contain only `CLOUDB00.BMP` and
+`CLOUDB01.BMP`, MOSP has no cloudb member, MOSW has the numbered pair, and
+RMSP plus shared Mospmap has no cloudb member. Exact `CLOUDB.BMP` exists in
+unrelated ATLNMAP and CHTAMAP archives, with different payload hashes. Those
+are not evidence for cross-layout substitution, and the numbered files are
+not proven equivalent to the base name. Keep the five sampled references
+classified as source-asset gaps unless a material/animation mapping establishes
+a valid source payload. Details are embedded in the all-layout sweep report.
+
+
+## Track audit harness status correction (2026-12-27)
+
+The 40-layout sweep showed the harness could label a converted case `clean`
+while the converter summary carried nonzero `failed_members`.
+`track_audit_harness.run_case()` now reports `conversion_failure_count` and
+uses `review` when explicit failed-member/mesh counters are nonzero, even if
+the structural package audit has no problems. Regression: two failed members
+plus a zero-problem audit must yield review; `tests.test_track_audit_harness`
+passed 10/10. Re-running the sweep gave 28 clean and 12 review cases, with
+40/40 structural audits clean. The statuses describe separate evidence layers.

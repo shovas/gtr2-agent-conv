@@ -96,6 +96,43 @@ class TrackAuditHarnessTest(unittest.TestCase):
             self.assertEqual(res["audit"]["problems"]["trk_scene_problems"], 1)
             self.assertTrue(res["audit"]["trk_scene_problems"])
 
+    def test_conversion_member_failures_require_review(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            td = Path(td)
+            src, _pkg = self._fixture(td)
+            clean_audit = {
+                "trks": 1, "trk_refs": 1, "trk_searchpaths": 1,
+                "trk_mesh_refs": 0, "missing_mas": [],
+                "missing_trk_meshes": [], "trk_scene_problems": [],
+                "aiw_files": 0, "aiw_problems": [],
+                "aiw_total_waypoints": 0, "aiw_grid_entries": 0,
+                "gdb_files": 0, "gdb_problems": [], "gdb_metadata": [],
+                "gmt_sampled": 0, "gmt_parse_errors": [],
+                "material_warnings": 0, "hat_problems": [],
+                "texture_refs_sampled": 0, "resolved_texture_refs": 0,
+                "unresolved_texture_names": [],
+            }
+            with mock.patch.object(
+                    harness, "_run_converter", return_value={
+                        "mas": {"Track.mas": {"converted": 1,
+                                                "failed": 2,
+                                                "written": 1}},
+                        "unresolved_mas": [],
+                    }), \
+                 mock.patch.object(
+                     harness.package_report, "audit_package",
+                     return_value=clean_audit), \
+                 mock.patch.object(
+                     harness.delta_report, "analyze_pair",
+                     return_value={"status": "clean"}):
+                result = harness.run_case(
+                    "gsc", "FailedMembers", converter="gsc",
+                    source=src, layout=src, sample_gmt=0)
+            self.assertEqual(result["conversion_failure_count"], 2)
+            self.assertEqual(result["audit"]["problem_count"], 0)
+            self.assertEqual(result["status"], "review")
+
     def test_formula_truck_converter_alias_uses_gsc_build(self):
         self.assertIn("formula_truck", harness.CONVERTERS)
         src = Path("/tmp/source")

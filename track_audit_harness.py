@@ -135,6 +135,14 @@ def _conversion_summary(converter: str, report: dict) -> dict:
     return out
 
 
+def _conversion_failure_count(summary: dict | None) -> int:
+    """Count explicit failed-member counters across converter families."""
+    if not isinstance(summary, dict):
+        return 0
+    return sum(max(0, int(summary.get(key, 0) or 0)) for key in (
+        "failed_members", "failed_meshes", "gmt_failed"))
+
+
 def _run_converter(converter: str, source: Path | None,
                    layout: Path | None, target: Path,
                    *, limit: int = 0, jobs: int = 1,
@@ -442,11 +450,13 @@ def run_case(family: str, name: str, *, converter: str = "existing",
             delta = delta_report.analyze_pair(
                 family, name, delta_source, audit_target)
         problem_count = a_summary["problem_count"]
+        conversion_failure_count = _conversion_failure_count(conversion)
         if exit_error:
             status = "error"
         elif problem_count:
             status = "problems"
-        elif delta is not None and delta.get("status") != "clean":
+        elif (conversion_failure_count
+              or (delta is not None and delta.get("status") != "clean")):
             status = "review"
         else:
             status = "clean"
@@ -461,6 +471,7 @@ def run_case(family: str, name: str, *, converter: str = "existing",
             "conversion": conversion,
             "audit": a_summary,
             "metadata_delta": delta,
+            "conversion_failure_count": conversion_failure_count,
             "status": status,
             "error": exit_error,
             "duration_s": round(time.monotonic() - started, 2),

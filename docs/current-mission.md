@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 14 selector-only/helper members now use the packaged `RMBLA.DDS` fallback. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. Offline structure/dependency closure is verified. A 2026-12-27 Wine diagnostic with only `ATLNMAP.gtr` fails on global AMBC; adding the exact loose `AMBC.BMP` reaches `PlayerFile::Restart` with no minidump and a nonblack drive view, and a registered input probe measures 0.602 m of short movement. Archive-internal BMP resolution, visible track-surface fidelity, sustained driving, and native-Windows acceptance remain unproven; this diagnostic loose-file package is not a production acceptance promotion. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **16/35 (45.71%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. Archive manifest synchronized (**7,208 files; 5,566,477,457 bytes**); broader simulator maturity remains open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 2026-12-27 selector-material sweep regenerated all 40 SCN4 layouts with zero structural audit problems; 267 failed-member counters and 166 omitted OBJ instances are repeated per-layout totals, and sampled texture closure found `cloudb.bmp` unresolved in five layouts; the 14 selector-only/helper members now use the packaged `RMBLA.DDS` fallback. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. Offline structure/dependency closure is verified. A 2026-12-27 Wine diagnostic with only `ATLNMAP.gtr` fails on global AMBC; adding the exact loose `AMBC.BMP` reaches `PlayerFile::Restart` with no minidump and a nonblack drive view, and a registered input probe measures 0.602 m of short movement. Archive-internal BMP resolution, visible track-surface fidelity, sustained driving, and native-Windows acceptance remain unproven; this diagnostic loose-file package is not a production acceptance promotion. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **16/35 (45.71%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. Archive manifest synchronized (**7,209 files; 5,566,571,135 bytes**); broader simulator maturity remains open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -325,9 +325,9 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 623 tests in 65 modules | 60 s | loader-authoritative after GDB metadata-alias regression; 2026-12-27 rerun: 185.6 s, 0 failures/1 skip (over budget). |
-| Normal | 842 tests in 88 modules | 300 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests (2026-12-27 count). |
-| Full | 1,497 tests in 119 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests + write-watch + `skipped_by_limit` tests. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 624 cases in 65 modules | 60 s | loader-authoritative count after track-harness regression; last full run predates it (623 tests, 185.6 s, 0 failures/1 skip); changed module passed 10/10 targeted. |
+| Normal | 843 cases in 88 modules | 300 s | loader-authoritative count; no normal run after track-harness regression. |
+| Full | 1,499 cases in 119 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after the track-harness regression. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 
@@ -8474,8 +8474,7 @@ classification fix, not evidence that converted lighting renders equivalently.
 
 Quick verification passed: 623 tests / 65 modules, 0 failures, 1 existing
 optional GSC sample skip, 185.6 s (over the 60 s budget). The intermediate
-quick run first exposed stale normal/full docs counts; counts are now 623/842/
-1,497 for quick/normal/full. No normal or full run was made.
+quick run first exposed stale normal/full docs counts; after this worker added one track-harness regression, loader counts are 624/843/1,499 for quick/normal/full. The changed module passed 10/10; no new normal or full run was made.
 
 #### Worker result — refreshed TC 2000 24-layout track sweep (2026-12-27)
 
@@ -8536,3 +8535,56 @@ written; TC 2000 24 / 38,245 / 0 / 52,855; Superleague 6 / 3,636 / 0 / 5,961;
 and Copa 6 / 12,072 / 0 / 14,691. The 3,058/3,058 comparable `.veh` ratio and
 16/35 (45.71%) track/car completion proxy are unchanged. `progress_report.py
 --check` passes. Focused `tests.test_progress_report` passed 16/16.
+
+
+#### Worker result — SCGT selector-material all-layout regeneration (2026-12-27)
+
+Regenerated the 40 unique SCN4 highest-detail layouts serially with
+`track_audit_harness.run_case` (`jobs=1`, five GMTs sampled per package audit).
+All 40 conversions returned without a top-level error and all 40 package audits
+reported zero structural problems. The summed per-layout totals are 26,796 VRL conversions,
+5,113 copied-member placements, and 21,195 emitted TRK instances over 212.61 seconds.
+
+Keep conversion and audit residuals visible: per-layout archive summaries sum
+267 failed-member counts and 166 omitted unresolved OBJ instances across the
+separate layout conversions; member identities were not deduplicated in this
+report, so these are not unique source-asset counts. Five-GMT samples covered
+1,078 active texture refs and found `cloudb.bmp` unresolved in LIMV4, LIMW4,
+MOSP4, MOSW4, and RMSP4. This does not establish full texture closure for
+those packages. The report is
+`../gtr2-project-archive/conversion-reports/tracks/scgt_track_selector_sweep_20261227.json`.
+The SCGT car maturity stays at Level 4 partial; no runtime or AIW support claim
+changes from this offline structural sweep.
+
+
+#### Worker follow-up — SCGT sampled cloud texture source check (2026-12-27)
+
+Searched loose SCGT filenames and member names in the 61 local SCGT MAS
+archives for the five layouts whose sample reported `cloudb.bmp`. No exact
+`CLOUDB.BMP` payload was present in those layouts' mounted map archives:
+LIMV/LIMW maps have `CLOUDB00.BMP` and `CLOUDB01.BMP`; MOSP has no cloudb
+member; MOSW has the numbered pair; RMSP and its shared Mospmap have none.
+The exact `CLOUDB.BMP` does occur in unrelated ATLNMAP and CHTAMAP archives,
+but the payloads differ. No cross-layout copy or numbered-frame substitution
+is justified without material/animation evidence, so the five sampled misses
+remain source-asset gaps. The updated source probe is embedded in
+`scgt_track_selector_sweep_20261227.json`.
+
+
+#### Worker correction — track harness marks failed conversions for review (2026-12-27)
+
+The SCGT regeneration exposed that `track_audit_harness.run_case()` could
+return `status=clean` when its converter summary reported nonzero failed
+members, provided the package audit itself was structurally clean. Updated the
+harness to surface `conversion_failure_count` and return `review` for explicit
+`failed_members`, `failed_meshes`, or `gmt_failed` counters. Added a regression
+that combines two failed members with a zero-problem audit and requires review.
+The targeted harness module passed 10/10 tests. Loader-authoritative inventory
+is now quick 624/65 modules, normal 843/88, full 1,499/119; no normal/full
+run was made.
+
+Re-ran the 40 SCGT layouts with the fixed status rule: 28 cases are `clean`,
+12 are `review` for failed-member counts, while 40/40 package audits still
+report zero structural problems. Aggregate failed-member counts remain 267
+across repeated layout conversions and are not a unique member denominator.
+The updated archive report is `scgt_track_selector_sweep_20261227.json`. Next work is to classify the repeated failed-member counters by source member, then take another breadth item; no cross-layout texture substitution is justified.
