@@ -9332,3 +9332,16 @@ TRKs need separate GTR2 outputs remains open. This inspection classifies the
 the converter, or runtime/fidelity claims. Targeted track pipeline, metadata
 delta, and audit-harness tests passed **26/26** in 163.3 s before this
 documentation update.
+
+#### Worker result — N19 physical inventory taxonomy refinement (2026-12-27)
+
+Extended the physical-file classifier with evidence-backed extension and path
+rules for additional visual assets, installer streams, runtime resources,
+documentation, telemetry, and UI/audio support files. Reclassified the retained
+2026-12-27 census and refreshed the aggregate progress snapshot. The census now
+contains **908,189 rows**: 907,603 classified, 576 directory entries, and 10
+unclassified; the remaining unknown records are preserved rather than assigned
+speculative categories. The inventory and progress-report modules passed
+**27/27** targeted tests after the refresh; `progress_report.py --check` passed
+for 35 products, 35 game rows, and 6 work items. Loader-authoritative counts
+remain quick 624/65 modules, normal 843/88, full 1,518/122; no full tier ran.

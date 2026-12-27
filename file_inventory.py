@@ -343,12 +343,12 @@ def _record_path(row: dict[str, Any]) -> str:
 
 
 def _domain(row: dict[str, Any], category: str) -> str:
-    path = _record_path(row)
-    if any(token in path for token in ("/locations/", "/tracks/", "::track", "track.", "track_")):
+    path = _record_path(row).strip()
+    if any(token in path for token in ("locations/", "tracks/", "::track", "track.", "track_")):
         return "track"
-    if any(token in path for token in ("/vehicles/", "/teams/", "::vehicles/", "::teams/", "car_")):
+    if any(token in path for token in ("vehicles/", "teams/", "::vehicles/", "::teams/", "car_")):
         return "vehicle"
-    if "/talent/" in path or "::talent/" in path:
+    if "talent/" in path or "::talent/" in path:
         return "talent"
     if any(token in path for token in (
         "championship", "userdata", "/seasondata/", "sim_official", "/classes/",
@@ -389,12 +389,33 @@ def classify_record(row: dict[str, Any]) -> dict[str, Any]:
             "classification_confidence": "high",
         }
 
-    path = _record_path(row)
+    path = _record_path(row).strip()
     ext = str(row.get("extension") or "").lower()
+    leaf_path = str(row.get("member_name") or row.get("resource_name")
+                    or row.get("relative_path") or "")
+    basename = leaf_path.replace("\\", "/").rsplit("::", 1)[-1].rsplit("/", 1)[-1].strip().lower()
     archive_kind = row.get("archive_kind")
     if kind == "loose_file" and archive_kind:
         category, rule, confidence = "archive_container", "archive.wrapper", "high"
-    elif ext in {".exe", ".dll", ".ocx", ".sys", ".vxd", ".class", ".ax", ".asi", ".drv", ".xpg", ".icu", ".uc", ".hdi"} or row.get("format_hint") == "pe_executable":
+    elif "msdia71_dll" in path:
+        category, rule, confidence = "runtime_dependency", "runtime.installer_code_payload", "medium"
+    elif ".msi::" in path:
+        category, rule, confidence = "configuration_other", "installer.msi_internal_stream", "medium"
+    elif "java/" in path and basename in {"copyright", "license"}:
+        category, rule, confidence = "documentation_localization", "runtime.license_document", "medium"
+    elif "java/" in path:
+        category, rule, confidence = "runtime_dependency", "runtime.java_distribution_resource", "medium"
+    elif basename == ".ds_store":
+        category, rule, confidence = "configuration_other", "support.os_metadata", "medium"
+    elif basename.startswith(".hide_from_image_selector"):
+        category, rule, confidence = "ui_menu", "ui.image_selector_marker", "medium"
+    elif "userdata/" in path and "_bak" in basename:
+        category, rule, confidence = "configuration_other", "configuration.user_backup", "medium"
+    elif basename in {"copyright", "license", "readme"}:
+        category, rule, confidence = "documentation_localization", "documentation.named_support_file", "medium"
+    elif "seasontool/version" in path:
+        category, rule, confidence = "configuration_other", "configuration.version_marker", "medium"
+    elif ext in {".exe", ".dll", ".ocx", ".sys", ".vxd", ".class", ".ax", ".asi", ".drv", ".xpg", ".icu", ".uc", ".hdi", ".ex_"} or row.get("format_hint") == "pe_executable":
         category, rule, confidence = "runtime_dependency", "runtime.executable_or_code", "high"
     elif ext in {".msm", ".cab", ".msi", ".zip", ".zipx", ".jar", ".rar", ".mas", ".gtr", ".gtl", ".bmw", ".gfc"} and kind != "loose_file":
         category, rule, confidence = "archive_container", "archive.nested_installer_member", "medium"
@@ -402,10 +423,14 @@ def classify_record(row: dict[str, Any]) -> dict[str, Any]:
         category, rule, confidence = "runtime_dependency", "runtime.embedded_script", "medium"
     elif ext in {".js", ".map"} and ".asar::" in path:
         category, rule, confidence = "runtime_dependency", "runtime.asar_code_or_source_map", "medium"
-    elif ext in {".dat"} and any(token in path for token in ("/java/", ".jar::", ".zip::")):
+    elif ext == ".dat" and ("seasontool/" in path or any(token in path for token in (".jar::", ".zip::"))):
         category, rule, confidence = "runtime_dependency", "runtime.embedded_data", "medium"
-    elif ext == ".dat" and "telemetry/" in path:
+    elif ext == ".dat" and ("motec/" in path or "telemetry/" in path):
         category, rule, confidence = "replay_telemetry", "replay.telemetry_path_context", "medium"
+    elif ext == ".dat" and any(token in path for token in ("options/", "support/", "uninstall/", "config.dat")):
+        category, rule, confidence = "configuration_other", "configuration.data_path_context", "medium"
+    elif "motec/interpreter/" in path and ext in {".bi1", ".cf1"}:
+        category, rule, confidence = "runtime_dependency", "runtime.motec_interpreter_data", "medium"
     elif ext in {".bik", ".cin", ".smk", ".avi", ".mp4", ".mpeg", ".mpg", ".wmv", ".mov", ".mkv"}:
         category, rule, confidence = "video_presentation", "media.video_extension", "high"
     elif ("uidata" in path or "/ui/" in path or "\\ui\\" in path
@@ -413,11 +438,13 @@ def classify_record(row: dict[str, Any]) -> dict[str, Any]:
         category, rule, confidence = "ui_menu", "context.ui_path", "high"
     elif ext in {".uit", ".gfx", ".apt", ".asset", ".ttf", ".fon", ".ico", ".cur", ".osc", ".lay", ".fnt"}:
         category, rule, confidence = "ui_menu", "ui.layout_extension", "high"
-    elif ext in {".gmt", ".mts", ".vrl", ".obj", ".m3d", ".ply", ".cdb", ".x", ".hat"}:
+    elif ext in {".ffn", ".eot", ".woff", ".woff2"} or (ext == ".svg" and ".asar::" in path):
+        category, rule, confidence = "ui_menu", "ui.font_or_vector_asset", "high"
+    elif ext in {".gmt", ".mts", ".vrl", ".obj", ".m3d", ".ply", ".cdb", ".x", ".hat", ".max"}:
         category, rule, confidence = "geometry_mesh", "geometry.extension", "high"
     elif ext in {".dds", ".tga", ".bmp", ".jpg", ".jpeg", ".png", ".gif", ".tif", ".tiff", ".psd", ".xcf", ".psh", ".vsh", ".tec", ".pcx", ".fx", ".bss", ".wmf"} or row.get("format_hint") in {"bmp", "dds", "png", "jpeg", "gif"}:
         category, rule, confidence = "texture_material", "visual_asset.extension", "high"
-    elif ext in {".anm", ".lma", ".fxm", ".fxa", ".ani", ".cam"}:
+    elif ext in {".anm", ".lma", ".fxm", ".fxa", ".ani", ".cam"} or "driver_anim" in basename:
         category, rule, confidence = "animation_camera", "animation_camera.extension", "high"
     elif ext in {".aud", ".sfx", ".cft", ".fod"}:
         category, rule, confidence = "audio_config", "audio_config.extension", "high"
@@ -427,9 +454,19 @@ def classify_record(row: dict[str, Any]) -> dict[str, Any]:
         category, rule, confidence = "audio_config", "audio_config.sound_scene", "medium"
     elif ext in {".hdr", ".dat", ".sdt", ".map", ".dbg", ".evt", ".bn", ".nam", ".pk"} and any(token in path for token in ("audio", "sound", "music", "commentary")):
         category, rule, confidence = "audio_media_bank", "audio_bank.context", "medium"
-    elif ext in {".vcr", ".lap", ".tvw"}:
+    elif ext in {".vcr", ".lap", ".tvw", ".chl", ".ld", ".vws"}:
         category, rule, confidence = "replay_telemetry", "replay.telemetry_extension", "medium"
-    elif ext in {".html", ".htm", ".pdf", ".rtf", ".doc", ".docx", ".chm", ".hlp", ".dic", ".css", ".dtd"}:
+    elif ext in {".cpp", ".hpp"}:
+        category, rule, confidence = "runtime_dependency", "runtime.source_code", "medium"
+    elif ext == ".csi" and ("commentary/" in path or "eventdat/" in path):
+        category, rule, confidence = "audio_config", "audio_config.commentary_event_data", "medium"
+    elif ext in {".blt", ".stc", ".gar", ".bat", ".url", ".dep", ".cf1"}:
+        category, rule, confidence = "configuration_other", "configuration.support_or_user_data", "medium"
+    elif ext in {".xls", ".lng", ".fre", ".bmh", ".uni"}:
+        category, rule, confidence = "documentation_localization", "documentation.localization_or_reference", "medium"
+    elif ext == ".apm" and "autorun" in path:
+        category, rule, confidence = "ui_menu", "ui.autorun_resource", "medium"
+    elif ext in {".html", ".htm", ".pdf", ".rtf", ".doc", ".docx", ".chm", ".hlp", ".dic", ".css", ".dtd", ".csv"} or basename == "readme":
         category, rule, confidence = "documentation_localization", "documentation.extension", "medium"
     elif ext in {
         ".veh", ".car", ".hdv", ".hdc", ".eng", ".grb", ".dmg", ".hed", ".pm", ".sp",
@@ -443,7 +480,7 @@ def classify_record(row: dict[str, Any]) -> dict[str, Any]:
         ".default", ".plugin", ".mf", ".list", ".h", ".se", ".98", ".bi_ddpatch",
         ".dst", ".dsi", ".cch", ".bch", ".cnt", ".dtd", ".cif", ".gtt", ".dsa",
         ".template", ".nfo", ".w2k", ".cpl", ".csp", ".pf", ".rsa", ".sf",
-        ".bak", ".tmp", ".lnk", ".ufo", ".sxsuninstallca", ".ac5c47a1_465c_4e14_9b55_91053841ee6c",
+        ".bak", ".tmp", ".lnk", ".ufo", ".inx", ".sxsuninstallca", ".ac5c47a1_465c_4e14_9b55_91053841ee6c",
     }:
         category, rule, confidence = "configuration_other", "configuration.extension", "medium"
     elif row.get("record_kind") == "embedded_resource" and ext in {".index", ".keyman"}:
