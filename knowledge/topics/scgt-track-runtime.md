@@ -514,3 +514,17 @@ but its meaning is unproven. Entries 20–23 do not expose a direct texture
 index in these observations. This narrows the next probe to the per-vertex
 group block and tail name records rather than assigning textures based on the
 direction/group arrays.
+
+## 2026-12-27 face offsets versus per-vertex group IDs
+
+Using the inferred face records (`size=table[16]`, `index_offset=table[17]`,
+`direction_ref=table[18]`), `size` + `index_offset` spans the decoded index
+buffer exactly in the six sampled VRLs: sums of polygon sizes equal the full
+index count, with no out-of-bounds slices. This supports the face-record
+interpretation (still inferred). Looking up `group_ids` for the indexed
+vertices shows a single group value on only 22/91 TRK01 faces, 20/62 TRK10,
+24/60 TRK11, 24/60 TRK12, 4/6 FNCE01, and 50/131 SIDA08. Most sampled faces
+therefore mix per-vertex group values, so this array cannot be used directly
+as a uniform face material selector under this layout interpretation. It may
+serve another vertex-level role or require additional conversion semantics.
+No material mapping was implemented.

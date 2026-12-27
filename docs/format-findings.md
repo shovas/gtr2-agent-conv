@@ -262,8 +262,12 @@ characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.
   are consistent with per-face primitive-size/index-offset/direction-index
   records. This interpretation remains unverified; entry 19 is finite float
   data, entries 20–22 are zero, and entry 23 is 52 in the samples, with no
-  assigned meanings. The map-name relationship is open. This is evidence for a follow-up format
-  probe and not yet a texture assignment rule. See
+  assigned meanings. Face sizes/offsets span each decoded index buffer, but
+  per-vertex `group_ids` stay constant across only 22/91, 20/62, 24/60,
+  24/60, 4/6, and 50/131 faces respectively; they are not a direct uniform
+  face material selector under this interpretation. The map-name relationship
+  is open. This is evidence for a follow-up format probe and not yet a
+  texture assignment rule. See
   `knowledge/topics/scgt-track-runtime.md` for full scope and next probe.
 - `batch_convert.py` includes a `gsc` family; all written meshes are re-parsed
   and pass `validate_materials.check_gmt()`. Round-tripping 40 converted

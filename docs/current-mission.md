@@ -7749,3 +7749,14 @@ identified. Entry 19 is finite float data across the six samples (TRK11
 -31.362..18.135); it may be a coordinate-like scalar, but that is unproven.
 Entries 20–22 are zero and 23 is 52 in these samples. Next work should
 discriminate the per-vertex group block and tail name records.
+
+#### Worker follow-up — SCGT face/group consistency check (2026-12-27)
+
+Applied the inferred face sizes and offsets to decoded indices in six VRLs;
+polygon sizes sum exactly to each full index count and all slices are in
+bounds. Per-vertex `group_ids` are constant across only 22/91 TRK01 faces,
+20/62 TRK10, 24/60 TRK11, 24/60 TRK12, 4/6 FNCE01 and 50/131 SIDA08. Thus,
+under the current face-record interpretation, `group_ids` is not a direct
+uniform per-face material selector. The field may have another vertex role
+or require additional translation; material mapping remains open. No code or
+tests changed.
