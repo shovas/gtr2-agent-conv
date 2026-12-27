@@ -7,16 +7,16 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (627 tests in 65 modules, loader-authoritative; latest 2026-12-27 run passed 627 tests in 160.2 s with zero failures and one skipped case):** Small, seeded random sample
+- **Quick (627 tests in 65 modules, loader-authoritative; latest 2026-12-27 run passed 627 tests in 168.8 s with zero failures and one skipped case):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (846 tests in 88 modules, loader-authoritative `--list --count`; latest 2026-12-27 run passed 846 tests in 762.1 s with zero failures and three skipped cases):** Broader but still sampled validation — larger seeded
+- **Normal (846 tests in 88 modules, loader-authoritative `--list --count`; latest 2026-12-27 run passed 846 tests in 909.9 s with zero failures and three skipped cases):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (1,523 tests in 122 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding one TGA truncation regression. Full rerun explicit-only).**
+- **Full (1,524 tests in 122 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding one MAS member-outcome regression. Full rerun explicit-only).**
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.

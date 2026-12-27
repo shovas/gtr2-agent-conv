@@ -3,6 +3,10 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 17:34:30 -0500
+
+- MAS track conversion reports now preserve per-source-member dispositions and stable optional census identities for geometry outcome tracking.
+
 ## 2026-12-27 17:11:23 -0500
 
 - Added an execution plan for identity-linked category outcome tracking and auditable completion percentages.

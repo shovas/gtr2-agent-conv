@@ -335,7 +335,7 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 |---|---|---|---|
 | Quick | 627 tests in 65 modules | 60 s | 2026-12-27 run: 160.2 s, 0 failures, 1 skipped; wall budget exceeded by 100.2 s. |
 | Normal | 846 cases in 88 modules | 300 s | 2026-12-27 run: 762.1 s, 0 failures, 3 skipped; wall budget exceeded by 462.1 s. |
-| Full | 1,523 tests in 122 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding one TGA truncation regression. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,524 tests in 122 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding one MAS member-outcome regression. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -9636,3 +9636,23 @@ one exists; limit-skipped and failed members must remain explicit. This is the
 next implementation candidate, subject to a synthetic MAS fixture proving
 serial/parallel outcome parity and exact census-ID construction before a real
 ATLN4 join.
+
+#### Worker result — C4 MAS member outcome export pilot (2026-12-27)
+
+`track_to_gtr2.convert_mas()` now emits one `member_outcomes` row per data
+member, including source member index/name, disposition, and target member when
+present. The SCGT caller supplies `SportsCarGtUsa` and a source archive path
+relative to that root; this constructs the inventory's
+`root_id|member|archive_relative_path|member_index` IDs without absolute paths.
+A synthetic MAS fixture with a failed VRL and copied BMP produced identical
+per-member rows in serial and parallel modes. A limited read of the real,
+read-only `Mas/atln.mas` with `limit=1` emitted one converted row and 464
+limit-skipped rows; all **465/465** IDs matched the retained census records for
+that archive. This validates source identity and explicit limit dispositions
+for that sample only; no full conversion completion percentage is inferred.
+The focused test passed **1/1**. Quick passed **627/627, 0 failures, 1 skip**
+in **168.8 s** (108.8 s over the 60 s budget). Normal passed **846/846, 0
+failures, 3 skips** in **909.9 s** (609.9 s over 300 s); it ran with four
+workers at nice 10 / ionice idle. Full was not run. The next gate is an
+all-member conversion fixture with copied/extracted/failure cases and output
+member verification, followed by normalized join conservation guards.

@@ -1730,7 +1730,9 @@ def _extract_member(package_dir: Path, name: str, data: bytes) -> bool:
 
 def convert_mas(source: Path, target: Path, limit: int = 0,
                 jobs: int = 1, vrl_template: bytes | None = None,
-                image_stems: set[str] | None = None) -> dict:
+                image_stems: set[str] | None = None,
+                source_root_id: str | None = None,
+                source_archive_relative: str | None = None) -> dict:
     """Convert one AMS MAS archive into a GTR2 MAS archive.
 
     ``vrl_template`` is forwarded to VRL mesh conversion (track callers pass
@@ -1741,7 +1743,17 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
     _mtype, entries = mas_tool.read_archive(source)
     out_entries = []
     report = {"converted": 0, "copied": 0, "failed": 0, "extracted": 0,
-              "decrypted": 0, "skipped_by_limit": 0}
+              "decrypted": 0, "skipped_by_limit": 0,
+              "member_outcomes": []}
+
+    def record_member(index: int, entry, disposition: str,
+                      target_member: str | None = None) -> None:
+        row = {"member_index": index, "source_member": entry.name,
+               "disposition": disposition, "target_member": target_member}
+        if source_root_id is not None and source_archive_relative is not None:
+            row["record_id"] = (
+                f"{source_root_id}|member|{source_archive_relative}|{index}")
+        report["member_outcomes"].append(row)
     if jobs > 1:
         gmt_entries = [e for e in entries
                        if e.data is not None
@@ -1763,8 +1775,10 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                 continue
             # Same semantics as the serial path: stop once the limit is hit.
             if limit and converted_count >= limit:
-                report["skipped_by_limit"] = sum(
-                    1 for e in entries[idx:] if e.data is not None)
+                for skipped_idx, skipped in enumerate(entries[idx:], idx):
+                    if skipped.data is not None:
+                        report["skipped_by_limit"] += 1
+                        record_member(skipped_idx, skipped, "skipped_by_limit")
                 break
             if _is_isi_encrypted(entry.data):
                 report["decrypted"] += 1
@@ -1772,13 +1786,16 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                 converted = by_name[entry.name]
                 if converted is None:
                     report["failed"] += 1
+                    record_member(idx, entry, "failed")
                     continue
+                target_member = _mesh_member_name(entry.name)
                 entry = mas_tool.Entry(
-                    name=_mesh_member_name(entry.name), offset=0,
+                    name=target_member, offset=0,
                     size=len(converted), zsize=0,
                     type=entry.type, flags=entry.flags, data=converted)
                 report["converted"] += 1
                 converted_count += 1
+                record_member(idx, entries[idx], "converted", target_member)
             else:
                 decrypted = _decrypt_isi_member(entry.name, entry.data)
                 if decrypted is not None:
@@ -1794,8 +1811,10 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                         data=decoded_bmp)
                 if _extract_member(target.parent, entry.name, entry.data):
                     report["extracted"] += 1
+                    record_member(idx, entries[idx], "extracted", entry.name)
                     continue
                 report["copied"] += 1
+                record_member(idx, entries[idx], "copied", entry.name)
             out_entries.append(entry)
         mas_tool.write_archive(target, out_entries, mas_type=0)
         _mtype, written = mas_tool.read_archive(target)
@@ -1805,8 +1824,10 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
         if entry.data is None:
             continue
         if limit and report["converted"] >= limit:
-            report["skipped_by_limit"] = sum(
-                1 for e in entries[idx:] if e.data is not None)
+            for skipped_idx, skipped in enumerate(entries[idx:], idx):
+                if skipped.data is not None:
+                    report["skipped_by_limit"] += 1
+                    record_member(skipped_idx, skipped, "skipped_by_limit")
             break
         if _is_isi_encrypted(entry.data):
             report["decrypted"] += 1
@@ -1814,13 +1835,16 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
             converted = _convert_member_bytes(entry.name, entry.data,
                                               vrl_template, image_stems)
             if converted is not None:
+                target_member = _mesh_member_name(entry.name)
                 entry = mas_tool.Entry(
-                    name=_mesh_member_name(entry.name), offset=0,
+                    name=target_member, offset=0,
                     size=len(converted), zsize=0,
                     type=entry.type, flags=entry.flags, data=converted)
                 report["converted"] += 1
+                record_member(idx, entries[idx], "converted", target_member)
             else:
                 report["failed"] += 1
+                record_member(idx, entries[idx], "failed")
                 continue
         else:
             decrypted = _decrypt_isi_member(entry.name, entry.data)
@@ -1837,8 +1861,10 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                     data=decoded_bmp)
             if _extract_member(target.parent, entry.name, entry.data):
                 report["extracted"] += 1
+                record_member(idx, entries[idx], "extracted", entry.name)
                 continue
             report["copied"] += 1
+            record_member(idx, entries[idx], "copied", entry.name)
         out_entries.append(entry)
     mas_tool.write_archive(target, out_entries, mas_type=0)
     _mtype, written = mas_tool.read_archive(target)

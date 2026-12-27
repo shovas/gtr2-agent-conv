@@ -730,7 +730,9 @@ def convert_layout(scene_mas: str | Path, scgt_root: str | Path,
         try:
             conv = track_to_gtr2.convert_mas(
                 source, destination, limit=limit,
-                vrl_template=track_to_gtr2._gtr2_track_template())
+                vrl_template=track_to_gtr2._gtr2_track_template(),
+                source_root_id=root.name,
+                source_archive_relative=source.relative_to(root).as_posix())
         except Exception as exc:
             report["errors"].append(f"{mas_name}: convert failed: {exc}")
             continue

@@ -194,6 +194,38 @@ class AmsTrackPackageTest(unittest.TestCase):
             self.assertEqual(rep["converted"], 3)
             self.assertEqual(rep["skipped_by_limit"], 0)
 
+    def test_convert_mas_exports_exact_member_outcomes_serial_and_parallel(self):
+        """Member dispositions and census IDs are stable across worker modes."""
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            src = root / "Mas" / "Pilot.mas"
+            src.parent.mkdir()
+            entries = [
+                mas_tool.Entry(name="BAD.VRL", offset=0, size=1, zsize=0,
+                               type=0, flags=0, data=b"x"),
+                mas_tool.Entry(name="KEEP.BMP", offset=0, size=6, zsize=0,
+                               type=0, flags=0, data=b"BMdata"),
+            ]
+            mas_tool.write_archive(src, entries, mas_type=2)
+            reports = []
+            for jobs in (1, 2):
+                out = root / f"out{jobs}.gtr"
+                reports.append(track_to_gtr2.convert_mas(
+                    src, out, jobs=jobs, source_root_id="SportsCarGtUsa",
+                    source_archive_relative="Mas/Pilot.mas"))
+            expected = [
+                {"member_index": 0, "source_member": "BAD.VRL",
+                 "disposition": "failed", "target_member": None,
+                 "record_id": "SportsCarGtUsa|member|Mas/Pilot.mas|0"},
+                {"member_index": 1, "source_member": "KEEP.BMP",
+                 "disposition": "copied", "target_member": "KEEP.BMP",
+                 "record_id": "SportsCarGtUsa|member|Mas/Pilot.mas|1"},
+            ]
+            for report in reports:
+                self.assertEqual(report["member_outcomes"], expected)
+                self.assertEqual((report["converted"], report["failed"],
+                                  report["copied"]), (0, 1, 1))
+
     def test_gtr1_shared_trk_names_rewritten(self):
         """GTR1 Skies/TeamMaps shared names become GTR2 conventions."""
         src = ("CUBEASF\r\n"
