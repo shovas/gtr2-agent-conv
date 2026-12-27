@@ -9226,3 +9226,16 @@ census writer appeared concurrently. Its incomplete output was not published;
 the completed standard-path scan was used for classification and refresh. Broader
 C6 census acceptance remains open, and no conversion or runtime claim follows
 from this inventory improvement.
+
+#### Worker blocker — shared inventory taxonomy work is active (2026-12-27)
+
+Rechecked the current C6 plan and shared worktree. The next physical-inventory
+taxonomy refinement is already present as edits to `file_inventory.py`,
+`tests/test_file_inventory.py`, and untracked `progress/file_category_rules.json`
+and `progress/file_inventory_classification.json`; a `run_tests.py --mode
+quick` process is active in the same worktree. `progress/measurements.json` also
+has a new refresh tied to those rules. I did not edit, stage, or commit this
+shared unit because its test and snapshot refresh are still in flight. This is
+a scoped concurrency blocker, not a project-wide blocker. Reconsider when the
+quick run exits and the owner settles or hands off the rule, classification,
+and measurement files; then verify their hashes and C6 counts before commit.
