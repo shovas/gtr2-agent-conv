@@ -9307,3 +9307,28 @@ source reports with 0 warnings and
 5,609,918,282 bytes**. Evidence: `gtr1_track_harness_aggregate_20261227.json`
 and 14 per-layout reports in the project archive. Full runtime acceptance
 remains separate.
+
+#### Worker follow-up — GTR1 metadata-review field provenance (2026-12-27)
+
+Traced the N28 source-only TRK keys against the mounted GTR1 source files and
+the current `track_to_gtr2.py` transformations. `Planes=(4)` is present only
+on the `clouds` instance inside the legacy `skyboxi` block; the converter
+replaces that whole hierarchy with the canonical GTR2 skybox, so this key's
+absence is attributable to the documented skybox conversion. `Render`,
+`Change`, and `Response` occur on X marker blocks (finish, pit, sector, and
+corner helpers); `_strip_x_marker_instances()` intentionally removes those
+blocks because their GMTs cause the documented GTR2 global-material load
+failure and timing is supplied by the AIW waypoint system. Applying the current
+TRK transformation functions to each GTR1 source layout reproduces these
+source-only key sets.
+
+The `billboard` delta has a different cause: Spa's comparison unions five
+source TRKs (`Spa.trk`, `24Spa.trk`, and Dawn/Dusk/Night variants), while the
+package contains only `Spa.trk`. `Billboard` occurs in the unselected weather
+variant files but not the selected `Spa.trk`; it is not evidence that a key
+from the selected source file was dropped. Whether the alternate Spa weather
+TRKs need separate GTR2 outputs remains open. This inspection classifies the
+13 review rows' observed differences but does not change their archived status,
+the converter, or runtime/fidelity claims. Targeted track pipeline, metadata
+delta, and audit-harness tests passed **26/26** in 163.3 s before this
+documentation update.
