@@ -2581,9 +2581,10 @@ def read_vrl(data: bytes) -> dict | None:
     """Decode the corpus-verified header table and vertex positions of a VRL.
 
     Exposes the 24-u32 table, the N x 16-byte vertex block (first three
-    floats = position), the M u32 vertex-index buffer, and the two M-float
-    coordinate arrays. The six N*4 flag sections and the exact coordinate
-    semantics remain undecoded.
+    floats = position), the M u32 vertex-index buffer, the two M-float
+    coordinate arrays, and the SCGT face texture selectors/name slots when
+    the recognized tail layout is present. The six N*4 flag sections and the
+    exact coordinate semantics remain undecoded.
     """
     if len(data) < 160 or any(data[:60]) or _vrl_table_problems(data):
         return _read_vrl_shifted(data)
@@ -2601,12 +2602,48 @@ def read_vrl(data: bytes) -> dict | None:
     coords = struct.unpack_from(f"<{second * 2}f", data, table[11])
     blocks = [struct.unpack_from(f"<{count}I", data, table[2] + i * count * 4)
               for i in range(13)]
+    face_material_indices, material_names = _read_vrl_face_materials(data, table)
     return {"vertex_count": count, "vertices": vertices, "table": table,
             "sections": sections, "index_count": second, "indices": indices,
             "coords": list(zip(coords[:second], coords[second:])),
             "vertex_map": blocks[11], "group_ids": blocks[12],
+            "face_material_indices": face_material_indices,
+            "material_names": material_names,
             "zero_flags": sum(len(b) for b in blocks[:8] + blocks[9:11]),
             "constant_flag": 15}
+
+
+def _read_vrl_face_materials(data: bytes, table: tuple[int, ...]
+                             ) -> tuple[tuple[int, ...], tuple[str, ...]]:
+    """Read the observed SCGT face-selector array and 12-byte name slots.
+
+    In SCGT VRLs, the selector array follows the eight count-sized arrays at
+    table[16:24]. Its length is table[15], and the name slots immediately
+    follow, one 12-byte slot for each selector value from zero through max.
+    Return empty tuples for layouts without this recognized complete tail.
+    """
+    face_count = table[15]
+    selector_off = table[23] + face_count * 4
+    selector_end = selector_off + face_count * 4
+    if face_count <= 0 or selector_off < 0 or selector_end > len(data):
+        return (), ()
+    selectors = struct.unpack_from(f"<{face_count}I", data, selector_off)
+    if not selectors:
+        return (), ()
+    name_count = max(selectors) + 1
+    name_data = data[selector_end:]
+    if not name_data:
+        return tuple(selectors), ()
+    if len(name_data) != name_count * 12:
+        return (), ()
+    names = []
+    for i in range(name_count):
+        slot = name_data[i * 12:(i + 1) * 12]
+        raw = slot.split(b"\x00", 1)[0]
+        if not raw or any(byte < 0x20 or byte > 0x7E for byte in raw):
+            return (), ()
+        names.append(raw.decode("ascii"))
+    return tuple(selectors), tuple(names)
 
 
 def _read_vrl_shifted(data: bytes) -> dict | None:
@@ -2655,7 +2692,8 @@ def _read_vrl_shifted(data: bytes) -> dict | None:
             "sections": [], "index_count": second, "indices": indices,
             "coords": list(zip(coords[:second], coords[second:])),
             "vertex_map": (), "group_ids": (), "zero_flags": 0,
-            "constant_flag": 15, "variant": "f1_2000"}
+            "constant_flag": 15, "face_material_indices": (),
+            "material_names": (), "variant": "f1_2000"}
 
 
 def vrl_uv_quad_score(vrl: dict) -> float | None:

@@ -7889,3 +7889,14 @@ Inspection of the source MAS entries shows ATLNMAP/CHTAMAP AMBC are
 len(data)=395`. Tightened the reconstruction retry to entries explicitly
 marked type 2 with `orig_size > loaded bytes`, avoiding whole-archive rereads
 for arbitrary unsupported BMP payloads. No post-change tests/conversion runs.
+
+#### Worker change — expose SCGT VRL face selectors and texture names (2026-12-27)
+
+Added `face_material_indices` and `material_names` to `simbin_text_tool.read_vrl()`
+for the observed complete SCGT tail: the face-count-sized u32 selector array
+followed by contiguous 12-byte ASCII name slots. The parser returns empty
+selectors/names when the tail is absent or does not meet the recognized bounds;
+F1 2000 variant returns empty fields. Conversion output is unchanged. No
+post-change tests or corpus parse run was performed, so parser integration is
+unverified; structural tests should cover named, zero-only/no-name, and
+malformed-tail cases before wiring selectors into GMT output.

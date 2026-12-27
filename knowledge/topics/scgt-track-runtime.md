@@ -680,3 +680,16 @@ The reconstruction fallback is now guarded by archive metadata:
 observed ATLNMAP/CHTAMAP AMBC entries (`784` declared / `779` loaded) and
 SECAMAP's `400` / `395` variant, and avoids rereading other archives for
 unsupported but complete BMP payloads. Integration remains untested.
+
+## 2026-12-27 VRL selector fields exposed by parser (untested)
+
+`simbin_text_tool.read_vrl()` now returns `face_material_indices` and
+`material_names` for the observed complete tail. The parser reads a
+`table[15]`-length u32 array at `table[23] + table[15] * 4`, then requires the
+remaining bytes to be exactly `(max(selector)+1) * 12` and decodes each
+null-padded ASCII slot. Absent tails (X markers and unreferenced CONE10) keep
+the selectors only when there is no trailing name data; malformed/nonmatching
+tails return empty fields. The F1 2000 variant returns empty tuples. Existing
+conversion behavior does not consume these new values. No post-change test or
+corpus run was performed; named, zero-only, and malformed-tail cases need
+structural regression coverage before downstream use.
