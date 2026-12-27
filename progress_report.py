@@ -132,6 +132,12 @@ def validate_file_inventory_snapshot(data: dict[str, Any]) -> None:
         datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
     except ValueError as exc:
         raise ProgressError("file inventory source_generated_at must be ISO-8601") from exc
+    status = snapshot.get("status")
+    if status not in {"classified", "classified_with_unresolved"}:
+        raise ProgressError("file inventory status must be classified or classified_with_unresolved")
+    has_unclassified = counts.get("other_unclassified", 0) > 0
+    if (status == "classified_with_unresolved") != has_unclassified:
+        raise ProgressError("file inventory status disagrees with unclassified-record count")
     count_total = sum(counts.values())
     directory_category_count = counts.get("non_file_directory_entry")
     if directory_category_count is not None and directory_category_count != directories:

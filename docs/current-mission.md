@@ -9052,3 +9052,13 @@ snapshot for missing provenance; after refresh, `tests.test_progress_report`
 passed **22/22** and `progress_report.py --check` passed (35 products, 41 reports,
 zero warnings). No full tier was run. This guard prevents an unattributed or stale
 inventory view from silently appearing valid; other C6 guards remain open.
+
+#### Worker result — inventory status must match unresolved count (2026-12-27)
+
+Extended the C6 snapshot guard to accept only `classified` or
+`classified_with_unresolved`, and require the latter exactly when
+`other_unclassified` is nonzero. A focused fixture now rejects status/count
+mismatch in addition to count and digest errors. Verification:
+`tests.test_progress_report` passed **22/22** and `progress_report.py --check`
+passed. No full tier ran and the case count is unchanged. Broader shared-root,
+applicability/state-partition, and corpus-acceptance guards remain open.
