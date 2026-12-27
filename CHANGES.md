@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 23:40:43 -0500
+
+- Updated the rolling worker queue after `8282402d` added six synthetic
+  GearFile resolver cases and report text for incompatible schema exclusions.
+  The plan now calls for focused test/output review, collision-safety review,
+  continued source-independent shared-converter work, and separate remount-gated
+  F1 2001/report verification. It distinguishes synthetic tests from real batch
+  and runtime evidence and directs the worker to continue autonomously.
+
 ## 2026-12-26 23:34:29 -0500
 
 - Updated the rolling queue after `1121e294` added a synthetic full-pipeline

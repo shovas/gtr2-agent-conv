@@ -5937,7 +5937,46 @@ repair regressions, commit verified work, and pivot immediately when a dependenc
 is genuinely unavailable. Preserve runtime attempt accounting and all existing
 no-push rules.
 
-#### Rolling worker queue — refresh after `1121e294` (2026-12-26 23:37 -0500; supersedes items 1 and 4 above)
+#### Rolling worker queue — refresh after `8282402d` (2026-12-26 23:40 -0500)
+
+`8282402d` advances both remaining P0s without pretending the mounts returned.
+It adds a shared-gear resolver test covering same-directory and ancestor refs,
+case/slash normalization, a missing target, duplicate basenames across sibling
+families, and `.hdv`/`.car` callers with byte-preservation checks. The text
+report now names excluded incompatible/no-denominator products. This is strong
+synthetic consumer-boundary coverage; the commit message alone does not record
+the test run result, so retain that verification gate before claiming tested.
+No new real-corpus batch, archive refresh, runtime capture, or broader simulator
+conversion evidence appears in the history. The remaining bottleneck is still
+mount availability; next steps are:
+
+1. Run the focused vehicle and progress tests for `8282402d`; inspect the
+   rendered cars report and verify excluded IDs agree with the JSON summary.
+   Keep incompatible-schema and missing-denominator exclusions distinct in
+   wording so users can tell why each title is omitted.
+2. Review the resolver against available source semantics: confirm duplicate
+   basename resolution is family-root scoped, and check the synthetic
+   `..\\SERIESGEAR.GRB` target against expected package layout. Add an equal-
+   priority collision case that must stay unresolved; do not base safe selection
+   on filename case or traversal order alone.
+3. While mounts remain absent, inspect source-independent shared pathways in
+   §13.4.3. Prioritize conversion code provable with synthetic fixtures plus an
+   independent target-format validator. Do not manufacture a substitute source
+   corpus. If no broader code path can be proved locally, record that bounded
+   environment limit and preserve the mount-dependent queue.
+4. When mounts return, run the pending F1 2001 29-car batch and progress snapshot
+   refresh as separate gated jobs. Verify Arrows `Normal=ARROWS`, gear-file
+   closure, package audits, imported source hashes, and the 19-product ratio.
+   Change the coarse completion proxy only if matrix evidence changes. Run the
+   `0x580537` capture only after offline gates pass and runtime/source
+   prerequisites are available.
+
+The worker should continue through these checks and the breadth queue
+autonomously. A passing unit suite is a gate, not a stopping point; distinguish
+synthetic, archived-batch, and runtime evidence at each boundary, and pivot to
+the next independent work item if a mount-dependent step is blocked.
+
+#### Rolling worker queue — refresh after `1121e294` (2026-12-26 23:37 -0500; historical)
 
 New work has cleared a meaningful mount-independent blocker. Commit `1121e294`
 found `_resolve_shared_gear_files()` was scanning `.hdc/.eng/.car` but not `.hdv`
