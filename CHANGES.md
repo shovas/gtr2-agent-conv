@@ -11,8 +11,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   template fallback. Verified with NT2003/NT2004 source MTS fixtures and an
   NT2004 package audit (141 GMTs, 0 leaked refs, 0 package problems), plus a
   full NSR output audit (588 GMTs, 0 driver-arm texture leaks). The NSR audit
-  retains separate PaceCar dependency failures. Runtime effect remains
-  unverified.
+  retains separate PaceCar dependency failures. F1 2001 Arrows/School_Arrows
+  also audited cleanly (803 GMTs, 0 driver-arm texture leaks). Runtime effect
+  remains unverified.
 
 ## 2026-12-26 23:54:52 -0500
 

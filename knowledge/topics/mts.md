@@ -49,7 +49,10 @@ reports two PaceCar roots with stale source MAS refs and missing shared HDV/AUD
 refs (8 problems total); these are separate dependency-closure residuals, not
 evidence against the material-tail change. Evidence: `../gtr2-project-archive/
 conversion-reports/vehicles/nt2004_aarons99_material_tail_20261227/`,
-`vehicles/nsr_full_material_tail_20261227/`, and adjacent JSON reports.
+`vehicles/nsr_full_material_tail_20261227/`, and adjacent JSON reports. The F1
+2001 Arrows/School_Arrows subset also regenerated cleanly: **803 GMTs**, 0
+audit problems, and 0 driver-arm bump/mask refs. Evidence:
+`vehicles/f12001_arrows_material_tail_20261227/` and adjacent JSON report.
 
 This is structural/material-reference evidence only. It does not establish
 that clearing every such slot fixes the remaining MTS global-material runtime

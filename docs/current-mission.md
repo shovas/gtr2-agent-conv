@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, and full NSR output **588 GMTs/0 driver-arm texture leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. Progress still measures 32 reports/0 warnings, comparable `.veh` ratio **3058/3058 across 19 products**, proxy **15/35 (42.86%)**. Archive manifest synchronized (**4,994 files; 4,528,728,455 bytes**). Kroger query capture and broader simulator maturity remain open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. NSR's full audit separately reports two PaceCar roots with stale source MAS and missing shared HDV/AUD refs (8 problems); these are not attributed to the material-tail fix. Runtime effect remains unverified. Progress still measures 32 reports/0 warnings, comparable `.veh` ratio **3058/3058 across 19 products**, proxy **15/35 (42.86%)**. Archive manifest synchronized (**5,032 files; 4,551,725,821 bytes**). Kroger query capture and broader simulator maturity remain open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -7345,3 +7345,12 @@ nt2004_aarons99_material_tail_20261227*`. Independent archive parse covered
 made; clearing unused source-unlisted slots is structurally verified but its
 effect on global-material runtime failures is not yet proven. Archive manifest
 was synchronized (**3,563 files / 4,008,940,290 bytes**).
+
+Follow-up package checks (2026-12-27): F1 2001 Arrows + School_Arrows
+regenerated after the fix; **803 GMTs parsed, 0 driver-arm bump/mask refs, 0
+package problems, 0 unresolved refs**, 2/2 source comparisons matched. Full NSR
+output audit also found 0 driver-arm refs across 588 GMTs, with separate
+PaceCar dependency residuals recorded in the later NSR update. F1 evidence:
+`conversion-reports/vehicles/f12001_arrows_material_tail_20261227*`. Archive
+manifest now records **5,032 files / 4,551,725,821 bytes**. Runtime effect
+remains unproven.
