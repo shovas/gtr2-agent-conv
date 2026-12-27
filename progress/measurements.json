@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-27",
-  "generated_at_utc": "2026-12-27T18:15:56Z",
+  "generated_at_utc": "2026-12-27T18:43:41Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -13,6 +13,10 @@
       "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
       "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
     },
+    "conversion-reports/tracks/gtr1_track_harness_aggregate_20261227.json": {
+      "path": "conversion-reports/tracks/gtr1_track_harness_aggregate_20261227.json",
+      "sha256": "5b643ff9041ae0290211b4268becfc7af2c6342d9fca0f07d45e78e69f0a8786"
+    },
     "conversion-reports/tracks/copa_track_harness_aggregate_20261227.json": {
       "path": "conversion-reports/tracks/copa_track_harness_aggregate_20261227.json",
       "sha256": "ea4ed382cb39fad7a3529490361e5d89ab9c2f6b9893489e1dfb65af3c04d070"
@@ -23,7 +27,7 @@
     },
     "conversion-reports/tracks/toprace_track_harness_aggregate_20261227.json": {
       "path": "conversion-reports/tracks/toprace_track_harness_aggregate_20261227.json",
-      "sha256": "8b8ab5780bffe23aa7c941572515edb59287cf355e9cf2d416928d5467e0a2ce"
+      "sha256": "6f4fb857159ef0aa27b44457dfdbcfa429066e72ec7331941f3081fce279842b"
     },
     "conversion-reports/tracks/tc2000_track_harness_aggregate_20261227.json": {
       "path": "conversion-reports/tracks/tc2000_track_harness_aggregate_20261227.json",
@@ -3242,16 +3246,24 @@
           "layout_configs_parent_fallback": 0,
           "layouts_missing_aiw": 0,
           "generated_layout_report_entries": 14,
-          "converted_mesh_members": 33127,
+          "converted_mesh_members": 33130,
           "copied_members": 6875,
-          "failed_mesh_members": 3,
+          "failed_mesh_members": 0,
           "source_report": {
             "path": "conversion-reports/tracks/track_source_gap_20261215.json",
             "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
           },
           "conversion_report": {
-            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
-            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+            "path": "conversion-reports/tracks/gtr1_track_harness_aggregate_20261227.json",
+            "sha256": "5b643ff9041ae0290211b4268becfc7af2c6342d9fca0f07d45e78e69f0a8786"
+          },
+          "written_members": 40005,
+          "conversion_report_status": {
+            "clean": 1,
+            "review": 13,
+            "problems": 0,
+            "errors": 0,
+            "audit_problem_count": 0
           }
         },
         "cars": {
@@ -9993,12 +10005,12 @@
           },
           "conversion_report": {
             "path": "conversion-reports/tracks/toprace_track_harness_aggregate_20261227.json",
-            "sha256": "8b8ab5780bffe23aa7c941572515edb59287cf355e9cf2d416928d5467e0a2ce"
+            "sha256": "6f4fb857159ef0aa27b44457dfdbcfa429066e72ec7331941f3081fce279842b"
           },
           "written_members": 49208,
           "conversion_report_status": {
-            "clean": 0,
-            "review": 24,
+            "clean": 24,
+            "review": 0,
             "problems": 0,
             "errors": 0,
             "audit_problem_count": 0

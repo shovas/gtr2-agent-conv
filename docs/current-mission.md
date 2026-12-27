@@ -314,8 +314,12 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
   Full-corpus scan: 346 archives / 36,128 GMT members / 36,128 decoded (0 failed).
   Vehicle-side (2026-12-12): `convert_car()` on `GameData/Teams` (1,837 files,
   232 `.car`/`.veh`) -> 232 car stubs, 960 archive members, 960 textures, 0 failed.
-  Track packaging (2026-12-14 final v4): all 14 locations -> **33,127 converted,
-  6,875 copied, 3 failed (the `GMOTOR_GMT_1.00` files), 40,002 written**; source
+  Track packaging (fresh 2026-12-27 N28 sweep): all 14 locations -> **33,130
+  converted, 6,875 copied, 0 failed, 40,005 written**, with 0 package-audit
+  problems. Thirteen layouts remain metadata `review` because the GTR1 TRK
+  comparator has not classified source-only keys (`planes`, `response`,
+  `render`, `change`, `billboard`); no semantics are inferred. The old v4 total
+  had 3 failed GMOTOR members, all now converted; source
   TRKs rewritten from GTR1 shared names (`teammaps.gtr`->`teammaps2.gtr`,
   `Skies*.gtr`->layout stock sky), shared `IGA_TEXTURES.gtr` and all local
   archives included; package audit reports 0 missing refs / 0 AIW/GDB/GMT
@@ -9279,3 +9283,27 @@ post-edit `tests.test_track_metadata_delta_report` plus
 `tests.test_docs_consistency` passed **11/11**, and `progress_report.py --check`
 passed for 35 products, 35 game rows, and 6 work items. The archive manifest was
 resynchronized at **7,240 files / 5,609,830,118 bytes**.
+
+#### Worker result — fresh GTR1 N28 track sweep (2026-12-27)
+
+Regenerated and audited all 14 GTR1 locations serially. Totals are **33,130
+converted, 0 failed, 6,875 copied, 40,005 written**, with zero package-audit
+problems. This resolves all three old `GMOTOR_GMT_1.00` conversion failures.
+One layout is metadata-clean; 13 remain `review` for source-only TRK fields
+`planes` (13), `response` (4), `render` (2), `change` (1), and `billboard` (1).
+These fields remain unclassified; no converter or runtime meaning was guessed.
+The first six cases in a shared Python process accumulated memory to 18.8 GB
+RSS during the seventh layout, so that run was interrupted. The remaining
+layouts completed one process at a time under a 12 GiB virtual-memory cap;
+available memory returned to about 20 GiB between cases and `/tmp` stayed at
+12 GiB free. The interruption created no report for the active case; that case
+and all remaining cases were rerun successfully in separate processes.
+`tests.test_track_audit_harness` plus `tests.test_gtr1_to_gmt` passed 12/12
+before conversion. `tests.test_progress_report` passed 23/23 before refresh;
+after refresh, `tests.test_docs_consistency` plus
+`tests.test_progress_report` passed **31/31**. `progress_sync.py` imported 42
+source reports with 0 warnings and
+`progress_report.py --check` passed. Archive manifest: **7,255 files /
+5,609,918,282 bytes**. Evidence: `gtr1_track_harness_aggregate_20261227.json`
+and 14 per-layout reports in the project archive. Full runtime acceptance
+remains separate.
