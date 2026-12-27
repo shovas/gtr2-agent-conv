@@ -216,6 +216,40 @@ class AmsTrackPackageTest(unittest.TestCase):
                       track_to_gtr2._rewrite_shared_trk(
                           "MASFile=Skies_night.gtr\n", "Night_Spa").lower())
 
+    def test_build_preserves_multiple_track_variants(self):
+        """Distinct source TRKs remain selectable output layouts."""
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            location = root / "Spa"
+            layout = location / "Spa"
+            layout.mkdir(parents=True)
+            source_trks = {
+                "Spa.trk": "CUBEASF\nMASFile=Spa.gtr\nMASFile=teammaps.gtr\n",
+                "24Spa.trk": "CUBEASF\nMASFile=24Spa.gtr\nMASFile=teammaps.gtr\n",
+                "Dawn_Spa.trk": "CUBEASF\nMASFile=Dawn.gtr\nMASFile=teammaps.gtr\n",
+            }
+            for filename, contents in source_trks.items():
+                (layout / filename).write_text(contents, encoding="latin-1")
+            (layout / "Spa.SCN").write_text(
+                "CUBEASF\nMASFile=Spa.gtr\n", encoding="latin-1")
+            mas_tool.write_archive(location / "Spa.gtr", [], mas_type=0)
+
+            target = root / "out"
+            report = track_to_gtr2.build(location, layout, target)
+
+            self.assertEqual(report["trk"], "Spa.trk")
+            self.assertEqual(report["trk_source"], "Spa.trk")
+            self.assertEqual(report["trk_variants"], sorted(source_trks))
+            self.assertEqual(report["unresolved_mas"], ["24Spa", "Dawn"])
+            self.assertEqual(
+                {path.name for path in target.glob("*.trk")},
+                set(source_trks))
+            for filename in source_trks:
+                text = (target / filename).read_text(encoding="latin-1")
+                self.assertIn("MASFile=", text)
+                self.assertIn("MASFile=teammaps2.gtr", text)
+
     def test_convert_mas_decodes_raw_f12001_bmp(self):
         """Raw 16-byte-header F1 2001 .bmp payloads must become Windows BM."""
         import struct

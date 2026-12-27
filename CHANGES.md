@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 15:05:31 -0500
+
+- GTR1 track conversion now preserves every source TRK variant in a location
+  package and uses the union of variant scene instances for material-conflict
+  analysis. The Spa follow-up covers all five day, 24-hour, dawn, dusk, and
+  night GDB/TRK sets (with 11 AIWs across the 14 locations), raising the
+  measured GTR1 denominator to 18 GDB/TRK pairs. The refreshed offline
+  aggregate has 0 failed members and 0 package-audit problems; runtime
+  acceptance remains separate.
+
 ## 2026-12-27 14:15:06 -0500
 
 - Completed the context pass on the 908,189-record physical census. MSI table

@@ -37,20 +37,23 @@ def _conversion_summary(converter: str, report: dict) -> dict:
     out = {"converter": converter, "error": report.get("error")}
     if converter in ("gsc", "formula_truck"):
         mas = report.get("mas") or {}
-        converted = failed = written = 0
+        converted = copied = failed = written = 0
         for value in mas.values():
             if isinstance(value, dict):
                 converted += int(value.get("converted", 0))
+                copied += int(value.get("copied", 0))
                 failed += int(value.get("failed", 0))
                 written += int(value.get("written", 0))
         out.update({
             "mas_archives": len(mas),
             "meshes_converted": converted,
+            "copied_members": copied,
             "failed_members": failed,
             "written_members": written,
             "unresolved_mas": report.get("unresolved_mas", []),
             "trk_source": report.get("trk_source"),
             "trk": report.get("trk"),
+            "trk_variants": report.get("trk_variants", []),
             "parent_config_fallbacks": report.get("parent_config_fallbacks", []),
         })
     elif converter == "race07":

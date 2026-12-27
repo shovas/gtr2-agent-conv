@@ -314,11 +314,15 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
   Full-corpus scan: 346 archives / 36,128 GMT members / 36,128 decoded (0 failed).
   Vehicle-side (2026-12-12): `convert_car()` on `GameData/Teams` (1,837 files,
   232 `.car`/`.veh`) -> 232 car stubs, 960 archive members, 960 textures, 0 failed.
-  Track packaging (fresh 2026-12-27 N28 sweep): all 14 locations -> **33,130
-  converted, 6,875 copied, 0 failed, 40,005 written**, with 0 package-audit
-  problems. Thirteen layouts remain metadata `review` because the GTR1 TRK
-  comparator has not classified source-only keys (`planes`, `response`,
-  `render`, `change`, `billboard`); no semantics are inferred. The old v4 total
+  Track packaging (fresh 2026-12-27 N28 sweep + Spa variant follow-up): all 14
+  location folders, 18 GDB/TRK pairs, and 11 AIWs -> **33,130 converted, 6,892
+  copied, 0 failed, 40,022 written**, with 0 package-audit problems. Thirteen
+  location reports remain metadata `review`; Spa's five outputs now preserve
+  each GDB/AIW/TRK variant, and its remaining `planes` drop is the documented
+  skybox replacement. The comparator still reports known source-only keys
+  (`planes`, `response`, `render`, `change`) as review; their skybox/X-marker
+  causes are documented, and the former Spa `billboard` union discrepancy is
+  resolved. The old v4 total
   had 3 failed GMOTOR members, all now converted; source
   TRKs rewritten from GTR1 shared names (`teammaps.gtr`->`teammaps2.gtr`,
   `Skies*.gtr`->layout stock sky), shared `IGA_TEXTURES.gtr` and all local
@@ -329,16 +333,16 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 624 tests in 65 modules | 60 s | 2026-12-27 run: 197.1 s, 0 failures, 1 skipped; wall budget exceeded by 137.1 s. |
-| Normal | 843 cases in 88 modules | 300 s | loader-authoritative count; no normal run after track-harness regression. |
-| Full | 1,518 tests in 122 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after ASAR member-index coverage. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 624 tests in 65 modules | 60 s | 2026-12-27 run: 176.3 s, 0 failures, 1 skipped; wall budget exceeded by 116.3 s. |
+| Normal | 843 cases in 88 modules | 300 s | 2026-12-27 run: 734.9 s, 0 failures, 3 skipped; wall budget exceeded by 434.9 s. |
+| Full | 1,519 tests in 122 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after the GTR1 track-variant regression. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
 explicit unresolved bucket. ASAR names are indexed; `.pak`, `.gpk`, and
 InstallShield packages keep three roots partial. The report snapshot passes
 `--check`. Per-file conversion outcome measurement is separate follow-on work.
-Latest quick run passed 624 tests with one optional skip in 197.1 s.
+Latest quick run passed 624 tests with one optional skip in 176.3 s.
 
 ---
 
@@ -9409,4 +9413,43 @@ semantic evidence. Verification: `tests.test_file_inventory` plus
 classified, 576 directory entries, 2 unclassified. The first manifest sync
 captured the classifier's temporary output file; a second sync after that file
 disappeared restored exact on-disk parity, and the archive consistency test
-passed. Final archive manifest: **7,255 files / 5,609,913,517 bytes**.
+passed. Final archive manifest: **7,256 files / 5,609,921,700 bytes**.
+
+#### Worker result — GTR1 Spa weather/config variants preserved (2026-12-27)
+
+The N28 denominator counted 14 location folders, but the mounted GTR1 source
+contains 18 matching GDB/TRK pairs and 11 AIWs. Spa has five matched sets:
+`Spa`, `24Spa`, `Dawn_Spa`, `Dusk_Spa`, and `Night_Spa`. The earlier Spa package
+only emitted `Spa.trk`, so four selectable TRKs were missing even though their
+GDB/AIW files had been copied. `track_to_gtr2.build()` now chooses the requested
+or layout-stem TRK as its primary report entry, rewrites and emits every source
+TRK when variants coexist, merges their MAS references with any SCN references,
+and analyzes material conflicts against the union of
+processed TRK instance lists. The audit harness records the primary TRK and
+full `trk_variants` list.
+
+The regenerated Spa package reports 15 MAS archives, **4,396 converted, 1,247
+copied, 0 failed, 5,643 written**, and 0 package-audit problems. It contains
+five TRKs, five GDBs, and five AIWs. Replacing the previous Spa row updates the
+14-location aggregate to **18 GDB/TRK pairs, 11 AIWs, 33,130 converted, 6,892
+copied, 40,022 written, 0 failures, and 0 package problems**. The metadata
+comparer still labels Spa `review` only for `planes`, the known skybox hierarchy
+removed by canonical GTR2 skybox conversion; the earlier `billboard` delta from
+omitted weather variants is gone. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/gtr1_track_harness_Spa_variants_20261227.json`
+and the refreshed `gtr1_track_harness_aggregate_20261227.json`.
+
+Verification: the full `tests.test_track_to_gtr2` module passed **14/14** before
+the final union-analysis adjustment; the post-adjustment variant fixture plus
+shared-name and harness-summary regressions passed **3/3**; the audit-harness
+module passed **10/10**. Spa was regenerated serially with a 12 GiB virtual
+memory cap, nice/ionice limits, and zero package-audit problems. No runtime
+claim follows from this offline package closure.
+
+The first normal-tier run exposed a count drift caused by the new regression:
+the loader count rose from 1,518 to **1,519**, while the current test protocol
+and mission still said 1,518. Those current-count statements are corrected.
+After the correction, the quick tier passed **624/624, 0 failures, 1 skip** in
+176.3 s; normal passed **843/843, 0 failures, 3 skips** in 734.9 s. Both ran
+with four workers at nice 10 / ionice idle. Their 60 s and 300 s wall budgets
+were exceeded under shared host load; the full tier was not run.

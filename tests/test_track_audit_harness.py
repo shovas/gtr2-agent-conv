@@ -139,8 +139,10 @@ class TrackAuditHarnessTest(unittest.TestCase):
         layout = src / "CampoGrande"
         target = Path("/tmp/target")
         with mock.patch("track_to_gtr2.build", return_value={
-                "mas": {"A.mas": {"converted": 2, "failed": 0, "written": 3}},
+                "mas": {"A.mas": {"converted": 2, "copied": 1,
+                                    "failed": 0, "written": 3}},
                 "unresolved_mas": [], "trk": "Track.trk",
+                "trk_variants": ["Track.trk", "TrackNight.trk"],
                 "trk_source": "embedded_scn",
                 "scn_source": "embedded:FTruck.exe:Track.scn"}) as build:
             result = harness._run_converter(
@@ -151,7 +153,10 @@ class TrackAuditHarnessTest(unittest.TestCase):
             content_dir=Path("/tmp/content"), name="Track")
         summary = harness._conversion_summary("formula_truck", result)
         self.assertEqual(summary["meshes_converted"], 2)
+        self.assertEqual(summary["copied_members"], 1)
         self.assertEqual(summary["trk_source"], "embedded_scn")
+        self.assertEqual(summary["trk_variants"],
+                         ["Track.trk", "TrackNight.trk"])
 
     def test_conversion_summary_bmw_and_scgt(self):
         scgt = harness._conversion_summary("scgt", {

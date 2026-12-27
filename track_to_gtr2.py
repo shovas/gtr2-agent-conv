@@ -2165,8 +2165,12 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     # Read the layout SCN first (if any) so its MASFile list can drive which
     # archives to convert - shared archives such as Commonmaps.MAS live at the
     # Locations root, not inside the track folder.
-    source_trk = next((p for p in sorted(config_layout.iterdir())
-                       if p.suffix.lower() == ".trk"), None)
+    source_trks = sorted(p for p in config_layout.iterdir()
+                         if p.is_file() and p.suffix.lower() == ".trk")
+    wanted_trk_stem = (name or layout.name).lower()
+    source_trk = next((p for p in source_trks
+                       if p.stem.lower() == wanted_trk_stem),
+                      source_trks[0] if source_trks else None)
     source_scn = next((p for p in sorted(config_layout.iterdir())
                        if p.suffix.lower() == ".scn"), None)
     embedded_scene = None
@@ -2197,15 +2201,26 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             if m:
                 referenced.append(Path(m.group(1).replace("\\", "/")).stem)
 
-    if not referenced and source_trk is not None:
-        trk_text = _config_bytes(source_trk).decode("latin-1")
-        for line in trk_text.splitlines():
-            m = re.match(r"^\s*MASFile\s*=\s*(.+?)\s*$", line, re.I)
-            if m:
-                value = m.group(1).split("//", 1)[0].strip().strip('"')
-                stem = Path(value.replace("\\", "/")).stem
-                if stem and stem.lower() not in {"teammaps", "skies", "misc"}:
-                    referenced.append(stem)
+    # A scene can list the primary layout's archives while alternate TRKs
+    # name additional variant-specific/shared content. Include those TRK
+    # references whenever variants coexist, then deduplicate case-insensitively.
+    if source_trks and (not referenced or len(source_trks) > 1):
+        for trk_path in source_trks:
+            trk_text = _config_bytes(trk_path).decode("latin-1")
+            for line in trk_text.splitlines():
+                m = re.match(r"^\s*MASFile\s*=\s*(.+?)\s*$", line, re.I)
+                if m:
+                    value = m.group(1).split("//", 1)[0].strip().strip('"')
+                    stem = Path(value.replace("\\", "/")).stem
+                    if stem and stem.lower() not in {"teammaps", "skies", "misc"}:
+                        referenced.append(stem)
+    deduped_references = []
+    seen_references = set()
+    for stem in referenced:
+        if stem.lower() not in seen_references:
+            seen_references.add(stem.lower())
+            deduped_references.append(stem)
+    referenced = deduped_references
     # Always convert all archives inside the location folder (some, such as
     # GTR1 Brno_LowTex.gtr, are not listed in the TRK); additionally resolve
     # SCN/TRK-referenced archives from sibling/shared folders (ReizaCommon,
@@ -2370,14 +2385,17 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     if source_trk is not None:
         # The title already ships a TRK (e.g. GTR 2004): keep it, rewriting
         # GTR1-only shared archive names to GTR2 conventions.
-        trk = _config_bytes(source_trk).decode("latin-1")
-        rewritten = _rewrite_shared_trk(trk, location.name)
-        if rewritten != trk:
-            report["trk_shared_rewrites"] = sum(
-                1 for a, b in zip(trk.splitlines(), rewritten.splitlines())
-                if a != b)
-            trk = rewritten
         report["trk_source"] = source_trk.name
+        trk_outputs = []
+        for source_path in source_trks:
+            trk = _config_bytes(source_path).decode("latin-1")
+            rewritten = _rewrite_shared_trk(trk, location.name)
+            if rewritten != trk:
+                report["trk_shared_rewrites"] = report.get("trk_shared_rewrites", 0) + sum(
+                    1 for a, b in zip(trk.splitlines(), rewritten.splitlines())
+                    if a != b)
+                trk = rewritten
+            trk_outputs.append((source_path, trk))
     else:
         if scn_text is None:
             scn_lines = ["CUBEASF", "", "SearchPath=."]
@@ -2390,25 +2408,37 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             "scn" if source_scn is not None
             else "embedded_scn" if embedded_scene is not None
             else "synthesized")
-    trk = _rewrite_trk_meshfiles(trk)
-    trk, group_strip = _strip_scn_groups(trk)
-    if group_strip["groups"] or group_strip["links"]:
-        report["trk_groups_stripped"] = group_strip
-    trk, skybox_normalized = _normalize_track_skybox(trk)
-    if skybox_normalized:
-        report["skybox_normalization"] = {
-            "normalized": True, "skies_archive": "skies_north.gtr"}
-    trk, x_strip = _strip_x_marker_instances(trk)
-    if x_strip["stripped"]:
-        report["x_marker_instances_stripped"] = x_strip["stripped"]
-    trk, view_norm = _normalize_trk_view(trk)
-    if view_norm["clear_fixed"] or view_norm["clip_clamped"]:
-        report["view_normalization"] = view_norm
-    trk_path = target / f"{name or layout.name}.trk"
-    trk_path.write_text(trk, encoding="latin-1")
-    report["trk"] = trk_path.name
+    if source_trk is None:
+        trk_outputs = [(None, trk)]
+    trk_written = []
+    processed_trks = []
+    for source_path, trk in trk_outputs:
+        trk = _rewrite_trk_meshfiles(trk)
+        trk, group_strip = _strip_scn_groups(trk)
+        if group_strip["groups"] or group_strip["links"]:
+            report.setdefault("trk_groups_stripped", []).append(group_strip)
+        trk, skybox_normalized = _normalize_track_skybox(trk)
+        if skybox_normalized:
+            report["skybox_normalization"] = {
+                "normalized": True, "skies_archive": "skies_north.gtr"}
+        trk, x_strip = _strip_x_marker_instances(trk)
+        if x_strip["stripped"]:
+            report.setdefault("x_marker_instances_stripped", []).extend(x_strip["stripped"])
+        trk, view_norm = _normalize_trk_view(trk)
+        if view_norm["clear_fixed"] or view_norm["clip_clamped"]:
+            report["view_normalization"] = view_norm
+        trk_name = (source_path.name if source_path is not None and len(source_trks) > 1
+                    else f"{name or layout.name}.trk")
+        trk_path = target / trk_name
+        trk_path.write_text(trk, encoding="latin-1")
+        trk_written.append(trk_path.name)
+        processed_trks.append(trk)
+    report["trk"] = (f"{name or layout.name}.trk" if f"{name or layout.name}.trk" in trk_written
+                     else trk_written[0])
+    if len(trk_written) > 1:
+        report["trk_variants"] = trk_written
     report["material_disambiguation"] = _disambiguate_track_materials(
-        trk, gtr_paths)
+        "\n".join(processed_trks), gtr_paths)
     # Ensure HATTarget=True floor materials carry valid GTR2 specialfx.tec
     # prefixes (0x45dfd0 drops non-TDF triangles from HAT) and project any
     # genuinely unfloored GarPos0 entries onto the nearest TDF-valid floor.
