@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 23:34:29 -0500
+
+- Updated the worker queue after `d1f30899` and `4e4797a4` landed with passing
+  focused tests and a corrected 3,058/3,058 comparable vehicle subset. The
+  remaining F1 2001 batch and report refresh depend on sibling corpus/archive
+  mounts that are unavailable. Added a mount-independent synthetic integration
+  test path, precise remount verification gates, a gated HAT-query discriminator,
+  and a breadth fallback so the worker can continue autonomously.
+
 ## 2026-12-26 23:21:41 -0500
 
 - Refreshed the rolling worker queue after checking commits through

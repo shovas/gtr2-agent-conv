@@ -5864,6 +5864,79 @@ move to the next independent item; return to the blocked item only when new
 evidence arrives. Runtime launches stay separately preregistered and one at a
 time under existing guards. No push without a fresh prompt.
 
+#### Rolling worker queue — refresh 2026-12-26 23:34 -0500 (supersedes items 1–2 above)
+
+New commits `d1f30899` and `4e4797a4` implement the two prior P0 fixes. The
+worker recorded focused results: vehicle pipeline **65/65 passed**; progress
+report **11/11 passed**, with the comparable subset now **3,058/3,058 (100%)**
+across 19 `.veh`-reporting products. The main remaining gate is end-to-end
+evidence, not another generic code change. The latest report snapshot has not
+been refreshed from the archive, and the source corpus plus archive are not
+currently mounted in this environment. Keep this exact external blocker visible,
+but do not let it stop independent synthetic and project-local work.
+
+1. **Add a self-contained F1 2001 integration regression (P0, mount-independent).**
+   The new same-stem rule is unit-tested, but the actual batch exposed
+   interactions among `ARROWS.hdv`, `ARROWS.eng`, `arrowsmon.eng`, source/target
+   relative paths, and `gear_ratios.ini`. Build a temporary synthetic vehicle
+   source with both `.eng` files, an HDV with inline `[ENGINE]` and no `Normal=`,
+   an explicit gear-ratio file, and the relevant stock HDC template; drive it
+   through the same `convert_car`/batch adapter path used by `vehicle_batch`.
+   Assert `Normal=ARROWS` selects the same-stem engine, no arbitrary engine is
+   chosen for ambiguous no-same-stem cases, and emitted HDC/INI references
+   resolve to files in the package. Keep source bytes unchanged. **Done when:**
+   the synthetic integration test fails against the old behavior, passes with
+   `d1f30899`, and covers both deterministic success and conservative ambiguity.
+
+2. **Finish P0 verification as soon as reference mounts return.** The prior
+   batch's `14/14 roots, 29/29 cars, 0 errors` is not post-fix evidence. When
+   `../isimotor` is available, run the quick tests first, then regenerate the
+   bounded F1 2001 family batch and inspect Arrows HDC, gear-file resolution,
+   unresolved-ref taxonomy and all 29 package audits. When
+   `../gtr2-project-archive` is available, run `progress_sync.py` only after its
+   tests pass; check imported report hashes, the 3,058/3,058 comparable subset,
+   excluded schema IDs, category counts, and unchanged 15/35 completion proxy.
+   **Done when:** fresh archived reports prove both fixes at their consumer
+   boundary. Until then label them unit-tested / batch-unverified, not fully
+   verified.
+
+3. **Advance the HAT-query diagnosis only when runtime prerequisites exist.**
+   The writer address and zero-write observation narrow the issue but do not yet
+   prove whether query dispatch is absent or returns null. With a mounted runtime
+   and source, use the already registered Kroger controls and capture each
+   `0x580537` invocation's slot, query coordinates and return value, then
+   correlate those world coordinates with HAT leaf coverage and transformed
+   wheel positions. Use an unconditional low-overhead breakpoint first; compare
+   call count and per-slot results before adding conditional filters. If the
+   environment remains unavailable, record the exact dependency and move on;
+   do not repeat the writer-only watchpoint or speculate a geometry fix.
+
+4. **Use the mount-independent window for conversion leverage, not only tests.**
+   Reconcile the 35-title score snapshot against the checked-in conversion
+   matrix and identify titles/categories with low maturity but reusable existing
+   converters. Prefer a synthetic end-to-end test for shared vehicle packaging
+   or track dependency closure, then run that converter against small checked-in
+   fixtures. Separately inspect source-independent report invariants: every
+   catalog product exactly once, shared family inheritance, no false denominator,
+   and visible schema exclusions. Do not fabricate source counts or regenerate
+   the archived snapshot while its source reports are unavailable.
+
+5. **Rejoin the live breadth queue after each gate.** Once a mount-independent
+   work unit is verified, return to §13.4.3 and choose the earliest unblocked
+   multi-title conversion opportunity using measured corpus reach, shared-code
+   reuse, and validator coverage. If a title's source is unavailable, select a
+   different present source when available; if all corpora are unavailable,
+   spend the interval on synthetic consumer-path tests and static consistency
+   guards, then retry the mount-dependent gates at the next session. Update the
+   conversion matrix, report maturity, tests, evidence and worker queue together.
+
+**Worker continuation requirement:** continue through every unblocked item above
+and then the live breadth queue; do not stop after adding one test or observing a
+passing unit suite. At each item, record evidence and exact remaining gates,
+repair regressions, commit verified work, and pivot immediately when a dependency
+is genuinely unavailable. Preserve runtime attempt accounting and all existing
+no-push rules.
+
 #### 13.4.4 Guards and no-go list
 
   Reserve attempts against the
