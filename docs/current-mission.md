@@ -9614,3 +9614,13 @@ the C4 gate for these samples only; it does not prove all report families lack
 identities. Next useful investigation is a report/converter capable of emitting
 stable source-root-relative mappings for one category, while keeping package,
 layout, and physical-file units separate.
+
+The bounded follow-up also inspected two further high-reuse shapes:
+`race07/20261210-wholegame-tracks2/conversion-report.json` has 67 per-track
+result rows with status/validation but no physical source-member outcome list;
+`toprace_track_harness_Bahia_BahiaWet_20261227.json` records source/layout
+identity and `written_members` as an aggregate, without a source-to-output member
+map. These are useful for package/layout maturity but not physical-file
+assessment. Together with the SCGT and GTL samples, this narrows where a C4
+adapter should not be built; a producer-side identity export remains the
+reconsideration condition.
