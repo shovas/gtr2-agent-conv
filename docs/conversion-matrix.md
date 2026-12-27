@@ -162,6 +162,12 @@ controller behavior. No retry for either pair. Evidence:
 `runtime-evidence/stock-ferrari-gothenburg-level6-20261227/attempt1/` and
 `preregistration.json`.
 
+Another distinct candidate, Volvo S60 #00003 + stock Anderstorp, has an exact
+Level 5 PASS and uses a track with a known stock-Ferrari Level 6 PASS. A fresh
+one-attempt Level 6 registration is **PENDING_UNSPENT** while the shared GTR2
+slot is occupied. See
+`runtime-evidence/volvo-anderstorp-level6-20261227/preregistration.json`.
+
 ## Declared simulators without a local corpus
 
 The declared scope list (`knowledge/topics/simulator-inventory.md`) is reconciled against
