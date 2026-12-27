@@ -8980,3 +8980,18 @@ finishes the tests, regenerates the snapshot, checks `progress_report.py --check
 and records provenance/coverage limits; then reconcile the documentation and
 commit the complete unit. C3's aggregate inventory remains valid; only per-title
 views are pending. This is a scoped handoff gate, not a project-wide blocker.
+
+#### Worker result — per-product physical inventory views imported (2026-12-27)
+
+Completed the N19/C4 per-product inventory importer after the earlier ownership
+gate. `progress_sync.py` now links exclusive physical-file counts to each product
+through source-root membership, retains shared-root provenance, and propagates
+`complete` versus `partial_nested_opaque` status. The separate top-level
+`file_inventory_snapshot` carries the 908,079-row aggregate, 560 directory
+records, the census SHA-256, and unresolved status; it does not merge these file
+counts into logical track/car/talent denominators. `progress_sync.py
+--archive-root ../gtr2-project-archive` refreshed all 35 products from 41 source
+reports with zero warnings. Verification: `tests.test_progress_report` passed
+20/20; `progress_report.py --check` passed. The earlier N19 ownership/count gate
+is resolved. Per-title inventory is still an overlapping source-root view, not a
+unique-asset total, and its partial roots remain explicitly marked.

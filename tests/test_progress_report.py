@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import progress_report
@@ -95,6 +96,35 @@ class ProgressReportTest(unittest.TestCase):
         self.assertIn("geometry_mesh=70", text)
         self.assertIn("100 census records", text)
         self.assertIn("shared roots", text)
+
+    def test_progress_sync_preserves_physical_inventory_and_shared_root_provenance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            progress = project / "progress"
+            progress.mkdir()
+            (progress / "file_inventory_classification.json").write_text(json.dumps({
+                "status": "classified_with_unresolved", "rows": 11,
+                "primary_category_counts": {"geometry_mesh": 8, "other_unclassified": 3},
+                "source_root_category_counts": {"Shared": {"geometry_mesh": 8}},
+                "output_sha256": "abc", "rules_sha256": "def",
+            }), encoding="utf-8")
+            (progress / "file_inventory_scope.json").write_text(json.dumps({
+                "source_roots": [{"root_id": "Shared", "shared_product_root": True}],
+                "products": [{"id": "one", "roots": [{"root_id": "Shared"}]}],
+            }), encoding="utf-8")
+            (progress / "file_inventory_summary.json").write_text(json.dumps({
+                "root_results": [{"root_id": "Shared", "scan_status": "partial"}],
+            }), encoding="utf-8")
+            catalog = {"category_definitions": [{
+                "id": "geometry_mesh", "inventory_view": "physical_file_records",
+            }]}
+            games = {"one": {"categories": {}}}
+            with patch.object(progress_sync, "PROJECT", project):
+                snapshot = progress_sync._attach_file_inventory(games, catalog)
+        self.assertEqual(snapshot["rows"], 11)
+        self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_file_records"], 8)
+        self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_status"], "partial_nested_opaque")
+        self.assertEqual(games["one"]["categories"]["geometry_mesh"]["shared_source_roots"], ["Shared"])
 
     def test_sampled_archive_boundary_is_explicit(self):
         text = progress_report.render_text(

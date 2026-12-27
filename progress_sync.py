@@ -141,6 +141,66 @@ def _batch_counts(data: dict[str, Any], *, schema_hint: str | None = None) -> di
     }
 
 
+def _attach_file_inventory(games: dict[str, Any], catalog: dict[str, Any]) -> dict[str, Any] | None:
+    """Attach the committed exhaustive physical-file snapshot to title rows."""
+    inventory_path = PROJECT / "progress" / "file_inventory_classification.json"
+    scope_path = PROJECT / "progress" / "file_inventory_scope.json"
+    if not inventory_path.is_file() or not scope_path.is_file():
+        return None
+    inventory = _json(inventory_path)
+    scope = _json(scope_path)
+    scan_summary_path = PROJECT / "progress" / "file_inventory_summary.json"
+    scan_status = {}
+    if scan_summary_path.is_file():
+        scan_summary = _json(scan_summary_path)
+        scan_status = {row["root_id"]: row.get("scan_status")
+                       for row in scan_summary.get("root_results", [])}
+    roots = {row["root_id"]: row for row in scope.get("source_roots", [])}
+    product_roots = {row["id"]: [ref["root_id"] for ref in row.get("roots", [])]
+                     for row in scope.get("products", [])}
+    category_ids = [row["id"] for row in catalog.get("category_definitions", [])
+                    if row.get("inventory_view") == "physical_file_records"]
+    for product_id, root_ids in product_roots.items():
+        if product_id not in games:
+            continue
+        if not root_ids or not any(root_id in inventory.get("source_root_category_counts", {}) for root_id in root_ids):
+            continue
+        categories = games[product_id]["categories"]
+        for category_id in category_ids:
+            count = sum(inventory["source_root_category_counts"].get(root_id, {}).get(category_id, 0)
+                        for root_id in root_ids)
+            if not count:
+                continue
+            categories[category_id] = {
+                "inventory_file_records": count,
+                "inventory_status": "partial_nested_opaque" if any(
+                    scan_status.get(root_id) == "partial" for root_id in root_ids
+                ) else "complete",
+                "inventory_unit": "loose file, readable archive member, or listed embedded resource",
+                "source_roots": root_ids,
+                "shared_source_roots": [root_id for root_id in root_ids
+                                         if roots.get(root_id, {}).get("shared_product_root")],
+                "source_report": {
+                    "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+                    "sha256": inventory["output_sha256"],
+                    "classification_rules_sha256": inventory["rules_sha256"],
+                },
+            }
+    return {
+        "status": inventory["status"],
+        "rows": inventory["rows"],
+        "primary_category_counts": inventory["primary_category_counts"],
+        "non_file_directory_entries": inventory["primary_category_counts"].get("non_file_directory_entry", 0),
+        "source_root_category_counts": inventory["source_root_category_counts"],
+        "source_report": {
+            "path": "conversion-reports/inventory/classified_file_census_20261227.jsonl.gz",
+            "sha256": inventory["output_sha256"],
+        },
+        "rules_sha256": inventory["rules_sha256"],
+        "shared_roots_are_reused_for_product_views": True,
+    }
+
+
 def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str, Any]:
     archive_root = archive_root.resolve()
     catalog = _json(PROJECT / "progress" / "catalog.json")
@@ -497,6 +557,7 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
                 "extensions": row.get("total_extensions", {}),
             }
 
+    file_inventory = _attach_file_inventory(games, catalog)
     return {
         "schema_version": 1,
         "snapshot_date": datetime.now(timezone.utc).date().isoformat(),
@@ -508,6 +569,7 @@ def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str,
         "corpora": corpora,
         "warnings": warnings,
         "media_scan_requested": scan_media,
+        **({"file_inventory_snapshot": file_inventory} if file_inventory else {}),
     }
 
 
