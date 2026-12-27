@@ -9186,3 +9186,12 @@ Verification: the focused importer fixture passed **1/1** before refresh;
 41 reports with zero warnings and `progress_report.py --check` passed. The
 census remains **908,079** records. This closes a complete-root reconciliation
 gate; whole-project conversion acceptance remains open.
+
+#### Worker result — scan-summary root IDs are unique (2026-12-27)
+
+The C6 importer now rejects empty and duplicate root IDs in the scan summary
+instead of silently overwriting a prior result while building its status map.
+This protects complete-root count checks and per-product completeness labels.
+Verification: the focused importer fixture passed **1/1** and
+`git diff --check` passed. No snapshot refresh was needed because the valid
+summary data was unchanged; broader census-to-corpus acceptance remains open.

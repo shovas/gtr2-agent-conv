@@ -210,6 +210,15 @@ class ProgressReportTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "complete inventory root count mismatch"):
                     progress_sync._attach_file_inventory({"one": {"categories": {}}}, catalog)
             (project / "progress" / "file_inventory_summary.json").write_text(json.dumps({
+                "root_results": [
+                    {"root_id": "Shared", "scan_status": "partial"},
+                    {"root_id": "Shared", "scan_status": "complete", "loose_files": 8},
+                ],
+            }), encoding="utf-8")
+            with patch.object(progress_sync, "PROJECT", project):
+                with self.assertRaisesRegex(ValueError, "duplicate inventory scan root"):
+                    progress_sync._attach_file_inventory({"one": {"categories": {}}}, catalog)
+            (project / "progress" / "file_inventory_summary.json").write_text(json.dumps({
                 "root_results": [],
             }), encoding="utf-8")
             (project / "progress" / "file_inventory_scope.json").write_text(json.dumps({

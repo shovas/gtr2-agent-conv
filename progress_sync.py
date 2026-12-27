@@ -154,7 +154,13 @@ def _attach_file_inventory(games: dict[str, Any], catalog: dict[str, Any]) -> di
     scan_roots = {}
     if scan_summary_path.is_file():
         scan_summary = _json(scan_summary_path)
-        scan_roots = {row["root_id"]: row for row in scan_summary.get("root_results", [])}
+        for row in scan_summary.get("root_results", []):
+            root_id = row.get("root_id")
+            if not isinstance(root_id, str) or not root_id:
+                raise ValueError("inventory scan result needs a root ID")
+            if root_id in scan_roots:
+                raise ValueError(f"duplicate inventory scan root: {root_id}")
+            scan_roots[root_id] = row
         scan_status = {root_id: row.get("scan_status")
                        for root_id, row in scan_roots.items()}
     for root_id, row in scan_roots.items():
