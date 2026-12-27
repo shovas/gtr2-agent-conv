@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+"""Build a compact progress measurement snapshot from archived reports.
+
+The optional --scan-media operation reads source corpora and archive member
+names without extraction or writes. Normal progress reports never scan corpora.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from corpus_paths import CORPUS_ROOT
+
+PROJECT = Path(__file__).resolve().parent
+DEFAULT_ARCHIVE = PROJECT.parent / "gtr2-project-archive"
+DEFAULT_OUTPUT = PROJECT / "progress" / "measurements.json"
+VEHICLE_REPORTS = {
+    "scgt": "vehicles/scgt_all_vehicles_20261216.json",
+    "f12000": "vehicles/f12000_all_vehicles_20261216.json",
+    "f1cs2000": "vehicles/f1cs2000_all_vehicles_20261216.json",
+    "f12001": "vehicles/f12001_full_batch_20261216.json",
+    "f12002": "vehicles/f12002_full_batch_20261216.json",
+    "f1c": "vehicles/f1c_all_vehicles_20261216.json",
+    "nt2003": "vehicles/nt2003_post_token_fix_20261215.json",
+    "nt2004": "vehicles/nt2004_all_vehicles_20261216.json",
+    "nsr": "vehicles/nsr_post_loose_mts_20261215.json",
+    "gtr1": "vehicles/rf1_post_damage_fallback_20261215.json",
+    "gtl": "vehicles/gtl_full_batch_20261215.json",
+    "race07": "vehicles/race07_full_batch_20261216.json",
+    "bmw_m3": "vehicles/bmw_full_batch_20261215.json",
+    "volvo": "vehicles/volvo_full_batch_20261216.json",
+    "raceroom1": "vehicles/raceroom1_full_batch_20261216.json",
+    "raceroom2": "vehicles/raceroom2_full_batch_20261216.json",
+    "rf1": "vehicles/rf1_post_damage_fallback_20261215.json",
+    "gsc": "vehicles/gsc_full_batch_20261215.json",
+    "sce": "vehicles/sce_full_batch_20261215.json",
+    "copa": "vehicles/copa_full_batch_20261215.json",
+    "ams": "vehicles/ams_full_batch_20261216.json",
+    "lexus": "vehicles/lexus_full_batch_20261215.json",
+    "superleague": "vehicles/superleague_full_batch_20261215.json",
+    "toprace": "vehicles/toprace_full_batch_20261215.json",
+    "tc2000": "vehicles/tc2000_full_batch_20261215.json",
+    "formula_truck": "vehicles/formula_truck_vehicle_full_batch_20261218.json",
+}
+FAMILY_TO_GAME = {
+    "scgt": "scgt", "f12000": "f12000", "f1cs2000": "f1cs2000",
+    "f12001": "f12001", "f12002": "f12002", "f1c": "f1c",
+    "nt2003": "nt2003", "nt2004": "nt2004", "nsr": "nsr",
+    "gtr1": "gtr1", "gtl": "gtl", "race07": "race07",
+    "bmw": "bmw_m3", "volvo": "volvo", "raceroom": "raceroom1",
+    "raceroom2": "raceroom2", "rf1": "rf1", "gsc": "gsc",
+    "sce": "sce", "copa": "copa", "ams": "ams", "lexus": "lexus",
+    "superleague": "superleague", "toprace": "toprace", "tc2000": "tc2000",
+    "formula_truck": "formula_truck",
+}
+TRACK_TITLE_TO_GAME = {
+    "sports car gt": "scgt", "f1 2000": "f12000",
+    "f1 championship season 2000": "f1cs2000", "f1 2001": "f12001",
+    "f1 2002": "f12002", "f1 challenge 99-02": "f1c",
+    "nascar thunder 2003": "nt2003", "nascar thunder 2004": "nt2004",
+    "nascar simracing": "nsr", "gtr (2004)": "gtr1", "gt legends": "gtl",
+    "race 07 and all expansions": "race07", "race 07": "race07",
+    "bmw m3 challenge": "bmw_m3", "volvo – the game": "volvo",
+    "volvo - the game": "volvo", "raceroom the game": "raceroom1",
+    "raceroom the game 2": "raceroom2", "rf1": "rf1", "rf1vanilla": "rf1",
+    "rfactor": "rf1", "gtr": "gtr1", "game stock car": "gsc",
+    "gamestockcar": "gsc", "stock car extreme": "sce",
+    "copa petrobras de marcas": "copa", "automobilista": "ams",
+    "formula truck": "formula_truck", "formula truck 2013": "formula_truck",
+    "lexus is f track time": "lexus", "superleague formula 2009": "superleague",
+    "top race 2009": "toprace", "tc 2000": "tc2000",
+}
+
+
+def _json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _provenance(path: Path, archive_root: Path) -> dict[str, str]:
+    return {
+        "path": path.relative_to(archive_root).as_posix(),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+    }
+
+
+def _batch_counts(data: dict[str, Any]) -> dict[str, Any]:
+    summary = data.get("summary", {})
+    coverage = summary.get("coverage", {})
+    if coverage:
+        return {
+            "batch_descriptors_seen": coverage.get("cars"),
+            "converted_descriptors": coverage.get("veh_converted"),
+            "invalid_model_packages": summary.get("invalid"),
+            "failed_meshes": coverage.get("failed_meshes"),
+            "unresolved_car_refs": sum(int(coverage.get(key, 0) or 0) for key in (
+                "unresolved_cas_refs", "unresolved_hdc_refs",
+                "unresolved_mas_refs", "unresolved_veh_refs")),
+            "report_kind": "vehicle_batch",
+        }
+    counts = summary.get("counts", {})
+    return {
+        "batch_descriptors_seen": summary.get("vehicles"),
+        "converted_descriptors": counts.get("converted"),
+        "invalid_model_packages": None,
+        "failed_meshes": None,
+        "unresolved_car_refs": None,
+        "report_kind": "specialized_vehicle_batch",
+    }
+
+
+def build_snapshot(archive_root: Path, *, scan_media: bool = False) -> dict[str, Any]:
+    archive_root = archive_root.resolve()
+    catalog = _json(PROJECT / "progress" / "catalog.json")
+    games = {game["id"]: {"corpus_id": game.get("corpus_id"), "categories": {}}
+             for game in catalog["products"]}
+    sources: dict[str, dict[str, str]] = {}
+    warnings: list[str] = []
+
+    def read(rel: str) -> Any | None:
+        path = archive_root / "conversion-reports" / rel
+        if not path.is_file():
+            warnings.append(f"missing source report: conversion-reports/{rel}")
+            return None
+        sources[f"conversion-reports/{rel}"] = _provenance(path, archive_root)
+        try:
+            return _json(path)
+        except (OSError, json.JSONDecodeError) as exc:
+            warnings.append(f"invalid source report {rel}: {exc}")
+            return None
+
+    track_gap = read("tracks/track_source_gap_20261215.json") or {}
+    track_rows = {row.get("family"): row for row in track_gap.get("titles", [])}
+    track_cov = read("coverage/track_coverage_archived_20261216.json") or {}
+    track_cov_rows: dict[str, dict[str, Any]] = {}
+    for row in track_cov.get("suites", []):
+        game_id = TRACK_TITLE_TO_GAME.get(str(row.get("title", "")).lower())
+        if game_id:
+            track_cov_rows[game_id] = row
+    for family, game_id in FAMILY_TO_GAME.items():
+        source = track_rows.get(family)
+        converted = track_cov_rows.get(game_id)
+        if source or converted:
+            games[game_id]["categories"]["tracks"] = {
+                "source_layouts": source.get("layout_dirs") if source else None,
+                "inventory_status": "measured" if source else "unknown",
+                "layout_configs_directly_convertible": source.get("convertible_direct") if source else None,
+                "layout_configs_parent_fallback": source.get("convertible_via_parent_fallback") if source else None,
+                "layouts_missing_aiw": source.get("incomplete_no_aiw") if source else None,
+                "generated_layout_report_entries": converted.get("layouts") if converted else None,
+                "converted_mesh_members": converted.get("converted") if converted else None,
+                "copied_members": converted.get("copied") if converted else None,
+                "failed_mesh_members": converted.get("failed") if converted else None,
+                "source_report": sources.get("conversion-reports/tracks/track_source_gap_20261215.json") if source else None,
+                "conversion_report": sources.get("conversion-reports/coverage/track_coverage_archived_20261216.json") if converted else None,
+            }
+    # Formula Truck's post-inventory track closure is newer than the broad source-gap sweep.
+    ft_track_rel = "tracks/formula_truck_track_regen_aggregate_20261218.json"
+    ft_track = read(ft_track_rel)
+    if ft_track:
+        report = ft_track.get("summary", ft_track)
+        games["formula_truck"]["categories"]["tracks"] = {
+            "source_layouts": report.get("layouts", report.get("unique_layouts", 26)),
+            "inventory_status": "verified_reported",
+            "generated_layout_report_entries": report.get("layouts", report.get("unique_layouts", 26)),
+            "converted_mesh_members": report.get("converted", report.get("converted_meshes")),
+            "failed_mesh_members": report.get("failed", report.get("failed_meshes", 0)),
+            "source_report": sources.get(f"conversion-reports/{ft_track_rel}"),
+        }
+
+    vehicle_gaps = read("vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json") or {}
+    vehicle_gap_rows = {row.get("family"): row for row in vehicle_gaps.get("families", [])}
+    talent_data = read("vehicles/metadata_talent_audit_20261215.json") or {}
+    talent_rows = {row.get("family"): row for row in talent_data.get("families", [])}
+    vehicle_batch_data: dict[str, dict[str, Any]] = {}
+    for game_id, rel in VEHICLE_REPORTS.items():
+        data = read(rel)
+        if data:
+            vehicle_batch_data[game_id] = data
+    for family, game_id in FAMILY_TO_GAME.items():
+        gap = vehicle_gap_rows.get(family)
+        talent = talent_rows.get(family)
+        batch = vehicle_batch_data.get(game_id)
+        categories = games[game_id]["categories"]
+        if gap or batch:
+            gs = gap.get("summary", {}) if gap else {}
+            bc = _batch_counts(batch) if batch else {}
+            categories["cars"] = {
+                "source_veh_files": gs.get("veh_files") if gap else None,
+                "source_core_complete": gs.get("models_complete_core") if gap else None,
+                "source_core_incomplete": gs.get("models_incomplete_core") if gap else None,
+                **bc,
+                "source_report": sources.get("conversion-reports/vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json") if gap else None,
+                "conversion_report": sources.get(f"conversion-reports/{VEHICLE_REPORTS[game_id]}") if batch else None,
+            }
+        if talent:
+            t = talent.get("talent", {})
+            categories["talent"] = {
+                "profile_files": t.get("files"),
+                "valid_profile_files": t.get("valid"),
+                "invalid_profile_files": t.get("invalid"),
+                "unique_people": None,
+                "unit_note": "profile-file count; unique driver identities not deduplicated",
+                "source_report": sources.get("conversion-reports/vehicles/metadata_talent_audit_20261215.json"),
+            }
+    # The archive-only SCGT descriptor source and the specialized FT report need explicit adapters.
+    scgt_batch = vehicle_batch_data.get("scgt", {})
+    if scgt_batch:
+        summary = scgt_batch.get("summary", {})
+        games["scgt"]["categories"]["cars"] = {
+            "source_veh_files": summary.get("vehicles"),
+            "converted_descriptors": summary.get("counts", {}).get("converted"),
+            "clean_packages": summary.get("clean_audit"),
+            "failed_mesh_members": summary.get("counts", {}).get("failed"),
+            "conversion_report": sources.get(f"conversion-reports/vehicles/{VEHICLE_REPORTS['scgt']}"),
+        }
+
+    audio_data = read("vehicles/audio_ui_inventory_20261216.json")
+    if audio_data is None:
+        audio_data = read("vehicles/audio_ui_inventory_20261215.json") or {}
+    audio_rows = audio_data if isinstance(audio_data, list) else audio_data.get("families", [])
+    for row in audio_rows:
+        game_id = FAMILY_TO_GAME.get(row.get("family"))
+        if not game_id:
+            continue
+        games[game_id]["categories"]["audio_config"] = {
+            "maps": row.get("aud_maps"), "path_references": row.get("aud_path_refs"),
+            "external_references": row.get("aud_external_refs"),
+            "validation_warnings": row.get("aud_validation_warnings"),
+            "parse_errors": len(row.get("aud_parse_errors", [])),
+            "source_report": sources.get("conversion-reports/vehicles/audio_ui_inventory_20261216.json") or sources.get("conversion-reports/vehicles/audio_ui_inventory_20261215.json"),
+        }
+        games[game_id]["categories"]["audio_media"] = {
+            "loose_media_files": row.get("audio_media"),
+            "game_sound_media_files": row.get("game_sound_media_files"),
+            "sound_archives": row.get("game_sound_archives"),
+            "sound_archive_members_scanned": row.get("game_sound_archive_members"),
+            "source_report": sources.get("conversion-reports/vehicles/audio_ui_inventory_20261216.json") or sources.get("conversion-reports/vehicles/audio_ui_inventory_20261215.json"),
+        }
+        games[game_id]["categories"]["ui_menus"] = {
+            "ui_files": row.get("game_ui_files", row.get("uidata_files")),
+            "recognized_ui_assets": row.get("game_ui_assets"),
+            "extension_counts": row.get("game_ui_extensions", {}),
+            "source_report": sources.get("conversion-reports/vehicles/audio_ui_inventory_20261216.json") or sources.get("conversion-reports/vehicles/audio_ui_inventory_20261215.json"),
+        }
+
+    # The archived media baseline is a complete loose-file walk plus a five
+    # archive sample per title. Keep that limitation visible in every row.
+    media_data = read("media_gap_20261216.json") or {}
+    root_to_game = {root.casefold(): game["id"] for game in catalog["products"]
+                    for root in game.get("source_roots", [])}
+    root_to_game["race07vanilla"] = "race07"
+    media_category_map = {
+        "geometry": ("mesh",),
+        "textures_materials": ("texture", "shader"),
+        "animation_camera": ("animation",),
+        "audio_media": ("audio_media", "nascar_audio_pair"),
+        "ui_menus": ("ui",),
+        "video": ("video",),
+        "archives_configs": ("archive", "shape_config", "track_config"),
+        "other": ("other",),
+    }
+    for row in media_data.get("titles", []):
+        root_name = str(row.get("title", ""))
+        if root_name.casefold() == "race07vanilla":
+            continue  # subset alias; Race07Complete is the family denominator
+        game_id = root_to_game.get(root_name.casefold())
+        if not game_id:
+            continue
+        common = {
+            "inventory_status": "sampled_archives" if row.get("archives_scanned", 0) < row.get("archives_total", 0) else "complete",
+            "loose_files_complete": row.get("loose_files"),
+            "archive_containers_total": row.get("archives_total"),
+            "archive_containers_scanned": row.get("archives_scanned"),
+            "archive_members_sampled": row.get("archive_members"),
+            "classification_basis": "file extension only; loose files complete, archive members sampled",
+            "source_report": sources.get("conversion-reports/media_gap_20261216.json"),
+        }
+        counts = row.get("categories", {})
+        for category, source_categories in media_category_map.items():
+            old = games[game_id]["categories"].get(category, {})
+            games[game_id]["categories"][category] = {
+                **old,
+                **common,
+                "media_gap_extension_classified_loose_plus_sampled_members": sum(int(counts.get(k, 0) or 0) for k in source_categories),
+            }
+
+    corpora: dict[str, dict[str, Any]] = {}
+    if scan_media:
+        import media_gap_report
+        unique_roots: dict[str, tuple[str, Path]] = {}
+        for game in catalog["products"]:
+            if game.get("corpus_state") != "present_independent":
+                continue
+            roots = game.get("source_roots", [])
+            if not roots or not game.get("corpus_id"):
+                continue
+            corpus_key = game.get("content_dedupe_group") or game["corpus_id"]
+            unique_roots.setdefault(corpus_key, (game["id"], CORPUS_ROOT / roots[0]))
+        for corpus_id, (game_id, root) in sorted(unique_roots.items()):
+            if not root.is_dir():
+                corpora[corpus_id] = {"owner_game_id": game_id, "root_name": root.name, "inventory_status": "missing_at_scan", "categories": {}, "extensions": {}}
+                warnings.append(f"catalogued corpus missing during media scan: {root.name}")
+                continue
+            row = media_gap_report.scan_title(root, max_archives=None)
+            archives_total = int(row.get("archives_total", 0))
+            scanned = int(row.get("archives_scanned", 0))
+            errors = row.get("archive_errors", [])
+            complete = scanned == archives_total and not errors
+            corpora[corpus_id] = {
+                "owner_game_id": game_id,
+                "root_name": root.name,
+                "inventory_status": "complete" if complete else "partial",
+                "loose_files": row.get("loose_files"),
+                "archive_containers_total": archives_total,
+                "archive_containers_scanned": scanned,
+                "archive_members_scanned": row.get("archive_members"),
+                "archive_errors": errors,
+                "categories": row.get("categories", {}),
+                "extensions": row.get("total_extensions", {}),
+            }
+
+    return {
+        "schema_version": 1,
+        "snapshot_date": datetime.now(timezone.utc).date().isoformat(),
+        "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "catalog_game_count": len(catalog.get("products", [])),
+        "archive_root_name": archive_root.name,
+        "source_reports": sources,
+        "games": games,
+        "corpora": corpora,
+        "warnings": warnings,
+        "media_scan_requested": scan_media,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive-root", type=Path, default=DEFAULT_ARCHIVE)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--scan-media", action="store_true", help="read all loose files and all archive member names in each independent local corpus")
+    parser.add_argument("--dry-run", action="store_true", help="build and summarize without writing the snapshot")
+    args = parser.parse_args(argv)
+    try:
+        snapshot = build_snapshot(args.archive_root, scan_media=args.scan_media)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"progress_sync: error: {exc}", file=sys.stderr)
+        return 2
+    if args.dry_run:
+        print(f"snapshot built: {len(snapshot['games'])} games, {len(snapshot['corpora'])} corpora, {len(snapshot['source_reports'])} source reports, {len(snapshot['warnings'])} warnings")
+    else:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        tmp = args.output.with_suffix(args.output.suffix + ".tmp")
+        tmp.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(args.output)
+        print(f"wrote {args.output}: {len(snapshot['games'])} games, {len(snapshot['corpora'])} corpora, {len(snapshot['source_reports'])} source reports, {len(snapshot['warnings'])} warnings")
+    for warning in snapshot["warnings"]:
+        print(f"warning: {warning}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

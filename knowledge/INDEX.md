@@ -8,8 +8,8 @@ original source listed in `SOURCES.md` for authoritative detail.
 
 | Topic | Keywords / aliases | Use for | Details |
 |---|---|---|---|
-| Progress reporting | `progress_report.py`, `progress/ledger.json`, scoped units, work statuses, sampled runtime cells | Requesting a dated progress report; updating tracked metrics without implying whole-project completion | [docs/progress-reporting.md](../docs/progress-reporting.md) |
-| Hierarchical progress report plan | canonical game catalog, tracks, cars, talent, media categories, maturity scales, category denominators, unknown scope | Designing the user-facing project-wide isiMotor→GTR2 report by game and content category | [docs/progress-reporting-hierarchy-plan.md](../docs/progress-reporting-hierarchy-plan.md) |
+| Progress reporting | `progress_report.py`, `progress_sync.py`, `progress/catalog.json`, `progress/measurements.json`, `progress/ledger.json`, game/category filters | Requesting or refreshing a dated isiMotor→GTR2 report by source product and content category; interpreting sampled archive evidence and unknown denominators | [docs/progress-reporting.md](../docs/progress-reporting.md) |
+| Progress report model | canonical game catalog, tracks, cars, talent, media categories, source-report provenance, open scope | Understanding the reporting model, metric units, identity choices, and remaining measurement limits | [docs/progress-reporting-hierarchy-plan.md](../docs/progress-reporting-hierarchy-plan.md) |
 | RaceGMT mesh format | `RaceGMT\0`, 36-byte triangle records, `0x20004051`, `0x2000403d`, column 4 | Decoding/converting Race07 DLC meshes | [topics/racegmt.md](topics/racegmt.md) |
 | Race07 track pipeline | `race07_to_gtr2.py`, JCA configs/textures, TRK SearchPaths, `.gtr` archive, `validate_output()` | Converting whole Race07 location trees | `race07_to_gtr2.py`, `docs/format-findings.md` |
 | Race07 track acceptance | `FLAG_TOT`, `0x200C8`, multi-MAS, `FootController`, `Bip01`, skyboxi shadow, BRNO_COLLISION, uppercase counter names | Client load/drive evidence for converted tracks (Brno/Curitiba), resolver gaps, sky/wedge/race findings | [topics/race07-track-acceptance.md](topics/race07-track-acceptance.md) |
@@ -95,7 +95,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 - "What principles guide agent behavior, judgment, and work style?" → `WISDOM.md`, `docs/AGENT_EXECUTION_DISCIPLINE.md`
 - "Has this hypothesis already failed?" → `negative-results.md`
 - "What does the dashboard actually claim?" → `conversion_status.py`, `docs/current-mission.md` §2/§13 (SUMMARY.md retired pointer)
-- "How do I get or update a numeric progress report?" → `progress_report.py`, `progress/ledger.json`, `docs/progress-reporting.md`
+- "How do I get or update a numeric progress report?" → `progress_report.py`, `progress_sync.py`, `progress/catalog.json`, `progress/measurements.json`, `progress/ledger.json`, `docs/progress-reporting.md`
 - "How do I reproduce runtime validation?" → `docs/gtr2-wine-runtime-quickstart.md`, `runtime-wine.md`, `docs/wine-runtime-bootstrap.md` (historical logs: `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`)
 - "Does this runtime task really need native Windows?" → `docs/windows-dependency-classification.md`, `wine_runtime_probe.py`
 - "How do I run tests safely?" → `testing-tooling.md`, `docs/testing-protocol.md`

@@ -2,12 +2,14 @@
 
 End-user guide to what you can ask an agent to do with this repository. This project is WIP; features marked **partial** have known gaps.
 
-## Report tracked project progress (partial)
+## Report project progress by game and content category (partial)
 
-**What it does**: Summarizes explicitly tracked work-item states, scoped unit
-completion, and sampled runtime cell outcomes from `progress/ledger.json`.
-Unknown denominators remain unknown; the report does not claim one overall
-project completion percentage.
+**What it does**: Counts the currently catalogued isiMotor source products
+(excluding GTR2), then summarizes evidence for tracks, cars, talent, and other
+asset categories. It keeps the work tracker and sampled runtime evidence
+separate, marks unknown denominators, and does not calculate one overall
+completion percentage. Archive media counts identify sampled versus complete
+inventories.
 
 **How to ask**:
 - "Give me a progress report."
@@ -17,7 +19,12 @@ project completion percentage.
 - `python3 progress_report.py`
 - `python3 progress_report.py --format markdown`
 - `python3 progress_report.py --format json`
+- `python3 progress_report.py --game f12001`
+- `python3 progress_report.py --category tracks`
+- `python3 progress_report.py --game f12001 --category cars`
 - `python3 progress_report.py --check`
+- `python3 progress_sync.py --dry-run` (preview normalized snapshot)
+- `python3 progress_sync.py` (refresh from archived reports)
 
 The protocol and metric boundaries are documented in
 [`docs/progress-reporting.md`](docs/progress-reporting.md).

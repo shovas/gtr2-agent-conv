@@ -1,13 +1,45 @@
 # Plan: hierarchical ISIMotor-to-GTR2 progress report
 
-Status: **PLANNED, not implemented.** This is the next reporting-model change
-after the initial work-item/runtime ledger. The worker should continue through
-all phases below, using existing evidence and tools autonomously. Do not stop
-after proposing a schema or producing a pretty report: complete the catalog,
-populate measured baselines, add refresh/validation behavior, and update the
-worker-facing docs before calling the work done. Stop only at a genuine source
-or semantics blocker; record the exact unresolved case and continue independent
-phases.
+Status: **BASELINE IMPLEMENTED 2026-12-26; measurement coverage remains partial.**
+The catalog, evidence snapshot importer, hierarchical report, category/game
+filters, protocol, and focused validation are in place. The initial baseline
+deliberately retains known limits: media archive members are sampled (up to five
+archives per title in the archived report); unique talent identities and
+session-metadata denominators are unknown; no maturity-level distribution is
+claimed; and the 35-title catalog remains open-ended. Read
+`docs/progress-reporting.md` for operating instructions.
+
+Implemented files: `progress/catalog.json`, `progress/measurements.json`,
+`progress/ledger.json`, `progress_sync.py`, and `progress_report.py`.
+`python3 progress_report.py --check` validates the committed inputs. The report
+does not claim category maturity percentages or one overall completion score.
+
+## Implementation record and remaining work
+
+- **Catalog:** 35 named products are represented (31 standalone, 4 expansion
+  products), with GTR2 separate, 26 independent corpus roots, 5 shared Race 07
+  products, 4 absent corpora, an open-scope note, and the F1CS/F1 2000 content
+  duplicate explicitly identified. Automated validation checks unique IDs and
+  target exclusion; reconciliation to every source inventory row remains a
+  manual evidence-backed catalog maintenance responsibility.
+- **Major category baseline:** track source layouts/config readiness and
+  archived conversion member totals; vehicle descriptor/batch/package fields;
+  talent profile file validity. Unique driver identities and session metadata
+  remain unknown. Like-unit ratios are limited to archived vehicle batch
+  descriptors and are labeled as a subset.
+- **Other assets:** audio/UI semantic inventory and extension-based media
+  classes are imported. Existing media baseline counts every loose file but
+  samples up to five archives per title. The optional `--scan-media` full scan
+  path is implemented but was not run for this baseline. Extension classes are
+  not yet context-aware and should not be read as installed/converted counts.
+- **Runtime and maturity:** ledger keeps latest mixed runtime sample cells; the
+  latest F1 2001 Arrows cell is PASS at Level 5 diagnostic scope. No 0–6/0–8
+  maturity crosswalk was invented: the report omits maturity distribution until
+  each category has evidence at a common gate.
+- **Verification:** nine focused tests pass; `progress_report.py --check`
+  passes; the snapshot imported 32 archived reports with zero missing/invalid
+  source warnings. This validates the report plumbing, not completeness of the
+  source inventory or conversion project.
 
 ## Goal
 

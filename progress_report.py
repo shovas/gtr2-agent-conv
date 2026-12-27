@@ -1,213 +1,253 @@
 #!/usr/bin/env python3
-"""Validate and summarize the project progress ledger.
+"""Report project progress by source game and content category.
 
-Percentages are computed only from explicitly scoped ledger items. This tool
-does not infer project completion from prose, runtime samples, or unknown
-denominators.
+The report keeps product scope, source inventory, offline conversion evidence,
+and runtime samples separate. It deliberately does not calculate one blended
+project-completion percentage.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
-DEFAULT_LEDGER = Path(__file__).resolve().parent / "progress" / "ledger.json"
+ROOT = Path(__file__).resolve().parent
+DEFAULT_CATALOG = ROOT / "progress" / "catalog.json"
+DEFAULT_MEASUREMENTS = ROOT / "progress" / "measurements.json"
+DEFAULT_LEDGER = ROOT / "progress" / "ledger.json"
 STATUSES = {"todo", "in_progress", "blocked", "done", "deferred"}
 RUNTIME_RESULTS = {"PASS", "FAIL", "BLOCKED", "NOT_RUN", "INCONCLUSIVE"}
+NON_AGGREGATE_FIELDS = {
+    "inventory_status", "loose_files_complete", "archive_containers_total",
+    "archive_containers_scanned", "archive_members_sampled", "source_report",
+    "conversion_report", "classification_basis", "unit_note",
+}
 
 
-class LedgerError(ValueError):
+class ProgressError(ValueError):
     pass
 
 
-def load_ledger(path: Path) -> dict[str, Any]:
+def read_json(path: Path) -> Any:
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        raise LedgerError(f"cannot read ledger {path}: {exc}") from exc
-    validate_ledger(data)
+        raise ProgressError(f"cannot read {path}: {exc}") from exc
+
+
+def load_catalog(path: Path = DEFAULT_CATALOG) -> dict[str, Any]:
+    data = read_json(path)
+    validate_catalog(data)
     return data
 
 
-def validate_ledger(data: Any) -> None:
+def validate_catalog(data: Any) -> None:
     if not isinstance(data, dict) or data.get("schema_version") != 1:
-        raise LedgerError("ledger must be an object with schema_version 1")
+        raise ProgressError("catalog must be an object with schema_version 1")
+    products = data.get("products")
+    categories = data.get("category_definitions")
+    if not isinstance(products, list) or not isinstance(categories, list):
+        raise ProgressError("catalog requires product and category_definitions arrays")
+    for label, rows in (("products", products), ("category_definitions", categories)):
+        ids: set[str] = set()
+        for row in rows:
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"]:
+                raise ProgressError(f"each {label} row needs a non-empty id")
+            if row["id"] in ids:
+                raise ProgressError(f"duplicate {label} id: {row['id']}")
+            ids.add(row["id"])
+    if data.get("target", {}).get("id") in {p["id"] for p in products}:
+        raise ProgressError("target game must not be counted as a source product")
+    for product in products:
+        if product.get("product_type") not in {"standalone", "expansion"}:
+            raise ProgressError(f"invalid product_type for {product['id']}")
+        if product.get("corpus_state") not in {"present_independent", "present_shared", "absent", "unknown"}:
+            raise ProgressError(f"invalid corpus_state for {product['id']}")
+
+
+def load_ledger(path: Path = DEFAULT_LEDGER) -> dict[str, Any]:
+    data = read_json(path)
+    if not isinstance(data, dict) or data.get("schema_version") != 1:
+        raise ProgressError("ledger must be an object with schema_version 1")
     for key in ("updated_at", "items", "runtime_cells"):
         if key not in data:
-            raise LedgerError(f"missing required field: {key}")
-    if not isinstance(data["items"], list) or not isinstance(data["runtime_cells"], list):
-        raise LedgerError("items and runtime_cells must be arrays")
-    _unique_records(data["items"], "items")
-    _unique_records(data["runtime_cells"], "runtime_cells")
-    for i, item in enumerate(data["items"]):
-        where = f"items[{i}]"
-        if not isinstance(item.get("title"), str) or not item["title"].strip():
-            raise LedgerError(f"{where}.title must be non-empty")
-        if item.get("status") not in STATUSES:
-            raise LedgerError(f"{where}.status must be one of {sorted(STATUSES)}")
-        scope = item.get("scope")
-        if scope is not None:
-            if not isinstance(scope, dict) or not isinstance(scope.get("done"), int) or isinstance(scope.get("done"), bool) or not isinstance(scope.get("total"), int) or isinstance(scope.get("total"), bool):
-                raise LedgerError(f"{where}.scope requires integer done and total")
-            if scope["total"] <= 0 or scope["done"] < 0 or scope["done"] > scope["total"]:
-                raise LedgerError(f"{where}.scope requires 0 <= done <= total and total > 0")
-        _validate_evidence(item.get("evidence", []), where)
-    for i, cell in enumerate(data["runtime_cells"]):
-        where = f"runtime_cells[{i}]"
-        for key in ("simulator", "kind"):
-            if not isinstance(cell.get(key), str) or not cell[key].strip():
-                raise LedgerError(f"{where}.{key} must be non-empty")
-        if cell.get("result") not in RUNTIME_RESULTS:
-            raise LedgerError(f"{where}.result must be one of {sorted(RUNTIME_RESULTS)}")
-        if cell["result"] in {"PASS", "FAIL", "INCONCLUSIVE"} and not cell.get("evidence"):
-            raise LedgerError(f"{where}: {cell['result']} requires evidence")
-        _validate_evidence(cell.get("evidence", []), where)
-
-
-def _unique_records(records: list[Any], name: str) -> None:
-    seen: set[str] = set()
-    for i, record in enumerate(records):
-        if not isinstance(record, dict) or not isinstance(record.get("id"), str) or not record["id"].strip():
-            raise LedgerError(f"{name}[{i}] requires a non-empty string id")
-        if record["id"] in seen:
-            raise LedgerError(f"duplicate {name} id: {record['id']}")
-        seen.add(record["id"])
-
-
-def _validate_evidence(evidence: Any, where: str) -> None:
-    if not isinstance(evidence, list) or any(not isinstance(x, str) or not x.strip() for x in evidence):
-        raise LedgerError(f"{where}.evidence must be an array of non-empty strings")
-
-
-def summarize(data: dict[str, Any]) -> dict[str, Any]:
-    status_counts = Counter(item["status"] for item in data["items"])
-    scoped = [item for item in data["items"] if item.get("scope")]
-    grouped_scopes: dict[str, dict[str, int]] = {}
-    for item in scoped:
-        unit = item["scope"].get("unit", "units")
-        group = grouped_scopes.setdefault(unit, {"done": 0, "total": 0, "items": 0})
-        group["done"] += item["scope"]["done"]
-        group["total"] += item["scope"]["total"]
-        group["items"] += 1
-    for group in grouped_scopes.values():
-        group["percent"] = round(100 * group["done"] / group["total"], 2)
-    scope_done = sum(item["scope"]["done"] for item in scoped) if len(grouped_scopes) == 1 else None
-    scope_total = sum(item["scope"]["total"] for item in scoped) if len(grouped_scopes) == 1 else None
-    comparable_percent = next(iter(grouped_scopes.values()))["percent"] if len(grouped_scopes) == 1 else None
-    result_counts = Counter(cell["result"] for cell in data["runtime_cells"])
-    resolved_runtime_count = sum(result_counts[s] for s in ("PASS", "FAIL", "INCONCLUSIVE"))
-    return {
-        "updated_at": data["updated_at"],
-        "item_count": len(data["items"]),
-        "item_status_counts": {s: status_counts[s] for s in sorted(STATUSES)},
-        "scoped_item_count": len(scoped),
-        "scoped_units_done": scope_done,
-        "scoped_units_total": scope_total,
-        "scoped_units_percent": comparable_percent,
-        "scoped_groups": grouped_scopes,
-        "runtime_cell_count": len(data["runtime_cells"]),
-        "runtime_result_counts": {s: result_counts[s] for s in sorted(RUNTIME_RESULTS)},
-        "runtime_resolved_count": resolved_runtime_count,
-        "runtime_pass_share_percent": round(100 * result_counts["PASS"] / resolved_runtime_count, 2) if resolved_runtime_count else None,
-    }
-
-
-def render_markdown(data: dict[str, Any]) -> str:
-    summary = summarize(data)
-    lines = [
-        "# Project progress report",
-        "",
-        f"Ledger updated: **{summary['updated_at']}**",
-        "",
-        "## Tracked work",
-        "",
-        f"{summary['item_count']} items: " + ", ".join(
-            f"{n} {status.replace('_', ' ')}" for status, n in summary["item_status_counts"].items() if n
-        ),
-        "Scoped completion by unit: " + "; ".join(
-            f"**{group['done']}/{group['total']} {unit} ({group['percent']:.2f}%)** across {group['items']} items"
-            for unit, group in summary["scoped_groups"].items()
-        ) + "."
-        if summary["scoped_groups"] else "Scoped completion: **not measurable** (no explicit item denominators).",
-        "",
-        "| ID | Work item | Status | Scoped units | Evidence |",
-        "|---|---|---|---:|---|",
-    ]
+            raise ProgressError(f"ledger missing {key}")
+    for kind in ("items", "runtime_cells"):
+        if not isinstance(data[kind], list):
+            raise ProgressError(f"ledger {kind} must be an array")
+        ids: set[str] = set()
+        for row in data[kind]:
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str) or row["id"] in ids:
+                raise ProgressError(f"ledger {kind} needs unique ids")
+            ids.add(row["id"])
     for item in data["items"]:
+        if not isinstance(item.get("title"), str) or item.get("status") not in STATUSES:
+            raise ProgressError(f"invalid ledger work item {item.get('id')}")
         scope = item.get("scope")
-        units = f"{scope['done']}/{scope['total']} {scope.get('unit', 'units')}" if scope else "unknown"
-        evidence = ", ".join(f"`{e}`" for e in item.get("evidence", [])) or "—"
-        lines.append(f"| {item['id']} | {item['title']} | {item['status']} | {units} | {evidence} |")
-    counts = summary["runtime_result_counts"]
-    lines.extend([
-        "",
-        "## Runtime cells",
-        "",
-        f"{summary['runtime_cell_count']} tracked cells: " + ", ".join(
-            f"{counts[result]} {result}" for result in sorted(RUNTIME_RESULTS) if counts[result]
-        ) + ".",
-        f"PASS share: **{counts['PASS']}/{summary['runtime_resolved_count']} resolved cells ({summary['runtime_pass_share_percent']:.2f}%)**; mixed car, track, and pair samples, not a corpus-wide rate."
-        if summary["runtime_pass_share_percent"] is not None else "PASS share: not measurable (no resolved runtime cells).",
-        "Runtime cells are sampled evidence and do not measure corpus-wide acceptance.",
-        "",
-        "| ID | Simulator | Kind | Latest result | Evidence |",
-        "|---|---|---|---|---|",
-    ])
+        if scope is not None and (not isinstance(scope, dict) or not isinstance(scope.get("done"), int) or not isinstance(scope.get("total"), int) or scope["total"] <= 0 or not 0 <= scope["done"] <= scope["total"]):
+            raise ProgressError(f"invalid scope on ledger work item {item['id']}")
     for cell in data["runtime_cells"]:
-        evidence = ", ".join(f"`{e}`" for e in cell.get("evidence", [])) or "—"
-        lines.append(f"| {cell['id']} | {cell['simulator']} | {cell['kind']} | {cell['result']} | {evidence} |")
-    lines.extend(["", "Percentages cover only explicitly scoped ledger units. Missing or uncounted corpus denominators remain unknown; no overall project completion percentage is calculated."])
+        if cell.get("result") not in RUNTIME_RESULTS or not cell.get("simulator") or not cell.get("kind"):
+            raise ProgressError(f"invalid runtime cell {cell.get('id')}")
+        if cell["result"] in {"PASS", "FAIL", "INCONCLUSIVE"} and not cell.get("evidence"):
+            raise ProgressError(f"runtime result needs evidence: {cell['id']}")
+    return data
+
+
+def load_measurements(path: Path = DEFAULT_MEASUREMENTS) -> dict[str, Any]:
+    data = read_json(path)
+    if not isinstance(data, dict) or data.get("schema_version") != 1 or not isinstance(data.get("games"), dict):
+        raise ProgressError("measurement snapshot must have schema_version 1 and games object")
+    return data
+
+
+def category_summary(catalog: dict[str, Any], measurements: dict[str, Any], category: str) -> dict[str, Any]:
+    products = catalog["products"]
+    found = [(p, measurements.get("games", {}).get(p["id"], {}).get("categories", {}).get(category)) for p in products]
+    measured = [(p, m) for p, m in found if isinstance(m, dict)]
+    # Only comparable integer fields are aggregated. Different fields retain
+    # their explicit units and are never added together.
+    fields: dict[str, dict[str, int]] = {}
+    for _product, row in measured:
+        for key, value in row.items():
+            if key not in NON_AGGREGATE_FIELDS and isinstance(value, int) and not isinstance(value, bool):
+                fields.setdefault(key, {"games_reported": 0, "total": 0})
+                fields[key]["games_reported"] += 1
+                fields[key]["total"] += value
+    sampled = sum(row.get("inventory_status") == "sampled_archives" for _, row in measured)
+    conversion_ratio = None
+    if category == "cars" and fields.get("batch_descriptors_seen", {}).get("total", 0):
+        denominator = fields["batch_descriptors_seen"]["total"]
+        numerator = fields.get("converted_descriptors", {}).get("total", 0)
+        conversion_ratio = {"converted": numerator, "seen": denominator, "percent": round(numerator * 100 / denominator, 2), "games_reporting": fields["batch_descriptors_seen"]["games_reported"]}
+    return {"products_in_scope": len(products), "products_with_measurement": len(measured), "products_unknown": len(products) - len(measured), "sampled_archive_products": sampled, "fields": fields, "batch_conversion_ratio": conversion_ratio}
+
+
+def runtime_summary(ledger: dict[str, Any]) -> dict[str, int]:
+    return dict(Counter(cell["result"] for cell in ledger["runtime_cells"]))
+
+
+def render_markdown(catalog: dict[str, Any], measurements: dict[str, Any], ledger: dict[str, Any], game_filter: str | None = None, category_filter: str | None = None) -> str:
+    lines = ["# Project progress report", ""]
+    for line in render_text(catalog, measurements, ledger, game_filter, category_filter).splitlines():
+        if line == "CATEGORY COVERAGE":
+            lines.append("## Category coverage")
+        elif line == "GAME DETAIL":
+            lines.append("## Game detail")
+        elif line == "WORK TRACKER":
+            lines.append("## Work tracker")
+        elif line.startswith("RUNTIME SAMPLE"):
+            lines.append("## " + line.title())
+        elif re.match(r"^.+ \[[a-z0-9_]+\] — .+$", line):
+            lines.append("### " + line)
+        else:
+            lines.append(line)
     return "\n".join(lines)
 
 
-def render_text(data: dict[str, Any]) -> str:
-    report = summarize(data)
-    lines = [f"Project progress (ledger {report['updated_at']})", ""]
-    lines.append("Work items: " + ", ".join(f"{s}={n}" for s, n in report["item_status_counts"].items()))
-    lines.append("Tracked work:")
-    for item in data["items"]:
-        scope = item.get("scope")
-        if scope:
-            units = f"{scope['done']}/{scope['total']} {scope.get('unit', 'units')} ({100 * scope['done'] / scope['total']:.2f}%)"
-        else:
-            units = "scope unknown"
-        lines.append(f"  [{item['status']}] {item['id']}: {item['title']} — {units}")
-    if not report["scoped_groups"]:
-        lines.append("Scoped-unit aggregate: unknown (no explicit denominators); no overall project percentage")
-    else:
-        lines.append("Scoped progress by unit (not overall project completion):")
-        for unit, group in report["scoped_groups"].items():
-            lines.append(f"  {group['done']}/{group['total']} {unit} across {group['items']} item(s) ({group['percent']:.2f}%)")
-    lines.append("Runtime cells: " + ", ".join(f"{s}={n}" for s, n in report["runtime_result_counts"].items()))
-    if report["runtime_pass_share_percent"] is not None:
-        lines.append(f"Runtime PASS share: {report['runtime_result_counts']['PASS']}/{report['runtime_resolved_count']} resolved sample cells ({report['runtime_pass_share_percent']:.2f}%); mixed cell types, not corpus-wide")
-    lines.append("Runtime smoke sample; not a corpus-wide acceptance percentage.")
+def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: dict[str, Any], game_filter: str | None = None, category_filter: str | None = None) -> str:
+    products = catalog["products"]
+    by_id = {p["id"]: p for p in products}
+    if game_filter:
+        matches = [p for p in products if p["id"] == game_filter or p["title"].casefold() == game_filter.casefold()]
+        if not matches:
+            raise ProgressError(f"unknown game id/title: {game_filter}")
+        products = matches
+    all_defs = catalog["category_definitions"]
+    defs = [c for c in all_defs if category_filter is None or c["id"] == category_filter]
+    if category_filter and not defs:
+        raise ProgressError(f"unknown category id: {category_filter}")
+    types = Counter(p["product_type"] for p in catalog["products"])
+    states = Counter(p["corpus_state"] for p in catalog["products"])
+    lines = [
+        f"Project progress snapshot: {measurements.get('snapshot_date', 'date unknown')}",
+        f"Scope: {len(catalog['products'])} identified source products (GTR2 excluded; scope open-ended): {types['standalone']} standalone, {types['expansion']} expansions.",
+        "Corpus availability: " + ", ".join(f"{states[k]} {k.replace('_', ' ')}" for k in ("present_independent", "present_shared", "absent", "unknown") if states[k]) + ".",
+        "There is no combined completion percentage. Counts below use different units and must be read separately.",
+        "",
+        "CATEGORY COVERAGE",
+    ]
+    for definition in defs:
+        summary = category_summary(catalog, measurements, definition["id"])
+        values = ", ".join(f"{field}={v['total']} ({v['games_reported']}/{summary['products_in_scope']} products report it)" for field, v in summary["fields"].items())
+        sample_note = f" Archive-member evidence is sampled for {summary['sampled_archive_products']} products." if summary["sampled_archive_products"] else ""
+        lines.append(f"- {definition['label']}: measured for {summary['products_with_measurement']}/{summary['products_in_scope']} products; {values or 'no comparable counts yet'}. Named fields retain their own units.{sample_note}")
+        ratio = summary.get("batch_conversion_ratio")
+        if ratio:
+            lines.append(f"  Batch descriptor conversion: {ratio['converted']}/{ratio['seen']} ({ratio['percent']:.2f}%) across {ratio['games_reporting']} reporting products; this is the archived batch subset, not whole-project completion.")
+    lines += ["", "GAME DETAIL"]
+    detail_defs = defs if category_filter or game_filter else [c for c in defs if c.get("major")]
+    for product in products:
+        data = measurements.get("games", {}).get(product["id"], {})
+        lines.append(f"\n{product['title']} [{product['id']}] — {product['product_type']}; corpus {product['corpus_state']}")
+        cats = data.get("categories", {})
+        for definition in detail_defs:
+            cid = definition["id"]
+            row = cats.get(cid)
+            if not row:
+                lines.append(f"  {definition['label']}: unknown / not measured")
+                continue
+            vals = [f"{k.replace('_', ' ')} {v}" for k, v in row.items() if isinstance(v, (int, float)) and not isinstance(v, bool)]
+            lines.append(f"  {definition['label']}: " + (", ".join(vals) if vals else "reported; counts unavailable"))
+            if cid == "cars" and row.get("batch_descriptors_seen") is not None and row.get("converted_descriptors") is not None and row["batch_descriptors_seen"]:
+                pct = 100 * row["converted_descriptors"] / row["batch_descriptors_seen"]
+                lines.append(f"    Batch descriptor conversion: {row['converted_descriptors']}/{row['batch_descriptors_seen']} ({pct:.2f}%).")
+            if row.get("inventory_status") == "sampled_archives":
+                lines.append(f"    Inventory status: {row['inventory_status']} — {row.get('classification_basis', 'see source report')}; archives {row.get('archive_containers_scanned', '?')}/{row.get('archive_containers_total', '?')}, {row.get('archive_members_sampled', '?')} members sampled.")
+            elif row.get("inventory_status"):
+                lines.append(f"    Inventory status: {row['inventory_status']}.")
+            if cid == "tracks":
+                lines.append("    Mesh-member totals are conversion workload/results, not counts of successfully converted layouts.")
+        if not detail_defs:
+            lines.append("  No category definitions selected.")
+    run = runtime_summary(ledger)
+    lines += ["", f"RUNTIME SAMPLE (ledger updated {ledger['updated_at']})", "  " + (", ".join(f"{k}={run.get(k, 0)}" for k in sorted(RUNTIME_RESULTS) if run.get(k)) or "no runtime cells"), "  Mixed cars, tracks, and pairs; sampled evidence, not corpus-wide acceptance."]
+    resolved = sum(run.get(k, 0) for k in ("PASS", "FAIL", "INCONCLUSIVE"))
+    if resolved:
+        lines.append(f"  PASS share within these mixed sample cells: {run.get('PASS', 0)}/{resolved} ({100 * run.get('PASS', 0) / resolved:.2f}%).")
+    if not game_filter:
+        lines += ["", "WORK TRACKER"]
+        sc = Counter(i["status"] for i in ledger["items"])
+        lines.append(f"  {len(ledger['items'])} items: " + ", ".join(f"{k}={sc[k]}" for k in sorted(STATUSES) if sc[k]))
+        for item in ledger["items"]:
+            scope = item.get("scope")
+            units = f"; {scope['done']}/{scope['total']} {scope.get('unit', 'units')}" if scope else ""
+            lines.append(f"  [{item['status']}] {item['title']}{units}")
+    if measurements.get("warnings"):
+        lines += ["", "Snapshot warnings: " + "; ".join(measurements["warnings"])]
     return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
+    parser.add_argument("--measurements", type=Path, default=DEFAULT_MEASUREMENTS)
     parser.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
+    parser.add_argument("--game", help="filter by canonical game id or exact title")
+    parser.add_argument("--category", help="filter by category id")
     parser.add_argument("--format", choices=("text", "markdown", "json"), default="text")
-    parser.add_argument("--check", action="store_true", help="validate ledger and exit without report")
+    parser.add_argument("--check", action="store_true", help="validate inputs without rendering")
     args = parser.parse_args(argv)
     try:
-        data = load_ledger(args.ledger)
-    except LedgerError as exc:
+        catalog = load_catalog(args.catalog)
+        measurements = load_measurements(args.measurements)
+        ledger = load_ledger(args.ledger)
+        if args.check:
+            print(f"progress inputs valid: {len(catalog['products'])} products, {len(measurements['games'])} game rows, {len(ledger['items'])} work items")
+            return 0
+        if args.format == "json":
+            print(json.dumps({"catalog": catalog, "measurements": measurements, "ledger": ledger}, indent=2, ensure_ascii=False))
+        elif args.format == "markdown":
+            print(render_markdown(catalog, measurements, ledger, args.game, args.category))
+        else:
+            print(render_text(catalog, measurements, ledger, args.game, args.category))
+    except ProgressError as exc:
         print(f"progress_report: error: {exc}", file=sys.stderr)
         return 2
-    if args.check:
-        print(f"progress ledger valid: {args.ledger}")
-        return 0
-    if args.format == "json":
-        print(json.dumps({"summary": summarize(data), "items": data["items"], "runtime_cells": data["runtime_cells"]}, indent=2, ensure_ascii=False))
-    elif args.format == "markdown":
-        print(render_markdown(data))
-    else:
-        print(render_text(data))
     return 0
 
 

@@ -43,14 +43,18 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 ---
 
-## 2. Verified state (updated 2026-12-15)
+## 2. Verified state (updated 2026-12-26)
 
-Numeric tracked-work/runtime snapshot: `python3 progress_report.py`; update rules
-and interpretation limits: `docs/progress-reporting.md`. The ledger complements
-this mission and the conversion matrices; it does not replace their evidence.
-The planned game/category hierarchy and canonical title-count reconciliation are
-specified in `docs/progress-reporting-hierarchy-plan.md`; the current 35/35
-figure is inventory-entry reconciliation, not conversion completion.
+Hierarchical numeric snapshot: `python3 progress_report.py`; filter with
+`--game <id>` or `--category <id>`. Refresh archived evidence with
+`python3 progress_sync.py` (the optional `--scan-media` performs a deliberate
+full local corpus scan). The report counts 35 currently identified source
+products, excluding GTR2; this known-title scope remains open ended. It reports
+tracks, cars, talent, media/config categories, work states, and runtime samples
+with unlike units kept separate. The baseline's archive-member inventory is
+sampled and says so; session-metadata and unique-driver denominators remain
+unknown. Protocol and limits: `docs/progress-reporting.md`; design decisions
+and implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 
 ### 2.1 Shared conversion infrastructure
 
@@ -72,7 +76,7 @@ figure is inventory-entry reconciliation, not conversion completion.
 | RaceRoom conversion | `raceroom_to_gtr2.py` | 60/60 sampled GMTs across both RaceRoom games |
 | Validation | `validate_conversion.py`/`validate_materials.py`/`validate_runtime_safety.py` | Structural + semantic validators |
 | Status dashboard | `conversion_status.py` | Per-family report refreshed 2026-12-14 (stale-claim guards in `tests/test_conversion_status.py`) |
-| Progress report | `progress_report.py` + `progress/ledger.json` | Scoped work-unit totals and latest sampled runtime-cell counts; unknown corpus denominators remain unknown |
+| Progress report | `progress_report.py`, `progress_sync.py`, `progress/catalog.json`, `progress/measurements.json`, `progress/ledger.json` | Known source-game scope, category-specific inventories/conversion evidence, explicit sample boundaries, work states, and runtime cells; no blended completion percentage |
 
 ### 2.2 Per-family verified milestones
 

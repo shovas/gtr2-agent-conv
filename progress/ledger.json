@@ -33,7 +33,7 @@
     },
     {
       "id": "blocker-arrows-hang",
-      "title": "Diagnose the F1 2001 Arrows 123-second post-driver.cpp hang",
+      "title": "Promote and verify the validated F1 2001 Arrows hang fix in the converter and batch",
       "status": "in_progress",
       "scope": null,
       "evidence": ["docs/current-mission.md", "docs/conversion-matrix.md"]
@@ -67,7 +67,7 @@
     {"id":"nsr-kroger-track","simulator":"NASCAR SimRacing","kind":"track","result":"PASS","evidence":["runtime-evidence/nsr-kroger200-track-20261226/"]},
     {"id":"nsr-cts105-car","simulator":"NASCAR SimRacing","kind":"car","result":"PASS","evidence":["runtime-evidence/nsr-cts105-car-pass-20261226/"]},
     {"id":"f12001-austria-track","simulator":"F1 2001","kind":"track","result":"FAIL","evidence":["runtime-evidence/f12001-austria-track-pass-20261226/"]},
-    {"id":"f12001-arrows-car","simulator":"F1 2001","kind":"car","result":"FAIL","evidence":["runtime-evidence/f12001-arrows-arms-20261226/","runtime-evidence/f12001-arrows-dynman-20261226/"]},
+    {"id":"f12001-arrows-car","simulator":"F1 2001","kind":"car","result":"PASS","evidence":["runtime-evidence/f12001-arrows-l5-pass-20261226/"]},
     {"id":"kroger-ferrari360-pair","simulator":"NASCAR SimRacing + Ferrari 360 control","kind":"car-track pair","result":"PASS","evidence":["docs/conversion-matrix.md"]},
     {"id":"kroger-nsr105-pair","simulator":"NASCAR SimRacing + CTS #105","kind":"car-track pair","result":"FAIL","evidence":["runtime-evidence/nsr-pair-cts105-kroger200-20261226/"]},
     {"id":"kroger-nt2003-pair","simulator":"NASCAR Thunder 2003 + car #2","kind":"car-track pair","result":"FAIL","evidence":["runtime-evidence/pair-nt2003-kroger200-20261226/"]},

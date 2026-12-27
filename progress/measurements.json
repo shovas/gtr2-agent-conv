@@ -1,0 +1,4432 @@
+{
+  "schema_version": 1,
+  "snapshot_date": "2026-12-27",
+  "generated_at_utc": "2026-12-27T03:36:53Z",
+  "catalog_game_count": 35,
+  "archive_root_name": "gtr2-project-archive",
+  "source_reports": {
+    "conversion-reports/tracks/track_source_gap_20261215.json": {
+      "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+      "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+    },
+    "conversion-reports/coverage/track_coverage_archived_20261216.json": {
+      "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+      "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+    },
+    "conversion-reports/tracks/formula_truck_track_regen_aggregate_20261218.json": {
+      "path": "conversion-reports/tracks/formula_truck_track_regen_aggregate_20261218.json",
+      "sha256": "944faa5535498b045f6c75340e2f2729de1b20c2d00ee94fc3abc4e800e5b7d0"
+    },
+    "conversion-reports/vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json": {
+      "path": "conversion-reports/vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json",
+      "sha256": "24c079eeab731bc27eb0817841cc88528fe09349d578d131f1ad30be81f2d942"
+    },
+    "conversion-reports/vehicles/metadata_talent_audit_20261215.json": {
+      "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+      "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+    },
+    "conversion-reports/vehicles/scgt_all_vehicles_20261216.json": {
+      "path": "conversion-reports/vehicles/scgt_all_vehicles_20261216.json",
+      "sha256": "edf42d2de16f96c10470a583a0eb8083d2c6d5536f9ce68b20b3f6e87e5b7ad4"
+    },
+    "conversion-reports/vehicles/f12000_all_vehicles_20261216.json": {
+      "path": "conversion-reports/vehicles/f12000_all_vehicles_20261216.json",
+      "sha256": "9210a91a14e87f162d988bd4937f68721529d94a2c627b09f0501eb17724ab81"
+    },
+    "conversion-reports/vehicles/f1cs2000_all_vehicles_20261216.json": {
+      "path": "conversion-reports/vehicles/f1cs2000_all_vehicles_20261216.json",
+      "sha256": "2e5059fa016d1a93e9986b11fdea36cc329961e677cdec95eefd55ef5dbb4cd7"
+    },
+    "conversion-reports/vehicles/f12001_full_batch_20261216.json": {
+      "path": "conversion-reports/vehicles/f12001_full_batch_20261216.json",
+      "sha256": "28f88ee0c0779272480c33a02da2f71177345317d5cc00ffcf441e0bdafbf270"
+    },
+    "conversion-reports/vehicles/f12002_full_batch_20261216.json": {
+      "path": "conversion-reports/vehicles/f12002_full_batch_20261216.json",
+      "sha256": "7f9c81161f5bc6fb6888925126ac9c283390fa919467d76c2f0a82c68a76cb10"
+    },
+    "conversion-reports/vehicles/f1c_all_vehicles_20261216.json": {
+      "path": "conversion-reports/vehicles/f1c_all_vehicles_20261216.json",
+      "sha256": "488c4e52d253613cf4dee24178bdb742241cf49e5b4498c3aa899a4f0a5786d1"
+    },
+    "conversion-reports/vehicles/nt2003_post_token_fix_20261215.json": {
+      "path": "conversion-reports/vehicles/nt2003_post_token_fix_20261215.json",
+      "sha256": "685036398d71b6b291d156838554984adaa1f8ed14b2eb6d299cc3b2a6e5ab59"
+    },
+    "conversion-reports/vehicles/nt2004_all_vehicles_20261216.json": {
+      "path": "conversion-reports/vehicles/nt2004_all_vehicles_20261216.json",
+      "sha256": "acefa6d11c214c2f3e7d858812f304e8d55e4ef3f4ecab249b5ed04868b51557"
+    },
+    "conversion-reports/vehicles/nsr_post_loose_mts_20261215.json": {
+      "path": "conversion-reports/vehicles/nsr_post_loose_mts_20261215.json",
+      "sha256": "2c8be30ea6e606d4f9d094d60a93ab6aeb88fa185f965e6ab0d842692b565def"
+    },
+    "conversion-reports/vehicles/rf1_post_damage_fallback_20261215.json": {
+      "path": "conversion-reports/vehicles/rf1_post_damage_fallback_20261215.json",
+      "sha256": "231e4e9f8325d5ef37b9bb7ed6570e0d9b23c6c1c190054d75892857f7860075"
+    },
+    "conversion-reports/vehicles/gtl_full_batch_20261215.json": {
+      "path": "conversion-reports/vehicles/gtl_full_batch_20261215.json",
+      "sha256": "1b982129d271b3a238b6cbde6f5210b71c7120e228ab697db1106ba3d2a0ec6c"
+    },
+    "conversion-reports/vehicles/race07_full_batch_20261216.json": {
+      "path": "conversion-reports/vehicles/race07_full_batch_20261216.json",
+      "sha256": "45e7f9e41cc7bed830cec3f97ad80ff875816a22f54969dc2d0244b3b9222d3d"
+    },
+    "conversion-reports/vehicles/bmw_full_batch_20261215.json": {
+      "path": "conversion-reports/vehicles/bmw_full_batch_20261215.json",
+      "sha256": "67b144bab56a2e700b532ac821a3910ef4b701e79f5944363dbe978113ec3fae"
+    },
+    "conversion-reports/vehicles/volvo_full_batch_20261216.json": {
+      "path": "conversion-reports/vehicles/volvo_full_batch_20261216.json",
+      "sha256": "9f40cb82b0530f43215fa2710a981e2bf1415211c1e07dc4e6e65b062529cd32"
+    },
+    "conversion-reports/vehicles/raceroom1_full_batch_20261216.json": {
+      "path": "conversion-reports/vehicles/raceroom1_full_batch_20261216.json",
+      "sha256": "1e8bed521c0cd9187d9463ea2ff03200d41583e1b4eb12bd3f6bfc652c6dcf60"
+    },
+    "conversion-reports/vehicles/raceroom2_full_batch_20261216.json": {
+      "path": "conversion-reports/vehicles/raceroom2_full_batch_20261216.json",
+      "sha256": "ea2cc17ec9d1e58e7eff18d802fb62a7eaa7453cbade0faee9d1eb1b12bb84de"
+    },
+    "conversion-reports/vehicles/gsc_full_batch_20261215.json": {
+      "path": "conversion-reports/vehicles/gsc_full_batch_20261215.json",
+      "sha256": "c4952c567346ecaa149e198abdd61ffa1c2c80e0ff2562b09f416814672b1986"
+    },
+    "conversion-reports/vehicles/sce_full_batch_20261215.json": {
+      "path": "conversion-reports/vehicles/sce_full_batch_20261215.json",
+      "sha256": "6a3c9a3ca86b977aed3a0083951fb28cea74582171f7c7efa41a3de985010912"
+    },
+    "conversion-reports/vehicles/copa_full_batch_20261215.json": {
+      "path": "conversion-reports/vehicles/copa_full_batch_20261215.json",
+      "sha256": "23bebed5b7f067999132c175e74b2e43e4a9f9290b4a040a1fabafec5e964e83"
+    },
+    "conversion-reports/vehicles/ams_full_batch_20261216.json": {
+      "path": "conversion-reports/vehicles/ams_full_batch_20261216.json",
+      "sha256": "7834644fe5874cd3fd50b34140d5da2da1df9f8799ffac518f3ee62ae8b8600e"
+    },
+    "conversion-reports/vehicles/lexus_full_batch_20261215.json": {
+      "path": "conversion-reports/vehicles/lexus_full_batch_20261215.json",
+      "sha256": "c9c1d5b943e507695b4934420d059481ebf7e5c8917de3abdd168bce7f9236fe"
+    },
+    "conversion-reports/vehicles/superleague_full_batch_20261215.json": {
+      "path": "conversion-reports/vehicles/superleague_full_batch_20261215.json",
+      "sha256": "4259f76aab289db74cec0962ab825456514b0c6214bf67c0dfa31f5b162fcf9a"
+    },
+    "conversion-reports/vehicles/toprace_full_batch_20261215.json": {
+      "path": "conversion-reports/vehicles/toprace_full_batch_20261215.json",
+      "sha256": "71aca3531786a4ba362b8b9503bed9a7d74e863f5bf21e7d667b4ba5142109c1"
+    },
+    "conversion-reports/vehicles/tc2000_full_batch_20261215.json": {
+      "path": "conversion-reports/vehicles/tc2000_full_batch_20261215.json",
+      "sha256": "7b1e4c002c899029bdbe772688625bc9824da4164c9f5967ec1551fdbbf53997"
+    },
+    "conversion-reports/vehicles/formula_truck_vehicle_full_batch_20261218.json": {
+      "path": "conversion-reports/vehicles/formula_truck_vehicle_full_batch_20261218.json",
+      "sha256": "7790143bbe756073469bea1aaca9070da626f6ed5b7303896ce38f86b7ccc9fa"
+    },
+    "conversion-reports/vehicles/audio_ui_inventory_20261216.json": {
+      "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+      "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+    },
+    "conversion-reports/media_gap_20261216.json": {
+      "path": "conversion-reports/media_gap_20261216.json",
+      "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+    }
+  },
+  "games": {
+    "scgt": {
+      "corpus_id": "scgt",
+      "categories": {
+        "tracks": {
+          "source_layouts": 0,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 0,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 61,
+          "converted_mesh_members": 13292,
+          "copied_members": 2588,
+          "failed_mesh_members": 1,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": 56,
+          "converted_descriptors": 56,
+          "clean_packages": 56,
+          "failed_mesh_members": null,
+          "conversion_report": null
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 993,
+          "archive_containers_total": 61,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1019,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 817
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 993,
+          "archive_containers_total": 61,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1019,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 378
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 993,
+          "archive_containers_total": 61,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1019,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "audio_media": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 993,
+          "archive_containers_total": 61,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1019,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 144
+        },
+        "ui_menus": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 993,
+          "archive_containers_total": 61,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1019,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 993,
+          "archive_containers_total": 61,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1019,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 993,
+          "archive_containers_total": 61,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1019,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 129
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 993,
+          "archive_containers_total": 61,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1019,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 543
+        }
+      }
+    },
+    "f12000": {
+      "corpus_id": "f12000",
+      "categories": {
+        "tracks": {
+          "source_layouts": 17,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 17,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 17,
+          "converted_mesh_members": 28144,
+          "copied_members": 7228,
+          "failed_mesh_members": 0,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 25,
+          "converted_descriptors": 25,
+          "invalid_model_packages": null,
+          "failed_meshes": null,
+          "unresolved_car_refs": null,
+          "report_kind": "specialized_vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/f12000_all_vehicles_20261216.json",
+            "sha256": "9210a91a14e87f162d988bd4937f68721529d94a2c627b09f0501eb17724ab81"
+          }
+        },
+        "talent": {
+          "profile_files": 0,
+          "valid_profile_files": 0,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 0,
+          "path_references": 0,
+          "external_references": 0,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 0,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 570,
+          "archive_containers_total": 118,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1420,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "ui_menus": {
+          "ui_files": 0,
+          "recognized_ui_assets": 0,
+          "extension_counts": {},
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 570,
+          "archive_containers_total": 118,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1420,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 1
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 570,
+          "archive_containers_total": 118,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1420,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1405
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 570,
+          "archive_containers_total": 118,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1420,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 159
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 570,
+          "archive_containers_total": 118,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1420,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 570,
+          "archive_containers_total": 118,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1420,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 570,
+          "archive_containers_total": 118,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1420,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 272
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 570,
+          "archive_containers_total": 118,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1420,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 153
+        }
+      }
+    },
+    "f1cs2000": {
+      "corpus_id": "f1cs2000",
+      "categories": {
+        "tracks": {
+          "source_layouts": 17,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 17,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 17,
+          "converted_mesh_members": 28144,
+          "copied_members": 7228,
+          "failed_mesh_members": 0,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 25,
+          "converted_descriptors": 25,
+          "invalid_model_packages": null,
+          "failed_meshes": null,
+          "unresolved_car_refs": null,
+          "report_kind": "specialized_vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/f1cs2000_all_vehicles_20261216.json",
+            "sha256": "2e5059fa016d1a93e9986b11fdea36cc329961e677cdec95eefd55ef5dbb4cd7"
+          }
+        },
+        "talent": {
+          "profile_files": 0,
+          "valid_profile_files": 0,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 0,
+          "path_references": 0,
+          "external_references": 0,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 0,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "ui_menus": {
+          "ui_files": 0,
+          "recognized_ui_assets": 0,
+          "extension_counts": {},
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        }
+      }
+    },
+    "f12001": {
+      "corpus_id": "f12001",
+      "categories": {
+        "tracks": {
+          "source_layouts": 17,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 17,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 18,
+          "converted_mesh_members": 13897,
+          "copied_members": 5484,
+          "failed_mesh_members": 0,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 29,
+          "converted_descriptors": 29,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/f12001_full_batch_20261216.json",
+            "sha256": "28f88ee0c0779272480c33a02da2f71177345317d5cc00ffcf441e0bdafbf270"
+          }
+        },
+        "talent": {
+          "profile_files": 25,
+          "valid_profile_files": 25,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 1,
+          "path_references": 50,
+          "external_references": 0,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 115,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 647,
+          "archive_containers_total": 80,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 449,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 115
+        },
+        "ui_menus": {
+          "ui_files": 0,
+          "recognized_ui_assets": 0,
+          "extension_counts": {},
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 647,
+          "archive_containers_total": 80,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 449,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 1
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 647,
+          "archive_containers_total": 80,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 449,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 201
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 647,
+          "archive_containers_total": 80,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 449,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 411
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 647,
+          "archive_containers_total": 80,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 449,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 647,
+          "archive_containers_total": 80,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 449,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 67
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 647,
+          "archive_containers_total": 80,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 449,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 241
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 647,
+          "archive_containers_total": 80,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 449,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 59
+        }
+      }
+    },
+    "f12002": {
+      "corpus_id": "f12002",
+      "categories": {
+        "tracks": {
+          "source_layouts": 17,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 17,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 18,
+          "converted_mesh_members": 16283,
+          "copied_members": 7195,
+          "failed_mesh_members": 0,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 29,
+          "converted_descriptors": 29,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/f12002_full_batch_20261216.json",
+            "sha256": "7f9c81161f5bc6fb6888925126ac9c283390fa919467d76c2f0a82c68a76cb10"
+          }
+        },
+        "talent": {
+          "profile_files": 24,
+          "valid_profile_files": 24,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 1,
+          "path_references": 79,
+          "external_references": 0,
+          "validation_warnings": 1,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 107,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1065,
+          "archive_containers_total": 63,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1160,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 127
+        },
+        "ui_menus": {
+          "ui_files": 0,
+          "recognized_ui_assets": 0,
+          "extension_counts": {},
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1065,
+          "archive_containers_total": 63,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1160,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 2
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1065,
+          "archive_containers_total": 63,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1160,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 828
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1065,
+          "archive_containers_total": 63,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1160,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 789
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1065,
+          "archive_containers_total": 63,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1160,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 2
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1065,
+          "archive_containers_total": 63,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1160,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 68
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1065,
+          "archive_containers_total": 63,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1160,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 253
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1065,
+          "archive_containers_total": 63,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1160,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 155
+        }
+      }
+    },
+    "f1c": {
+      "corpus_id": "f1c",
+      "categories": {
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 88,
+          "converted_descriptors": 88,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/f1c_all_vehicles_20261216.json",
+            "sha256": "488c4e52d253613cf4dee24178bdb742241cf49e5b4498c3aa899a4f0a5786d1"
+          }
+        },
+        "talent": {
+          "profile_files": 0,
+          "valid_profile_files": 0,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 0,
+          "path_references": 0,
+          "external_references": 0,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 130,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 798,
+          "archive_containers_total": 197,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1211,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 130
+        },
+        "ui_menus": {
+          "ui_files": 0,
+          "recognized_ui_assets": 0,
+          "extension_counts": {},
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 798,
+          "archive_containers_total": 197,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1211,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 3
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 798,
+          "archive_containers_total": 197,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1211,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1196
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 798,
+          "archive_containers_total": 197,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1211,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 356
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 798,
+          "archive_containers_total": 197,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1211,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 798,
+          "archive_containers_total": 197,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1211,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 22
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 798,
+          "archive_containers_total": 197,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1211,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 199
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 798,
+          "archive_containers_total": 197,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1211,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 103
+        }
+      }
+    },
+    "nt2003": {
+      "corpus_id": "nt2003",
+      "categories": {
+        "tracks": {
+          "source_layouts": 40,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 1,
+          "layout_configs_parent_fallback": 39,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 60,
+          "converted_mesh_members": 25968,
+          "copied_members": 30724,
+          "failed_mesh_members": 0,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 69,
+          "converted_descriptors": 69,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/nt2003_post_token_fix_20261215.json",
+            "sha256": "685036398d71b6b291d156838554984adaa1f8ed14b2eb6d299cc3b2a6e5ab59"
+          }
+        },
+        "talent": {
+          "profile_files": 64,
+          "valid_profile_files": 64,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 1,
+          "path_references": 60,
+          "external_references": 4,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 123,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2968,
+          "archive_containers_total": 179,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 331,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 1079
+        },
+        "ui_menus": {
+          "ui_files": 0,
+          "recognized_ui_assets": 0,
+          "extension_counts": {},
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2968,
+          "archive_containers_total": 179,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 331,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 1
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2968,
+          "archive_containers_total": 179,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 331,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 3
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2968,
+          "archive_containers_total": 179,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 331,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1145
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2968,
+          "archive_containers_total": 179,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 331,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 22
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2968,
+          "archive_containers_total": 179,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 331,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 43
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2968,
+          "archive_containers_total": 179,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 331,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 772
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2968,
+          "archive_containers_total": 179,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 331,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 233
+        }
+      }
+    },
+    "nt2004": {
+      "corpus_id": "nt2004",
+      "categories": {
+        "tracks": {
+          "source_layouts": 0,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 0,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 26,
+          "converted_mesh_members": 14095,
+          "copied_members": 4447,
+          "failed_mesh_members": 0,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 68,
+          "converted_descriptors": 68,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/nt2004_all_vehicles_20261216.json",
+            "sha256": "acefa6d11c214c2f3e7d858812f304e8d55e4ef3f4ecab249b5ed04868b51557"
+          }
+        },
+        "talent": {
+          "profile_files": 0,
+          "valid_profile_files": 0,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 0,
+          "path_references": 0,
+          "external_references": 0,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 118,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2108,
+          "archive_containers_total": 136,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 761,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 1404
+        },
+        "ui_menus": {
+          "ui_files": 0,
+          "recognized_ui_assets": 0,
+          "extension_counts": {},
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2108,
+          "archive_containers_total": 136,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 761,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 2
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2108,
+          "archive_containers_total": 136,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 761,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 529
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2108,
+          "archive_containers_total": 136,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 761,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 452
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2108,
+          "archive_containers_total": 136,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 761,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 22
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2108,
+          "archive_containers_total": 136,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 761,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 32
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2108,
+          "archive_containers_total": 136,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 761,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 137
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2108,
+          "archive_containers_total": 136,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 761,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 291
+        }
+      }
+    },
+    "nsr": {
+      "corpus_id": "nsr",
+      "categories": {
+        "tracks": {
+          "source_layouts": 98,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 0,
+          "layout_configs_parent_fallback": 98,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 125,
+          "converted_mesh_members": 120939,
+          "copied_members": 46356,
+          "failed_mesh_members": 0,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 181,
+          "converted_descriptors": 181,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/nsr_post_loose_mts_20261215.json",
+            "sha256": "2c8be30ea6e606d4f9d094d60a93ab6aeb88fa185f965e6ab0d842692b565def"
+          }
+        },
+        "talent": {
+          "profile_files": 114,
+          "valid_profile_files": 114,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 5,
+          "path_references": 424,
+          "external_references": 0,
+          "validation_warnings": 5,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 140,
+          "sound_archives": 1,
+          "sound_archive_members_scanned": 10,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 7965,
+          "archive_containers_total": 311,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 873,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 3155
+        },
+        "ui_menus": {
+          "ui_files": 0,
+          "recognized_ui_assets": 0,
+          "extension_counts": {},
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 7965,
+          "archive_containers_total": 311,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 873,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 4
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 7965,
+          "archive_containers_total": 311,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 873,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 888
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 7965,
+          "archive_containers_total": 311,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 873,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 2670
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 7965,
+          "archive_containers_total": 311,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 873,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 7965,
+          "archive_containers_total": 311,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 873,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 20
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 7965,
+          "archive_containers_total": 311,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 873,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1284
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 7965,
+          "archive_containers_total": 311,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 873,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 812
+        }
+      }
+    },
+    "gtr1": {
+      "corpus_id": "gtr1",
+      "categories": {
+        "tracks": {
+          "source_layouts": 14,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 14,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 14,
+          "converted_mesh_members": 33127,
+          "copied_members": 6875,
+          "failed_mesh_members": 3,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 272,
+          "converted_descriptors": 272,
+          "invalid_model_packages": 0,
+          "failed_meshes": 1,
+          "unresolved_car_refs": 3,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/rf1_post_damage_fallback_20261215.json",
+            "sha256": "231e4e9f8325d5ef37b9bb7ed6570e0d9b23c6c1c190054d75892857f7860075"
+          }
+        },
+        "talent": {
+          "profile_files": 149,
+          "valid_profile_files": 149,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 19,
+          "path_references": 1896,
+          "external_references": 0,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 554,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "complete",
+          "loose_files_complete": 3613,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 665
+        },
+        "ui_menus": {
+          "ui_files": 15,
+          "recognized_ui_assets": 0,
+          "extension_counts": {
+            ".bmp": 1
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "complete",
+          "loose_files_complete": 3613,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 2
+        },
+        "geometry": {
+          "inventory_status": "complete",
+          "loose_files_complete": 3613,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "textures_materials": {
+          "inventory_status": "complete",
+          "loose_files_complete": 3613,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1086
+        },
+        "animation_camera": {
+          "inventory_status": "complete",
+          "loose_files_complete": 3613,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1
+        },
+        "video": {
+          "inventory_status": "complete",
+          "loose_files_complete": 3613,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 6
+        },
+        "archives_configs": {
+          "inventory_status": "complete",
+          "loose_files_complete": 3613,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1583
+        },
+        "other": {
+          "inventory_status": "complete",
+          "loose_files_complete": 3613,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 251
+        }
+      }
+    },
+    "gtl": {
+      "corpus_id": "gtl",
+      "categories": {
+        "tracks": {
+          "source_layouts": 11,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 11,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": null,
+          "converted_mesh_members": null,
+          "copied_members": null,
+          "failed_mesh_members": null,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": null
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 96,
+          "converted_descriptors": 0,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/gtl_full_batch_20261215.json",
+            "sha256": "1b982129d271b3a238b6cbde6f5210b71c7120e228ab697db1106ba3d2a0ec6c"
+          }
+        },
+        "talent": {
+          "profile_files": 98,
+          "valid_profile_files": 98,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 31,
+          "path_references": 3166,
+          "external_references": 1,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 551,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "complete",
+          "loose_files_complete": 2510,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 566
+        },
+        "ui_menus": {
+          "ui_files": 40,
+          "recognized_ui_assets": 28,
+          "extension_counts": {
+            ".bik": 28,
+            ".bmp": 1
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "complete",
+          "loose_files_complete": 2510,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 2
+        },
+        "geometry": {
+          "inventory_status": "complete",
+          "loose_files_complete": 2510,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 26
+        },
+        "textures_materials": {
+          "inventory_status": "complete",
+          "loose_files_complete": 2510,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 328
+        },
+        "animation_camera": {
+          "inventory_status": "complete",
+          "loose_files_complete": 2510,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 62
+        },
+        "video": {
+          "inventory_status": "complete",
+          "loose_files_complete": 2510,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 127
+        },
+        "archives_configs": {
+          "inventory_status": "complete",
+          "loose_files_complete": 2510,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1273
+        },
+        "other": {
+          "inventory_status": "complete",
+          "loose_files_complete": 2510,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 95
+        }
+      }
+    },
+    "race_wtcc": {
+      "corpus_id": "race07",
+      "categories": {}
+    },
+    "race07": {
+      "corpus_id": "race07",
+      "categories": {
+        "tracks": {
+          "source_layouts": 72,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 71,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 1,
+          "generated_layout_report_entries": null,
+          "converted_mesh_members": null,
+          "copied_members": null,
+          "failed_mesh_members": null,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": null
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 823,
+          "converted_descriptors": 0,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/race07_full_batch_20261216.json",
+            "sha256": "45e7f9e41cc7bed830cec3f97ad80ff875816a22f54969dc2d0244b3b9222d3d"
+          }
+        },
+        "talent": {
+          "profile_files": 342,
+          "valid_profile_files": 342,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 137,
+          "path_references": 16490,
+          "external_references": 47,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 3240,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "ui_menus": {
+          "ui_files": 3630,
+          "recognized_ui_assets": 19,
+          "extension_counts": {
+            ".bik": 11,
+            ".bmp": 31,
+            ".dds": 1,
+            ".ico": 8,
+            ".tga": 3526
+          },
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        }
+      }
+    },
+    "gtr_evolution": {
+      "corpus_id": "race07",
+      "categories": {}
+    },
+    "stcc1": {
+      "corpus_id": "race07",
+      "categories": {}
+    },
+    "stcc2": {
+      "corpus_id": "race07",
+      "categories": {}
+    },
+    "race_on": {
+      "corpus_id": "race07",
+      "categories": {
+        "geometry": {
+          "inventory_status": "complete",
+          "loose_files_complete": 122292,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 66186
+        },
+        "textures_materials": {
+          "inventory_status": "complete",
+          "loose_files_complete": 122292,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 31481
+        },
+        "animation_camera": {
+          "inventory_status": "complete",
+          "loose_files_complete": 122292,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 548
+        },
+        "audio_media": {
+          "inventory_status": "complete",
+          "loose_files_complete": 122292,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 3244
+        },
+        "ui_menus": {
+          "inventory_status": "complete",
+          "loose_files_complete": 122292,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 10
+        },
+        "video": {
+          "inventory_status": "complete",
+          "loose_files_complete": 122292,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 27
+        },
+        "archives_configs": {
+          "inventory_status": "complete",
+          "loose_files_complete": 122292,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 20153
+        },
+        "other": {
+          "inventory_status": "complete",
+          "loose_files_complete": 122292,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 506
+        }
+      }
+    },
+    "bmw_m3": {
+      "corpus_id": "bmw",
+      "categories": {
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 17,
+          "converted_descriptors": 0,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/bmw_full_batch_20261215.json",
+            "sha256": "67b144bab56a2e700b532ac821a3910ef4b701e79f5944363dbe978113ec3fae"
+          }
+        },
+        "talent": {
+          "profile_files": 16,
+          "valid_profile_files": 16,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 2,
+          "path_references": 190,
+          "external_references": 4,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 171,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "complete",
+          "loose_files_complete": 513,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 178
+        },
+        "ui_menus": {
+          "ui_files": 11,
+          "recognized_ui_assets": 1,
+          "extension_counts": {
+            ".bik": 1,
+            ".bmp": 1
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "complete",
+          "loose_files_complete": 513,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 2
+        },
+        "geometry": {
+          "inventory_status": "complete",
+          "loose_files_complete": 513,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 26
+        },
+        "textures_materials": {
+          "inventory_status": "complete",
+          "loose_files_complete": 513,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 70
+        },
+        "animation_camera": {
+          "inventory_status": "complete",
+          "loose_files_complete": 513,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 75
+        },
+        "video": {
+          "inventory_status": "complete",
+          "loose_files_complete": 513,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 4
+        },
+        "archives_configs": {
+          "inventory_status": "complete",
+          "loose_files_complete": 513,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 78
+        },
+        "other": {
+          "inventory_status": "complete",
+          "loose_files_complete": 513,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 78
+        }
+      }
+    },
+    "volvo": {
+      "corpus_id": "volvo",
+      "categories": {
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 16,
+          "converted_descriptors": 0,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/volvo_full_batch_20261216.json",
+            "sha256": "9f40cb82b0530f43215fa2710a981e2bf1415211c1e07dc4e6e65b062529cd32"
+          }
+        },
+        "talent": {
+          "profile_files": 5,
+          "valid_profile_files": 5,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 9,
+          "path_references": 1003,
+          "external_references": 60,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 333,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "complete",
+          "loose_files_complete": 4639,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 334
+        },
+        "ui_menus": {
+          "ui_files": 532,
+          "recognized_ui_assets": 7,
+          "extension_counts": {
+            ".bik": 6,
+            ".bmp": 10,
+            ".dds": 1,
+            ".ico": 1,
+            ".tga": 494
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "complete",
+          "loose_files_complete": 4639,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 3
+        },
+        "geometry": {
+          "inventory_status": "complete",
+          "loose_files_complete": 4639,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 2026
+        },
+        "textures_materials": {
+          "inventory_status": "complete",
+          "loose_files_complete": 4639,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 2016
+        },
+        "animation_camera": {
+          "inventory_status": "complete",
+          "loose_files_complete": 4639,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 42
+        },
+        "video": {
+          "inventory_status": "complete",
+          "loose_files_complete": 4639,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 7
+        },
+        "archives_configs": {
+          "inventory_status": "complete",
+          "loose_files_complete": 4639,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 139
+        },
+        "other": {
+          "inventory_status": "complete",
+          "loose_files_complete": 4639,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 63
+        }
+      }
+    },
+    "raceroom1": {
+      "corpus_id": "raceroom1",
+      "categories": {
+        "tracks": {
+          "source_layouts": null,
+          "inventory_status": "unknown",
+          "layout_configs_directly_convertible": null,
+          "layout_configs_parent_fallback": null,
+          "layouts_missing_aiw": null,
+          "generated_layout_report_entries": 2,
+          "converted_mesh_members": 8018,
+          "copied_members": 1092,
+          "failed_mesh_members": 0,
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 38,
+          "converted_descriptors": 0,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/raceroom1_full_batch_20261216.json",
+            "sha256": "1e8bed521c0cd9187d9463ea2ff03200d41583e1b4eb12bd3f6bfc652c6dcf60"
+          }
+        },
+        "talent": {
+          "profile_files": 5,
+          "valid_profile_files": 5,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 4,
+          "path_references": 370,
+          "external_references": 370,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 0,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "complete",
+          "loose_files_complete": 6756,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 249
+        },
+        "ui_menus": {
+          "ui_files": 610,
+          "recognized_ui_assets": 6,
+          "extension_counts": {
+            ".bik": 4,
+            ".bmp": 6,
+            ".dds": 1,
+            ".ico": 2,
+            ".tga": 577
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "complete",
+          "loose_files_complete": 6756,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 4
+        },
+        "geometry": {
+          "inventory_status": "complete",
+          "loose_files_complete": 6756,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 4226
+        },
+        "textures_materials": {
+          "inventory_status": "complete",
+          "loose_files_complete": 6756,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 2027
+        },
+        "animation_camera": {
+          "inventory_status": "complete",
+          "loose_files_complete": 6756,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 42
+        },
+        "video": {
+          "inventory_status": "complete",
+          "loose_files_complete": 6756,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 4
+        },
+        "archives_configs": {
+          "inventory_status": "complete",
+          "loose_files_complete": 6756,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 125
+        },
+        "other": {
+          "inventory_status": "complete",
+          "loose_files_complete": 6756,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 71
+        }
+      }
+    },
+    "raceroom2": {
+      "corpus_id": "raceroom2",
+      "categories": {
+        "tracks": {
+          "source_layouts": null,
+          "inventory_status": "unknown",
+          "layout_configs_directly_convertible": null,
+          "layout_configs_parent_fallback": null,
+          "layouts_missing_aiw": null,
+          "generated_layout_report_entries": 9,
+          "converted_mesh_members": 17923,
+          "copied_members": 3136,
+          "failed_mesh_members": 0,
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 102,
+          "converted_descriptors": 0,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/raceroom2_full_batch_20261216.json",
+            "sha256": "ea2cc17ec9d1e58e7eff18d802fb62a7eaa7453cbade0faee9d1eb1b12bb84de"
+          }
+        },
+        "talent": {
+          "profile_files": 5,
+          "valid_profile_files": 5,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 7,
+          "path_references": 723,
+          "external_references": 723,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 0,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "complete",
+          "loose_files_complete": 15163,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 323
+        },
+        "ui_menus": {
+          "ui_files": 622,
+          "recognized_ui_assets": 6,
+          "extension_counts": {
+            ".bik": 4,
+            ".bmp": 6,
+            ".dds": 1,
+            ".ico": 2,
+            ".tga": 589
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "complete",
+          "loose_files_complete": 15163,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 4
+        },
+        "geometry": {
+          "inventory_status": "complete",
+          "loose_files_complete": 15163,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 10377
+        },
+        "textures_materials": {
+          "inventory_status": "complete",
+          "loose_files_complete": 15163,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 4055
+        },
+        "animation_camera": {
+          "inventory_status": "complete",
+          "loose_files_complete": 15163,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 49
+        },
+        "video": {
+          "inventory_status": "complete",
+          "loose_files_complete": 15163,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 4
+        },
+        "archives_configs": {
+          "inventory_status": "complete",
+          "loose_files_complete": 15163,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 253
+        },
+        "other": {
+          "inventory_status": "complete",
+          "loose_files_complete": 15163,
+          "archive_containers_total": 0,
+          "archive_containers_scanned": 0,
+          "archive_members_sampled": 0,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 84
+        }
+      }
+    },
+    "rf1": {
+      "corpus_id": "rf1",
+      "categories": {
+        "tracks": {
+          "source_layouts": 39,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 39,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": null,
+          "converted_mesh_members": null,
+          "copied_members": null,
+          "failed_mesh_members": null,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": null
+        },
+        "cars": {
+          "source_veh_files": 272,
+          "source_core_complete": 271,
+          "source_core_incomplete": 1,
+          "batch_descriptors_seen": 272,
+          "converted_descriptors": 272,
+          "invalid_model_packages": 0,
+          "failed_meshes": 1,
+          "unresolved_car_refs": 3,
+          "report_kind": "vehicle_batch",
+          "source_report": {
+            "path": "conversion-reports/vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json",
+            "sha256": "24c079eeab731bc27eb0817841cc88528fe09349d578d131f1ad30be81f2d942"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/rf1_post_damage_fallback_20261215.json",
+            "sha256": "231e4e9f8325d5ef37b9bb7ed6570e0d9b23c6c1c190054d75892857f7860075"
+          }
+        },
+        "talent": {
+          "profile_files": 232,
+          "valid_profile_files": 232,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 19,
+          "path_references": 1900,
+          "external_references": 18,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 517,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2688,
+          "archive_containers_total": 85,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 462,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 641
+        },
+        "ui_menus": {
+          "ui_files": 37,
+          "recognized_ui_assets": 11,
+          "extension_counts": {
+            ".bik": 3,
+            ".bmp": 1,
+            ".ico": 4,
+            ".jpg": 2,
+            ".uit": 4
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2688,
+          "archive_containers_total": 85,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 462,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 8
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2688,
+          "archive_containers_total": 85,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 462,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 69
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2688,
+          "archive_containers_total": 85,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 462,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1061
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2688,
+          "archive_containers_total": 85,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 462,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2688,
+          "archive_containers_total": 85,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 462,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 8
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2688,
+          "archive_containers_total": 85,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 462,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1042
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 2688,
+          "archive_containers_total": 85,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 462,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 298
+        }
+      }
+    },
+    "arca": {
+      "corpus_id": null,
+      "categories": {}
+    },
+    "gsc": {
+      "corpus_id": "gsc",
+      "categories": {
+        "tracks": {
+          "source_layouts": 13,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 13,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 13,
+          "converted_mesh_members": 21799,
+          "copied_members": 6269,
+          "failed_mesh_members": 0,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": 35,
+          "source_core_complete": 35,
+          "source_core_incomplete": 0,
+          "batch_descriptors_seen": 35,
+          "converted_descriptors": 35,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": {
+            "path": "conversion-reports/vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json",
+            "sha256": "24c079eeab731bc27eb0817841cc88528fe09349d578d131f1ad30be81f2d942"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/gsc_full_batch_20261215.json",
+            "sha256": "c4952c567346ecaa149e198abdd61ffa1c2c80e0ff2562b09f416814672b1986"
+          }
+        },
+        "talent": {
+          "profile_files": 34,
+          "valid_profile_files": 34,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 2,
+          "path_references": 142,
+          "external_references": 41,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 73,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 809,
+          "archive_containers_total": 48,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3724,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 92
+        },
+        "ui_menus": {
+          "ui_files": 28,
+          "recognized_ui_assets": 0,
+          "extension_counts": {
+            ".bmp": 1,
+            ".jpg": 1,
+            ".tga": 8
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 809,
+          "archive_containers_total": 48,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3724,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 809,
+          "archive_containers_total": 48,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3724,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 3084
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 809,
+          "archive_containers_total": 48,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3724,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 926
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 809,
+          "archive_containers_total": 48,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3724,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 809,
+          "archive_containers_total": 48,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3724,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 809,
+          "archive_containers_total": 48,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3724,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 231
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 809,
+          "archive_containers_total": 48,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3724,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 197
+        }
+      }
+    },
+    "sce": {
+      "corpus_id": "sce",
+      "categories": {
+        "tracks": {
+          "source_layouts": 70,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 70,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 70,
+          "converted_mesh_members": 140126,
+          "copied_members": 17157,
+          "failed_mesh_members": 1485,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": 503,
+          "source_core_complete": 503,
+          "source_core_incomplete": 0,
+          "batch_descriptors_seen": 503,
+          "converted_descriptors": 503,
+          "invalid_model_packages": 1,
+          "failed_meshes": 1,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": {
+            "path": "conversion-reports/vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json",
+            "sha256": "24c079eeab731bc27eb0817841cc88528fe09349d578d131f1ad30be81f2d942"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/sce_full_batch_20261215.json",
+            "sha256": "6a3c9a3ca86b977aed3a0083951fb28cea74582171f7c7efa41a3de985010912"
+          }
+        },
+        "talent": {
+          "profile_files": 513,
+          "valid_profile_files": 513,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 2,
+          "path_references": 130,
+          "external_references": 44,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 1084,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 5807,
+          "archive_containers_total": 196,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3092,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 1102
+        },
+        "ui_menus": {
+          "ui_files": 45,
+          "recognized_ui_assets": 1,
+          "extension_counts": {
+            ".bmp": 24,
+            ".jpg": 1,
+            ".tga": 1,
+            ".uit": 1
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 5807,
+          "archive_containers_total": 196,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3092,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 1
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 5807,
+          "archive_containers_total": 196,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3092,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 2411
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 5807,
+          "archive_containers_total": 196,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3092,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 3379
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 5807,
+          "archive_containers_total": 196,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3092,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 5807,
+          "archive_containers_total": 196,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3092,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 3
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 5807,
+          "archive_containers_total": 196,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3092,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1752
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 5807,
+          "archive_containers_total": 196,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 3092,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 249
+        }
+      }
+    },
+    "copa": {
+      "corpus_id": "copa",
+      "categories": {
+        "tracks": {
+          "source_layouts": 6,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 6,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 6,
+          "converted_mesh_members": 12038,
+          "copied_members": 1389,
+          "failed_mesh_members": 28,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": 18,
+          "source_core_complete": 18,
+          "source_core_incomplete": 0,
+          "batch_descriptors_seen": 18,
+          "converted_descriptors": 18,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": {
+            "path": "conversion-reports/vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json",
+            "sha256": "24c079eeab731bc27eb0817841cc88528fe09349d578d131f1ad30be81f2d942"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/copa_full_batch_20261215.json",
+            "sha256": "23bebed5b7f067999132c175e74b2e43e4a9f9290b4a040a1fabafec5e964e83"
+          }
+        },
+        "talent": {
+          "profile_files": 26,
+          "valid_profile_files": 26,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 1,
+          "path_references": 42,
+          "external_references": 40,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 149,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 718,
+          "archive_containers_total": 50,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2907,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 167
+        },
+        "ui_menus": {
+          "ui_files": 42,
+          "recognized_ui_assets": 1,
+          "extension_counts": {
+            ".bmp": 23,
+            ".jpg": 1,
+            ".uit": 1
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 718,
+          "archive_containers_total": 50,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2907,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 1
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 718,
+          "archive_containers_total": 50,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2907,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 2367
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 718,
+          "archive_containers_total": 50,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2907,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 668
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 718,
+          "archive_containers_total": 50,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2907,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 718,
+          "archive_containers_total": 50,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2907,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 718,
+          "archive_containers_total": 50,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2907,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 205
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 718,
+          "archive_containers_total": 50,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2907,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 215
+        }
+      }
+    },
+    "ams": {
+      "corpus_id": "ams",
+      "categories": {
+        "tracks": {
+          "source_layouts": 150,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 122,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 28,
+          "generated_layout_report_entries": 122,
+          "converted_mesh_members": 50873,
+          "copied_members": 8551,
+          "failed_mesh_members": 2445,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": 1310,
+          "source_core_complete": 1307,
+          "source_core_incomplete": 3,
+          "batch_descriptors_seen": 1310,
+          "converted_descriptors": 1310,
+          "invalid_model_packages": 2,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 3,
+          "report_kind": "vehicle_batch",
+          "source_report": {
+            "path": "conversion-reports/vehicles/vehicle_source_gaps_post_ams_overlay_20261215.json",
+            "sha256": "24c079eeab731bc27eb0817841cc88528fe09349d578d131f1ad30be81f2d942"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/ams_full_batch_20261216.json",
+            "sha256": "7834644fe5874cd3fd50b34140d5da2da1df9f8799ffac518f3ee62ae8b8600e"
+          }
+        },
+        "talent": {
+          "profile_files": 1082,
+          "valid_profile_files": 1082,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 6,
+          "path_references": 532,
+          "external_references": 111,
+          "validation_warnings": 3,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 1747,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 14796,
+          "archive_containers_total": 470,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1531,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 2189
+        },
+        "ui_menus": {
+          "ui_files": 348,
+          "recognized_ui_assets": 2,
+          "extension_counts": {
+            ".bmp": 15,
+            ".jpg": 1,
+            ".tga": 313,
+            ".uit": 2
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 14796,
+          "archive_containers_total": 470,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1531,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 2
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 14796,
+          "archive_containers_total": 470,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1531,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1113
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 14796,
+          "archive_containers_total": 470,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1531,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 8091
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 14796,
+          "archive_containers_total": 470,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1531,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 14796,
+          "archive_containers_total": 470,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1531,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 2
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 14796,
+          "archive_containers_total": 470,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1531,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 4271
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 14796,
+          "archive_containers_total": 470,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1531,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 653
+        }
+      }
+    },
+    "formula_truck": {
+      "corpus_id": "formula_truck",
+      "categories": {
+        "tracks": {
+          "source_layouts": 26,
+          "inventory_status": "verified_reported",
+          "generated_layout_report_entries": 26,
+          "converted_mesh_members": null,
+          "failed_mesh_members": 0,
+          "source_report": {
+            "path": "conversion-reports/tracks/formula_truck_track_regen_aggregate_20261218.json",
+            "sha256": "944faa5535498b045f6c75340e2f2729de1b20c2d00ee94fc3abc4e800e5b7d0"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 27,
+          "converted_descriptors": 27,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/formula_truck_vehicle_full_batch_20261218.json",
+            "sha256": "7790143bbe756073469bea1aaca9070da626f6ed5b7303896ce38f86b7ccc9fa"
+          }
+        }
+      }
+    },
+    "lexus": {
+      "corpus_id": "lexus",
+      "categories": {
+        "tracks": {
+          "source_layouts": 3,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 3,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": null,
+          "converted_mesh_members": null,
+          "copied_members": null,
+          "failed_mesh_members": null,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": null
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 11,
+          "converted_descriptors": 11,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/lexus_full_batch_20261215.json",
+            "sha256": "c9c1d5b943e507695b4934420d059481ebf7e5c8917de3abdd168bce7f9236fe"
+          }
+        },
+        "talent": {
+          "profile_files": 1,
+          "valid_profile_files": 1,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 2,
+          "path_references": 147,
+          "external_references": 40,
+          "validation_warnings": 1,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 139,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 412,
+          "archive_containers_total": 21,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1219,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 151
+        },
+        "ui_menus": {
+          "ui_files": 33,
+          "recognized_ui_assets": 8,
+          "extension_counts": {
+            ".bik": 4,
+            ".bmp": 1,
+            ".ico": 4,
+            ".jpg": 2
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 412,
+          "archive_containers_total": 21,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1219,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 4
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 412,
+          "archive_containers_total": 21,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1219,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 597
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 412,
+          "archive_containers_total": 21,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1219,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 759
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 412,
+          "archive_containers_total": 21,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1219,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 412,
+          "archive_containers_total": 21,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1219,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 4
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 412,
+          "archive_containers_total": 21,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1219,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 75
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 412,
+          "archive_containers_total": 21,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1219,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 39
+        }
+      }
+    },
+    "superleague": {
+      "corpus_id": "superleague",
+      "categories": {
+        "tracks": {
+          "source_layouts": 6,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 6,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 6,
+          "converted_mesh_members": 3636,
+          "copied_members": 2325,
+          "failed_mesh_members": 0,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 19,
+          "converted_descriptors": 19,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 3,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/superleague_full_batch_20261215.json",
+            "sha256": "4259f76aab289db74cec0962ab825456514b0c6214bf67c0dfa31f5b162fcf9a"
+          }
+        },
+        "talent": {
+          "profile_files": 18,
+          "valid_profile_files": 18,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 3,
+          "path_references": 191,
+          "external_references": 15,
+          "validation_warnings": 1,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 94,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 568,
+          "archive_containers_total": 28,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1105,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 106
+        },
+        "ui_menus": {
+          "ui_files": 28,
+          "recognized_ui_assets": 11,
+          "extension_counts": {
+            ".bik": 2,
+            ".ico": 5,
+            ".uit": 4
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 568,
+          "archive_containers_total": 28,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1105,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 9
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 568,
+          "archive_containers_total": 28,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1105,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 989
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 568,
+          "archive_containers_total": 28,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1105,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 352
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 568,
+          "archive_containers_total": 28,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1105,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 568,
+          "archive_containers_total": 28,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1105,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 7
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 568,
+          "archive_containers_total": 28,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1105,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 136
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 568,
+          "archive_containers_total": 28,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 1105,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 71
+        }
+      }
+    },
+    "toprace": {
+      "corpus_id": "toprace",
+      "categories": {
+        "tracks": {
+          "source_layouts": 24,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 24,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 24,
+          "converted_mesh_members": 36588,
+          "copied_members": 12618,
+          "failed_mesh_members": 2,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 41,
+          "converted_descriptors": 41,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/toprace_full_batch_20261215.json",
+            "sha256": "71aca3531786a4ba362b8b9503bed9a7d74e863f5bf21e7d667b4ba5142109c1"
+          }
+        },
+        "talent": {
+          "profile_files": 40,
+          "valid_profile_files": 40,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 3,
+          "path_references": 193,
+          "external_references": 23,
+          "validation_warnings": 1,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 139,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1084,
+          "archive_containers_total": 26,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 4016,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 272
+        },
+        "ui_menus": {
+          "ui_files": 32,
+          "recognized_ui_assets": 1,
+          "extension_counts": {
+            ".bmp": 1,
+            ".ico": 1,
+            ".jpg": 1,
+            ".tga": 4
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1084,
+          "archive_containers_total": 26,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 4016,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 2
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1084,
+          "archive_containers_total": 26,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 4016,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 2484
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1084,
+          "archive_containers_total": 26,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 4016,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1860
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1084,
+          "archive_containers_total": 26,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 4016,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1084,
+          "archive_containers_total": 26,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 4016,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1084,
+          "archive_containers_total": 26,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 4016,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 285
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 1084,
+          "archive_containers_total": 26,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 4016,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 193
+        }
+      }
+    },
+    "tc2000": {
+      "corpus_id": "tc2000",
+      "categories": {
+        "tracks": {
+          "source_layouts": 24,
+          "inventory_status": "measured",
+          "layout_configs_directly_convertible": 24,
+          "layout_configs_parent_fallback": 0,
+          "layouts_missing_aiw": 0,
+          "generated_layout_report_entries": 2,
+          "converted_mesh_members": 7917,
+          "copied_members": 1218,
+          "failed_mesh_members": 0,
+          "source_report": {
+            "path": "conversion-reports/tracks/track_source_gap_20261215.json",
+            "sha256": "5b094a09a3a86ba892a67c18f311fa3bc66747a62844c3d7dbe5ff0de60f44b2"
+          },
+          "conversion_report": {
+            "path": "conversion-reports/coverage/track_coverage_archived_20261216.json",
+            "sha256": "091898a58aa98763afe32c9fe5e202d3ed284009ad6ebf1526877cf9a29eb085"
+          }
+        },
+        "cars": {
+          "source_veh_files": null,
+          "source_core_complete": null,
+          "source_core_incomplete": null,
+          "batch_descriptors_seen": 36,
+          "converted_descriptors": 36,
+          "invalid_model_packages": 0,
+          "failed_meshes": 0,
+          "unresolved_car_refs": 0,
+          "report_kind": "vehicle_batch",
+          "source_report": null,
+          "conversion_report": {
+            "path": "conversion-reports/vehicles/tc2000_full_batch_20261215.json",
+            "sha256": "7b1e4c002c899029bdbe772688625bc9824da4164c9f5967ec1551fdbbf53997"
+          }
+        },
+        "talent": {
+          "profile_files": 35,
+          "valid_profile_files": 35,
+          "invalid_profile_files": 0,
+          "unique_people": null,
+          "unit_note": "profile-file count; unique driver identities not deduplicated",
+          "source_report": {
+            "path": "conversion-reports/vehicles/metadata_talent_audit_20261215.json",
+            "sha256": "04107bcda03f40724d43c69dd754b94fed516e7ab23bb311d5490afbc5efa8fa"
+          }
+        },
+        "audio_config": {
+          "maps": 2,
+          "path_references": 153,
+          "external_references": 3,
+          "validation_warnings": 0,
+          "parse_errors": 0,
+          "source_report": {
+            "path": "conversion-reports/vehicles/audio_ui_inventory_20261216.json",
+            "sha256": "c91352988461376712ac09d04cedfc38b259459417c304a277e5886a21f52709"
+          }
+        },
+        "audio_media": {
+          "loose_media_files": 0,
+          "game_sound_media_files": 139,
+          "sound_archives": 0,
+          "sound_archive_members_scanned": 0,
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 938,
+          "archive_containers_total": 34,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2201,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 272
+        },
+        "ui_menus": {
+          "ui_files": 28,
+          "recognized_ui_assets": 1,
+          "extension_counts": {
+            ".bmp": 1,
+            ".ico": 1,
+            ".jpg": 1
+          },
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 938,
+          "archive_containers_total": 34,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2201,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "media_gap_extension_classified_loose_plus_sampled_members": 1
+        },
+        "geometry": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 938,
+          "archive_containers_total": 34,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2201,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1312
+        },
+        "textures_materials": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 938,
+          "archive_containers_total": 34,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2201,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1069
+        },
+        "animation_camera": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 938,
+          "archive_containers_total": 34,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2201,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 0
+        },
+        "video": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 938,
+          "archive_containers_total": 34,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2201,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 1
+        },
+        "archives_configs": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 938,
+          "archive_containers_total": 34,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2201,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 300
+        },
+        "other": {
+          "inventory_status": "sampled_archives",
+          "loose_files_complete": 938,
+          "archive_containers_total": 34,
+          "archive_containers_scanned": 5,
+          "archive_members_sampled": 2201,
+          "classification_basis": "file extension only; loose files complete, archive members sampled",
+          "source_report": {
+            "path": "conversion-reports/media_gap_20261216.json",
+            "sha256": "08e8dde21c2cb60e95e6436b88d44fcff7b97c2fcf77be803921b8aeaa18a280"
+          },
+          "media_gap_extension_classified_loose_plus_sampled_members": 182
+        }
+      }
+    },
+    "simulador_tc": {
+      "corpus_id": null,
+      "categories": {}
+    },
+    "stc2012": {
+      "corpus_id": null,
+      "categories": {}
+    },
+    "rf2": {
+      "corpus_id": null,
+      "categories": {}
+    }
+  },
+  "corpora": {},
+  "warnings": [],
+  "media_scan_requested": false
+}

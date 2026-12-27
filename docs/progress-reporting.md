@@ -1,83 +1,86 @@
 # Progress reporting protocol
 
-The progress ledger is `progress/ledger.json`; generate a current report with:
+The hierarchical report organizes evidence by canonical source game and content
+category. GTR2 is the target and is excluded from the 35 currently identified
+source products. The isiMotor lineage and some bundled expansion scope remain
+open ended, so this is a known-title catalog, not a closed count of every game.
+
+## Commands
 
 ```sh
 python3 progress_report.py
 python3 progress_report.py --format markdown
 python3 progress_report.py --format json
+python3 progress_report.py --game f12001
+python3 progress_report.py --category tracks
+python3 progress_report.py --game f12001 --category cars
 python3 progress_report.py --check
+python3 progress_sync.py --dry-run
+python3 progress_sync.py
 ```
 
-The ledger is a compact reporting layer for explicitly tracked work and runtime
-samples. It does not replace `docs/current-mission.md` (authoritative plan and
-verified status), `docs/conversion-matrix.md` (content maturity evidence), or
-`docs/simulator-coverage.md` (source corpus reconciliation). Those remain the
-source records; ledger entries link to them or to archived runtime evidence.
+`progress_report.py` reads the compact snapshot and ledger only; it does not
+walk game corpora. `progress_sync.py` refreshes measurements from structured
+reports in `../gtr2-project-archive/conversion-reports/`. Its optional
+`--scan-media` walks loose files and all archive member names for each distinct
+local source corpus; use it as a deliberate, potentially slow inventory job,
+not as part of an ordinary report request. Before it, review
+`docs/resource-limits.md`, `ulimit -a`, and `df -h "${TMPDIR:-/tmp}"` and run
+with low priority on the shared corpus mount. The committed baseline uses
+existing media evidence that completely counted loose files but sampled up to
+five archives per title (titles with fewer archives are complete). Each sampled
+result says `sampled_archives`; it is not a complete archive-member inventory.
 
-## Measures and boundaries
+## What the report means
 
-- **Work status** is counted by item: `todo`, `in_progress`, `blocked`, `done`,
-  or `deferred`. Status counts describe only ledger entries.
-- **Scoped completion** is `sum(scope.done) / sum(scope.total)` for entries with
-  explicit integer denominators, grouped by identical unit. Different units
-  are never combined. The report labels each unit total and number of scoped
-  entries. A null scope is unknown, not zero. Never enter a guessed denominator
-  to make a percentage available.
-- **Runtime cells** are sampled car, track, or car-track pair outcomes. Latest
-  result is one of `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`, or `INCONCLUSIVE`.
-  PASS/FAIL/INCONCLUSIVE require a durable evidence path. Runtime counts are
-  not a percentage of corpus items and are not automatically maturity levels.
-  The optional PASS share divides PASS by resolved PASS/FAIL/INCONCLUSIVE sample
-  records; because this snapshot mixes cell types, it is only a quick sample
-  summary and not a comparable or corpus-wide success rate.
-- **Simulator inventory coverage** may report a complete reconciliation of the
-  declared list (including aliases and absent corpora) while conversion
-  coverage is still incomplete. It must not be presented as project completion.
-- No combined overall project percentage is emitted. Offline package maturity,
-  runtime acceptance, source-corpus availability, and playability have different
-  denominators and must remain separate.
+- **Scope and corpus availability** count canonical named products, standalone
+  games versus expansions, and independent/shared/absent corpus states. Shared
+  Race 07 expansion rows point to the family corpus; absent corpora are not
+  conversion failures. F1CS 2000 is a named product whose content is separately
+  documented as identical to F1 2000, so its content must not be treated as a
+  second unique asset corpus in future aggregate metrics.
+- **Tracks** distinguish source layout counts and config readiness from
+  generated layout report entries and converted/copied/failed mesh-member
+  counts. A failed mesh member is not a failed layout.
+- **Cars** retain source `.veh` counts, batch-seen and converted descriptors,
+  package/mesh failures, and unresolved references as separately named fields.
+  The report computes converted/seen only within matching archived batch
+  descriptors and labels that subset. Different fields have different units;
+  do not combine them into a percentage.
+- **Talent** counts profile files and validity. Unique people remain unknown
+  until identities are deduplicated.
+- **Session metadata** is explicitly unknown until a stable, independently
+  measured denominator is available.
+- **Other assets** include geometry, textures/materials, animation, audio
+  configuration and media, UI/menus, video, configs/archives, and unclassified
+  extensions. Media-gap classes are based on extensions, not semantic usage.
+  Their loose-file counts and archive-member samples are labeled separately.
+- **Runtime cells** remain sampled PASS/FAIL/BLOCKED/etc. evidence from the
+  ledger. They mix cars, tracks, and pairs and do not measure whole-game
+  acceptance or playability. The displayed PASS share describes those mixed
+  sample cells only.
+- No blended overall completion percentage is calculated. Unknown is not zero,
+  and scope inventory reconciliation is not conversion progress.
 
-## Update procedure
+## Data ownership and refresh
 
-1. After a verified, logically coherent change, update the authoritative mission
-   or matrix first and preserve its evidence/provenance.
-2. Update the ledger in the same change when a tracked item changes status, a
-   measured denominator changes, or a runtime cell receives a new result. Keep
-   stable IDs; edit the existing runtime cell for a new latest result and retain
-   the attempt history in the evidence source.
-3. Use repository-relative evidence paths where possible. Evidence can be under
-   `../gtr2-project-archive/`; do not copy game data or binaries into this repo.
-4. Do not mark work `done` because a converter exists or a test passes. Use the
-   task's documented done-when criterion. `blocked` requires a reason and
-   reconsider condition in the authoritative mission, linked by the evidence
-   field. `deferred` means intentionally not active, not failed.
-5. Run `python3 progress_report.py --check` and inspect text/Markdown output
-   after ledger edits. The CLI validates identifiers, states, evidence shape,
-   and scoped counts; it deliberately does not validate external evidence
-   existence because archived evidence may live outside this checkout.
-6. Refresh the `updated_at` date on every substantive ledger edit. A report is a
-   snapshot; cite its date when copying numbers elsewhere.
+- `progress/catalog.json`: stable game/product IDs, known scope, shared or
+  duplicate corpus relationships, source roots, target exclusion, and category
+  definitions. Update it only with source evidence and preserve open-ended scope.
+- `progress/measurements.json`: generated normalized snapshot. Do not hand-edit
+  values; rerun `progress_sync.py` after source reports or catalog mapping
+  changes. The snapshot records SHA-256 provenance for each imported report.
+- `progress/ledger.json`: concise work statuses and latest runtime sample cells.
+  Update a stable runtime cell to its latest result and retain attempt history in
+  its durable evidence report. Keep evidence links relative where possible.
+- `docs/current-mission.md`, `docs/conversion-matrix.md`, and
+  `docs/simulator-coverage.md` remain authoritative for work order, verified
+  conversion maturity, and corpus reconciliation respectively. The report
+  summarizes their structured evidence; it does not replace them.
 
-## Initial snapshot
-
-The requested hierarchical game/category reporting redesign is planned in
-[`progress-reporting-hierarchy-plan.md`](progress-reporting-hierarchy-plan.md).
-Until that plan is implemented, read the 35/35 ledger figure only as declared
-simulator-entry reconciliation, not as a project conversion rate.
-
-The initial ledger records the 35-entry declared simulator reconciliation and
-current open project-wide measurement/runtime work. Its scoped **35/35** figure
-means all declared inventory entries have a corpus/alias/absence classification;
-it does not mean 100% of content is converted. The runtime list captures the
-latest measured Wave 1/Wave 2 samples and the four Kroger car-track pair checks
-available on 2026-12-26. Missing source-content denominators remain unreported
-until independently measured.
-
-## Schema
-
-Each work item has a stable `id`, title, state, optional `scope` (`done`,
-`total`, unit), and evidence links. Runtime cells have stable IDs, simulator,
-kind, latest result, and evidence. `progress_report.py` owns validation and
-aggregation; the JSON file is the editable data source. Add a new metric only
-when it has a clear unit, denominator, evidence source, and update rule.
+After changing a catalog mapping, report adapter, or ledger schema, run the
+targeted progress tests and `python3 progress_report.py --check`. Inspect a
+default report and at least one filtered report. Refresh only after tests pass.
+If a source report is absent or malformed, preserve an explicit warning/unknown
+instead of silently inserting zero. Refresh the ledger date after substantive
+ledger edits.

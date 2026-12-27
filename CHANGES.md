@@ -2,6 +2,24 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 22:40:00 -0500
+
+- Implemented the game/category progress report. It counts 35 currently named
+  isiMotor source products (excluding GTR2), separates 31 standalone titles and
+  4 expansions, and marks the catalog as open ended. Per-game evidence now
+  covers track layouts and conversion-member results, vehicle descriptors and
+  package gaps, talent profile files, audio/UI audits, and extension-based
+  media/config inventory. Sampled archive-member counts are explicitly labeled;
+  unknown session metadata and unique-driver denominators remain unknown.
+- Added `progress_sync.py` to normalize archived structured reports with SHA-256
+  source provenance, plus optional explicit full media scanning. `progress_report.py`
+  supports text/Markdown/JSON, `--game`, `--category`, and input validation. The
+  report shows bounded batch-descriptor and mixed runtime-sample shares with
+  their denominators, and has no blended overall completion percentage. Updated the runtime
+  ledger with the verified F1 2001 Arrows Level 5 PASS (diagnostic sample).
+- Focused progress tests: **9 passed**. Snapshot refresh imported 32 source
+  reports with 0 warnings; report input check passed.
+
 ## 2026-12-26 22:01:44 -0500
 
 - Recorded the plan for a hierarchical progress report: canonical source-game
