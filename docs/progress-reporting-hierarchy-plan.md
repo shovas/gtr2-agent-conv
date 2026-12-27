@@ -6,13 +6,16 @@ filters, protocol, and focused validation are in place. The initial baseline
 deliberately retains known limits: media archive members are sampled (up to five
 archives per title in the archived report); unique talent identities and
 session-metadata denominators are unknown; no maturity-level distribution is
-claimed; and the 35-title catalog remains open-ended. Read
-`docs/progress-reporting.md` for operating instructions.
+claimed; and the 35-title catalog remains open-ended. A coarse project
+completion proxy has since been added: equal-weight tracks/cars maturity with
+Level 4 as the complete category gate, alongside per-product completion bins.
+Its deliberate limitations are documented in `docs/progress-reporting.md`.
 
-Implemented files: `progress/catalog.json`, `progress/measurements.json`,
-`progress/ledger.json`, `progress_sync.py`, and `progress_report.py`.
-`python3 progress_report.py --check` validates the committed inputs. The report
-does not claim category maturity percentages or one overall completion score.
+Implemented files: `progress/catalog.json`, `progress/conversion_maturity.json`,
+`progress/measurements.json`, `progress/ledger.json`, `progress_sync.py`, and
+`progress_report.py`. `python3 progress_report.py --check` validates the
+committed inputs. The maturity proxy is 15/35 products (42.86%) at 100%; 16
+products are in the 75–99% bin and four absent-corpus titles are at 0%.
 
 ## Implementation record and remaining work
 

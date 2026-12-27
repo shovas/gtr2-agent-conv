@@ -11,6 +11,7 @@ open ended, so this is a known-title catalog, not a closed count of every game.
 python3 progress_report.py
 python3 progress_report.py --format markdown
 python3 progress_report.py --format json
+python3 progress_report.py --format json --game f12001
 python3 progress_report.py --game f12001
 python3 progress_report.py --category tracks
 python3 progress_report.py --game f12001 --category cars
@@ -32,6 +33,32 @@ five archives per title (titles with fewer archives are complete). Each sampled
 result says `sampled_archives`; it is not a complete archive-member inventory.
 
 ## What the report means
+
+### Project completion proxy
+
+The first high-level score intentionally uses broad conversion-maturity buckets
+to answer “how far along are we?” It counts a source product as fully converted
+when both **tracks** and **cars** are Level 4 (offline package validation) in
+`docs/conversion-matrix.md`. The project percentage is that count divided by the
+35 currently named products, with GTR2 excluded. Runtime Level 5/6 does not add
+points. Absent-corpus titles score 0 until the corpus and conversion are
+measured.
+
+For category scores, matrix Levels 0–4 map to 0%, 25%, 50%, 75%, and 100%.
+Categories explicitly marked “partial” at Level 4 are scored 75%. Each product
+score is the equal-weight mean of tracks and cars. The report groups products
+into 100%, 75–99%, 50–74%, 25–49%, 1–24%, and 0% bins and names each product in
+the detailed section. Race 07 shared products inherit the Race 07 family score;
+the aggregate still counts each named product because the user-facing question
+is how many games/products are complete.
+
+This is a coarse progress proxy, not a claim that every asset in a game has been
+converted. It currently omits talent, session metadata, minor asset categories,
+full corpus breadth, and runtime playability from the score. Their detailed
+measurements remain visible below and in the existing report sections. The
+machine-readable scoring snapshot is `progress/conversion_maturity.json`; it is
+manually reconciled to the current conversion matrix and must be updated when
+matrix maturity changes.
 
 - **Scope and corpus availability** count canonical named products, standalone
   games versus expansions, and independent/shared/absent corpus states. Shared
@@ -59,8 +86,9 @@ result says `sampled_archives`; it is not a complete archive-member inventory.
   ledger. They mix cars, tracks, and pairs and do not measure whole-game
   acceptance or playability. The displayed PASS share describes those mixed
   sample cells only.
-- No blended overall completion percentage is calculated. Unknown is not zero,
-  and scope inventory reconciliation is not conversion progress.
+- Detailed category inventories retain their distinct units and uncertainty;
+  they do not feed the coarse top-line proxy until comparable category maturity
+  is recorded in `progress/conversion_maturity.json`.
 
 ## Data ownership and refresh
 

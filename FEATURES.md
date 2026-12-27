@@ -6,10 +6,12 @@ End-user guide to what you can ask an agent to do with this repository. This pro
 
 **What it does**: Counts the currently catalogued isiMotor source products
 (excluding GTR2), then summarizes evidence for tracks, cars, talent, and other
-asset categories. It keeps the work tracker and sampled runtime evidence
-separate, marks unknown denominators, and does not calculate one overall
-completion percentage. Archive media counts identify sampled versus complete
-inventories.
+asset categories. It reports a coarse project completion proxy: the percentage
+of catalogued products whose tracks and cars are both at Level 4 offline
+conversion maturity. Per-product scores and 100/75–99/50–74/25–49/1–24/0%
+bins make the unfinished titles visible. Runtime evidence and the detailed
+asset counts remain separate; the proxy excludes minor assets and runtime
+playability.
 
 **How to ask**:
 - "Give me a progress report."

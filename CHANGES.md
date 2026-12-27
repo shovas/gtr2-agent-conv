@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 23:02:19 -0500
+
+- Added a project completion proxy to the progress report. It counts the share
+  of 35 catalogued source products with both tracks and cars at Level 4 offline
+  conversion maturity, and groups every product into completion bins. The
+  score uses equal-weight category buckets, inherits shared Race 07 family
+  scores, and keeps runtime playability and minor assets outside the proxy.
+  Added a machine-readable maturity snapshot and validation/tests for product
+  coverage and bin totals.
+
 ## 2026-12-26 22:50:00 -0500
 
 - Double-checked the conversion commits preceding the progress-report update and

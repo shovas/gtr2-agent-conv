@@ -48,10 +48,26 @@ class ProgressReportTest(unittest.TestCase):
             progress_report.load_catalog(), sample_measurements(), progress_report.load_ledger()
         )
         self.assertIn("GTR2 excluded; scope open-ended", text)
-        self.assertIn("There is no combined completion percentage", text)
+        self.assertIn("Complete-conversion proxy:", text)
+        self.assertIn("Completion bins (product count):", text)
+        self.assertIn("CONVERSION PROGRESS BY GAME", text)
         self.assertIn("Mesh-member totals are conversion workload/results", text)
         self.assertIn("F1 2001 Arrows", text)
         self.assertIn("PASS share within these mixed sample cells", text)
+
+    def test_conversion_proxy_uses_two_major_categories_and_shared_products(self):
+        catalog = progress_report.load_catalog()
+        maturity = progress_report.load_maturity(catalog=catalog)
+        summary = progress_report.project_progress_summary(catalog, maturity)
+        self.assertEqual(summary["total_products"], 35)
+        self.assertEqual(summary["games"]["race07"]["percent"], 100)
+        self.assertEqual(summary["games"]["gtr_evolution"], summary["games"]["race07"])
+        self.assertEqual(summary["games"]["volvo"]["percent"], 87.5)
+        self.assertEqual(summary["games"]["arca"]["percent"], 0)
+        self.assertEqual(sum(group["count"] for group in summary["bins"].values()), 35)
+        self.assertEqual(summary["complete_percent"], round(100 * summary["complete_products"] / 35, 2))
+        maturity["products"]["volvo"]["tracks"]["level"] = 5
+        self.assertEqual(progress_report.game_conversion_scores(catalog, maturity)["volvo"]["categories"]["tracks"], 100)
 
     def test_game_and_category_filters(self):
         text = progress_report.render_text(

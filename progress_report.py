@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_CATALOG = ROOT / "progress" / "catalog.json"
 DEFAULT_MEASUREMENTS = ROOT / "progress" / "measurements.json"
 DEFAULT_LEDGER = ROOT / "progress" / "ledger.json"
+DEFAULT_MATURITY = ROOT / "progress" / "conversion_maturity.json"
 STATUSES = {"todo", "in_progress", "blocked", "done", "deferred"}
 RUNTIME_RESULTS = {"PASS", "FAIL", "BLOCKED", "NOT_RUN", "INCONCLUSIVE"}
 NON_AGGREGATE_FIELDS = {
@@ -105,6 +106,83 @@ def load_measurements(path: Path = DEFAULT_MEASUREMENTS) -> dict[str, Any]:
     return data
 
 
+def load_maturity(path: Path = DEFAULT_MATURITY, catalog: dict[str, Any] | None = None) -> dict[str, Any]:
+    data = read_json(path)
+    if not isinstance(data, dict) or data.get("schema_version") != 1 or not isinstance(data.get("products"), dict):
+        raise ProgressError("conversion maturity must have schema_version 1 and products object")
+    policy = data.get("scoring_policy", {})
+    if policy.get("categories") != ["tracks", "cars"] or not isinstance(policy.get("level_percent"), dict):
+        raise ProgressError("conversion maturity needs the tracks/cars scoring policy")
+    if catalog is not None:
+        validate_maturity(catalog, data)
+    return data
+
+
+def validate_maturity(catalog: dict[str, Any], data: dict[str, Any]) -> None:
+    product_ids = {p["id"] for p in catalog["products"]}
+    rows = data["products"]
+    if set(rows) != product_ids:
+        missing, extra = sorted(product_ids - set(rows)), sorted(set(rows) - product_ids)
+        raise ProgressError(f"conversion maturity product mismatch; missing={missing}, extra={extra}")
+    for product_id, row in rows.items():
+        if not isinstance(row, dict):
+            raise ProgressError(f"invalid maturity row for {product_id}")
+        if "inherits" in row:
+            if row["inherits"] not in product_ids or row["inherits"] == product_id:
+                raise ProgressError(f"invalid maturity inheritance for {product_id}")
+            continue
+        if set(row) != {"tracks", "cars"}:
+            raise ProgressError(f"maturity row for {product_id} must define tracks and cars")
+        for category, cell in row.items():
+            if not isinstance(cell, dict) or cell.get("level") not in range(7) or ("partial" in cell and not isinstance(cell["partial"], bool)):
+                raise ProgressError(f"invalid {category} maturity for {product_id}")
+
+
+def game_conversion_scores(catalog: dict[str, Any], maturity: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    levels = {int(level): percent for level, percent in maturity["scoring_policy"]["level_percent"].items()}
+    rows = maturity["products"]
+
+    def resolve(product_id: str, seen: set[str] | None = None) -> dict[str, int]:
+        seen = set() if seen is None else seen
+        if product_id in seen:
+            raise ProgressError(f"maturity inheritance cycle at {product_id}")
+        row = rows[product_id]
+        if "inherits" in row:
+            seen.add(product_id)
+            return resolve(row["inherits"], seen)
+        category_scores: dict[str, int] = {}
+        for category in maturity["scoring_policy"]["categories"]:
+            cell = row[category]
+            level = cell["level"]
+            percent = levels.get(min(level, 4), 0)
+            if level == 4 and cell.get("partial"):
+                percent = maturity["scoring_policy"]["partial_level_4_percent"]
+            category_scores[category] = percent
+        return category_scores
+
+    result = {}
+    for product in catalog["products"]:
+        categories = resolve(product["id"])
+        total = round(sum(categories.values()) / len(categories), 2)
+        result[product["id"]] = {"categories": categories, "percent": total, "complete": total == 100}
+    return result
+
+
+def project_progress_summary(catalog: dict[str, Any], maturity: dict[str, Any]) -> dict[str, Any]:
+    scores = game_conversion_scores(catalog, maturity)
+    total = len(scores)
+    complete = sum(row["complete"] for row in scores.values())
+    bins = [("100%", 100, 100), ("75–99%", 75, 99.999), ("50–74%", 50, 74.999),
+            ("25–49%", 25, 49.999), ("1–24%", 0.001, 24.999), ("0%", 0, 0)]
+    groups = {}
+    for label, low, high in bins:
+        ids = [game_id for game_id, row in scores.items() if low <= row["percent"] <= high]
+        groups[label] = {"count": len(ids), "products": ids}
+    return {"complete_products": complete, "total_products": total,
+            "complete_percent": round(100 * complete / total, 2) if total else 0,
+            "bins": groups, "games": scores}
+
+
 def category_summary(catalog: dict[str, Any], measurements: dict[str, Any], category: str) -> dict[str, Any]:
     products = catalog["products"]
     found = [(p, measurements.get("games", {}).get(p["id"], {}).get("categories", {}).get(category)) for p in products]
@@ -131,10 +209,14 @@ def runtime_summary(ledger: dict[str, Any]) -> dict[str, int]:
     return dict(Counter(cell["result"] for cell in ledger["runtime_cells"]))
 
 
-def render_markdown(catalog: dict[str, Any], measurements: dict[str, Any], ledger: dict[str, Any], game_filter: str | None = None, category_filter: str | None = None) -> str:
+def render_markdown(catalog: dict[str, Any], measurements: dict[str, Any], ledger: dict[str, Any], game_filter: str | None = None, category_filter: str | None = None, maturity: dict[str, Any] | None = None) -> str:
     lines = ["# Project progress report", ""]
-    for line in render_text(catalog, measurements, ledger, game_filter, category_filter).splitlines():
-        if line == "CATEGORY COVERAGE":
+    for line in render_text(catalog, measurements, ledger, game_filter, category_filter, maturity).splitlines():
+        if line == "BIN DETAILS":
+            lines.append("## Completion bins")
+        elif line == "CONVERSION PROGRESS BY GAME":
+            lines.append("## Conversion progress by game")
+        elif line == "CATEGORY COVERAGE":
             lines.append("## Category coverage")
         elif line == "GAME DETAIL":
             lines.append("## Game detail")
@@ -149,9 +231,11 @@ def render_markdown(catalog: dict[str, Any], measurements: dict[str, Any], ledge
     return "\n".join(lines)
 
 
-def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: dict[str, Any], game_filter: str | None = None, category_filter: str | None = None) -> str:
+def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: dict[str, Any], game_filter: str | None = None, category_filter: str | None = None, maturity: dict[str, Any] | None = None) -> str:
+    maturity = maturity or load_maturity(catalog=catalog)
+    progress = project_progress_summary(catalog, maturity)
+    game_scores = progress["games"]
     products = catalog["products"]
-    by_id = {p["id"]: p for p in products}
     if game_filter:
         matches = [p for p in products if p["id"] == game_filter or p["title"].casefold() == game_filter.casefold()]
         if not matches:
@@ -167,10 +251,23 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
         f"Project progress snapshot: {measurements.get('snapshot_date', 'date unknown')}",
         f"Scope: {len(catalog['products'])} identified source products (GTR2 excluded; scope open-ended): {types['standalone']} standalone, {types['expansion']} expansions.",
         "Corpus availability: " + ", ".join(f"{states[k]} {k.replace('_', ' ')}" for k in ("present_independent", "present_shared", "absent", "unknown") if states[k]) + ".",
-        "There is no combined completion percentage. Counts below use different units and must be read separately.",
+        f"Complete-conversion proxy: {progress['complete_products']}/{progress['total_products']} products ({progress['complete_percent']:.2f}%).",
+        "Proxy definition: equal-weight tracks and cars; 100% means both categories are Level 4 in the conversion matrix. Runtime playability and minor assets are outside this first score.",
+        "Completion bins (product count): " + "; ".join(f"{label}: {group['count']}" for label, group in progress["bins"].items()),
         "",
-        "CATEGORY COVERAGE",
+        "BIN DETAILS",
     ]
+    for label, group in progress["bins"].items():
+        titles = [next(p["title"] for p in catalog["products"] if p["id"] == game_id) for game_id in group["products"]]
+        lines.append(f"- {label}: " + (", ".join(titles) if titles else "none"))
+    lines += [
+        "",
+        "CONVERSION PROGRESS BY GAME",
+    ]
+    for product in products:
+        score = game_scores[product["id"]]
+        lines.append(f"- {product['title']} [{product['id']}]: {score['percent']:.2f}% (tracks {score['categories']['tracks']}%, cars {score['categories']['cars']}%).")
+    lines += ["", "CATEGORY COVERAGE"]
     for definition in defs:
         summary = category_summary(catalog, measurements, definition["id"])
         values = ", ".join(f"{field}={v['total']} ({v['games_reported']}/{summary['products_in_scope']} products report it)" for field, v in summary["fields"].items())
@@ -184,6 +281,8 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
     for product in products:
         data = measurements.get("games", {}).get(product["id"], {})
         lines.append(f"\n{product['title']} [{product['id']}] — {product['product_type']}; corpus {product['corpus_state']}")
+        score = game_scores[product["id"]]
+        lines.append(f"  Conversion progress proxy: {score['percent']:.2f}% (tracks {score['categories']['tracks']}%, cars {score['categories']['cars']}%).")
         cats = data.get("categories", {})
         for definition in detail_defs:
             cid = definition["id"]
@@ -227,6 +326,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
     parser.add_argument("--measurements", type=Path, default=DEFAULT_MEASUREMENTS)
     parser.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
+    parser.add_argument("--maturity", type=Path, default=DEFAULT_MATURITY)
     parser.add_argument("--game", help="filter by canonical game id or exact title")
     parser.add_argument("--category", help="filter by category id")
     parser.add_argument("--format", choices=("text", "markdown", "json"), default="text")
@@ -236,15 +336,22 @@ def main(argv: list[str] | None = None) -> int:
         catalog = load_catalog(args.catalog)
         measurements = load_measurements(args.measurements)
         ledger = load_ledger(args.ledger)
+        maturity = load_maturity(args.maturity, catalog)
         if args.check:
             print(f"progress inputs valid: {len(catalog['products'])} products, {len(measurements['games'])} game rows, {len(ledger['items'])} work items")
             return 0
         if args.format == "json":
-            print(json.dumps({"catalog": catalog, "measurements": measurements, "ledger": ledger}, indent=2, ensure_ascii=False))
+            progress = project_progress_summary(catalog, maturity)
+            if args.game:
+                matches = [p["id"] for p in catalog["products"] if p["id"] == args.game or p["title"].casefold() == args.game.casefold()]
+                if not matches:
+                    raise ProgressError(f"unknown game id/title: {args.game}")
+                progress["games"] = {game_id: progress["games"][game_id] for game_id in matches}
+            print(json.dumps({"project_progress": progress, "catalog": catalog, "measurements": measurements, "ledger": ledger}, indent=2, ensure_ascii=False))
         elif args.format == "markdown":
-            print(render_markdown(catalog, measurements, ledger, args.game, args.category))
+            print(render_markdown(catalog, measurements, ledger, args.game, args.category, maturity))
         else:
-            print(render_text(catalog, measurements, ledger, args.game, args.category))
+            print(render_text(catalog, measurements, ledger, args.game, args.category, maturity))
     except ProgressError as exc:
         print(f"progress_report: error: {exc}", file=sys.stderr)
         return 2
