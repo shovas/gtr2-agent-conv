@@ -322,7 +322,7 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 622 tests in 65 modules | 60 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests (2026-12-27 count; latest run 155.6 s, over budget, 3 failures/1 skip). |
+| Quick | 622 tests in 65 modules | 60 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests (2026-12-27 rerun: 152.0 s, 0 failures/1 skip; over budget). |
 | Normal | 841 tests in 88 modules | 300 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests (2026-12-27 count). |
 | Full | 1,496 tests in 119 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests + write-watch + `skipped_by_limit` tests. Full rerun explicit-only. **Explicit prompt only** |
 
@@ -8410,8 +8410,8 @@ packaging entry in `knowledge/INDEX.md`, and the historical Baires evidence in
 #### Worker result — refreshed test counts and SCGT texture residual surfaced (2026-12-27)
 
 `python3 run_tests.py --list --count` now reports quick 622/65 modules, normal
-841/88, and full 1,496/119. The quick run took 155.6 s (over its 60 s budget),
-with 622 tests, 3 failures, and 1 skip. Two failures were stale docs: tier counts
+841/88, and full 1,496/119. Initial quick took 155.6 s with 3 failures and 1
+skip. Two failures were stale docs: tier counts
 and the Volvo source-layout phrase. Those docs are corrected, and focused
 `tests.test_run_tests_modes` + `tests.test_simulator_coverage` passed 21/21 in
 0.619 s. The third failure is `test_scgt_car_package_conversion_representative`: the G01BMWA package
@@ -8422,10 +8422,17 @@ set (`bwhdlens.bmp`, `01b1.bmp`, `01b2.bmp`, `01b3.bmp`, `01bwnd.bmp`,
 `reflec.bmp`, `bwbhdlt.bmp`, `bwbylhdl.bmp`, `10bwt.bmp`, `01bl.bmp`). A
 read-only scan found none of these names in SportsCarGT loose files or MAS
 member names, none in the ASCII payloads of `VEHICLE.MAS` or `CDB.MAS`, and
-none in stock GTR2 `TALENT.GTR`. The prior test and SCGT
-coverage claim that all non-stock residuals were absent are stale; this does
-not yet identify whether these refs are source omissions or template residue.
-No converter was run after the failing quick gate. Top Race full-suite
-regeneration remains gated until the SCGT test/residual discrepancy is
-classified and quick passes. No attempt was made to hide the diagnostic refs
-by weakening the test.
+none in stock GTR2 `TALENT.GTR`. `simbin_text_tool.read_vrl()` resolves their
+origin: 15 names occur in G01BVA/B/C/D selector tables and `01BL` occurs in
+G01BVE. The converter emits each named selector as `<name>.BMP`, so these are
+source-named refs whose payloads are absent, not stale template slots. Current
+GTR2 archive audit resolves the driver-arm refs; the old assertion that
+`driver_arms.dds` remains unresolved was stale. The representative test now
+pins the exact 16 missing refs and expects no unresolved stock-shared refs.
+After correcting the stale driver-arm assertion, quick passed 622 tests with
+0 failures and 1 skip in 152.0 s (still over the 60 s budget). The existing
+run.log documents the 24-layout invocation shape, but the exact orchestration
+script for safely refreshing all 24 current packages is not identified in the
+checked-in tool entry points; the single-layout converter remains available.
+No Top Race package was regenerated in this work unit, and no broad fallback or
+fabricated source payload was added.

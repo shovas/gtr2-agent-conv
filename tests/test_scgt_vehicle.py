@@ -67,10 +67,13 @@ class ScgtVehicleTest(unittest.TestCase):
             self.assertEqual(rep["audit"]["problems"], 0)
             self.assertTrue(rep["validation"]["ok"])
             self.assertEqual(rep["audit"]["archive_members"], 6)
-            self.assertEqual(rep["residuals"]["other_unresolved_texture_names"],
-                             [])
-            self.assertIn("driver_arms.dds",
-                          rep["residuals"]["stock_shared_texture_refs"])
+            self.assertEqual(
+                set(rep["residuals"]["other_unresolved_texture_names"]),
+                {"bwhdlens.bmp", "01b1.bmp", "01b2.bmp", "01b3.bmp",
+                 "01bwnd.bmp", "bwbtllt.bmp", "01bf.bmp", "window.bmp",
+                 "wndsign.bmp", "01bt.bmp", "under.bmp", "reflec.bmp",
+                 "bwbhdlt.bmp", "bwbylhdl.bmp", "10bwt.bmp", "01bl.bmp"})
+            self.assertEqual(rep["residuals"]["stock_shared_texture_refs"], [])
             mapped = [m["target"] for m in
                       rep["mappings"]["applied_mappings"]]
             self.assertTrue(any("Mass" in t for t in mapped))

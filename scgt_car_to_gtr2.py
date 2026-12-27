@@ -587,9 +587,11 @@ def convert_vehicle(vehicle_mas: str | Path, cdb_mas: str | Path,
             n for n in unresolved_tex if n.lower() in stock_members],
         "other_unresolved_texture_names": [
             n for n in unresolved_tex if n.lower() not in stock_members],
-        "notes": "VRL source meshes carry no material/texture names; the "
-                 "GTR2 template material references stock TALENT.GTR driver "
-                 "arm textures (shared stock dependency).",
+        "notes": "Named SCGT VRL selectors are emitted as <name>.BMP; "
+                 "unresolved names beyond the stock-shared set are source "
+                 "material references whose BMP payloads were not found in "
+                 "the source corpus. GTR2 template driver-arm textures are "
+                 "classified separately as TALENT.GTR shared dependencies.",
     }
     ok = (result["validation"].get("ok")
           and result["audit"]["problems"] == 0
