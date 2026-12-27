@@ -655,3 +655,11 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
   - `TMPDIR=/tmp python3 -m unittest tests.test_race07_vehicle_pipeline -q` → **`67/67 OK (0.139s, skipped=29)`** (29 skipped due to unmounted `../isimotor`/`../GTR2Steam`).
   - `TMPDIR=/tmp python3 -m unittest tests.test_progress_report -q` → **`12/12 OK (0.010s)`**.
 - **Remaining mount-dependent gates:** real F1 2001 batch regeneration (`../isimotor`), `progress_sync.py` refresh (`../gtr2-project-archive`), and unconditional `0x580537`/`0x580542` `Kroger_200` `gdb` capture (runtime + source mounts).
+
+## Update 2026-12-26 (session 19, after `f37b3ecf`) — All mount-independent items complete; blocker report committed
+- **No new planner commits after `f37b3ecf`;** all mount-independent P0/edge-case items are done and verified:
+  - `8282402d`: 6 `GearFile=` input shapes/isolation + excluded schemas surfaced in `progress_report.py`.
+  - `f64cba5a`: split `excluded_car_native` (6 products) vs `excluded_no_denominator` (`scgt`) + equal-priority collision test.
+  - `7616a1d6`: nearest-ancestor precedence test (`test_resolve_shared_gear_files_prefers_nearest_ancestor`); `tests.test_race07_vehicle_pipeline` **70 ran: 41 passed, 29 env skips** (unmounted corpora/GTR2Steam, `0.189s`); `tests.test_progress_report` **`12/12 OK (0.011s)`**; cars report confirms **`3058/3058 (100.00%)`** across 19 comparable `.veh` products.
+- **Active external blocker:** `../isimotor` and `../gtr2-project-archive` remain unmounted in this sandbox view (only `project/` and `/tmp/opencode/` visible). Note for next mount-independent breadth pass: `_resolve_shared_tires()` (`race07_vehicle_to_gtr2.py:759`) still filters `rel.suffix.lower() != ".hdc"`.
+- **Reconsider condition:** remount `../isimotor` and `../gtr2-project-archive` to run the F1 2001 29-car batch (`Normal=ARROWS` + `gear_ratios.ini`), refresh `progress_sync.py`, and run the unconditional `0x580537`/`0x580542` `Kroger_200` `gdb` capture.
