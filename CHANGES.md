@@ -7,8 +7,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 - Vehicle CAS conversion now resolves shared source MAS archives through the
   declared SearchPath order and packages them as local `.gtr` archives. Focused
   NSR 2004 CTS/NNS output removes stale PaceCar MAS refs and unresolved shadow
-  mesh refs; the 2004 NNS PaceCar's two cross-root physics/audio references
-  remain an install-tree closure item.
+  mesh refs. A combined staging check confirms the 2004 NNS PaceCar's two
+  cross-root physics/audio references resolve to the sibling 2004 CTS output;
+  the normal assembler still rejects them at its package-local audit gate.
 
 ## 2026-12-27 01:59:58 -0500
 

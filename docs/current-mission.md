@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. A focused NSR `2004 CTS`/`2004 NNS` follow-up resolves all stale PaceCar MAS refs and missing mesh members through declared source SearchPaths; the 2004 NNS PaceCar retains two cross-root HDC/AUD refs to the sibling 2004 CTS package. Runtime effect remains unverified. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger capture observed one wheel query in the NSR-run scene returning/storing NULL at `0x58053c`; disassembly shows the first captured query pointer does not map to the faulting reader driver, so selected-player identity, wheel-to-reader mapping, and miss geometry remain open. Archive manifest synchronized (**6,080 files; 4,965,810,509 bytes**); broader simulator maturity remains open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. A focused NSR `2004 CTS`/`2004 NNS` follow-up resolves all stale PaceCar MAS refs and missing mesh members through declared source SearchPaths; the 2004 NNS PaceCar retains two cross-root HDC/AUD refs to the sibling 2004 CTS package. Runtime effect remains unverified. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger capture observed one wheel query in the NSR-run scene returning/storing NULL at `0x58053c`; disassembly shows the first captured query pointer does not map to the faulting reader driver, so selected-player identity, wheel-to-reader mapping, and miss geometry remain open. Archive manifest synchronized (**6,583 files; 5,183,571,507 bytes**); broader simulator maturity remains open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -7637,8 +7637,25 @@ generated packages:
 `../gtr2-project-archive/conversion-reports/vehicles/
 nsr_pacecar_searchpath_20261227.0jt9WH/` (first pass) and
 `../gtr2-project-archive/conversion-reports/vehicles/
-nsr_pacecar_searchpath_20261227.tK4M8l/` (corrected pass). `install_tree.py`
-still rejects standalone assembly because of the two NNS cross-root refs; a
-combined-package dependency audit remains open. No runtime test was run; this
-is offline structural/dependency evidence only. Continue the project-wide
-breadth queue.
+nsr_pacecar_searchpath_20261227.tK4M8l/` (corrected pass). A manually staged
+combined tree places both NNS references at `Teams/2004 CTS/2004_CTS.hdc` and
+`.aud`; its metadata-only `install_tree.py --audit-existing` status is `ok`.
+The ordinary assembler still rejects the NNS package before staging because
+its package-local audit cannot see sibling files. The retained two-reference
+check is presence evidence, not a general dependency audit. No runtime test
+was run; this is offline structural/dependency evidence only. Continue the
+project-wide breadth queue.
+
+#### Worker follow-up — combined NSR PaceCar reference check (2026-12-27)
+
+Because `install_tree.py` rejects the 2004 NNS root during its package-local
+precheck, staged the two regenerated roots together under a retained temporary
+GameData tree and checked the exact cross-root references. The NNS PaceCar's
+`HDVehicle=2004_CTS.hdc` and `Sounds=2004_CTS.aud` both resolve to the sibling
+2004 CTS output. `install_tree.py --audit-existing` reports metadata status
+`ok` for the combined tree, but that audit does not validate car dependency
+refs; the two-reference JSON is limited presence evidence. The assembly
+precheck still needs a content-tree-aware dependency pass before the regular
+assembler can accept this combination. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/
+nsr_pacecar_searchpath_20261227.tK4M8l/nsr_combined_install.2FfrBg/`.
