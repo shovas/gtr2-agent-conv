@@ -520,6 +520,11 @@ evidence; it does not promote any physical record to a conversion result.
   (100% tracks/cars proxy and complete geometry inventory), and Automobilista
   (83 unclassified records, 1,274 embedded resources, partial due opaque nested
   packages). The census root summary and filtered detail agreed on these states.
+  The planned monotone per-entity maturity-count guard is not implementable from
+  the current `progress/conversion_maturity.json`: it stores only one level and
+  an optional partial flag per product/category (or inheritance), not entity
+  counts by state. Do not derive a distribution from those aggregate levels;
+  add the guard when source-denominated maturity distributions are normalized.
 - **Done when:** every complete corpus reconciles end-to-end from source roots
   through census, classification, normalized measurement and report; known
   incomplete corpora clearly state why and what remains.

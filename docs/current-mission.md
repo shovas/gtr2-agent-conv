@@ -9149,3 +9149,13 @@ unclassified records, 1,274 embedded resources and partial status due opaque
 nested packages. The report check passes. These are representative
 report/census checks, not corpus-wide conversion acceptance; other root classes
 and state-partition guards remain open.
+
+#### C6 limitation — maturity distributions are not available yet (2026-12-27)
+
+Checked `progress/conversion_maturity.json` before attempting the planned
+monotone per-entity maturity-count guard. Its 35 product rows carry only one
+tracks/cars level and an optional `partial` flag, or inherit another product;
+there are no entity denominators or counts by maturity state to validate. Do
+not fabricate a distribution from those aggregate levels. Reconsider after
+source-denominated per-entity maturity states are normalized; C6 corpus
+acceptance remains open.
