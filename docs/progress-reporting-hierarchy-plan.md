@@ -439,12 +439,13 @@ normalization remains open.
 
 ### Package C5 — Progress snapshot and report drill-downs
 
-Progress 2026-12-27: text/Markdown per-game inventory detail now prints the
+Progress 2026-12-27: text/Markdown per-game inventory detail prints the
 inventory unit, source-root IDs and reused shared-root IDs alongside its
-completeness status. Category and game filters expose the same row. The focused
-progress-report test checks that `partial_nested_opaque` and shared-root
-provenance survive rendering; report input validation and a live filtered output
-were also checked. Broader C5 drill-down/JSON agreement remains open.
+completeness status. JSON now applies `--game` and `--category` to detailed
+measurement rows while retaining aggregate census totals and records its filters.
+The focused progress-report test checks partial/shared-root text detail and JSON
+filter preservation; report input validation and live filtered text/JSON output
+were checked. Broader C5 drill-down/JSON agreement remains open.
 
 - Extend `progress/catalog.json` with canonical category definitions and
   per-title applicability. Extend `progress/measurements.json` with inventory

@@ -80,6 +80,18 @@ class ProgressReportTest(unittest.TestCase):
         self.assertNotIn("Tracks and locations:", text)
         self.assertIn("Batch descriptor conversion: 22/22 (100.00%)", text)
 
+    def test_json_measurement_details_apply_game_and_category_filters(self):
+        catalog = progress_report.load_catalog()
+        measurements = sample_measurements()
+        measurements["games"]["f12001"]["categories"]["cars"]["inventory_status"] = "partial"
+        measurements["games"]["f12001"]["categories"]["tracks"] = {"source_layouts": 5}
+        measurements["file_inventory_snapshot"] = {"rows": 123, "status": "partial"}
+        filtered = progress_report.filtered_measurements(measurements, catalog, "f12001", "cars")
+        self.assertEqual(set(filtered["games"]), {"f12001"})
+        self.assertEqual(set(filtered["games"]["f12001"]["categories"]), {"cars"})
+        self.assertEqual(filtered["games"]["f12001"]["categories"]["cars"]["inventory_status"], "partial")
+        self.assertIn("file_inventory_snapshot", filtered)
+
     def test_physical_inventory_categories_have_reconciled_census_view(self):
         catalog = progress_report.load_catalog()
         self.assertIn("geometry_mesh", {row["id"] for row in catalog["category_definitions"]})

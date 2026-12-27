@@ -327,7 +327,7 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 |---|---|---|---|
 | Quick | 624 cases in 65 modules | 60 s | loader-authoritative count after track-harness regression; last full run predates it (623 tests, 185.6 s, 0 failures/1 skip); changed module passed 10/10 targeted. |
 | Normal | 843 cases in 88 modules | 300 s | loader-authoritative count; no normal run after track-harness regression. |
-| Full | 1,500 cases in 119 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after the two-corner-face regression. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,515 tests in 122 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after the Kroger capture-preparation, vehicle CLI overlay, and file-inventory classification tests. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 
@@ -9006,3 +9006,15 @@ Extended `tests.test_progress_report` with a partial-root/shared-root rendering
 assertion; focused module passed **20/20**. `progress_report.py --check` passed
 for 35 products with the committed snapshot. Broader C5 JSON/detail agreement
 remains open.
+
+#### Worker result — JSON progress filters now match detail selection (2026-12-27)
+
+C5 JSON output now applies `--game` and `--category` to the detailed per-product
+measurement rows, while retaining the census-wide summary and explicit filter
+metadata. Unknown game/category filters are rejected consistently. A live
+`f12001`/`geometry_mesh` JSON query returned only that game/category and kept its
+`complete` status, census row total and source provenance. Verification:
+`tests.test_progress_report` passed **21/21**; `progress_report.py --check`
+passed. Loader-authoritative counts are quick 624/65, normal 843/88, full
+**1,515/122**; the full-tier test file was not run as a tier. `docs/testing-protocol.md`
+was updated; broader C5/C6 requirements remain open.

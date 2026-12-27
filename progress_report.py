@@ -387,6 +387,34 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
     return "\n".join(lines)
 
 
+def filtered_measurements(measurements: dict[str, Any], catalog: dict[str, Any],
+                         game_filter: str | None, category_filter: str | None) -> dict[str, Any]:
+    """Return a filtered per-game/category view while retaining census totals."""
+    products = catalog["products"]
+    if game_filter:
+        products = [p for p in products if p["id"] == game_filter
+                    or p["title"].casefold() == game_filter.casefold()]
+        if not products:
+            raise ProgressError(f"unknown game id/title: {game_filter}")
+    if category_filter and not any(
+        row["id"] == category_filter for row in catalog["category_definitions"]
+    ):
+        raise ProgressError(f"unknown category id: {category_filter}")
+    result = dict(measurements)
+    result["games"] = {}
+    for product in products:
+        row = measurements.get("games", {}).get(product["id"], {})
+        game = dict(row)
+        categories = row.get("categories", {})
+        game["categories"] = (
+            {category_filter: categories[category_filter]}
+            if category_filter and category_filter in categories
+            else {} if category_filter else dict(categories)
+        )
+        result["games"][product["id"]] = game
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
@@ -408,12 +436,14 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.format == "json":
             progress = project_progress_summary(catalog, maturity)
+            filtered = filtered_measurements(measurements, catalog, args.game, args.category)
             if args.game:
-                matches = [p["id"] for p in catalog["products"] if p["id"] == args.game or p["title"].casefold() == args.game.casefold()]
-                if not matches:
-                    raise ProgressError(f"unknown game id/title: {args.game}")
-                progress["games"] = {game_id: progress["games"][game_id] for game_id in matches}
-            print(json.dumps({"project_progress": progress, "catalog": catalog, "measurements": measurements, "ledger": ledger}, indent=2, ensure_ascii=False))
+                progress["games"] = {game_id: progress["games"][game_id]
+                                      for game_id in filtered["games"]}
+            print(json.dumps({"project_progress": progress, "catalog": catalog,
+                              "measurements": filtered, "ledger": ledger,
+                              "filters": {"game": args.game, "category": args.category}},
+                             indent=2, ensure_ascii=False))
         elif args.format == "markdown":
             print(render_markdown(catalog, measurements, ledger, args.game, args.category, maturity))
         else:
