@@ -2007,6 +2007,43 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual(rep["unresolved_shared_refs"], [])
             self.assertEqual((dst / "shared.grb").read_bytes(), near_bytes)
 
+    def test_resolve_shared_tires_hdv_and_hdc_semantics_and_ambiguity(self):
+        # Paired synthetic test: (a) source .hdv naming a shared .tyr resolves
+        # from nearest ancestor and emits at both dst and dst.parent (Teams
+        # root); (b) .hdc control behaves identically; (c) equal-depth
+        # ambiguous sibling .tyr stays skipped; (d) source bytes preserved.
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            teams = Path(td) / "Teams"
+            series = teams / "SeriesA"
+            src = series / "CarA"
+            sib1 = teams / "SeriesB" / "CarB"
+            sib2 = teams / "SeriesC" / "CarC"
+            for d in (src, sib1, sib2):
+                d.mkdir(parents=True)
+            near_tyr = b"[COMPOUND]\r\nName=\"Near\"\r\n"
+            far_tyr = b"[COMPOUND]\r\nName=\"Far\"\r\n"
+            near_path = series / "SharedTire.tyr"
+            near_path.write_bytes(near_tyr)
+            (teams / "SharedTire.tyr").write_bytes(far_tyr)
+            (sib1 / "Ambig.tyr").write_bytes(b"B")
+            (sib2 / "Ambig.tyr").write_bytes(b"C")
+            for cfg_name in ("car.hdv", "car.hdc"):
+                dst = Path(td) / f"out_{cfg_name}" / "CarA"
+                dst.mkdir(parents=True)
+                rep = {"resolved_tires": []}
+                pipeline._resolve_shared_tires(
+                    src, dst,
+                    {Path(cfg_name): b"TireBrand=SharedTire // comment\r\nTireBrand=Ambig\r\n"},
+                    rep,
+                )
+                self.assertEqual((dst / "SharedTire.tyr").read_bytes(), near_tyr)
+                self.assertEqual((dst.parent / "SharedTire.tyr").read_bytes(), near_tyr)
+                self.assertFalse((dst / "Ambig.tyr").exists())
+                self.assertEqual(len(rep["resolved_tires"]), 1)
+                self.assertEqual(rep["resolved_tires"][0]["brand"], "SharedTire")
+            self.assertEqual(near_path.read_bytes(), near_tyr)
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl

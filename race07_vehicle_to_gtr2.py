@@ -758,7 +758,7 @@ def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
     """
     brand_sources: dict[str, Path] = {}
     for rel, data in configs.items():
-        if rel.suffix.lower() != ".hdc":
+        if rel.suffix.lower() not in (".hdc", ".hdv"):
             continue
         text = data.decode("latin-1")
         for raw in re.findall(r"(?im)^\s*TireBrand\s*=\s*(.+)$", text):
