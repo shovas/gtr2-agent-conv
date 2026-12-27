@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger capture observed one wheel query in the NSR-run scene returning/storing NULL at `0x58053c`; disassembly shows the first captured query pointer does not map to the faulting reader driver, so selected-player identity, wheel-to-reader mapping, and miss geometry remain open. Archive manifest synchronized (**7,095 files; 5,401,523,820 bytes**); broader simulator maturity remains open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE — updated 2026-12-27.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 cars**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **3058/3058 across 19 comparable `.veh` report products** (see §13.5); source-schema field totals remain separately labeled. The separate completion proxy is **15/35 (42.86%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. Archive manifest synchronized (**7,112 files; 5,403,461,206 bytes**); broader simulator maturity remains open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -6520,7 +6520,13 @@ runtime limits and no-go entries; never spend a closed attempt budget.
      failure evidence, use existing dump/source maps for offline analysis, and
      continue steps 2 and 4; do not relaunch with ad hoc `.sp`, GDB, or spawn
      substitutions. The prior mismatched Ferrari `.sp` experiment is
-     inconclusive and must not be counted as a discriminator.
+     inconclusive and must not be counted as a discriminator. **V6 branch stop
+     reached 2026-12-27:** Ferrari's reader one-shot observed a non-null slot;
+     the NSR breakpoint no-hit is unusable because `/proc/maps` rebasing
+     reported `0xbe0000` while the dump's module list reports `0x230000`.
+     V6 is closed with both conditions spent once. Require a fresh registration
+     and a PE-section-aware image-base resolver independently checked against
+     the dump before any future capture; do not repeat the current condition.
 
    **Done when:** the matched PASS/FAIL pair's live query results explain the
    differing outcome, or a precise debugger/environment blocker and
@@ -8071,3 +8077,50 @@ and decodes after the existing short type-2 reconstruction. No selector-used
 texture is absent and no additional decoder path is indicated by this set.
 This closes source payload availability only; converted `.BMP` stage lookup
 and runtime rendering remain unverified. No converter/output change.
+
+#### Worker result — Kroger v6 one-shot capture closed with NSR rebase blocker (2026-12-27)
+
+Executed both preregistered v6 conditions once and closed the registration; no
+retry is available under v6. The matched Ferrari+Kroger control passed Level 5
+(45.3 s, restart reached, zero dumps/CUBE errors). Its one-shot reader breakpoint
+at static `0x51d61f` fired with parent candidate `0xbf06a0` and non-null slot
+`0xf183408`; the wheel-store breakpoint at `0x57f97e` did not fire before the
+reader. This is a reader-state observation, not evidence that the wheel updater
+did not execute. NSR #105+Kroger reproduced its expected post-restart
+`0x51d61f` failure (one dump, zero CUBE errors), but its GDB wrapper used
+`0xbe0000` from `min(mapping_start-file_offset)` while the crash minidump lists
+GTR2 module base `0x230000`; the breakpoints missed and this condition has no
+wheel-query capture evidence. The helper formula incorrectly treated PE file
+offsets as RVAs across section mappings. Full evidence and target identity are
+in `knowledge/topics/gtr2-runtime-re.md` and
+`../gtr2-project-archive/runtime-evidence/kroger-query-capture-20261227/`.
+Do not infer no query execution or a gameplay result from the GDB no-hit. A
+future run requires a fresh registration and an image-base resolver derived
+from verified PE section mapping or another method cross-checked against the
+minidump module list. With v6 closed, resume the earliest unblocked offline
+breadth task; this is not a project-wide blocker.
+
+#### Worker result — archive manifest rechecked after v6 evidence sync (2026-12-27)
+
+Recomputed and synchronized `../gtr2-project-archive/MANIFEST.json` and its
+README counts, then independently read back every manifest entry against disk.
+All **7,112/7,112** paths match, total bytes are **5,403,461,206**, and there
+are **0 missing, 0 extra, 0 size mismatches, and 0 SHA-256 mismatches**. This
+closes the N22 self-check for the current archive snapshot; no archive payload
+was changed by the verification.
+
+#### Worker follow-up — track source denominator gap in progress snapshot (2026-12-27)
+
+The current category report labels `source_layouts=0` for SCGT and NT2004
+because its value comes from the 2026-12-15 loose-config source-gap sweep.
+That value is not the full source denominator for these archive-native config
+families: SCGT has **40 SCN4 source layouts**, converted/audited 40/40 in
+`scgt_track_all_layouts_20261216.json`; NT2004 has **37 RAR-overlay event
+layouts**, converted/audited 37/37 in
+`nt2004_track_config_overlay_20261216.json`. The progress snapshot therefore
+understates those layout denominators while still reporting `inventory_status`
+as measured. This is a reporting-model gap, not a converter failure. Next
+update `progress_sync.py` to prefer the newer archive-native source inventory
+reports for these two families, preserve source provenance per title, refresh
+the snapshot, and verify it with the progress-report test gate. No measurement
+files or completion proxy were changed in this review.

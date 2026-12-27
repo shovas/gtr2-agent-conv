@@ -342,3 +342,13 @@ stack/memory in `stop()` and return False to continue. Observed deltas
 ### Distinguish call sites before tracing similar HAT queries
 
 When a runtime crash follows a query returning NULL, distinguish each static call/store pair before treating a captured return as the writer for the faulting consumer. For GTR2, the v4 one-shot at `0x58053c` did not match the later reader parent; static disassembly found a separate four-wheel caller at `0x57f977/0x57f97e`. Validate caller reachability and same-process object identity. Avoid repeated GDB auto-resume at Wine breakpoints when a prior run showed the debugger itself faulting; prefer a safe one-shot/detach or another non-auto-resuming method. Evidence: `knowledge/topics/gtr2-runtime-re.md`.
+
+For PE32 modules observed through Linux `/proc/<pid>/maps`, do not estimate
+the image base as `mapping_start - file_offset` across arbitrary mappings.
+PE raw file offsets and RVAs differ by section, so a plausible-looking value
+can still place breakpoints at invalid addresses. Map the file offset through
+the target PE section's `PointerToRawData` and `VirtualAddress`, then verify
+the resulting base against an independent module list (for example, a
+minidump). The Kroger v6 NSR capture at `0x51d61f` missed because its temporary
+wrapper reported `0xbe0000` while the dump listed `0x230000`; that no-hit says
+nothing about call-site execution. See `knowledge/topics/gtr2-runtime-re.md`.

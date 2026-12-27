@@ -683,6 +683,44 @@ breakpoint or a non-auto-resuming method; correlate its wheel record to the
 reader only if both are observed in the same process. Runtime identity and
 query outcome remain unresolved.
 
+### 2026-12-27 Kroger v6 one-shot capture and PE map-rebase failure
+
+V6 was preregistered for one Ferrari control and one NSR #105 condition, with
+one-shot breakpoints at the wheel store `0x57f97e` and monitor reader
+`0x51d61f`; the first hit detached immediately. Both conditions were spent
+once and the registration is closed. Raw evidence is under
+`../gtr2-project-archive/runtime-evidence/kroger-query-capture-20261227/`.
+
+- **Ferrari control:** Level 5 PASS, 45.3 s, `PlayerFile::Restart`, zero dumps
+  and CUBE errors. The reader breakpoint fired with
+  `edi=0xbf46b0`, reconstructed parent candidate `0xbf06a0`, and a non-null
+  `edx`/slot value `0xf183408`. The wheel-store breakpoint did not fire before
+  the reader. This is a valid reader-state observation, not proof the wheel
+  updater never ran.
+- **NSR #105:** expected Level 5 failure reproduced after restart at static
+  `0x51d61f` (one dump; zero CUBE errors). The GDB wrapper reported base
+  `0xbe0000`, while the parsed minidump module list reports GTR2 base
+  `0x230000` and fault RVA `0x11d61f`. GDB's rebased breakpoints therefore
+  missed; this run provides no evidence about wheel-updater reachability or
+  slot contents at the breakpoint.
+- **Cause of invalid breakpoint addresses:** the temporary wrapper selected
+  `min(mapping_start - file_offset)` over every `/proc/<pid>/maps` row whose
+  pathname contained `GTR2.exe`. That arithmetic assumes file offsets equal
+  PE RVAs, which is false across PE sections. The mismatch identifies a
+  capture-address calculation defect; it does not invalidate the independent
+  minidump crash RVA or establish why the map rows produced `0xbe0000`.
+  Future capture must derive the image base from a verified PE mapping using
+  section `PointerToRawData`/`VirtualAddress`, or another source independently
+  cross-checked against the minidump module list. No retry is allowed under
+  closed v6; a future attempt needs fresh registration and a corrected,
+  validated resolver.
+
+V6 does not close the HAT-query hypothesis. The v4 NULL came from the distinct
+general query/store at `0x58053c` and its reconstructed parent differed from
+the crash reader; v6 did not capture the NSR wheel updater. Preserve the
+matched-pass/non-null Ferrari reader observation, but continue the project
+breadth queue while this runtime branch awaits a sound rebase method.
+
 ## 2026-12-24 Root cause of `VidMan::Init()` static `0x616146` crash (`tier_count > gfx.gtr Pass(0) stages`)
 
 - **Target identity / ASLR caveat:** Unpatched stock `GTR2.exe` SHA-256
