@@ -61,6 +61,11 @@ source records; ledger entries link to them or to archived runtime evidence.
 
 ## Initial snapshot
 
+The requested hierarchical game/category reporting redesign is planned in
+[`progress-reporting-hierarchy-plan.md`](progress-reporting-hierarchy-plan.md).
+Until that plan is implemented, read the 35/35 ledger figure only as declared
+simulator-entry reconciliation, not as a project conversion rate.
+
 The initial ledger records the 35-entry declared simulator reconciliation and
 current open project-wide measurement/runtime work. Its scoped **35/35** figure
 means all declared inventory entries have a corpus/alias/absence classification;

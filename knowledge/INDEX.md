@@ -9,6 +9,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 | Topic | Keywords / aliases | Use for | Details |
 |---|---|---|---|
 | Progress reporting | `progress_report.py`, `progress/ledger.json`, scoped units, work statuses, sampled runtime cells | Requesting a dated progress report; updating tracked metrics without implying whole-project completion | [docs/progress-reporting.md](../docs/progress-reporting.md) |
+| Hierarchical progress report plan | canonical game catalog, tracks, cars, talent, media categories, maturity scales, category denominators, unknown scope | Designing the user-facing project-wide isiMotor→GTR2 report by game and content category | [docs/progress-reporting-hierarchy-plan.md](../docs/progress-reporting-hierarchy-plan.md) |
 | RaceGMT mesh format | `RaceGMT\0`, 36-byte triangle records, `0x20004051`, `0x2000403d`, column 4 | Decoding/converting Race07 DLC meshes | [topics/racegmt.md](topics/racegmt.md) |
 | Race07 track pipeline | `race07_to_gtr2.py`, JCA configs/textures, TRK SearchPaths, `.gtr` archive, `validate_output()` | Converting whole Race07 location trees | `race07_to_gtr2.py`, `docs/format-findings.md` |
 | Race07 track acceptance | `FLAG_TOT`, `0x200C8`, multi-MAS, `FootController`, `Bip01`, skyboxi shadow, BRNO_COLLISION, uppercase counter names | Client load/drive evidence for converted tracks (Brno/Curitiba), resolver gaps, sky/wedge/race findings | [topics/race07-track-acceptance.md](topics/race07-track-acceptance.md) |

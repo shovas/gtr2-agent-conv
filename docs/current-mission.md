@@ -48,6 +48,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 Numeric tracked-work/runtime snapshot: `python3 progress_report.py`; update rules
 and interpretation limits: `docs/progress-reporting.md`. The ledger complements
 this mission and the conversion matrices; it does not replace their evidence.
+The planned game/category hierarchy and canonical title-count reconciliation are
+specified in `docs/progress-reporting-hierarchy-plan.md`; the current 35/35
+figure is inventory-entry reconciliation, not conversion completion.
 
 ### 2.1 Shared conversion infrastructure
 

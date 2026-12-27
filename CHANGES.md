@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 22:01:44 -0500
+
+- Recorded the plan for a hierarchical progress report: canonical source-game
+  totals excluding GTR2, major gameplay categories, a complete media/config
+  taxonomy, evidence-backed category denominators, and explicit handling for
+  aliases, absent corpora, unknown scope, and incompatible maturity scales.
+
 ## 2026-12-26 21:43:58 -0500
 
 - Added a progress ledger and `progress_report.py` with text, Markdown, JSON,
