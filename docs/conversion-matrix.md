@@ -95,6 +95,19 @@ global-material class beyond the Top Race X-marker strip above.
 | NASCAR Thunder 2004 | 4 - **37/37 RAR-overlay event layouts (24 locations)**: 172 archives, 19,079 converted/10,146 copied/29,225 written, 37 TRK/AIW/GDB/CAM/CIN, 34,322 AIW waypoints, 17,701 TRK mesh refs, 37/37 audit-clean/0 problems; 2 advisory material warnings (`nt2004_track_config_overlay_20261216.json`) | 4 partial - latest full batch: **68 roots/68 cars, 9,540 meshes, 18,279 members, 1,058 textures**, 0 errors/invalid/audit problems/failed/unresolved refs, 68/68 source comparisons (0 differences); 68 physics warnings (`nt2004_post_hdc_fix_20261227.json`) | 81 `.skn` skins parse; source `.veh/.hdv/.ini/.gen/.tbc` and event SCN/GDB/CIN + location AIW/CAM live in `NT2004/main.dmp` RAR. |
 | NASCAR SimRacing | 4 - 125/125 layouts v3: 120,939 converted, 0 failed, 167,295 written; `.mts`→`.gmt`; audit 0 missing; MTS batch 90,419/90,419 | 3 partial - latest full batch: **2 roots/181 cars, 594 meshes, 4,063 members, 1,529 textures**, 0 errors/failed meshes, but 2 invalid PaceCar roots/8 audit problems and 6 unresolved refs (`nsr_full_material_tail_20261227.json`). Full GMT audit found 0 driver-arm bump/mask refs across 588 parsed GMTs; this does not close the separate PaceCar dependencies. | Fixed multi-token/no-space CAS `.mts` rewrite, loose `.mts` conversion, cross-dir `Graphics=` path; MTS 4.20 skinned vertex/bone decoding added 2026-12-13. |
 
+## Level 5 pair qualification — Volvo S60 + Gothenburg (2026-12-27)
+
+| Pair | Result | Evidence |
+|---|---|---|
+| Volvo S60 Concept Race #00003 + converted Gothenburg | **PASS** | Registered one-attempt pair smoke: `PlayerFile::Restart`, zero minidumps/CUBE errors, 99.88% nonblack drive render, live Volvo S60 Concept Race telemetry, fresh 266,985-byte HAT. Trace also reports `No pit-spot assigned`; this is not a Level 5 failure, but pit/full-lap behavior remains unproven. | `runtime-evidence/volvo-gothenburg-volvo-car-pair-20261227/attempt1/` |
+
+The Volvo car and Gothenburg track had previously passed separate Level 5
+smokes with different counterparts. This pair result qualifies only this exact
+car/track package combination for a separately registered Level 6 attempt; no
+lap was attempted in this registration. Wine 11.22 + DXVK on NVIDIA `:82`;
+not native-Windows acceptance. Full package hashes and criteria are in
+`runtime-evidence/volvo-gothenburg-volvo-car-pair-20261227/preregistration.json`.
+
 ## Level 6 lap qualification — Top Race Cabalen (2026-12-27)
 
 Both registered runs used the clean Cabalen package that passed Level 5,
