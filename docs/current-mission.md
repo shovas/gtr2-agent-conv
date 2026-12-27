@@ -9062,3 +9062,14 @@ mismatch in addition to count and digest errors. Verification:
 `tests.test_progress_report` passed **22/22** and `progress_report.py --check`
 passed. No full tier ran and the case count is unchanged. Broader shared-root,
 applicability/state-partition, and corpus-acceptance guards remain open.
+
+#### Worker result — shared-root inventory scope is validated (2026-12-27)
+
+Extended C6 source-root guards in `progress_sync.py`: duplicate root references
+within one product and references to unknown roots now fail instead of inflating
+counts or being silently ignored. A product inventory view is marked complete
+only when every listed root has an explicit `complete` scan status; missing or
+partial status remains `partial_nested_opaque`. Focused fixtures cover duplicate
+references and missing scan status. Verification: `tests.test_progress_report`
+passed **22/22** and `progress_report.py --check` passed. No test cases were
+added, so the documented count remains 1,516/122. Broader C6 guards remain open.

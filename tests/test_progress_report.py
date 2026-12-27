@@ -149,10 +149,31 @@ class ProgressReportTest(unittest.TestCase):
             games = {"one": {"categories": {}}}
             with patch.object(progress_sync, "PROJECT", project):
                 snapshot = progress_sync._attach_file_inventory(games, catalog)
-        self.assertEqual(snapshot["rows"], 11)
-        self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_file_records"], 8)
-        self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_status"], "partial_nested_opaque")
-        self.assertEqual(games["one"]["categories"]["geometry_mesh"]["shared_source_roots"], ["Shared"])
+            self.assertEqual(snapshot["rows"], 11)
+            self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_file_records"], 8)
+            self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_status"], "partial_nested_opaque")
+            self.assertEqual(games["one"]["categories"]["geometry_mesh"]["shared_source_roots"], ["Shared"])
+            (project / "progress" / "file_inventory_scope.json").write_text(json.dumps({
+                "source_roots": [{"root_id": "Shared", "shared_product_root": True}],
+                "products": [{"id": "one", "roots": [
+                    {"root_id": "Shared"}, {"root_id": "Shared"},
+                ]}],
+            }), encoding="utf-8")
+            with patch.object(progress_sync, "PROJECT", project):
+                with self.assertRaisesRegex(ValueError, "duplicate inventory source root"):
+                    progress_sync._attach_file_inventory({"one": {"categories": {}}}, catalog)
+            (project / "progress" / "file_inventory_scope.json").write_text(json.dumps({
+                "source_roots": [{"root_id": "Shared", "shared_product_root": True}],
+                "products": [{"id": "one", "roots": [{"root_id": "Shared"}]}],
+            }), encoding="utf-8")
+            (project / "progress" / "file_inventory_summary.json").write_text(json.dumps({
+                "root_results": [],
+            }), encoding="utf-8")
+            games = {"one": {"categories": {}}}
+            with patch.object(progress_sync, "PROJECT", project):
+                progress_sync._attach_file_inventory(games, catalog)
+            self.assertEqual(games["one"]["categories"]["geometry_mesh"]["inventory_status"],
+                         "partial_nested_opaque")
 
     def test_sampled_archive_boundary_is_explicit(self):
         text = progress_report.render_text(

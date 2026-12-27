@@ -156,8 +156,16 @@ def _attach_file_inventory(games: dict[str, Any], catalog: dict[str, Any]) -> di
         scan_status = {row["root_id"]: row.get("scan_status")
                        for row in scan_summary.get("root_results", [])}
     roots = {row["root_id"]: row for row in scope.get("source_roots", [])}
-    product_roots = {row["id"]: [ref["root_id"] for ref in row.get("roots", [])]
-                     for row in scope.get("products", [])}
+    product_roots = {}
+    for product in scope.get("products", []):
+        product_id = product["id"]
+        root_ids = [ref["root_id"] for ref in product.get("roots", [])]
+        if len(root_ids) != len(set(root_ids)):
+            raise ValueError(f"duplicate inventory source root for {product_id}")
+        unknown_roots = sorted(set(root_ids) - set(roots))
+        if unknown_roots:
+            raise ValueError(f"unknown inventory source roots for {product_id}: {unknown_roots}")
+        product_roots[product_id] = root_ids
     category_ids = [row["id"] for row in catalog.get("category_definitions", [])
                     if row.get("inventory_view") == "physical_file_records"]
     for product_id, root_ids in product_roots.items():
@@ -173,9 +181,9 @@ def _attach_file_inventory(games: dict[str, Any], catalog: dict[str, Any]) -> di
                 continue
             categories[category_id] = {
                 "inventory_file_records": count,
-                "inventory_status": "partial_nested_opaque" if any(
-                    scan_status.get(root_id) == "partial" for root_id in root_ids
-                ) else "complete",
+                "inventory_status": "complete" if all(
+                    scan_status.get(root_id) == "complete" for root_id in root_ids
+                ) else "partial_nested_opaque",
                 "inventory_unit": "loose file, readable archive member, or listed embedded resource",
                 "source_roots": root_ids,
                 "shared_source_roots": [root_id for root_id in root_ids
