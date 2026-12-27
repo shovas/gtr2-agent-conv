@@ -31,8 +31,10 @@ CATALOG_PATH = PROJECT / "progress" / "catalog.json"
 DEFAULT_SCOPE = PROJECT / "progress" / "file_inventory_scope.json"
 DEFAULT_EVIDENCE_DIR = PROJECT.parent / "gtr2-project-archive" / "conversion-reports" / "inventory"
 ARCHIVE_SUFFIXES = {".mas", ".gtr", ".gtl", ".bmw", ".gfc"}
-ZIP_SUFFIXES = {".zip", ".zipx"}
+ZIP_SUFFIXES = {".zip", ".zipx", ".jar"}
 RAR_SUFFIXES = {".rar"}
+LIBARCHIVE_SUFFIXES = {".cab", ".msi"}
+OPAQUE_PACKAGE_SUFFIXES = {".asar", ".pak", ".gpk"}
 RAR_MAGIC = (b"Rar!\x1a\x07\x00", b"Rar!\x1a\x07\x01\x00")
 AXS_MAGIC = gsc_exe_tool.CONTAINER_MAGIC
 
@@ -174,12 +176,18 @@ def _hint(header: bytes, suffix: str) -> str:
 
 def _candidate_archive(path: Path, header: bytes) -> str | None:
     suffix = path.suffix.lower()
+    if header.startswith(b"ISc("):
+        return "unsupported_installshield_cab"
     if suffix in ARCHIVE_SUFFIXES:
         return "mas_family"
     if suffix in ZIP_SUFFIXES or header.startswith((b"PK\x03\x04", b"PK\x05\x06")):
         return "zip"
     if suffix in RAR_SUFFIXES or header.startswith(RAR_MAGIC):
         return "rar"
+    if suffix in LIBARCHIVE_SUFFIXES:
+        return "libarchive"
+    if suffix in OPAQUE_PACKAGE_SUFFIXES:
+        return "unsupported_container"
     return None
 
 
@@ -205,7 +213,7 @@ def _archive_members(path: Path, kind: str) -> tuple[list[dict[str, Any]], str |
                      "compressed_size_bytes": int(e.compress_size),
                      "is_directory": e.is_dir()} for e in archive.infolist()]
         return rows, None, {"archive_format": "zip"}
-    if kind == "rar":
+    if kind in {"rar", "libarchive"}:
         completed = subprocess.run(
             ["lsar", "-j", "-nr", str(path)],
             check=True, capture_output=True, text=True, timeout=120,
@@ -223,7 +231,8 @@ def _archive_members(path: Path, kind: str) -> tuple[list[dict[str, Any]], str |
                 "compressed_size_bytes": int(entry.get("XADCompressedSize", 0) or 0),
                 "is_directory": bool(attrs & 0x10),
             })
-        return rows, None, {"archive_format": "rar", "lsar_version": "1.10.7"}
+        archive_format = path.suffix.lower().lstrip(".") or "libarchive_detected"
+        return rows, None, {"archive_format": archive_format, "lsar_version": "1.10.7"}
     raise ValueError(f"unsupported archive kind: {kind}")
 
 
@@ -276,6 +285,7 @@ def scan_scope(scope: dict[str, Any], corpus_root: Path) -> tuple[Iterator[dict[
         "archive_containers": 0,
         "archive_members": 0,
         "archive_directories": 0,
+        "unsupported_containers": 0,
         "embedded_resource_tables": 0,
         "embedded_resources": 0,
         "archive_errors": [],
@@ -290,6 +300,7 @@ def scan_scope(scope: dict[str, Any], corpus_root: Path) -> tuple[Iterator[dict[
             root = corpus_root / root_info["relative_path"]
             root_counts = {"root_id": root_id, "loose_files": 0, "archive_containers": 0,
                            "archive_members": 0, "archive_directories": 0,
+                           "unsupported_containers": 0,
                            "embedded_resource_tables": 0, "embedded_resources": 0,
                            "errors": []}
             walk_errors: list[dict[str, str]] = []
@@ -332,25 +343,30 @@ def scan_scope(scope: dict[str, Any], corpus_root: Path) -> tuple[Iterator[dict[
                     if archive_kind:
                         root_counts["archive_containers"] += 1
                         summary["archive_containers"] += 1
-                        try:
-                            members, _unused, meta = _archive_members(path, archive_kind)
-                            wrapper = {**loose, **meta}
-                            # Wrapper is the loose-file row; metadata remains in summary and member rows.
-                            for index, member in enumerate(members):
-                                row = _member_row(root_id, relative, member, index, archive_kind)
-                                yield row
-                                if row["record_kind"] == "archive_directory":
-                                    root_counts["archive_directories"] += 1
-                                    summary["archive_directories"] += 1
-                                else:
-                                    root_counts["archive_members"] += 1
-                                    summary["archive_members"] += 1
-                        except Exception as exc:  # preserve unreadable wrappers as evidence
-                            err = {"root_id": root_id, "archive": relative,
-                                   "archive_kind": archive_kind,
-                                   "error": f"{type(exc).__name__}: {exc}"}
-                            root_counts["errors"].append(err)
-                            summary["archive_errors"].append(err)
+                        if archive_kind.startswith("unsupported"):
+                            root_counts["unsupported_containers"] += 1
+                            summary["unsupported_containers"] += 1
+                        else:
+                            try:
+                                members, _unused, meta = _archive_members(path, archive_kind)
+                                # Wrapper is the loose-file row; member rows retain
+                                # the reader format separately.
+                                for index, member in enumerate(members):
+                                    row = _member_row(root_id, relative, member, index, archive_kind)
+                                    row["archive_format"] = meta.get("archive_format")
+                                    yield row
+                                    if row["record_kind"] == "archive_directory":
+                                        root_counts["archive_directories"] += 1
+                                        summary["archive_directories"] += 1
+                                    else:
+                                        root_counts["archive_members"] += 1
+                                        summary["archive_members"] += 1
+                            except Exception as exc:  # preserve unreadable wrappers as evidence
+                                err = {"root_id": root_id, "archive": relative,
+                                       "archive_kind": archive_kind,
+                                       "error": f"{type(exc).__name__}: {exc}"}
+                                root_counts["errors"].append(err)
+                                summary["archive_errors"].append(err)
 
                     if not is_link and suffix == ".exe" and _contains_stream_magic(path, AXS_MAGIC):
                         container = gsc_exe_tool.read_container(path)
@@ -377,7 +393,11 @@ def scan_scope(scope: dict[str, Any], corpus_root: Path) -> tuple[Iterator[dict[
                            "error": f"{type(exc).__name__}: {exc}"}
                     root_counts["errors"].append(err)
             root_counts["errors"].extend(walk_errors)
-            root_status = "complete" if not root_counts["errors"] else "partial"
+            root_status = (
+                "complete"
+                if not root_counts["errors"] and not root_counts["unsupported_containers"]
+                else "partial"
+            )
             root_counts["scan_status"] = root_status
             summary["root_results"].append(root_counts)
             summary[f"source_roots_{root_status}"] += 1
@@ -451,7 +471,7 @@ def main(argv: list[str] | None = None) -> int:
             "scope_status", "source_roots_total", "source_roots_complete",
             "source_roots_partial", "loose_files", "archive_containers",
             "archive_members", "archive_directories", "embedded_resource_tables",
-            "embedded_resources", "archive_errors", "census_path", "census_bytes",
+            "embedded_resources", "unsupported_containers", "archive_errors", "census_path", "census_bytes",
         )}, indent=2))
         return 0 if result["source_roots_partial"] == 0 else 2
     except (OSError, ValueError, json.JSONDecodeError, subprocess.SubprocessError) as exc:

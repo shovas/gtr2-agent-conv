@@ -56,6 +56,9 @@ class FileInventoryTest(unittest.TestCase):
             with zipfile.ZipFile(root / "installer.zip", "w") as archive:
                 archive.writestr("Installer/", "")
                 archive.writestr("Installer/setup.ini", "x=1\n")
+            with zipfile.ZipFile(root / "webhelp.jar", "w") as archive:
+                archive.writestr("Help.class", b"class")
+            (root / "opaque.pak").write_bytes(b"opaque")
             scope = {
                 "summary": {"products_total": 1, "missing_source_roots": 0},
                 "source_roots": [{"root_id": "Corpus", "relative_path": "Corpus",
@@ -66,15 +69,20 @@ class FileInventoryTest(unittest.TestCase):
             output = base / "census.jsonl.gz"
             summary_path = base / "summary.json"
             summary = file_inventory.write_census(scope_path, output, summary_path, base)
-            self.assertEqual(summary["loose_files"], 3)
-            self.assertEqual(summary["archive_containers"], 2)
-            self.assertEqual(summary["archive_members"], 2)
+            self.assertEqual(summary["loose_files"], 5)
+            self.assertEqual(summary["archive_containers"], 4)
+            self.assertEqual(summary["archive_members"], 3)
             self.assertEqual(summary["archive_directories"], 1)
-            self.assertEqual(summary["source_roots_complete"], 1)
+            self.assertEqual(summary["unsupported_containers"], 1)
+            self.assertEqual(summary["source_roots_partial"], 1)
             rows = [json.loads(line) for line in gzip.open(output, "rt", encoding="utf-8")]
-            self.assertEqual(sum(r["record_kind"] == "archive_member" for r in rows), 2)
+            self.assertEqual(sum(r["record_kind"] == "archive_member" for r in rows), 3)
             self.assertEqual(sum(r["record_kind"] == "archive_directory" for r in rows), 1)
             self.assertEqual((root / "Installer" ).exists(), False)
+            self.assertEqual(
+                file_inventory._candidate_archive(Path("data.cab"), b"ISc(installshield"),
+                "unsupported_installshield_cab",
+            )
 
 
 if __name__ == "__main__":
