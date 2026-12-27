@@ -148,7 +148,7 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
   gtr2-layout); reports `${TMPDIR:-/tmp}/opencode/rr_full/*_report.txt`, summary
   `${TMPDIR:-/tmp}/opencode/rr_full/MEASUREMENT.md`; regression tests in
   `tests/test_raceroom_to_gtr2.py`.
-- **Top Race 2009**: 118/118 GMTs decodable via `read_gsc_geometry()` with `skip=4`; full corpus 18,190/18,311 written. Fresh 2026-12-27 N28 regeneration + audit covers 24/24 layouts: 36,590 converted, 0 failed, 49,208 members written, 0 package-audit problems (5 GMTs sampled/layout). Baires dry/wet both now pass with 0 failed, replacing the duplicate stale failure total. Metadata is `review` on 24/24 because converter-renamed GDB `*RGB`/`NorthDirection` keys are not alias-aware in the delta comparator; 11 AIW drops are classified rFactor-only; no unexplained AIW/TRK drops. Runtime acceptance remains separate. Evidence: `../gtr2-project-archive/conversion-reports/tracks/toprace_track_harness_aggregate_20261227.json` plus 24 per-layout reports.
+- **Top Race 2009**: 118/118 GMTs decodable via `read_gsc_geometry()` with `skip=4`; full corpus 18,190/18,311 written. Fresh 2026-12-27 N28 regeneration + audit covers 24/24 layouts: 36,590 converted, 0 failed, 49,208 members written, 0 package-audit problems (5 GMTs sampled/layout). Baires dry/wet both now pass with 0 failed, replacing the duplicate stale failure total. The retained 24 metadata reports were reclassified with the current comparator: all 13 `*RGB`/`NorthDirection` to `*Colour`/`NorthDir` GDB aliases match, leaving 0 unexplained metadata drops. Packages were not regenerated for this reporting-only correction; GDB semantic equivalence and runtime acceptance remain separate. Evidence: `../gtr2-project-archive/conversion-reports/tracks/toprace_track_harness_aggregate_20261227.json` plus 24 per-layout reports.
 - **BMW M3 Challenge**: 26/26 same-name GMTs byte-identical to GTR2; `.bmw` = GMOTORMAS10
   (identical to `.gtr`); GSM discovery blocked by `.scn`-only discovery (see §3 WS8).
 - **Superleague F2009**: 6 locations, 19 `.veh` (27 keys), 18 `.rcd` (talent, 15 values),
@@ -9265,3 +9265,17 @@ This later in-flight recheck was superseded by the verified and committed
 classification result above. No additional work remains for the taxonomy
 handoff; the active C4 evidence-mapping blocker is recorded in the side-project
 plan.
+
+#### Worker result — Top Race metadata deltas reclassified (2026-12-27)
+
+The 24 retained Top Race N28 reports predated the comparator's GDB alias map.
+Applied that current map to each report's preserved source/destination key
+deltas: all 24 have the same 13 source `*RGB`/`NorthDirection` keys matched to
+their converted `*Colour`/`NorthDir` keys, with no unexplained AIW/GDB/TRK
+drops. Updated the aggregate from 24 review to 24 clean. No packages were
+regenerated; GDB runtime semantics remain unproven.
+`tests.test_track_metadata_delta_report` passed 3/3 before the reclassification;
+post-edit `tests.test_track_metadata_delta_report` plus
+`tests.test_docs_consistency` passed **11/11**, and `progress_report.py --check`
+passed for 35 products, 35 game rows, and 6 work items. The archive manifest was
+resynchronized at **7,240 files / 5,609,830,118 bytes**.
