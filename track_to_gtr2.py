@@ -1746,7 +1746,7 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                         name=entry.name, offset=0, size=len(decrypted),
                         zsize=0, type=entry.type, flags=entry.flags,
                         data=decrypted)
-                decoded_bmp = _decode_raw_bmp_member(entry.name, entry.data)
+                decoded_bmp = _decode_archive_bmp_member(source, entry)
                 if decoded_bmp is not entry.data:
                     entry = mas_tool.Entry(
                         name=entry.name, offset=0, size=len(decoded_bmp),
@@ -1789,7 +1789,7 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                     name=entry.name, offset=0, size=len(decrypted),
                     zsize=0, type=entry.type, flags=entry.flags,
                     data=decrypted)
-            decoded_bmp = _decode_raw_bmp_member(entry.name, entry.data)
+            decoded_bmp = _decode_archive_bmp_member(source, entry)
             if decoded_bmp is not entry.data:
                 entry = mas_tool.Entry(
                     name=entry.name, offset=0, size=len(decoded_bmp),
@@ -1822,6 +1822,26 @@ def _decode_raw_bmp_member(name: str, data: bytes) -> bytes:
         if bmp is not None:
             return bmp
     return data
+
+
+def _decode_archive_bmp_member(archive: Path, entry: mas_tool.Entry) -> bytes:
+    """Decode a raw BMP, reconstructing a short type-2 member if needed.
+
+    SCGT MAS can store the final bytes of a texture in the inter-member gap.
+    Retry the raw SCGT/F1 decoders against that reconstructed payload only
+    when the archive entry's original bytes did not decode. Preserve the
+    original member if reconstruction or decoding fails.
+    """
+    data = entry.data or b""
+    decoded = _decode_raw_bmp_member(entry.name, data)
+    if (decoded is not data or not entry.name.lower().endswith(".bmp")
+            or data[:2] == b"BM"):
+        return decoded
+    try:
+        reconstructed = mas_tool.reconstruct_type2_member(archive, entry)
+    except (OSError, ValueError, struct.error):
+        return data
+    return _decode_raw_bmp_member(entry.name, reconstructed)
 
 
 def _trk_top_level_instances(text: str) -> list[tuple[str, str]]:

@@ -7868,3 +7868,16 @@ the F1 2001 aligned-row decoder, preserving unmatched data. `AMBC.BMP`
 existing `mas_tool extract --as-bmp` order. No post-change tests or converted
 outputs were run, so integration and AMBC behavior are unverified. Existing
 generated outputs were left untouched.
+
+#### Worker change — reconstruct short SCGT BMP members before decode (2026-12-27)
+
+Correction to the previous note: `AMBC.BMP` is referenced by three ATLN4 VRLs
+(`SIDC554`, `SIDC13`, `SIDB55`). Its 779-byte payload is five bytes short of
+the 784-byte 32x8 RGB layout; those bytes are inter-member-gap data, not zero
+padding. Existing `mas_tool.reconstruct_type2_member()` already recovers this
+known SCGT archive pattern. Added `_decode_archive_bmp_member()` to retry the
+SCGT/F1 raw decoders on reconstructed archive bytes when the original BMP
+payload is not a Windows BMP and did not decode; on failure it preserves the
+original. Both serial and parallel `convert_mas()` copy/extract paths call it.
+No post-change tests or converted outputs were run; integration remains
+unverified. Evidence/limits in the SCGT topic.

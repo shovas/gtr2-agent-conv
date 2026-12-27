@@ -658,3 +658,19 @@ F1 decoder. The change mirrors the existing `mas_tool extract --as-bmp`
 decoder order. No post-change tests or conversion runs were performed, so
 integration and the AMBC exception remain unverified. Generated outputs were
 not modified.
+
+## 2026-12-27 AMBC inter-member-gap reconstruction wired (untested integration)
+
+Further corpus lookup showed `AMBC.BMP` is referenced by `SIDC554.VRL`,
+`SIDC13.VRL`, and `SIDB55.VRL` in ATLN4. Its short payload is repeated
+identically across ATLNMAP, CHTAMAP, Hckamap, SEBAMAP, VEGAMAP, and octamap;
+SECAMAP has a smaller analogous variant. The raw SCGT decoder rejects the
+ATLN payload because it is 779 bytes (32x8 RGB requires 784 including the
+16-byte header), and the five missing bytes are not trailing zero padding.
+Project knowledge already documents that type-2 MAS stores those five bytes
+in the gap before the next member and `mas_tool.reconstruct_type2_member()`
+recovers the full payload for the previously studied AMBC samples. The track
+conversion path now retries decode on reconstructed archive bytes after a raw
+BMP decoder rejects an entry. This is a code-path change only: no post-change
+test, conversion, or runtime check was run, so ATLN AMBC integration remains
+unverified.
