@@ -8256,7 +8256,8 @@ filesystem still reports 49 GB used / 16 GB available; `du -xhd1 /tmp`
 accounts for about 22 GB, with 21 GB under `/tmp/opencode`. The owner-only
 inventory identifies large old trees, but the breadth tree and Cabalen
 sandbox are named by archived runtime preregistrations, family track outputs
-are referenced by archived material reports, and the standalone Wine prefix,
+are referenced by archived material and runtime reports (including RR2, rF1,
+AMS, and SCE evidence), and the standalone Wine prefix,
 sandbox, and overlay are preserved runtime assets. No active `isiconv` GTR2
 process was found; an unrelated `opengtr2` Wine smoke remains active. No
 directory was moved because this review did not establish a safe dependency-
