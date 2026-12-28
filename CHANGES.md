@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 20:46:43 -0500
+
+- RaceRoom 2 Laguna Seca full closure parsed 1,011/1,011 GMTs but found 1,076 unresolved texture slots across 26 names, distinct from the clean Imola closure.
+
+
 ## 2026-12-27 20:43:53 -0500
 
 - Automobilista Velopark2 full closure found 102 unresolved `CEMENT_NATURAL.DDS` refs; 32 same-name AMS copies vary across 21 payload hashes, so no cross-layout copy is justified.

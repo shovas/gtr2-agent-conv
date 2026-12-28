@@ -10006,3 +10006,19 @@ evidence regressions.
   `ams_velopark2_texture_gap_inventory_20261227.json`; closure report is
   `ams_velopark2_full_closure_20261227.json`. Manifest synchronized to
   7,267 files / 5,610,261,943 bytes.
+
+
+#### Worker result — RaceRoom 2 Laguna Seca full material closure (2026-12-27 20:46:43 -0500)
+
+- Used the older sampled Laguna Seca harness record to select a different
+  RR2 package from Imola. Serial conversion completed in 31.07 s: 1,149
+  GMTs converted, zero failed; full closure parsed 1,011/1,011 referenced
+  GMTs and scanned 1,756 materials. It resolved 6,141/7,217 active texture
+  refs. The 1,076 missing slots span 26 names; `seated1.dds` contributes
+  690. Three shader labels remain unproven (two stage-2); there were zero
+  parse errors, sequence mismatches, or bounds overflows. Harness status is
+  `review`, with zero package-audit problems. Imola closure does not
+  generalize to Laguna and RR2 remains at Level 3.
+- Evidence: `../gtr2-project-archive/conversion-reports/tracks/
+  rr2_laguna_seca_full_closure_20261227.json`. Archive synchronized to
+  7,268 files / 5,610,295,880 bytes.
