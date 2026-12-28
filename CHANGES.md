@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 23:33:32 -0500
+
+- BMW M3 Challenge's 976 GMT geometry members now pass exact offline conversion and readback across archived and loose files; its two HAT records remain unassessed, and global geometry assessment reached 193,379/570,541 (33.89%).
+
+
 ## 2026-12-27 23:28:44 -0500
 
 - Lexus IS F Track Time's 1,712 geometry members now pass exact offline conversion and readback across eight MAS archives; global geometry assessment reached 192,403/570,541 (33.72%).

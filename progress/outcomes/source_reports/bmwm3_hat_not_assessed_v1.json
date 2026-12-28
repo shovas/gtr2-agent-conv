@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "report_kind": "geometry_formats_not_assessed",
+  "root_id": "BMWM3Challenge",
+  "category": "geometry_mesh",
+  "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+  "record_ids": [
+    "BMWM3Challenge|loose|GameData/Locations/HAT_Dedicated/GPNuerburgring.hat",
+    "BMWM3Challenge|loose|GameData/Locations/HAT_Dedicated/SPNuerburgring.hat"
+  ],
+  "formats": {
+    ".hat": 2
+  },
+  "reason": "This GMT-only pass did not exercise the HAT format.",
+  "created_at_utc": "2026-12-28T04:31:08.616927+00:00"
+}

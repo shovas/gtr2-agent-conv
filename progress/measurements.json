@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T04:28:44Z",
+  "generated_at_utc": "2026-12-28T04:33:32Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -11653,6 +11653,82 @@
     "shared_roots_are_reused_for_product_views": true
   },
   "physical_outcome_scopes": [
+    {
+      "snapshot_id": "bmwm3-geometry-root-v1",
+      "root_id": "BMWM3Challenge",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "bmw_m3"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "root",
+        "archive_relative_paths": [
+          "GameData/Locations/Nuerburgring/Nuerburgring.bmw",
+          "GameData/Locations/shared/Skies_Central.bmw",
+          "GameData/Locations/shared/Skies_LowTex_Central.bmw",
+          "GameData/Scripts/crew.bmw",
+          "GameData/Teams/BMW/BMW M3/BMW_M3.bmw",
+          "GameData/Teams/BMW/BMW M3/BMW_M3_AWS_CPIT.bmw",
+          "GameData/Teams/BMW/BMW M3/BMW_M3_CPIT.bmw",
+          "GameData/Teams/TALENT.bmw",
+          "GameData/Teams/TrackVehicles/Safetycar/SAFETYCAR.bmw"
+        ],
+        "loose_relative_paths": [
+          "GameData/Animations/Objects/M-FANBLOKE-1.GMT",
+          "GameData/Animations/Objects/M-FANBLOKE-2.GMT",
+          "GameData/Animations/Objects/M-FANFEMALE-1.GMT",
+          "GameData/Animations/Objects/M-FLAGMARSHAL-1.GMT",
+          "GameData/Animations/Objects/M-FanBloke-10.gmt",
+          "GameData/Animations/Objects/M-FanBloke-3.gmt",
+          "GameData/Animations/Objects/M-FanBloke-4.gmt",
+          "GameData/Animations/Objects/M-FanBloke-5.gmt",
+          "GameData/Animations/Objects/M-FanBloke-6.gmt",
+          "GameData/Animations/Objects/M-FanBloke-7.gmt",
+          "GameData/Animations/Objects/M-FanBloke-8.gmt",
+          "GameData/Animations/Objects/M-FanBloke-9.gmt",
+          "GameData/Animations/Objects/M-FanCam-1.gmt",
+          "GameData/Animations/Objects/M-FanCam-2.gmt",
+          "GameData/Animations/Objects/M-FanCam-3.gmt",
+          "GameData/Animations/Objects/M-FanCam-4.gmt",
+          "GameData/Animations/Objects/M-FanCam-5.gmt",
+          "GameData/Animations/Objects/M-FanFemale-2.gmt",
+          "GameData/Animations/Objects/M-FanFemale-3.gmt",
+          "GameData/Animations/Objects/M-FanFemale-4.gmt",
+          "GameData/Animations/Objects/M-FanFemale-5.gmt",
+          "GameData/Animations/Objects/M-FlagMarshal-2.gmt",
+          "GameData/Animations/Objects/M-FlagMarshal-3.gmt",
+          "GameData/Animations/Objects/M-FlagMarshal-4.gmt",
+          "GameData/Locations/HAT_Dedicated/GPNuerburgring.hat",
+          "GameData/Locations/HAT_Dedicated/SPNuerburgring.hat",
+          "GameData/Teams/M-FPDriver.gmt",
+          "GameData/Teams/M-FPDriver2.gmt"
+        ],
+        "denominator_records": 978
+      },
+      "summary": {
+        "records": 978,
+        "assessed_records": 976,
+        "assessment_coverage_percent": 99.8,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 976,
+          "not_assessed": 2,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 976,
+        "complete_applicable_records": 976,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/bmwm3_gmt_member_outcomes_v1.json": "199d8f4f2804a369f970939939853b8ac067c62a2b61396bf157b057112e3f33",
+        "progress/outcomes/source_reports/bmwm3_hat_not_assessed_v1.json": "1bf4bc311e05277d2861380404f890684faf3484a3d30115ffb5ec165bcd6fe6"
+      }
+    },
     {
       "snapshot_id": "f12000-geometry-root-v1",
       "root_id": "F12000",
