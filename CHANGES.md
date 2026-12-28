@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-28 10:32:00 -0500
+
+- Exact-name scans found the three Top Race full-closure texture residuals absent from all 15 source MAS archives and 623 stock GTR archives; no alias or replacement was inferred.
+
 ## 2026-12-28 10:28:00 -0500
 
 - Top Race 2009 full-family closure covers all 24 layouts: 27,488/27,488 referenced GMTs parsed and 117,545/133,733 active texture refs resolved. Texture and shader residuals remain; Level 5 evidence and the blocked shader-map decision are unchanged.
