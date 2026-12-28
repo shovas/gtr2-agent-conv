@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T06:50:44Z",
+  "generated_at_utc": "2026-12-28T07:00:30Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -17262,6 +17262,101 @@
       "source_reports": {
         "progress/outcomes/source_reports/raceroom1_loose_gmt_outcomes_v1.json": "bcbc2c43d6778c77e52609a91378c8f08dc623962fc41edc4e1110a0e0c879e5",
         "progress/outcomes/source_reports/raceroom1_hat_not_assessed_v1.json": "b9064c0b2ebd1b953e147e3e384f11c66949cc81fc35fd76e20fe35307bf8845"
+      }
+    },
+    {
+      "snapshot_id": "rf1vanilla-geometry-root-v1",
+      "root_id": "RF1Vanilla",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "rf1"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "root",
+        "archive_relative_paths": [
+          "GameData/Locations/BamaSuperspeedway/Bama_SS.mas",
+          "GameData/Locations/Barcelona/Barcelona.mas",
+          "GameData/Locations/Brianza/Brianza.mas",
+          "GameData/Locations/Brianza/BrianzaShadows.mas",
+          "GameData/Locations/Brianza/Brianza_Full/Brianza_Full.MAS",
+          "GameData/Locations/Brianza/Brianza_HistA/Brianza_HistA.MAS",
+          "GameData/Locations/Brianza/Brianza_HistB/Brianza_HistB.MAS",
+          "GameData/Locations/Brianza/Brianza_ItalianGP/BrianzaIGP.MAS",
+          "GameData/Locations/Brianza/Brianza_JR/Brianza_JR.MAS",
+          "GameData/Locations/Brianza/Brianza_Oval/Brianza_Oval.MAS",
+          "GameData/Locations/Essington/Essington_Long.mas",
+          "GameData/Locations/EuroRing/EuroRing.mas",
+          "GameData/Locations/Jacksonville/JACKSONVILLE.mas",
+          "GameData/Locations/Jiading/Jiading.mas",
+          "GameData/Locations/Joesville/JoesVille_Speedway.mas",
+          "GameData/Locations/Lienz/Lienz.mas",
+          "GameData/Locations/Lienz/Lienz_24H/Lienz_24H.mas",
+          "GameData/Locations/Lienz/Lienz_Foothills/Lienz_FH.MAS",
+          "GameData/Locations/Lienz/Lienz_GP/Lienz_GP.MAS",
+          "GameData/Locations/Lienz/Lienz_InnerCity/Lienz_IC.MAS",
+          "GameData/Locations/Lienz/Lienz_MiniGP/Lienz_MiniGP.MAS",
+          "GameData/Locations/Lienz/Lienz_RHC/Lienz_RHC.mas",
+          "GameData/Locations/Mills/Mills.mas",
+          "GameData/Locations/Mills/Mills_Long_rev.mas",
+          "GameData/Locations/Montreal/Montreal.mas",
+          "GameData/Locations/Northamptonshire/NAS_BritishGP/NasBGP.mas",
+          "GameData/Locations/Northamptonshire/NAS_International/NasINTER.mas",
+          "GameData/Locations/Northamptonshire/NAS_National/NasNAT.mas",
+          "GameData/Locations/Northamptonshire/Northamptonshire.mas",
+          "GameData/Locations/Nuerburg/Nuer_Sprint/NuerSprint.mas",
+          "GameData/Locations/Nuerburg/Nuerburg.mas",
+          "GameData/Locations/OrchardLake/ORCHARDLAKE.MAS",
+          "GameData/Locations/Sardian_Heights/Sardian_Heights.mas",
+          "GameData/Locations/Toban/Toban.mas",
+          "GameData/Locations/Toban/Toban_rev.mas",
+          "GameData/Locations/commonmaps.mas",
+          "GameData/Scripts/pits.mas",
+          "GameData/Vehicles/FormulaIS/Season_2006/Form06.MAS",
+          "GameData/Vehicles/Hammer/Hammer.mas",
+          "GameData/Vehicles/Howston/H6.MAS",
+          "GameData/Vehicles/Multicar.mas",
+          "GameData/Vehicles/NationalStockCar/Season_2006/NSC06.MAS",
+          "GameData/Vehicles/PaceCar/Hammer_PC/Hammer_PC.mas",
+          "GameData/Vehicles/Panoz/ALMS_LIGHTS.mas",
+          "GameData/Vehicles/Panoz/ESP_LIGHTS.mas",
+          "GameData/Vehicles/Panoz/Esp.mas",
+          "GameData/Vehicles/Panoz/GTR1_LIGHTS.mas",
+          "GameData/Vehicles/Panoz/GTS_LIGHTS.mas",
+          "GameData/Vehicles/Rayzor/rayzor.mas",
+          "GameData/Vehicles/Rhez/2005Rhez/Rhez.MAS",
+          "GameData/Vehicles/Rhez/2006Rhez/Rhez06.mas",
+          "GameData/Vehicles/Venom/Venom.mas",
+          "GameData/Vehicles/ZR/ZR.MAS",
+          "GameData/Vehicles/rF3/rF3.mas",
+          "GameData/Vehicles/rTrainer/TRAINER.MAS",
+          "GameData/Vehicles/showroom.mas"
+        ],
+        "loose_relative_paths": [
+          "UserData/LOG/HAT/TOBAN_LONG.hat"
+        ],
+        "denominator_records": 9663
+      },
+      "summary": {
+        "records": 9663,
+        "assessed_records": 9662,
+        "assessment_coverage_percent": 99.99,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 9662,
+          "not_assessed": 1,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 9662,
+        "complete_applicable_records": 9662,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/rf1vanilla_geometry_root_member_outcomes_v1.json.gz": "28d9b77c36138c6a480d6195548acd02acd135ed09eb088c1649ed803041ebec"
       }
     },
     {

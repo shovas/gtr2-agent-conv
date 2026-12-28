@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-28 02:00:00 -0500
+
+- rFactor Vanilla's 9,662 GMT archive members now pass exact offline conversion and GTR readback across 56 MAS archives; one loose HAT remains unassessed. The physical geometry assessment reaches 261,487/570,541 (45.83%).
+
+
 ## 2026-12-28 01:50:00 -0500
 
 - Top Race 2009's 18,429 GMT records now pass exact offline conversion and GTR readback across archive and loose files. The physical geometry assessment reaches 251,825/570,541 (44.14%); HAT, material/shader, package, and runtime gates remain separate.
