@@ -10738,3 +10738,21 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   warnings, and `progress_report.py --check` passed. Unique global assessed
   geometry is now **233,396/570,541 (40.91%)**. Package closure, texture and
   shader fidelity, runtime loading, and playability remain separate gates.
+
+#### Worker preregistration — Top Race 2009 exact GMT geometry root (2026-12-28)
+
+- Scope: all **18,429 `.gmt` records** in the `SimuladorTopRace2009` physical
+  root: 18,311 archive members across 26 MAS archives and 118 loose files.
+  Bounded pilots for the first census archive member (`Commonmaps.mas` index
+  50, `RSKY.GMT`) and a loose vehicle member (`BACKFIRE.GMT`) both converted
+  through the shared GSC-family geometry path and passed temporary GTR
+  readback with one nonempty mesh. Preserve every census ID in the root
+  snapshot; no HAT, closure, material fidelity, runtime, or playability claim.
+- For archived records, verify each relative archive path, source index/name,
+  and source hash before/after conversion. For loose records, verify each exact
+  relative path and source hash. Convert with `_convert_member_bytes()` and
+  read back every output from index-unique temporary GTR members; record
+  failures as partial. Keep the loose IDs distinct from archive-member IDs.
+- Run serially with one archive at a time; stop on identity mismatch, source
+  mutation, target collision, or `/tmp` free space below 8 GB. Do not modify
+  source files or launch the game.
