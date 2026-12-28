@@ -11509,6 +11509,9 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   converter target, or a fresh runtime registration that satisfies the
   documented hash/prediction/budget guards. No conversion or runtime launch was
   performed in this check.
+- A subsequent status check found only a mission-summary copyedit commit; no
+  queue, corpus-availability, material-mapping, or runtime-budget evidence has
+  changed since this blocker was recorded.
 
 #### Worker queue review — no eligible next unit without new evidence/registration (2026-12-28)
 
