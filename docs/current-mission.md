@@ -58,8 +58,8 @@ unknown. The report also emits a coarse completion proxy: **16/35 products
 maturity; the report gives every product a completion bin. Scoring and limitations:
 `docs/progress-reporting.md` and `progress/conversion_maturity.json`; this proxy
 does not claim minor-asset or runtime completeness. Physical-file outcome
-  assessment now includes exact root scopes: geometry is **13,556/570,541
-(2.38%)** assessed from SCGT and F12000, with project-wide completion still not
+  assessment now includes exact root scopes: geometry is **37,765/570,541
+(6.62%)** assessed from SCGT and F12000, with project-wide completion still not
 measured. Design decisions and implementation boundaries:
 `docs/progress-reporting-hierarchy-plan.md`.
 
@@ -10259,3 +10259,23 @@ evidence regressions.
   source/output mismatch or malformed archive is preserved as partial/blocked
   evidence, not inferred complete. This is offline structural evidence only;
   no runtime or playability claim follows.
+
+#### Worker result — F12000 track geometry expanded across all 38 track MAS archives (2026-12-27 21:37:22 -0500)
+
+- Executed the preregistered pass serially for the 35 not-yet-measured track
+  archives. All 35 converted without archive errors; all **24,209** new
+  geometry members joined by exact source record ID and their target GMTs
+  parsed with nonempty meshes. Combined with the prior MONO/MONT/INDT evidence,
+  the root snapshot now records **24,472/25,392 complete**, **920 not
+  assessed**, and **96.38% assessment coverage**. The 920 unassessed records
+  belong to the 15 non-track MAS archives and were not passed through this
+  track converter.
+- The first refresh rejected the snapshot because its scope listed only the 38
+  track archives while carrying all 25,392 root outcomes. Updated the persisted
+  root scope to list all 53 census archives; the rerun then imported with 0
+  warnings. No output-name collisions occurred (all 38 track archive stems are
+  unique). The generated target archives were read back from temporary storage;
+  source and repo data were not modified.
+- `progress_report.py --check` passed. Exact root assessment is now
+  **37,765/570,541 (6.62%)** across SCGT and F12000; project-wide completion
+  remains unmeasured and this offline structural gate is not runtime acceptance.

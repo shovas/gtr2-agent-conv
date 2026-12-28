@@ -6,10 +6,11 @@ snapshot, all 465 converted outputs read back and parsed with nonempty meshes.
 CT3 report ingestion is active; SCGT root geometry is now covered at 13,293/13,293
 across 30 MAS archives. A non-SCGT F1 2000 archive scope also passes exact join
 at 1/1. F12000 now has a root-wide exact denominator of 25,392 geometry records;
-263 are assessed and complete, with 25,129 explicitly `not_assessed`. Together,
-the exact SCGT and F12000 root scopes contribute 13,556/570,541 assessed records
-(2.38%) to project-wide geometry assessment. Nested/archive-only pilots remain
-excluded from that numerator. Project-wide completion remains not measured.
+24,472 are assessed and complete, with 920 explicitly `not_assessed` because
+the 15 vehicle/shared MAS archives remain outside this track-focused pass.
+Together, exact SCGT and F12000 root scopes contribute 37,765/570,541 assessed
+records (6.62%) to project-wide geometry assessment. Nested/archive-only pilots
+remain excluded from that numerator. Project-wide completion remains not measured.
 Broader simulator/category coverage remains open under CT5.** This is a
 reporting side project. C1–C3 file discovery,
 classification, and category inventory are already complete for the readable
@@ -289,7 +290,7 @@ Required checks:
 ## Current constraint
 
 The published report shows 908,189 physical census records. Geometry assessment
-is 13,556/570,541 (2.38%) from exact SCGT and F12000 root scopes; all other
+is 37,765/570,541 (6.62%) from exact SCGT and F12000 root scopes; all other
 physical categories currently have zero linked root assessment coverage. The
 CT2 ATLN and F12000 archive-subset pilots remain separate evidence views and do
 not inflate project totals.

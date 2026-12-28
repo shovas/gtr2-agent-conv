@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 21:37:22 -0500
+
+- F1 2000 track geometry now has exact read-back outcomes for all 38 track MAS archives: 24,472/25,392 root records complete; 920 vehicle/shared records remain unassessed.
+
+
 ## 2026-12-27 21:30:51 -0500
 
 - F1 2000 now has a root-wide geometry snapshot: 263/25,392 assessed and complete, with the other 25,129 rows explicitly unassessed; global geometry assessment is 13,556/570,541.
