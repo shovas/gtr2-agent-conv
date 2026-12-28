@@ -11279,3 +11279,48 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   the same dispatch preconditions as the current converter. Benchmark the
   native path only for recognized encrypted members; run the existing converter
   unchanged on the other sample classes and report each denominator separately.
+
+#### Worker result — Formula Truck native decrypt pilot passed (2026-12-28 11:21 -0500)
+
+- Re-ran the stratified, deterministic 128-member pilot using indexed
+  `mas_tool.read_member()` (not whole-archive materialization) after classifying
+  payload signatures first. The denominator was **127 recognized encrypted
+  members** plus **one direct old GMT**; the direct record was
+  `FormulaTruck2013|member|Gamedata/Locations/commonmaps.MAS|0` (6,912 bytes)
+  and was excluded from cipher timing rather than force-decrypted.
+- Across **103,924,108 encrypted bytes**, temporary native block decrypt matched
+  the Python oracle byte-for-byte for **127/127** payloads and both outputs
+  parsed to the same nonempty GMT mesh result for **127/127**. Python cipher
+  time was **41.6827 s** and native time **0.1115 s** (**373.91x** measured
+  speedup). All 49 source MAS SHA-256 values were unchanged. The run completed
+  under a 1 GiB virtual-address limit with `nice -n 10` and `ionice -c 3`;
+  peak RSS was not separately measured. Temporary compiler artifacts were
+  removed. No target files or outcome snapshot were produced.
+- This passes the registered parity, parse and speed gates for the encrypted
+  sample. It does **not** assess the complete 28,868-record root. The census is
+  format-mixed, so every member must pass the existing dispatch rules; direct
+  GMT members need the old/new parser path, and unknown signatures need a
+  separately recorded outcome rather than an assumed decrypt.
+
+#### Worker preregistration — optional ISI native cipher adapter and converter parity (2026-12-28 11:21 -0500)
+
+- **Goal:** make the passing native block cipher reusable without changing
+  default converter behavior. Implement an explicit, opt-in API for the core
+  `isi_crypt()` block transform, retaining the current Python routine as the
+  oracle and default path. The adapter must validate supported enctypes and
+  skip values, use a private temporary build location, avoid shell invocation,
+  and fail clearly if a supported C compiler is unavailable. Keep native code
+  optional on non-POSIX or compiler-free systems.
+- **Verification:** compare native and Python transforms on deterministic
+  inputs spanning enctypes 0/1, short and multi-block lengths, skip offsets,
+  and both encrypt/decrypt feedback modes. Include real Formula Truck sample
+  parity and parsed GMT equivalence if fixtures can reference read-only corpus
+  data without embedding source assets. Run the required quick tier first and
+  report exact tests/failures. No default-path change until evidence supports
+  it.
+- **Full-root gate:** after the adapter and focused tests pass, register a
+  separate exact-root run with the 28,868 census IDs. Classify recognized
+  encrypted / direct old or new / unknown before dispatch; preserve all rows,
+  report exact failure classes, verify per-member GTR readback, unchanged source
+  hashes and 8 GiB scratch headroom. No runtime, texture/material, package, or
+  playability promotion follows from geometry-only readback.
