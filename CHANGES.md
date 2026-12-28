@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-28 02:45:00 -0500
+
+- Race07Vanilla's 21,691 geometry GMTs now pass JCA-aware conversion and temporary GTR readback; 41 HATs remain unassessed. Unique physical geometry assessment reaches 295,149/570,541 (51.73%). This is offline structure evidence, not package or runtime acceptance.
+
+
 ## 2026-12-28 02:30:00 -0500
 
 - The shared JCA GMT decoder now recognizes Race07's default-key meshes while retaining Volvo/RaceRoom custom-key support. Three real source pilots converted and read back; full Race07 coverage remains separate.
