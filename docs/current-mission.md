@@ -10341,3 +10341,15 @@ evidence regressions.
   `progress_report.py --check` passed. Global geometry assessment is now
   **50,050/570,541 (8.77%)** across the exact SCGT, F12000, and F12001 roots;
   project-wide completion remains unmeasured.
+
+#### Worker preregistration — F1 2002 MTS geometry root (2026-12-27 21:48:44 -0500)
+
+- Scope: all **13,100** F12002 `.mts` geometry records across **36**
+  census-listed MAS archives. Reuse the successful serial F12001 path with
+  unique temporary target names; keep source corpora read-only and outputs in
+  disposable TMPDIR.
+- Success: one exact root/member outcome per census record, complete only when
+  its target archive reads back and GMT parses to a nonempty mesh list. Preserve
+  failures as partial or blocked; this is offline structural evidence only.
+- Stop on identity mismatch, source mutation, target collision, scratch
+  pressure, or unbounded conversion. No runtime or playability claim follows.
