@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 20:21:47 -0500
+
+- TC 2000 Chaco full closure resolved 2,500/2,504 active texture refs; the remaining `PPPFLASHX0.DDS` is absent by exact name in both source and stock-target inventories.
+
+
 ## 2026-12-27 20:11:18 -0500
 
 - A full-closure sample of Top Race Baires resolved 8,237/8,237 active texture refs across 687 GMTs; two shader names remain unproven and 40 sequence diagnostics need mapping review.

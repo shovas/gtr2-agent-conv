@@ -159,7 +159,7 @@ measured. Design decisions and implementation boundaries:
   audit: 6/6 layouts, 3,636 converted, 0 failed, 5,961 members written, 0 package-audit
   problems; all six metadata deltas clean (five GMTs sampled/layout). Runtime remains
   separate; see `superleague_track_harness_aggregate_20261227.json` in the project archive.
-- **TC 2000**: 34 `.mas`, 36 `.veh`, 35 `.rcd` with distinct 12-key talent family; parser implemented; full corpus 18,574/18,888 written. Fresh 2026-12-27 N28 regeneration + audit completed 24/24 layouts: 38,245 converted, 0 failed, 52,855 members written, 0 package-audit problems (5 GMTs sampled/layout); all 24 metadata deltas are clean under the alias-aware GDB comparator. Both Baires layouts pass with 0 failed. Runtime acceptance remains separate. Evidence: `../gtr2-project-archive/conversion-reports/tracks/tc2000_track_harness_aggregate_20261227.json` and 24 per-layout reports.
+- **TC 2000**: 34 `.mas`, 36 `.veh`, 35 `.rcd` with distinct 12-key talent family; parser implemented; full corpus 18,574/18,888 written. Fresh 2026-12-27 N28 regeneration + audit completed 24/24 layouts: 38,245 converted, 0 failed, 52,855 members written, 0 package-audit problems (5 GMTs sampled/layout); all 24 metadata deltas are clean under the alias-aware GDB comparator. A full-closure Chaco sample parsed 388/388 GMTs and resolved 2,500/2,504 active refs; `PPPFLASHX0.DDS` is absent from exact-name source and stock-target inventories, and one shader label plus 90 sequence diagnostics remain. Both Baires layouts pass with 0 failed. Runtime acceptance remains separate. Evidence: `../gtr2-project-archive/conversion-reports/tracks/tc2000_track_harness_aggregate_20261227.json` and 24 per-layout reports.
 - **F1 2000/2001/2002**: MAS type-2/5/6 readers verified (118/80/63 archives); MTS
   fully decoded (the 2026-12-12 "nested MAS" reading of prefixed `.mts` was wrong:
   the prefix is MTS material/name metadata, the CUBE header sits inside).
@@ -9946,3 +9946,23 @@ evidence regressions.
 - Reconsider these map candidates only if a different layout yields matching
   material shapes or new evidence justifies new shape-guarded targets. Resume
   the project-wide breadth queue rather than weakening the guards for Baires.
+
+
+#### Worker result — TC 2000 Chaco full material-closure sample (2026-12-27 20:21:47 -0500)
+
+- Selected the first representative from the live breadth queue after the
+  Superleague and Top Race samples. Regenerated `Chaco_Chaco` serially: 717
+  meshes converted, zero failures, 388/388 referenced GMTs parsed, 756
+  materials scanned, and 2,500/2,504 active texture refs resolved. The one
+  missing name, `PPPFLASHX0.DDS`, occurs in four animated-light materials.
+  `L0SPECULARMAPT0` remains unproven (7 materials); 90 shader sequence
+  diagnostics remain, with zero parse errors or bounds overflow. Result is
+  `review`, not a whole-family promotion.
+- Checked the exact basename against 938 files/34 source MAS archives and
+  3,985 target files/630 GTR2 `.gtr` archives; no source or stock target
+  exact match. Semantic aliases and runtime lookup remain untested.
+  Inventory: `../gtr2-project-archive/conversion-reports/tracks/
+  tc2000_chaco_texture_gap_inventory_20261227.json`; closure report:
+  `../gtr2-project-archive/conversion-reports/tracks/
+  tc2000_chaco_full_closure_20261227.json`. Archive synchronized to
+  7,263 files / 5,610,188,575 bytes.
