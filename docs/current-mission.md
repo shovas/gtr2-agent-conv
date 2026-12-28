@@ -10083,3 +10083,15 @@ evidence regressions.
   `shader_stage_audit.py` (`L2SPECULART0XT1` disposition), and
   `gsc_stage_compat.py`. No source or target package was edited and no runtime
   claim changed.
+
+#### Worker follow-up — source MAS cannot discriminate Taruma water-stage shape (2026-12-27 21:00:19 -0500)
+
+- Tried the retained read-only `TarumaMesh.MAS` with `shader_stage_audit.py
+  --trk-only` as a low-write alternative to regenerating the expired scratch
+  package. It enumerated 2,308 GMT entries but parsed **zero material records**
+  (`undef=0`, `seq_mismatch=0`); therefore the clean source-side summary says
+  nothing about the converted `WATERSHADER` tier or its texture shape.
+- This alternative does not support mapping Taruma water to the existing Reiza
+  `RZTS_WATERSHADER` cases. Keep the label unresolved until a bounded converted
+  material artifact can be produced after scratch capacity/grace review. No
+  package or converter change was made.
