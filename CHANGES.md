@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-28 03:48:00 -0500
+
+- RaceRoom The Game 2's 10,376 physical GMTs now pass chunked offline conversion and exact temporary GTR readback (9,404 GTR2-layout and 972 RaceGMT conversions); six HATs remain unassessed. Deduplicated geometry coverage reaches 375,488/570,541 (65.81%). Package/material/runtime gates remain separate.
+
+
 ## 2026-12-28 03:31:00 -0500
 
 - Superleague Formula 2009's 3,773 GMT archive members now pass exact offline conversion and temporary GTR readback across 13 archives. Existing texture and shader residuals remain; the unique physical geometry count reaches 365,112/570,541 (63.99%).
