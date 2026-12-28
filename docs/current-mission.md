@@ -10834,3 +10834,23 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   passed. Unique assessed geometry is now **271,433/570,541 (47.57%)**. This
   is offline geometry structure only; package closure, material fidelity,
   runtime acceptance, and playability remain separate gates.
+
+#### Worker preregistration — Volvo – The Game exact geometry root (2026-12-28 02:15 -0500)
+
+- The current classified census contains **2,027 geometry-category records**:
+  2,025 loose GMTs plus two loose HATs. The older `knowledge/SOURCES.md`
+  count of 2,026 GMTs combined the geometry GMTs with a separate UI/menu GMT;
+  that inventory row is corrected to match the census classification. A
+  representative `M-FLAGMARSHAL-1.GMT` converted through the existing
+  `raceroom_to_gtr2.decrypt_gmt()` / `convert_bytes()` path and read back from
+  a temporary GTR with two nonempty meshes; the source hash was unchanged.
+- Convert all 2,025 census geometry GMTs as an exact loose-file set. Preserve
+  exact `record_id` / relative-path joins, compare source SHA-256 before and
+  after, write unique temporary GTR member names, and require exact member-set
+  readback with nonempty parsed meshes. Record both HATs as `not_assessed`.
+  Stop on census mismatch, source mutation, any failed conversion/readback, or
+  `/tmp` free space below 8 GB; current free space is about 12 GB.
+- Done when the root snapshot conserves all 2,027 records and its GMT pass has
+  zero failures, the progress importer writes without warnings, and the
+  aggregate report checks. This gate is offline geometry only: HAT decoding,
+  package/material closure, runtime, and playability remain separate.
