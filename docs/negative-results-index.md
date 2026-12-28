@@ -680,3 +680,6 @@ rebuilt `UserData/Log/HAT`).
 
 
 **2026-12-27 Copa Taruma exact-name texture gap:** `flagbi.dds` is referenced twice in the Taruma package but no case-insensitive exact basename was found among 718 Copa source files/50 MAS archives or 3,985 stock GTR2 files/630 `.gtr` archives. Semantic aliases and runtime lookup remain untested; do not fabricate a payload. Evidence: `../gtr2-project-archive/conversion-reports/tracks/copa_taruma_texture_gap_inventory_20261227.json`; closure: `../gtr2-project-archive/conversion-reports/tracks/copa_taruma_full_closure_20261227.json`.
+
+
+**2026-12-27 AMS Velopark2 `CEMENT_NATURAL.DDS` is not a safe cross-layout carryover:** 102 active refs are unresolved in Velopark2. Exact-name scan found 32 copies in 258 AMS Locations MAS archives, but they span 21 SHA-256 payloads and none is in Velopark; the stock GTR2 corpus has no exact name across 3,985 files/630 `.gtr` archives. Do not copy a convenient same-name variant without material provenance or semantic evidence. Evidence: `../gtr2-project-archive/conversion-reports/tracks/ams_velopark2_texture_gap_inventory_20261227.json`; closure: `../gtr2-project-archive/conversion-reports/tracks/ams_velopark2_full_closure_20261227.json`.

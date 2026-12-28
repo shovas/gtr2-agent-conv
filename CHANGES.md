@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 20:43:53 -0500
+
+- Automobilista Velopark2 full closure found 102 unresolved `CEMENT_NATURAL.DDS` refs; 32 same-name AMS copies vary across 21 payload hashes, so no cross-layout copy is justified.
+
+
 ## 2026-12-27 20:29:31 -0500
 
 - Copa Taruma full closure parsed 648/648 GMTs; `flagbi.dds` remained unresolved in two materials and was absent by exact name from source and stock GTR2 inventories.

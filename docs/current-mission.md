@@ -9986,3 +9986,23 @@ evidence regressions.
   copa_taruma_full_closure_20261227.json` and
   `copa_taruma_texture_gap_inventory_20261227.json`. Archive synchronized
   to 7,265 files / 5,610,210,905 bytes.
+
+
+#### Worker result — Automobilista Velopark2 full material closure (2026-12-27 20:43:53 -0500)
+
+- Selected AMS as the next open track family from the project-level matrix.
+  Serial conversion took 204.82 s: 1,397 meshes converted, zero failed,
+  1,002/1,002 referenced GMTs parsed, 1,575 materials scanned, and
+  8,179/8,281 active texture refs resolved. `CEMENT_NATURAL.DDS` accounts
+  for 102 missing slots. Twelve Reiza-specific shader names remain
+  unproven; 119 stage-sequence diagnostics remain. There were zero parse
+  errors or bounds overflows. Status is `review`, not Level 4 promotion.
+- Exact-name scan across AMS Locations found 32 source copies in 258 MAS
+  archives, but they contain 21 distinct payload hashes and none is from
+  Velopark. The stock GTR2 exact-name scan found no copy in 3,985 files /
+  630 `.gtr` archives. Do not choose an arbitrary other-location variant;
+  a source semantic alias or a matching common asset is needed. The full
+  32-record hash inventory is archived as
+  `ams_velopark2_texture_gap_inventory_20261227.json`; closure report is
+  `ams_velopark2_full_closure_20261227.json`. Manifest synchronized to
+  7,267 files / 5,610,261,943 bytes.
