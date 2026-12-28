@@ -11695,3 +11695,18 @@ full product root and stock GTR2 `GameData` completed in the later 14:10
 worker result above: all 34 source MAS archives and 623 target GTR archives
 parsed, with four exact source matches among the 25 residual names and no
 stock-target matches. The earlier “not rerun yet” statement is superseded.
+
+#### Worker blocker — exact-source-only resolver implementation (2026-12-28)
+
+The next eligible TC 2000 code change remains a narrowly scoped option in
+`track_material_closure.resolve_package_active_textures()` that preserves exact
+source-member inclusion while skipping source counter aliases, package-local
+counter/same-stem remaps, and fallback field patches. Existing focused tests
+already cover the counter-suffix and fallback branches. No production or test
+files were changed in this work unit: active execution instructions require
+explicit user authorization before adding or running tests, and that
+authorization has not been provided. The implementation and new regression
+cases must remain one gated work item; do not run another ElZonda package probe
+until that gate passes. Reconsider when the user explicitly authorizes focused
+test additions and execution. This is a local execution blocker, not a
+project-wide blocker; unrelated breadth work remains in §13.5 step 4.
