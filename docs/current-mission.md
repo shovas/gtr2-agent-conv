@@ -72,7 +72,7 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 |---|---|---|
 | MAS archive handling (types 0/1/1X/2/3/5/6) | `mas_tool.py` | All observed variants; read/write across all corpora |
 | GMT structural parser/writer | `gmt_format.py`/`gmt_tool.py` | 71,547 GTR2/GTL meshes; old→new bridges in `gmt_layout.py`/`gmt_semantic.py` |
-| ISI 16-byte-header decryption | `isi_crypt.py` | Pure-Python, GSC/TR2009 keys (`skip=4`) |
+| ISI 16-byte-header decryption | `isi_crypt.py`, optional `isi_crypt_native.py` | Pure-Python default and oracle; explicit POSIX C block-transform adapter with compiler-based private-temp build; GSC/TR2009 keys (`skip=4`) |
 | JCA decryption | `jca_crypt.py` | 8 versions; `volvo`, `raceroom`, `raceroom_plr`, `old_raceroom` keys |
 | HAT track data | `media_tool.py` | Decompress/round-trip; GTL→GTR2 height transfer; AIW generation |
 | FXM/FXA/LMA animation | `fxm_tool.py` | Skeleton node decode/round-trip |
@@ -339,9 +339,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 629 tests in 65 modules | 60 s | 2026-12-27 run: 160.2 s, 0 failures, 1 skipped; wall budget exceeded by 100.2 s. |
-| Normal | 848 cases in 88 modules | 300 s | 2026-12-27 run: 602.8 s, 0 failures, 3 skipped; wall budget exceeded by 302.8 s. |
-| Full | 1,542 tests in 123 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after adding two full-material-closure harness regressions. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 633 tests in 66 modules | 60 s | 2026-12-28: 632 passed, one pre-push size scan failed, one optional skip, 172.7 s; exceeded budget by 112.7 s. |
+| Normal | 852 cases in 89 modules | 300 s | Loader-authoritative count 2026-12-28; latest normal execution remains 2026-12-27: 602.8 s, 0 failures, 3 skipped. |
+| Full | 1,550 tests in 124 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-28. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -11324,3 +11324,33 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   report exact failure classes, verify per-member GTR readback, unchanged source
   hashes and 8 GiB scratch headroom. No runtime, texture/material, package, or
   playability promotion follows from geometry-only readback.
+
+#### Worker result — opt-in native ISI adapter parity and quick regression (2026-12-28 11:36 -0500)
+
+- Added `isi_crypt_native.py` plus `isi_crypt_native.c` as an explicit adapter;
+  it builds with `cc`, `gcc` or `clang` in a private temporary directory on
+  first explicit use. Existing `isi_crypt.py` and all callers retain the
+  pure-Python default. Invalid enctypes, skip ranges and non-unsigned-64-bit
+  keys are rejected. GCC 11.5.0 was available; no compiler library or build
+  artifact remains in scratch after load.
+- Four focused tests passed and the adapter is now in the quick tier. The first
+  parity test caught a real enctype-0 block-boundary error: after a short
+  remainder, the next block's stream position continues from the payload offset.
+  The C implementation now matches this behavior; deterministic tests cover
+  both enctypes, skip 0/4, sub-block/block/multi-block lengths, and both feedback
+  modes. A 16-member Formula Truck sample from
+  `JacarepaguaOvalMesh.MAS` matched Python byte-for-byte, passed the existing
+  semantic decode/quality gates with nonempty submeshes, and left the source
+  archive SHA-256 unchanged (1,091,500 sample bytes).
+- Required quick tier: **633 tests, 632 passed, one failure, one optional skip,
+  172.7 s** (60 s budget exceeded by 112.7 s). The sole failure is
+  `test_repository_is_clean`: the pre-push scanner reports 23 present
+  progress inventory/outcome artifacts over its 2 MiB limit. The adapter tests,
+  test-tier-count check and docs consistency passed. No normal/full tier was
+  run. An auxiliary `run_tests.py --coverage` inventory call unexpectedly
+  spawned test workers and stalled on shared reads; its processes were stopped
+  and it produced no coverage result.
+- The complete Formula Truck physical root remains **not assessed**. The next
+  action is a separately registered bounded full-root outcome pass with exact
+  member classifications and temporary GTR readback. The 373.91x pilot result
+  remains a 127-encrypted-member sample, not full-root performance or coverage.

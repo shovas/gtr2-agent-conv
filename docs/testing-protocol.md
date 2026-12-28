@@ -7,16 +7,17 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (629 tests in 65 modules, loader-authoritative; latest 2026-12-27 run passed 627 tests in 159.3 s with zero failures and one skipped case):** Small, seeded random sample
+- **Quick (633 tests in 66 modules, loader-authoritative; latest 2026-12-28 run passed 632 tests, failed one repository-wide pre-push size check, and skipped one optional case in 172.7 s):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (848 tests in 88 modules, loader-authoritative `--list --count`; latest 2026-12-27 run passed 846 tests in 602.8 s with zero failures and three skipped cases):** Broader but still sampled validation — larger seeded
+- **Normal (852 tests in 89 modules, loader-authoritative `--list --count`; latest 2026-12-27 run passed 846 tests in 602.8 s with zero failures and three skipped cases, before the adapter tests were added):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
-  regression gate before commit/push.
-- **Full (1,546 tests in 123 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27. Full rerun explicit-only).**
+  regression gate before commit/push. The latest normal execution predates the
+  native ISI adapter test.
+- **Full (1,550 tests in 124 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-28. Full rerun explicit-only).**
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.

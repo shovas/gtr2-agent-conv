@@ -39,6 +39,7 @@ sys.path.insert(0, str(ROOT))
 # Fast, dependency-free unit tests (measured ≤2 s each).
 QUICK = (
     "test_aiw_convert", "test_carryover", "test_corpus_diff", "test_isi_crypt",
+    "test_isi_crypt_native",
     "test_pre_push_check", "test_text_convert", "test_validate_conversion",
     "test_validate_materials", "test_gmt_tool", "test_gmt_semantic",
     "test_simbin_text_tool", "test_gtr1_vanilla", "test_scgt", "test_gmt_variants",

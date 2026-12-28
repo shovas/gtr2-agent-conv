@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-28 11:36:40 -0500
+
+- Added an explicit optional native ISI block-transform adapter for POSIX systems with a C compiler. The pure-Python converter path remains the default; deterministic parity tests cover both enctypes, skip offsets, feedback modes, and block boundaries.
+
 ## 2026-12-28 10:54:00 -0500
 
 - Copa Petrobras full-family closure covers all six layouts: 6,809/6,809 referenced GMTs parsed and 56,341/56,717 active texture refs resolved. Texture and shader residuals remain; no runtime or maturity promotion.

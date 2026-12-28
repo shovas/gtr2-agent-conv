@@ -12,7 +12,7 @@
 - **`../gtl-tools/gtl_files.py`** - reference utility for GTL-specific `.gtl` MAS and gMb 'Encryptomatic' crypt; documents a cipher distinct from `rfactorgmdec`. Read-only reference; no code copied.
 - **Game corpora under `../`** - many local game installs used as format oracles/reference data; the full list is in `AGENTS.md`. They may be direct siblings of `project/` or gathered under `../isimotor/` (resolved by `corpus_paths.py`). Not required; corpus-backed tests skip when absent.
 - **`monodis` / .NET tooling** - used once to cross-check the JCA implementation against a third-party decryptor; not required for normal use.
-- **GCC / Python headers** - only needed if experimenting with building ISI decrypt/encrypt C code (`rfactordec.c` / `_crypt` extension). Not required for normal tool use.
+- **POSIX C compiler (`cc`, `gcc`, or `clang`)** - optional, used by `isi_crypt_native.py` to build its explicit native ISI block-transform adapter in a private temporary directory. The normal `isi_crypt.py` path remains pure Python and does not require a compiler. GCC 11.5.0 was used for Formula Truck sample parity/performance measurements. Python headers are not required.
 - **Pillow or other image libraries** - not currently required. Would be needed for semantic DDS/TGA/BMP/JPG read/write/edit beyond lossless copy/identification.
 - **ffmpeg** (optional) - `media_tool.py bink-decode` / `tgq-decode` call the `ffmpeg` binary for BIK and EA TGQ video decode. Tests skip if absent.
 - **`bink_build` from `raynorpat/libbink`** (optional, LGPL-2.1) - external encoder used by `media_tool.py bink-encode`; invoked as a separate executable (set `BINKBUILD` or put it on `PATH`), its code is not copied into this repo. Test skips if absent.
