@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 22:51:50 -0500
+
+- NASCAR SimRacing's 26,540 MTS geometry members (including 68 loose files) now pass offline readback; mixed archive and loose-root outcome scopes are supported by project progress reporting. Thirty-one `.x`/`.ply` records remain unassessed.
+
+
 ## 2026-12-27 22:36:19 -0500
 
 - NT2003's 10,397 MTS geometry members now pass exact offline conversion and readback across 83 MAS archives; global geometry assessment reached 102,631/570,541 (17.99%).

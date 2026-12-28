@@ -288,18 +288,24 @@ def _load_outcome_scopes(archive_root: Path) -> list[dict[str, Any]]:
         archive_paths = (scope.get("archive_relative_paths") if isinstance(scope, dict) else None)
         if archive_paths is None and isinstance(scope, dict):
             archive_paths = [scope.get("archive_relative_path")]
+        loose_paths = scope.get("loose_relative_paths", []) if isinstance(scope, dict) else []
         if (not isinstance(root_id, str) or not isinstance(archive_paths, list)
-                or not archive_paths or any(not isinstance(value, str) or not value
-                                           for value in archive_paths)
-                or len(archive_paths) != len(set(archive_paths))):
-            raise ValueError(f"outcome snapshot lacks root/archive scope: {path.name}")
+                or not isinstance(loose_paths, list)
+                or not archive_paths and not loose_paths
+                or any(not isinstance(value, str) or not value
+                       for value in (*archive_paths, *loose_paths))
+                or len(archive_paths) != len(set(archive_paths))
+                or len(loose_paths) != len(set(loose_paths))):
+            raise ValueError(f"outcome snapshot lacks root/source scope: {path.name}")
         prefixes = tuple(f"{root_id}|member|{archive_rel}|" for archive_rel in archive_paths)
+        loose_ids = {f"{root_id}|loose|{relative_path}" for relative_path in loose_paths}
         census_rows = []
         with gzip.open(census_path, "rt", encoding="utf-8") as handle:
             for line in handle:
                 row = json.loads(line)
                 record_id = row.get("record_id")
-                if (isinstance(record_id, str) and record_id.startswith(prefixes)
+                if (isinstance(record_id, str)
+                        and (record_id.startswith(prefixes) or record_id in loose_ids)
                         and row.get("primary_category") == raw.get("category")):
                     census_rows.append(row)
         report_hashes = {}

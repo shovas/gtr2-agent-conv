@@ -45,10 +45,13 @@ class ProgressReportTest(unittest.TestCase):
                  "primary_category": "geometry_mesh"},
                 {"record_id": "Root|member|Mas/a.mas|1", "root_id": "Root",
                  "primary_category": "texture_image"},
+                {"record_id": "Root|loose|Meshes/loose.mts", "root_id": "Root",
+                 "primary_category": "geometry_mesh"},
             ]
             census_path = inventory_dir / "census.jsonl.gz"
             with gzip.open(census_path, "wt", encoding="utf-8") as handle:
                 handle.write(json.dumps(census_rows[0]) + "\n")
+                handle.write(json.dumps(census_rows[2]) + "\n")
             inventory_hash = hashlib.sha256(census_path.read_bytes()).hexdigest()
             (project / "progress" / "file_inventory_classification.json").write_text(
                 json.dumps({"output_path": "census.jsonl.gz", "output_sha256": inventory_hash}),
@@ -64,24 +67,32 @@ class ProgressReportTest(unittest.TestCase):
             snapshot = {"schema_version": 1, "snapshot_id": "root-a", "root_id": "Root",
                 "category": "geometry_mesh", "gate": "offline_structural_validation",
                 "inventory_sha256": inventory_hash,
-                "scope": {"kind": "archive_set", "archive_relative_paths": ["Mas/a.mas"],
-                          "denominator_records": 1},
+                "scope": {"kind": "archive_and_loose_set", "archive_relative_paths": ["Mas/a.mas"],
+                          "loose_relative_paths": ["Meshes/loose.mts"], "denominator_records": 2},
                 "source_reports": {report_rel: {"path": report_rel, "sha256": report_hash}},
                 "outcomes": [{"record_id": census_rows[0]["record_id"], "root_id": "Root",
                     "category": "geometry_mesh", "outcome": "complete", "applicability": "applicable",
                     "gate": "offline_structural_validation", "source_report": report_rel,
                     "source_report_sha256": report_hash, "inventory_sha256": inventory_hash,
                     "report_timestamp": "2026-12-27T22:00:00Z", "contract_version": 1,
-                    "target_outputs": ["target.gtr::mesh.gmt"]}],
-                "available_target_outputs": ["target.gtr::mesh.gmt"],
-                "validated_target_outputs": ["target.gtr::mesh.gmt"]}
-            progress_outcomes.write_snapshot(outcomes_dir / "root_a.json", snapshot, census_rows[:1],
+                    "target_outputs": ["target.gtr::mesh.gmt"]},
+                    {"record_id": census_rows[2]["record_id"], "root_id": "Root",
+                     "category": "geometry_mesh", "outcome": "complete", "applicability": "applicable",
+                     "gate": "offline_structural_validation", "source_report": report_rel,
+                     "source_report_sha256": report_hash, "inventory_sha256": inventory_hash,
+                     "report_timestamp": "2026-12-27T22:00:00Z", "contract_version": 1,
+                     "target_outputs": ["loose.gtr::loose.gmt"]}],
+                "available_target_outputs": ["target.gtr::mesh.gmt", "loose.gtr::loose.gmt"],
+                "validated_target_outputs": ["target.gtr::mesh.gmt", "loose.gtr::loose.gmt"]}
+            progress_outcomes.write_snapshot(outcomes_dir / "root_a.json", snapshot,
+                                              [census_rows[0], census_rows[2]],
                                               expected_inventory_sha256=inventory_hash)
             with patch.object(progress_sync, "PROJECT", project):
                 scopes = progress_sync._load_outcome_scopes(archive)
             self.assertEqual(len(scopes), 1)
             self.assertEqual(scopes[0]["summary"]["completion_percent"], 100.0)
             self.assertEqual(scopes[0]["scope"]["archive_relative_paths"], ["Mas/a.mas"])
+            self.assertEqual(scopes[0]["summary"]["records"], 2)
             self.assertEqual(scopes[0]["product_ids"], ["scgt"])
             measurements = sample_measurements()
             measurements["physical_outcome_scopes"] = scopes
