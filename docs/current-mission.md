@@ -10704,3 +10704,22 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   **214,508/570,541 (37.60%)**. This establishes offline geometry structure
   only, not full package closure, texture/material fidelity, runtime loading,
   or playability.
+
+#### Worker preregistration — TC 2000 exact GMT geometry root (2026-12-28)
+
+- Scope: all **18,888 `.gmt` archive-member records** in the `TC2000` physical
+  root, across 27 MAS archives. The first census member in
+  `GameData/Locations/CommonMaps.mas` (`RSKY.GMT`, member index 202) converted
+  through the shared GSC-family geometry path and passed temporary GTR
+  readback with one nonempty mesh. The full root snapshot must conserve the
+  exact census IDs; this gate does not cover the separately reported texture,
+  shader, package, runtime, fidelity, or playability dimensions.
+- For every archive, check source path/member index/name against the classified
+  census, convert with `_convert_member_bytes()`, and read back every generated
+  GMT from a temporary geometry-only GTR whose member names include the source
+  index. Persist one exact outcome per census record; conversion or readback
+  failures remain explicit partial outcomes. Compare source archive identity
+  before and after processing.
+- Run serially, one archive at a time, and stop on census mismatch, source
+  mutation, target collision, or if `/tmp` free space drops below 8 GB. Do not
+  modify source data or launch the game.
