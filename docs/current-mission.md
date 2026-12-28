@@ -10241,3 +10241,21 @@ evidence regressions.
   `progress_report.py --check` passed. The global geometry assessment now
   includes exact SCGT and F12000 roots: **13,556/570,541 (2.38%)**. Completion
   remains unmeasured project-wide; F12000 reused/alias rows were not promoted.
+
+#### Worker preregistration — F12000 track-archive geometry expansion (2026-12-27 21:33:39 -0500)
+
+- Scope: the 38 census-listed MAS archives under `F12000/SEASON00/TRACKS`,
+  covering **24,472** `geometry_mesh` records. Skip the three already evidenced
+  archive paths; convert the other 35 serially into one disposable temporary
+  output directory. Do not use shared-content reuse or alter source data.
+- Success criterion: each in-scope geometry census ID is emitted by its exact
+  source path and its corresponding GTR member reads back with
+  `gmt_format.parse_gmt()` returning a nonempty mesh list. Only those rows are
+  `complete`; member conversion failures become `partial`, whole-archive read
+  failures become `blocked`, and records outside this track scope remain
+  `not_assessed` in the root snapshot.
+- Failure/stop criterion: stop on scratch-capacity pressure, source archive
+  mutation, output-name collision, or any unbounded conversion behavior. A
+  source/output mismatch or malformed archive is preserved as partial/blocked
+  evidence, not inferred complete. This is offline structural evidence only;
+  no runtime or playability claim follows.
