@@ -10772,3 +10772,17 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   warnings; `progress_report.py --check` passed. Unique global assessed
   geometry is now **251,825/570,541 (44.14%)**. HAT, material/shader closure,
   runtime loading, and playability remain separate and unproven gates.
+
+#### Worker preregistration — rFactor Vanilla exact GMT geometry root (2026-12-28)
+
+- Scope: all **9,663 geometry records** in the `RF1Vanilla` root: 9,662 GMT
+  archive members and one loose HAT record. The representative census member
+  `commonmaps.mas` index 12 (`STARTBOX.GMT`) passed shared conversion and
+  temporary GTR readback with one nonempty mesh. Convert and assess only GMT
+  members; retain the HAT as `not_assessed` in the exact root snapshot.
+- Join each GMT by exact archive-relative path, member index, and source name;
+  compare source archive hashes before and after. Use `_convert_member_bytes()`
+  and temporary index-unique GTR members, requiring nonempty readback meshes.
+  Stop on identity mismatch, source mutation, target collision, or scratch
+  headroom below 8 GB. This is offline structure only; no package/runtime
+  promotion or game-data writes.
