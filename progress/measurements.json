@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T03:02:36Z",
+  "generated_at_utc": "2026-12-28T03:30:39Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -12133,6 +12133,82 @@
       "source_reports": {
         "progress/outcomes/source_reports/f1c_mts_archives_member_outcomes_v1.json": "1be39c6d58a5dfb808d1e6c4bb98e91e094f4b8552b6af318b1956a295c78afe",
         "progress/outcomes/source_reports/f1c_max_geometry_not_assessed_v1.json": "30352e0fdbce7584a66a989b64f39f3a8aea517d0da8974489d380ccf8674913"
+      }
+    },
+    {
+      "snapshot_id": "nt2004-geometry-root-v1",
+      "root_id": "NT2004",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "nt2004"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "root",
+        "archive_relative_paths": [
+          "Options/bmark.MAS",
+          "Season04/Tracks/Atlanta/Georgia500/Georgia500.MAS",
+          "Season04/Tracks/Bristol/FoodCity500/FoodCity500.MAS",
+          "Season04/Tracks/Bristol/Sharpie500/Sharpie500.MAS",
+          "Season04/Tracks/California/AutoClub500/AutoClub500.MAS",
+          "Season04/Tracks/Chicagoland/Tropicana400/TROPICANA400.MAS",
+          "Season04/Tracks/Common/Jets.mas",
+          "Season04/Tracks/Darlington/Darlington.mas",
+          "Season04/Tracks/Daytona/Daytona500/DAYTONA500.MAS",
+          "Season04/Tracks/Daytona/DaytonaPepsi400/DAYTONAPEPSI400.MAS",
+          "Season04/Tracks/DaytonaBeach/Daytona_Beach/DAYTONA_BEACH.MAS",
+          "Season04/Tracks/Dover/Dover400/Dover400.mas",
+          "Season04/Tracks/Homestead_Miami/Ford400/FORD400.MAS",
+          "Season04/Tracks/Indianapolis/Indianapolis.mas",
+          "Season04/Tracks/Infineon/Savemart350/SAVEMART350.MAS",
+          "Season04/Tracks/Kansas/Banquet400/Banquet400.mas",
+          "Season04/Tracks/Las_Vegas/UAWDCX400/UAWDCX400.mas",
+          "Season04/Tracks/Lowes/Lowes.mas",
+          "Season04/Tracks/Martinsville/Subway500/Subway500.mas",
+          "Season04/Tracks/Michigan/MICHIGAN.MAS",
+          "Season04/Tracks/N_Carolina/PopSecret400/popsecret400.mas",
+          "Season04/Tracks/N_Carolina/PopSecret400/track.mas",
+          "Season04/Tracks/N_Carolina/Subway400/subway400.mas",
+          "Season04/Tracks/N_Carolina/Subway400/track.mas",
+          "Season04/Tracks/New_Hampshire/NewEngland300/NEWENGLAND300.mas",
+          "Season04/Tracks/Phoenix/Checker500/Checker500.mas",
+          "Season04/Tracks/Pits/pits.mas",
+          "Season04/Tracks/Pocono/POCONO.MAS",
+          "Season04/Tracks/Richmond/PontiacEx400/Pontiacex400.mas",
+          "Season04/Tracks/Richmond/RocknRoll400/RocknRoll400.mas",
+          "Season04/Tracks/Talladega/EASports500/EASPORTS500.MAS",
+          "Season04/Tracks/Texas/Samsung500/Samsung500.mas",
+          "Season04/Tracks/Watkins_Glen/Sirius_at_the_Glen/Sirius_at_the_Glen.MAS",
+          "Season04/Vehicles/Chevy/Chevy.mas",
+          "Season04/Vehicles/Dodge/dodge.mas",
+          "Season04/Vehicles/Ford/ford.mas",
+          "Season04/Vehicles/PaceCar/pacecar.mas",
+          "Season04/Vehicles/Pontiac/pontiac.mas",
+          "Season04/Vehicles/cdb.mas",
+          "Season04/Vehicles/drivers.mas"
+        ],
+        "denominator_records": 14250
+      },
+      "summary": {
+        "records": 14250,
+        "assessed_records": 14250,
+        "assessment_coverage_percent": 100.0,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 14250,
+          "not_assessed": 0,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 14250,
+        "complete_applicable_records": 14250,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/nt2004_mts_archives_member_outcomes_v1.json": "38c72f98e78c681b2ccdbe8b4414b726945e67ad7d920056dcccb1842ca8c0d5"
       }
     },
     {

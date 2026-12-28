@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 22:30:39 -0500
+
+- NT2004's 14,250 MTS geometry members now pass exact offline conversion and readback across 40 MAS archives; global geometry assessment reached 92,234/570,541 (16.17%).
+
+
 ## 2026-12-27 22:03:19 -0500
 
 - F1C's 14,834 MTS geometry members now pass exact offline conversion and readback across 116 MAS archives; its one MAX member remains unassessed, and global geometry assessment reached 77,984/570,541 (13.67%).
