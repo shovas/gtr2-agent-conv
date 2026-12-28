@@ -10801,3 +10801,22 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   geometry is now **261,487/570,541 (45.83%)**. This is offline geometry
   structure only; package closure, runtime acceptance, fidelity, and
   playability remain separate gates.
+
+#### Worker preregistration — GT Legends exact GMT geometry root (2026-12-28)
+
+- Scope: all **9,949 geometry-category census records** under `GTLSteam`:
+  9,920 archived GMT members across 111 GTL archives, 26 loose GMTs, two loose
+  HATs, and one loose CDB. Representative pilots for archived
+  `Anderstorp.gtl` member 0 (`TWLAN13.GMT`) and loose animation
+  `M-FANBLOKE-1.GMT` both converted with the shared member path and passed
+  temporary GTR readback (two and one nonempty meshes, respectively). Convert
+  only GMTs; keep HAT/CDB records explicitly `not_assessed`.
+- Verify archive/member and loose-file census identities, and compare each
+  source's SHA-256 before/after processing. Convert with
+  `_convert_member_bytes()` and validate every output through temporary
+  index/path-unique GTR readback with a nonempty mesh. Preserve separate IDs
+  for archived and loose members. Stop on mismatch, source mutation, target
+  collision, or `/tmp` free space below 8 GB.
+- This establishes offline GMT structure only. HAT/CDB decoding, full package
+  closure, material fidelity, runtime, and playability are outside this run;
+  no game-data writes or runtime launch.
