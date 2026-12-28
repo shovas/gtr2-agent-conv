@@ -11261,3 +11261,21 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   preserve the exact result. The full physical root remains not assessed;
   existing Formula Truck track/vehicle closure stays separate. No runtime or
   playability claim follows from this probe.
+
+#### Worker correction — Formula Truck geometry pilot is format-mixed (2026-12-28 11:16 -0500)
+
+- The first two bounded pilot invocations stopped before cipher timing/output:
+  first on a `ctypes` pointer declaration mismatch, then the corrected harness
+  on a 1 GiB address-space cap while `mas_tool.read_archive(read_data=True)`
+  materialized every member in one source archive. The third invocation used
+  `read_data=False` plus indexed `mas_tool.read_member()` and reached the sample,
+  but raised `KeyError` on a census GMT whose header-derived ISI signature is
+  not in `isi_crypt.GAMES`.
+- These are pilot-harness/format-classification failures, not cipher-parity
+  evidence. No source or repository output was written. The 28,868-row census
+  is a geometry-extension census, not proof that every `.gmt` payload uses the
+  GSC encrypted path. Before further timing, classify each selected member as
+  recognized ISI-encrypted, directly parseable old/new GMT, or unknown using
+  the same dispatch preconditions as the current converter. Benchmark the
+  native path only for recognized encrypted members; run the existing converter
+  unchanged on the other sample classes and report each denominator separately.
