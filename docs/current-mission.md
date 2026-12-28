@@ -11814,3 +11814,26 @@ exact-only resolver and builder regression cases; it is a discovery/count pass,
 not a suite execution. Updated `docs/testing-protocol.md` counts only; the
 latest completed suite evidence and skips remain unchanged. Documentation
 consistency tests passed 8/8 after the update.
+
+#### Worker queue review — no newly eligible bounded unit after TC 2000 reconciliation (2026-12-28)
+
+- **Work completed since the prior scoped blocker:** exact-source-only resolver
+  mode and builder/CLI option, focused regressions, and a registered 24-layout
+  TC 2000 reconciliation. All 24 baselines matched, all 30,659 referenced GMTs
+  parsed, exact-only made zero field remaps, and 10 exact members resolved 80
+  slots. The family still has 12,650 texture slots and shader-stage residuals;
+  it remains Level 3. Test discovery counts were also reconciled.
+- **Current queue review:** the remaining TC 2000 exact-name residuals are
+  absent from the scanned source/stock scopes; do not invent aliases or shader
+  mappings. The other measured texture gaps are source-absent or payload-
+  ambiguous, the two physical-census unknowns remain evidence-insufficient,
+  and no new corpus or material semantics were found. N32 old-schema SCGT AIW
+  remains blocked on semantic/editor evidence. The registered runtime branches
+  are spent or require fresh eligibility/reconsideration evidence.
+- **Scoped planner blocker:** no newly eligible, evidence-backed converter
+  change or runtime condition is available from the current bounded queue. The
+  broad project goal remains open. Reconsider on a newly available source
+  corpus, producer/consumer evidence that disambiguates a material or config,
+  a planner-selected measurable converter target with a concrete acceptance
+  test, or a fresh runtime registration satisfying its hash/prediction/budget
+  guards. Do not repeat completed TC 2000 scans/probes or documented negatives.
