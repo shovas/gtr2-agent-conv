@@ -11496,6 +11496,20 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   an explicit path and must fit both caps. No Normal or Full suite was run; no
   new conversion was started in this unit.
 
+#### Worker follow-up — scoped blocker reconsideration check (2026-12-28)
+
+- Re-read the §13.5 direction and the current queue after the previous blocker
+  commit. No newer planner plan or fresh runtime registration is recorded.
+- Read-only workspace search found no local directories matching the four
+  corpus-missing products (ARCA Sim Racing, Simulador Turismo Carretera,
+  STC 2012, or rFactor 2). The prior negative-evidence and material-map
+  conditions have not changed.
+- The scoped blocker therefore remains active. Reconsider on new corpus
+  availability, new producer/consumer material evidence, a planner-selected
+  converter target, or a fresh runtime registration that satisfies the
+  documented hash/prediction/budget guards. No conversion or runtime launch was
+  performed in this check.
+
 #### Worker queue review — no eligible next unit without new evidence/registration (2026-12-28)
 
 - Re-read the live §13.5 queue, §13.4.3 sprint order, current car/track
