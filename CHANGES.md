@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 20:03:22 -0500
+
+- Full Superleague source inventory found none of the 30 unresolved texture names in 59 loose files or 14 MAS archives. Recorded the exact-name gap; GTR2-global resolution remains untested.
+
+
 ## 2026-12-27 19:59:58 -0500
 
 - Extended full material-closure evidence across all six Superleague layouts: 3,449/3,449 referenced GMTs parsed and 46,409/48,017 active texture slots resolved. Residuals remain classified; the family stays at Level 3.
