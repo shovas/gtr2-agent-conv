@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 21:22:38 -0500
+
+- F1 2000 now has a persisted two-archive geometry outcome scope: 262/262 exact census rows joined and converted GMTs read back. Shared-builder reuse emits exact member IDs as explicitly unassessed until source/output provenance is available.
+
+
 ## 2026-12-27 20:46:43 -0500
 
 - RaceRoom 2 Laguna Seca full closure parsed 1,011/1,011 GMTs but found 1,076 unresolved texture slots across 26 names, distinct from the clean Imola closure.

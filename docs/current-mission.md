@@ -10168,3 +10168,40 @@ evidence regressions.
   `progress_report.py --check` passed (35 product rows, 6 work items).
   Next: extend identity export over a bounded non-SCGT root subset and account
   for archives reused from `content_dir` before attempting root-level coverage.
+
+#### Worker result — F1 2000 two-archive exact geometry subset (2026-12-27 21:16:55 -0500)
+
+- Extended the CT3 evidence with `SEASON00/TRACKS/MONZA/MONT.MAS` and
+  `SEASON00/TRACKS/INDIAN~1/INDT.MAS`. The current census contributes 125 and
+  137 `geometry_mesh` records respectively. `convert_mas()` emitted exact
+  `F12000|member|...|index` IDs; both outputs were read back, and all 262
+  target GMTs parsed with nonempty mesh arrays.
+- Persisted two hashed source reports and the normalized
+  `f12000-track-subset-geometry-v1` snapshot (`scope.kind=archive_subset`).
+  Exact join: **262/262 assessed, 262/262 complete**, offline structural gate.
+  `progress_sync.py` imported 42 reports with 0 warnings; `progress_report.py
+  --check` passed and JSON renders the subset separately from global root
+  totals. No F12000 root completion is claimed.
+- Reuse accounting remains open: this bounded run called `convert_mas()` into
+  fresh temporary targets, without `content_dir` reuse. It therefore verifies
+  neither reused archive outputs nor a complete root denominator. Next: decide
+  reused archive provenance (or keep those rows explicitly not assessed), then
+  expand only with fresh denominator and output-manifest evidence.
+
+#### Worker result — shared builder exports explicit reused-member identities (2026-12-27 21:22:38 -0500)
+
+- Closed the reporting omission found while planning the next F12000 scope.
+  When `track_to_gtr2.build()` reuses an existing `content_dir` archive and
+  exact source identity is enabled, it now reads the source member names and
+  emits one exact `record_id` per member with disposition
+  `reused_unverified`; the report labels those outcomes `not_assessed` and
+  leaves `target_member` unset. Existing callers without identity export keep
+  the prior compact reuse report.
+- The behavior is intentionally conservative: a nonempty destination archive
+  and member count do not prove source/output correspondence, so no reused
+  record is promoted to complete. Same-name source-archive deduplication and
+  reuse provenance remain separate gaps to resolve before root-level coverage.
+- Verification: new synthetic repeated-build regression passed **1/1**; the
+  complete `tests.test_track_to_gtr2` module passed **18/18 in 126.3 s**. The
+  two-archive F12000 outcome scope remains 262/262 complete, but did not invoke
+  the reuse path and is not retroactively evidence for reused outputs.

@@ -2330,7 +2330,26 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                     members = len(existing)
                 except Exception:
                     members = 0
-                report["mas"][source.name] = {"reused": True, "written": members}
+                reused_report = {"reused": True, "written": members}
+                if source_root_id is not None:
+                    identity = _census_archive_identity(
+                        source, source_root_id, source_root_path)
+                    _source_type, source_members = mas_tool.read_archive(
+                        source, read_data=False)
+                    reused_report["member_outcomes"] = [
+                        {
+                            "member_index": index,
+                            "source_member": member.name,
+                            "disposition": "reused_unverified",
+                            "target_member": None,
+                            "record_id": (
+                                f"{identity['source_root_id']}|member|"
+                                f"{identity['source_archive_relative']}|{index}"),
+                        }
+                        for index, member in enumerate(source_members)
+                    ]
+                    reused_report["member_outcomes_status"] = "not_assessed"
+                report["mas"][source.name] = reused_report
             else:
                 identity = _census_archive_identity(
                     source, source_root_id, source_root_path)

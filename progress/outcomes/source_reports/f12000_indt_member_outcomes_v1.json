@@ -1,0 +1,984 @@
+{
+  "converted": 137,
+  "copied": 0,
+  "failed": 0,
+  "extracted": 0,
+  "decrypted": 0,
+  "skipped_by_limit": 0,
+  "member_outcomes": [
+    {
+      "member_index": 0,
+      "source_member": "CHKR.VRL",
+      "disposition": "converted",
+      "target_member": "CHKR.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|0"
+    },
+    {
+      "member_index": 1,
+      "source_member": "CHKR01.VRL",
+      "disposition": "converted",
+      "target_member": "CHKR01.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|1"
+    },
+    {
+      "member_index": 2,
+      "source_member": "CHKR02.VRL",
+      "disposition": "converted",
+      "target_member": "CHKR02.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|2"
+    },
+    {
+      "member_index": 3,
+      "source_member": "CHKR03.VRL",
+      "disposition": "converted",
+      "target_member": "CHKR03.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|3"
+    },
+    {
+      "member_index": 4,
+      "source_member": "CHKR04.VRL",
+      "disposition": "converted",
+      "target_member": "CHKR04.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|4"
+    },
+    {
+      "member_index": 5,
+      "source_member": "CHKR05.VRL",
+      "disposition": "converted",
+      "target_member": "CHKR05.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|5"
+    },
+    {
+      "member_index": 6,
+      "source_member": "CLINE01.VRL",
+      "disposition": "converted",
+      "target_member": "CLINE01.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|6"
+    },
+    {
+      "member_index": 7,
+      "source_member": "CONE134.VRL",
+      "disposition": "converted",
+      "target_member": "CONE134.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|7"
+    },
+    {
+      "member_index": 8,
+      "source_member": "CONE135.VRL",
+      "disposition": "converted",
+      "target_member": "CONE135.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|8"
+    },
+    {
+      "member_index": 9,
+      "source_member": "CONE136.VRL",
+      "disposition": "converted",
+      "target_member": "CONE136.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|9"
+    },
+    {
+      "member_index": 10,
+      "source_member": "CONE137.VRL",
+      "disposition": "converted",
+      "target_member": "CONE137.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|10"
+    },
+    {
+      "member_index": 11,
+      "source_member": "CONE138.VRL",
+      "disposition": "converted",
+      "target_member": "CONE138.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|11"
+    },
+    {
+      "member_index": 12,
+      "source_member": "CONE139.VRL",
+      "disposition": "converted",
+      "target_member": "CONE139.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|12"
+    },
+    {
+      "member_index": 13,
+      "source_member": "CONE140.VRL",
+      "disposition": "converted",
+      "target_member": "CONE140.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|13"
+    },
+    {
+      "member_index": 14,
+      "source_member": "CONE141.VRL",
+      "disposition": "converted",
+      "target_member": "CONE141.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|14"
+    },
+    {
+      "member_index": 15,
+      "source_member": "CONE142.VRL",
+      "disposition": "converted",
+      "target_member": "CONE142.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|15"
+    },
+    {
+      "member_index": 16,
+      "source_member": "CONE143.VRL",
+      "disposition": "converted",
+      "target_member": "CONE143.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|16"
+    },
+    {
+      "member_index": 17,
+      "source_member": "CONE144.VRL",
+      "disposition": "converted",
+      "target_member": "CONE144.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|17"
+    },
+    {
+      "member_index": 18,
+      "source_member": "CONE145.VRL",
+      "disposition": "converted",
+      "target_member": "CONE145.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|18"
+    },
+    {
+      "member_index": 19,
+      "source_member": "CONE146.VRL",
+      "disposition": "converted",
+      "target_member": "CONE146.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|19"
+    },
+    {
+      "member_index": 20,
+      "source_member": "CONE147.VRL",
+      "disposition": "converted",
+      "target_member": "CONE147.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|20"
+    },
+    {
+      "member_index": 21,
+      "source_member": "CONE148.VRL",
+      "disposition": "converted",
+      "target_member": "CONE148.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|21"
+    },
+    {
+      "member_index": 22,
+      "source_member": "CONE149.VRL",
+      "disposition": "converted",
+      "target_member": "CONE149.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|22"
+    },
+    {
+      "member_index": 23,
+      "source_member": "CONE150.VRL",
+      "disposition": "converted",
+      "target_member": "CONE150.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|23"
+    },
+    {
+      "member_index": 24,
+      "source_member": "CONE151.VRL",
+      "disposition": "converted",
+      "target_member": "CONE151.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|24"
+    },
+    {
+      "member_index": 25,
+      "source_member": "CONE152.VRL",
+      "disposition": "converted",
+      "target_member": "CONE152.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|25"
+    },
+    {
+      "member_index": 26,
+      "source_member": "CONE153.VRL",
+      "disposition": "converted",
+      "target_member": "CONE153.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|26"
+    },
+    {
+      "member_index": 27,
+      "source_member": "CONE154.VRL",
+      "disposition": "converted",
+      "target_member": "CONE154.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|27"
+    },
+    {
+      "member_index": 28,
+      "source_member": "CONE155.VRL",
+      "disposition": "converted",
+      "target_member": "CONE155.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|28"
+    },
+    {
+      "member_index": 29,
+      "source_member": "CONE156.VRL",
+      "disposition": "converted",
+      "target_member": "CONE156.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|29"
+    },
+    {
+      "member_index": 30,
+      "source_member": "CONE157.VRL",
+      "disposition": "converted",
+      "target_member": "CONE157.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|30"
+    },
+    {
+      "member_index": 31,
+      "source_member": "CONE158.VRL",
+      "disposition": "converted",
+      "target_member": "CONE158.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|31"
+    },
+    {
+      "member_index": 32,
+      "source_member": "CONE159.VRL",
+      "disposition": "converted",
+      "target_member": "CONE159.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|32"
+    },
+    {
+      "member_index": 33,
+      "source_member": "CONE160.VRL",
+      "disposition": "converted",
+      "target_member": "CONE160.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|33"
+    },
+    {
+      "member_index": 34,
+      "source_member": "CONE161.VRL",
+      "disposition": "converted",
+      "target_member": "CONE161.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|34"
+    },
+    {
+      "member_index": 35,
+      "source_member": "CONE162.VRL",
+      "disposition": "converted",
+      "target_member": "CONE162.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|35"
+    },
+    {
+      "member_index": 36,
+      "source_member": "CONE163.VRL",
+      "disposition": "converted",
+      "target_member": "CONE163.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|36"
+    },
+    {
+      "member_index": 37,
+      "source_member": "CONE164.VRL",
+      "disposition": "converted",
+      "target_member": "CONE164.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|37"
+    },
+    {
+      "member_index": 38,
+      "source_member": "CONE165.VRL",
+      "disposition": "converted",
+      "target_member": "CONE165.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|38"
+    },
+    {
+      "member_index": 39,
+      "source_member": "CONE166.VRL",
+      "disposition": "converted",
+      "target_member": "CONE166.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|39"
+    },
+    {
+      "member_index": 40,
+      "source_member": "CONE167.VRL",
+      "disposition": "converted",
+      "target_member": "CONE167.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|40"
+    },
+    {
+      "member_index": 41,
+      "source_member": "CONE168.VRL",
+      "disposition": "converted",
+      "target_member": "CONE168.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|41"
+    },
+    {
+      "member_index": 42,
+      "source_member": "CONE169.VRL",
+      "disposition": "converted",
+      "target_member": "CONE169.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|42"
+    },
+    {
+      "member_index": 43,
+      "source_member": "CONE170.VRL",
+      "disposition": "converted",
+      "target_member": "CONE170.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|43"
+    },
+    {
+      "member_index": 44,
+      "source_member": "CONE171.VRL",
+      "disposition": "converted",
+      "target_member": "CONE171.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|44"
+    },
+    {
+      "member_index": 45,
+      "source_member": "CONE172.VRL",
+      "disposition": "converted",
+      "target_member": "CONE172.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|45"
+    },
+    {
+      "member_index": 46,
+      "source_member": "CONE174.VRL",
+      "disposition": "converted",
+      "target_member": "CONE174.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|46"
+    },
+    {
+      "member_index": 47,
+      "source_member": "CONE176.VRL",
+      "disposition": "converted",
+      "target_member": "CONE176.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|47"
+    },
+    {
+      "member_index": 48,
+      "source_member": "CONE178.VRL",
+      "disposition": "converted",
+      "target_member": "CONE178.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|48"
+    },
+    {
+      "member_index": 49,
+      "source_member": "CONE179.VRL",
+      "disposition": "converted",
+      "target_member": "CONE179.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|49"
+    },
+    {
+      "member_index": 50,
+      "source_member": "CONE180.VRL",
+      "disposition": "converted",
+      "target_member": "CONE180.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|50"
+    },
+    {
+      "member_index": 51,
+      "source_member": "CONE181.VRL",
+      "disposition": "converted",
+      "target_member": "CONE181.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|51"
+    },
+    {
+      "member_index": 52,
+      "source_member": "CONE182.VRL",
+      "disposition": "converted",
+      "target_member": "CONE182.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|52"
+    },
+    {
+      "member_index": 53,
+      "source_member": "CONE183.VRL",
+      "disposition": "converted",
+      "target_member": "CONE183.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|53"
+    },
+    {
+      "member_index": 54,
+      "source_member": "CONE184.VRL",
+      "disposition": "converted",
+      "target_member": "CONE184.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|54"
+    },
+    {
+      "member_index": 55,
+      "source_member": "CONE185.VRL",
+      "disposition": "converted",
+      "target_member": "CONE185.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|55"
+    },
+    {
+      "member_index": 56,
+      "source_member": "CONE186.VRL",
+      "disposition": "converted",
+      "target_member": "CONE186.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|56"
+    },
+    {
+      "member_index": 57,
+      "source_member": "CONE187.VRL",
+      "disposition": "converted",
+      "target_member": "CONE187.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|57"
+    },
+    {
+      "member_index": 58,
+      "source_member": "CONE188.VRL",
+      "disposition": "converted",
+      "target_member": "CONE188.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|58"
+    },
+    {
+      "member_index": 59,
+      "source_member": "CONE189.VRL",
+      "disposition": "converted",
+      "target_member": "CONE189.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|59"
+    },
+    {
+      "member_index": 60,
+      "source_member": "CONE190.VRL",
+      "disposition": "converted",
+      "target_member": "CONE190.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|60"
+    },
+    {
+      "member_index": 61,
+      "source_member": "CONE191.VRL",
+      "disposition": "converted",
+      "target_member": "CONE191.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|61"
+    },
+    {
+      "member_index": 62,
+      "source_member": "CONE192.VRL",
+      "disposition": "converted",
+      "target_member": "CONE192.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|62"
+    },
+    {
+      "member_index": 63,
+      "source_member": "CONE193.VRL",
+      "disposition": "converted",
+      "target_member": "CONE193.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|63"
+    },
+    {
+      "member_index": 64,
+      "source_member": "CONE194.VRL",
+      "disposition": "converted",
+      "target_member": "CONE194.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|64"
+    },
+    {
+      "member_index": 65,
+      "source_member": "CONE195.VRL",
+      "disposition": "converted",
+      "target_member": "CONE195.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|65"
+    },
+    {
+      "member_index": 66,
+      "source_member": "CONE196.VRL",
+      "disposition": "converted",
+      "target_member": "CONE196.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|66"
+    },
+    {
+      "member_index": 67,
+      "source_member": "CONE197.VRL",
+      "disposition": "converted",
+      "target_member": "CONE197.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|67"
+    },
+    {
+      "member_index": 68,
+      "source_member": "CONE198.VRL",
+      "disposition": "converted",
+      "target_member": "CONE198.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|68"
+    },
+    {
+      "member_index": 69,
+      "source_member": "CONE199.VRL",
+      "disposition": "converted",
+      "target_member": "CONE199.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|69"
+    },
+    {
+      "member_index": 70,
+      "source_member": "CONE200.VRL",
+      "disposition": "converted",
+      "target_member": "CONE200.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|70"
+    },
+    {
+      "member_index": 71,
+      "source_member": "CONE201.VRL",
+      "disposition": "converted",
+      "target_member": "CONE201.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|71"
+    },
+    {
+      "member_index": 72,
+      "source_member": "CONE202.VRL",
+      "disposition": "converted",
+      "target_member": "CONE202.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|72"
+    },
+    {
+      "member_index": 73,
+      "source_member": "CONE203.VRL",
+      "disposition": "converted",
+      "target_member": "CONE203.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|73"
+    },
+    {
+      "member_index": 74,
+      "source_member": "CONE204.VRL",
+      "disposition": "converted",
+      "target_member": "CONE204.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|74"
+    },
+    {
+      "member_index": 75,
+      "source_member": "CONE205.VRL",
+      "disposition": "converted",
+      "target_member": "CONE205.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|75"
+    },
+    {
+      "member_index": 76,
+      "source_member": "CONE206.VRL",
+      "disposition": "converted",
+      "target_member": "CONE206.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|76"
+    },
+    {
+      "member_index": 77,
+      "source_member": "CONE207.VRL",
+      "disposition": "converted",
+      "target_member": "CONE207.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|77"
+    },
+    {
+      "member_index": 78,
+      "source_member": "CONE208.VRL",
+      "disposition": "converted",
+      "target_member": "CONE208.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|78"
+    },
+    {
+      "member_index": 79,
+      "source_member": "CONE209.VRL",
+      "disposition": "converted",
+      "target_member": "CONE209.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|79"
+    },
+    {
+      "member_index": 80,
+      "source_member": "CONE210.VRL",
+      "disposition": "converted",
+      "target_member": "CONE210.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|80"
+    },
+    {
+      "member_index": 81,
+      "source_member": "CONE211.VRL",
+      "disposition": "converted",
+      "target_member": "CONE211.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|81"
+    },
+    {
+      "member_index": 82,
+      "source_member": "CONE212.VRL",
+      "disposition": "converted",
+      "target_member": "CONE212.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|82"
+    },
+    {
+      "member_index": 83,
+      "source_member": "CONE213.VRL",
+      "disposition": "converted",
+      "target_member": "CONE213.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|83"
+    },
+    {
+      "member_index": 84,
+      "source_member": "CONE214.VRL",
+      "disposition": "converted",
+      "target_member": "CONE214.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|84"
+    },
+    {
+      "member_index": 85,
+      "source_member": "CONE215.VRL",
+      "disposition": "converted",
+      "target_member": "CONE215.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|85"
+    },
+    {
+      "member_index": 86,
+      "source_member": "CONE216.VRL",
+      "disposition": "converted",
+      "target_member": "CONE216.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|86"
+    },
+    {
+      "member_index": 87,
+      "source_member": "CONE217.VRL",
+      "disposition": "converted",
+      "target_member": "CONE217.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|87"
+    },
+    {
+      "member_index": 88,
+      "source_member": "CONE218.VRL",
+      "disposition": "converted",
+      "target_member": "CONE218.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|88"
+    },
+    {
+      "member_index": 89,
+      "source_member": "CONE219.VRL",
+      "disposition": "converted",
+      "target_member": "CONE219.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|89"
+    },
+    {
+      "member_index": 90,
+      "source_member": "CONE220.VRL",
+      "disposition": "converted",
+      "target_member": "CONE220.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|90"
+    },
+    {
+      "member_index": 91,
+      "source_member": "CONE221.VRL",
+      "disposition": "converted",
+      "target_member": "CONE221.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|91"
+    },
+    {
+      "member_index": 92,
+      "source_member": "CONE222.VRL",
+      "disposition": "converted",
+      "target_member": "CONE222.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|92"
+    },
+    {
+      "member_index": 93,
+      "source_member": "CONE223.VRL",
+      "disposition": "converted",
+      "target_member": "CONE223.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|93"
+    },
+    {
+      "member_index": 94,
+      "source_member": "CONE224.VRL",
+      "disposition": "converted",
+      "target_member": "CONE224.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|94"
+    },
+    {
+      "member_index": 95,
+      "source_member": "CONE225.VRL",
+      "disposition": "converted",
+      "target_member": "CONE225.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|95"
+    },
+    {
+      "member_index": 96,
+      "source_member": "CONE226.VRL",
+      "disposition": "converted",
+      "target_member": "CONE226.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|96"
+    },
+    {
+      "member_index": 97,
+      "source_member": "CONE99.VRL",
+      "disposition": "converted",
+      "target_member": "CONE99.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|97"
+    },
+    {
+      "member_index": 98,
+      "source_member": "GLINE.VRL",
+      "disposition": "converted",
+      "target_member": "GLINE.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|98"
+    },
+    {
+      "member_index": 99,
+      "source_member": "GLOWA.VRL",
+      "disposition": "converted",
+      "target_member": "GLOWA.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|99"
+    },
+    {
+      "member_index": 100,
+      "source_member": "GLOWB.VRL",
+      "disposition": "converted",
+      "target_member": "GLOWB.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|100"
+    },
+    {
+      "member_index": 101,
+      "source_member": "GLOWC.VRL",
+      "disposition": "converted",
+      "target_member": "GLOWC.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|101"
+    },
+    {
+      "member_index": 102,
+      "source_member": "MEDCAR.VRL",
+      "disposition": "converted",
+      "target_member": "MEDCAR.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|102"
+    },
+    {
+      "member_index": 103,
+      "source_member": "OLDGLOW.VRL",
+      "disposition": "converted",
+      "target_member": "OLDGLOW.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|103"
+    },
+    {
+      "member_index": 104,
+      "source_member": "OLDLITE.VRL",
+      "disposition": "converted",
+      "target_member": "OLDLITE.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|104"
+    },
+    {
+      "member_index": 105,
+      "source_member": "OLDSTLITE.VRL",
+      "disposition": "converted",
+      "target_member": "OLDSTLITE.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|105"
+    },
+    {
+      "member_index": 106,
+      "source_member": "OLDSTLT.VRL",
+      "disposition": "converted",
+      "target_member": "OLDSTLT.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|106"
+    },
+    {
+      "member_index": 107,
+      "source_member": "OLDTSTGLOW.VRL",
+      "disposition": "converted",
+      "target_member": "OLDTSTGLOW.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|107"
+    },
+    {
+      "member_index": 108,
+      "source_member": "OLSTGLOW.VRL",
+      "disposition": "converted",
+      "target_member": "OLSTGLOW.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|108"
+    },
+    {
+      "member_index": 109,
+      "source_member": "OLSTLITE.VRL",
+      "disposition": "converted",
+      "target_member": "OLSTLITE.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|109"
+    },
+    {
+      "member_index": 110,
+      "source_member": "RLINE.VRL",
+      "disposition": "converted",
+      "target_member": "RLINE.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|110"
+    },
+    {
+      "member_index": 111,
+      "source_member": "SAFCAR01.VRL",
+      "disposition": "converted",
+      "target_member": "SAFCAR01.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|111"
+    },
+    {
+      "member_index": 112,
+      "source_member": "STARTA.VRL",
+      "disposition": "converted",
+      "target_member": "STARTA.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|112"
+    },
+    {
+      "member_index": 113,
+      "source_member": "STARTB.VRL",
+      "disposition": "converted",
+      "target_member": "STARTB.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|113"
+    },
+    {
+      "member_index": 114,
+      "source_member": "STARTC.VRL",
+      "disposition": "converted",
+      "target_member": "STARTC.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|114"
+    },
+    {
+      "member_index": 115,
+      "source_member": "STGLOW.VRL",
+      "disposition": "converted",
+      "target_member": "STGLOW.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|115"
+    },
+    {
+      "member_index": 116,
+      "source_member": "STLITE.VRL",
+      "disposition": "converted",
+      "target_member": "STLITE.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|116"
+    },
+    {
+      "member_index": 117,
+      "source_member": "WLINE.VRL",
+      "disposition": "converted",
+      "target_member": "WLINE.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|117"
+    },
+    {
+      "member_index": 118,
+      "source_member": "XA001.VRL",
+      "disposition": "converted",
+      "target_member": "XA001.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|118"
+    },
+    {
+      "member_index": 119,
+      "source_member": "XB002.VRL",
+      "disposition": "converted",
+      "target_member": "XB002.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|119"
+    },
+    {
+      "member_index": 120,
+      "source_member": "XC003.VRL",
+      "disposition": "converted",
+      "target_member": "XC003.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|120"
+    },
+    {
+      "member_index": 121,
+      "source_member": "XFAIL003.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL003.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|121"
+    },
+    {
+      "member_index": 122,
+      "source_member": "XFAIL004.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL004.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|122"
+    },
+    {
+      "member_index": 123,
+      "source_member": "XFAIL005.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL005.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|123"
+    },
+    {
+      "member_index": 124,
+      "source_member": "XFAIL006.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL006.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|124"
+    },
+    {
+      "member_index": 125,
+      "source_member": "XFAIL007.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL007.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|125"
+    },
+    {
+      "member_index": 126,
+      "source_member": "XFAIL08.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL08.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|126"
+    },
+    {
+      "member_index": 127,
+      "source_member": "XFAIL09.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL09.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|127"
+    },
+    {
+      "member_index": 128,
+      "source_member": "XFAIL10.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL10.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|128"
+    },
+    {
+      "member_index": 129,
+      "source_member": "XFAIL77.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL77.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|129"
+    },
+    {
+      "member_index": 130,
+      "source_member": "XFAIL88.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL88.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|130"
+    },
+    {
+      "member_index": 131,
+      "source_member": "XLIGHT.VRL",
+      "disposition": "converted",
+      "target_member": "XLIGHT.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|131"
+    },
+    {
+      "member_index": 132,
+      "source_member": "XLIGHT02.VRL",
+      "disposition": "converted",
+      "target_member": "XLIGHT02.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|132"
+    },
+    {
+      "member_index": 133,
+      "source_member": "XSCNE01.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE01.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|133"
+    },
+    {
+      "member_index": 134,
+      "source_member": "XSCNE02.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE02.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|134"
+    },
+    {
+      "member_index": 135,
+      "source_member": "XSCNE03.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE03.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|135"
+    },
+    {
+      "member_index": 136,
+      "source_member": "XSCNE74.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE74.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/INDIAN~1/INDT.MAS|136"
+    }
+  ],
+  "written": 137,
+  "archive_relative_path": "SEASON00/TRACKS/INDIAN~1/INDT.MAS",
+  "conversion_reported_counts": {
+    "converted": 137,
+    "copied": 0,
+    "failed": 0,
+    "extracted": 0,
+    "decrypted": 0,
+    "skipped_by_limit": 0
+  },
+  "readback": {
+    "archive_member_count": 137,
+    "geometry_census_rows": 137,
+    "geometry_outputs_parsed_with_meshes": 137
+  }
+}

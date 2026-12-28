@@ -1,0 +1,900 @@
+{
+  "converted": 125,
+  "copied": 0,
+  "failed": 0,
+  "extracted": 0,
+  "decrypted": 0,
+  "skipped_by_limit": 0,
+  "member_outcomes": [
+    {
+      "member_index": 0,
+      "source_member": "XSCNE002.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE002.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|0"
+    },
+    {
+      "member_index": 1,
+      "source_member": "CONE10.VRL",
+      "disposition": "converted",
+      "target_member": "CONE10.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|1"
+    },
+    {
+      "member_index": 2,
+      "source_member": "TURN01.VRL",
+      "disposition": "converted",
+      "target_member": "TURN01.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|2"
+    },
+    {
+      "member_index": 3,
+      "source_member": "CONE12.VRL",
+      "disposition": "converted",
+      "target_member": "CONE12.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|3"
+    },
+    {
+      "member_index": 4,
+      "source_member": "CONE14.VRL",
+      "disposition": "converted",
+      "target_member": "CONE14.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|4"
+    },
+    {
+      "member_index": 5,
+      "source_member": "WLINE.VRL",
+      "disposition": "converted",
+      "target_member": "WLINE.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|5"
+    },
+    {
+      "member_index": 6,
+      "source_member": "RLINE.VRL",
+      "disposition": "converted",
+      "target_member": "RLINE.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|6"
+    },
+    {
+      "member_index": 7,
+      "source_member": "GLINE.VRL",
+      "disposition": "converted",
+      "target_member": "GLINE.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|7"
+    },
+    {
+      "member_index": 8,
+      "source_member": "CLINE01.VRL",
+      "disposition": "converted",
+      "target_member": "CLINE01.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|8"
+    },
+    {
+      "member_index": 9,
+      "source_member": "START01.VRL",
+      "disposition": "converted",
+      "target_member": "START01.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|9"
+    },
+    {
+      "member_index": 10,
+      "source_member": "END.VRL",
+      "disposition": "converted",
+      "target_member": "END.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|10"
+    },
+    {
+      "member_index": 11,
+      "source_member": "XSCNE004.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE004.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|11"
+    },
+    {
+      "member_index": 12,
+      "source_member": "START03.VRL",
+      "disposition": "converted",
+      "target_member": "START03.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|12"
+    },
+    {
+      "member_index": 13,
+      "source_member": "GOGO02.VRL",
+      "disposition": "converted",
+      "target_member": "GOGO02.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|13"
+    },
+    {
+      "member_index": 14,
+      "source_member": "TURN02.VRL",
+      "disposition": "converted",
+      "target_member": "TURN02.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|14"
+    },
+    {
+      "member_index": 15,
+      "source_member": "BRAK02.VRL",
+      "disposition": "converted",
+      "target_member": "BRAK02.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|15"
+    },
+    {
+      "member_index": 16,
+      "source_member": "CONE21.VRL",
+      "disposition": "converted",
+      "target_member": "CONE21.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|16"
+    },
+    {
+      "member_index": 17,
+      "source_member": "CONE22.VRL",
+      "disposition": "converted",
+      "target_member": "CONE22.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|17"
+    },
+    {
+      "member_index": 18,
+      "source_member": "CONE23.VRL",
+      "disposition": "converted",
+      "target_member": "CONE23.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|18"
+    },
+    {
+      "member_index": 19,
+      "source_member": "CONE24.VRL",
+      "disposition": "converted",
+      "target_member": "CONE24.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|19"
+    },
+    {
+      "member_index": 20,
+      "source_member": "CONE25.VRL",
+      "disposition": "converted",
+      "target_member": "CONE25.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|20"
+    },
+    {
+      "member_index": 21,
+      "source_member": "END02.VRL",
+      "disposition": "converted",
+      "target_member": "END02.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|21"
+    },
+    {
+      "member_index": 22,
+      "source_member": "CONE26.VRL",
+      "disposition": "converted",
+      "target_member": "CONE26.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|22"
+    },
+    {
+      "member_index": 23,
+      "source_member": "CONE27.VRL",
+      "disposition": "converted",
+      "target_member": "CONE27.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|23"
+    },
+    {
+      "member_index": 24,
+      "source_member": "BRAK03.VRL",
+      "disposition": "converted",
+      "target_member": "BRAK03.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|24"
+    },
+    {
+      "member_index": 25,
+      "source_member": "CONE28.VRL",
+      "disposition": "converted",
+      "target_member": "CONE28.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|25"
+    },
+    {
+      "member_index": 26,
+      "source_member": "CONE29.VRL",
+      "disposition": "converted",
+      "target_member": "CONE29.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|26"
+    },
+    {
+      "member_index": 27,
+      "source_member": "CONE30.VRL",
+      "disposition": "converted",
+      "target_member": "CONE30.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|27"
+    },
+    {
+      "member_index": 28,
+      "source_member": "CONE31.VRL",
+      "disposition": "converted",
+      "target_member": "CONE31.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|28"
+    },
+    {
+      "member_index": 29,
+      "source_member": "CONE32.VRL",
+      "disposition": "converted",
+      "target_member": "CONE32.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|29"
+    },
+    {
+      "member_index": 30,
+      "source_member": "END03.VRL",
+      "disposition": "converted",
+      "target_member": "END03.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|30"
+    },
+    {
+      "member_index": 31,
+      "source_member": "GOGO03.VRL",
+      "disposition": "converted",
+      "target_member": "GOGO03.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|31"
+    },
+    {
+      "member_index": 32,
+      "source_member": "START04.VRL",
+      "disposition": "converted",
+      "target_member": "START04.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|32"
+    },
+    {
+      "member_index": 33,
+      "source_member": "TURN03.VRL",
+      "disposition": "converted",
+      "target_member": "TURN03.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|33"
+    },
+    {
+      "member_index": 34,
+      "source_member": "CONE33.VRL",
+      "disposition": "converted",
+      "target_member": "CONE33.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|34"
+    },
+    {
+      "member_index": 35,
+      "source_member": "BRAK04.VRL",
+      "disposition": "converted",
+      "target_member": "BRAK04.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|35"
+    },
+    {
+      "member_index": 36,
+      "source_member": "CONE34.VRL",
+      "disposition": "converted",
+      "target_member": "CONE34.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|36"
+    },
+    {
+      "member_index": 37,
+      "source_member": "CONE35.VRL",
+      "disposition": "converted",
+      "target_member": "CONE35.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|37"
+    },
+    {
+      "member_index": 38,
+      "source_member": "CONE36.VRL",
+      "disposition": "converted",
+      "target_member": "CONE36.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|38"
+    },
+    {
+      "member_index": 39,
+      "source_member": "CONE37.VRL",
+      "disposition": "converted",
+      "target_member": "CONE37.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|39"
+    },
+    {
+      "member_index": 40,
+      "source_member": "END04.VRL",
+      "disposition": "converted",
+      "target_member": "END04.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|40"
+    },
+    {
+      "member_index": 41,
+      "source_member": "GOGO04.VRL",
+      "disposition": "converted",
+      "target_member": "GOGO04.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|41"
+    },
+    {
+      "member_index": 42,
+      "source_member": "START05.VRL",
+      "disposition": "converted",
+      "target_member": "START05.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|42"
+    },
+    {
+      "member_index": 43,
+      "source_member": "TURN04.VRL",
+      "disposition": "converted",
+      "target_member": "TURN04.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|43"
+    },
+    {
+      "member_index": 44,
+      "source_member": "XSCNE005.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE005.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|44"
+    },
+    {
+      "member_index": 45,
+      "source_member": "XSCNE006.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE006.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|45"
+    },
+    {
+      "member_index": 46,
+      "source_member": "CONE38.VRL",
+      "disposition": "converted",
+      "target_member": "CONE38.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|46"
+    },
+    {
+      "member_index": 47,
+      "source_member": "BRAK05.VRL",
+      "disposition": "converted",
+      "target_member": "BRAK05.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|47"
+    },
+    {
+      "member_index": 48,
+      "source_member": "TURN05.VRL",
+      "disposition": "converted",
+      "target_member": "TURN05.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|48"
+    },
+    {
+      "member_index": 49,
+      "source_member": "CONE39.VRL",
+      "disposition": "converted",
+      "target_member": "CONE39.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|49"
+    },
+    {
+      "member_index": 50,
+      "source_member": "CONE40.VRL",
+      "disposition": "converted",
+      "target_member": "CONE40.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|50"
+    },
+    {
+      "member_index": 51,
+      "source_member": "CONE41.VRL",
+      "disposition": "converted",
+      "target_member": "CONE41.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|51"
+    },
+    {
+      "member_index": 52,
+      "source_member": "GOGO05.VRL",
+      "disposition": "converted",
+      "target_member": "GOGO05.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|52"
+    },
+    {
+      "member_index": 53,
+      "source_member": "CONE42.VRL",
+      "disposition": "converted",
+      "target_member": "CONE42.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|53"
+    },
+    {
+      "member_index": 54,
+      "source_member": "CONE43.VRL",
+      "disposition": "converted",
+      "target_member": "CONE43.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|54"
+    },
+    {
+      "member_index": 55,
+      "source_member": "BRAK06.VRL",
+      "disposition": "converted",
+      "target_member": "BRAK06.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|55"
+    },
+    {
+      "member_index": 56,
+      "source_member": "CONE44.VRL",
+      "disposition": "converted",
+      "target_member": "CONE44.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|56"
+    },
+    {
+      "member_index": 57,
+      "source_member": "CONE45.VRL",
+      "disposition": "converted",
+      "target_member": "CONE45.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|57"
+    },
+    {
+      "member_index": 58,
+      "source_member": "CONE46.VRL",
+      "disposition": "converted",
+      "target_member": "CONE46.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|58"
+    },
+    {
+      "member_index": 59,
+      "source_member": "CONE47.VRL",
+      "disposition": "converted",
+      "target_member": "CONE47.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|59"
+    },
+    {
+      "member_index": 60,
+      "source_member": "END05.VRL",
+      "disposition": "converted",
+      "target_member": "END05.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|60"
+    },
+    {
+      "member_index": 61,
+      "source_member": "GOGO06.VRL",
+      "disposition": "converted",
+      "target_member": "GOGO06.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|61"
+    },
+    {
+      "member_index": 62,
+      "source_member": "START06.VRL",
+      "disposition": "converted",
+      "target_member": "START06.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|62"
+    },
+    {
+      "member_index": 63,
+      "source_member": "TURN06.VRL",
+      "disposition": "converted",
+      "target_member": "TURN06.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|63"
+    },
+    {
+      "member_index": 64,
+      "source_member": "CONE48.VRL",
+      "disposition": "converted",
+      "target_member": "CONE48.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|64"
+    },
+    {
+      "member_index": 65,
+      "source_member": "CONE49.VRL",
+      "disposition": "converted",
+      "target_member": "CONE49.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|65"
+    },
+    {
+      "member_index": 66,
+      "source_member": "CONE51.VRL",
+      "disposition": "converted",
+      "target_member": "CONE51.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|66"
+    },
+    {
+      "member_index": 67,
+      "source_member": "GOGO07.VRL",
+      "disposition": "converted",
+      "target_member": "GOGO07.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|67"
+    },
+    {
+      "member_index": 68,
+      "source_member": "TURN07.VRL",
+      "disposition": "converted",
+      "target_member": "TURN07.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|68"
+    },
+    {
+      "member_index": 69,
+      "source_member": "CONE52.VRL",
+      "disposition": "converted",
+      "target_member": "CONE52.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|69"
+    },
+    {
+      "member_index": 70,
+      "source_member": "XSCNE007.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE007.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|70"
+    },
+    {
+      "member_index": 71,
+      "source_member": "XSCNE008.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE008.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|71"
+    },
+    {
+      "member_index": 72,
+      "source_member": "XSCNE009.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE009.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|72"
+    },
+    {
+      "member_index": 73,
+      "source_member": "XSCNE010.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE010.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|73"
+    },
+    {
+      "member_index": 74,
+      "source_member": "CONE53.VRL",
+      "disposition": "converted",
+      "target_member": "CONE53.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|74"
+    },
+    {
+      "member_index": 75,
+      "source_member": "BRAK07.VRL",
+      "disposition": "converted",
+      "target_member": "BRAK07.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|75"
+    },
+    {
+      "member_index": 76,
+      "source_member": "TURN08.VRL",
+      "disposition": "converted",
+      "target_member": "TURN08.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|76"
+    },
+    {
+      "member_index": 77,
+      "source_member": "CONE54.VRL",
+      "disposition": "converted",
+      "target_member": "CONE54.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|77"
+    },
+    {
+      "member_index": 78,
+      "source_member": "CONE55.VRL",
+      "disposition": "converted",
+      "target_member": "CONE55.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|78"
+    },
+    {
+      "member_index": 79,
+      "source_member": "CONE56.VRL",
+      "disposition": "converted",
+      "target_member": "CONE56.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|79"
+    },
+    {
+      "member_index": 80,
+      "source_member": "CONE57.VRL",
+      "disposition": "converted",
+      "target_member": "CONE57.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|80"
+    },
+    {
+      "member_index": 81,
+      "source_member": "GOGO08.VRL",
+      "disposition": "converted",
+      "target_member": "GOGO08.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|81"
+    },
+    {
+      "member_index": 82,
+      "source_member": "CONE58.VRL",
+      "disposition": "converted",
+      "target_member": "CONE58.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|82"
+    },
+    {
+      "member_index": 83,
+      "source_member": "CONE59.VRL",
+      "disposition": "converted",
+      "target_member": "CONE59.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|83"
+    },
+    {
+      "member_index": 84,
+      "source_member": "END06.VRL",
+      "disposition": "converted",
+      "target_member": "END06.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|84"
+    },
+    {
+      "member_index": 85,
+      "source_member": "START07.VRL",
+      "disposition": "converted",
+      "target_member": "START07.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|85"
+    },
+    {
+      "member_index": 86,
+      "source_member": "XSCNE011.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE011.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|86"
+    },
+    {
+      "member_index": 87,
+      "source_member": "XSCNE012.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE012.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|87"
+    },
+    {
+      "member_index": 88,
+      "source_member": "START08.VRL",
+      "disposition": "converted",
+      "target_member": "START08.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|88"
+    },
+    {
+      "member_index": 89,
+      "source_member": "END07.VRL",
+      "disposition": "converted",
+      "target_member": "END07.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|89"
+    },
+    {
+      "member_index": 90,
+      "source_member": "START09.VRL",
+      "disposition": "converted",
+      "target_member": "START09.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|90"
+    },
+    {
+      "member_index": 91,
+      "source_member": "END08.VRL",
+      "disposition": "converted",
+      "target_member": "END08.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|91"
+    },
+    {
+      "member_index": 92,
+      "source_member": "START10.VRL",
+      "disposition": "converted",
+      "target_member": "START10.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|92"
+    },
+    {
+      "member_index": 93,
+      "source_member": "END09.VRL",
+      "disposition": "converted",
+      "target_member": "END09.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|93"
+    },
+    {
+      "member_index": 94,
+      "source_member": "START11.VRL",
+      "disposition": "converted",
+      "target_member": "START11.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|94"
+    },
+    {
+      "member_index": 95,
+      "source_member": "END10.VRL",
+      "disposition": "converted",
+      "target_member": "END10.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|95"
+    },
+    {
+      "member_index": 96,
+      "source_member": "START12.VRL",
+      "disposition": "converted",
+      "target_member": "START12.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|96"
+    },
+    {
+      "member_index": 97,
+      "source_member": "END11.VRL",
+      "disposition": "converted",
+      "target_member": "END11.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|97"
+    },
+    {
+      "member_index": 98,
+      "source_member": "START13.VRL",
+      "disposition": "converted",
+      "target_member": "START13.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|98"
+    },
+    {
+      "member_index": 99,
+      "source_member": "END12.VRL",
+      "disposition": "converted",
+      "target_member": "END12.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|99"
+    },
+    {
+      "member_index": 100,
+      "source_member": "XFAIL12.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL12.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|100"
+    },
+    {
+      "member_index": 101,
+      "source_member": "XFAIL11.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL11.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|101"
+    },
+    {
+      "member_index": 102,
+      "source_member": "XFAIL10.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL10.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|102"
+    },
+    {
+      "member_index": 103,
+      "source_member": "XFAIL08.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL08.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|103"
+    },
+    {
+      "member_index": 104,
+      "source_member": "XFAIL09.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL09.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|104"
+    },
+    {
+      "member_index": 105,
+      "source_member": "XFAIL04.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL04.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|105"
+    },
+    {
+      "member_index": 106,
+      "source_member": "XFAIL07.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL07.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|106"
+    },
+    {
+      "member_index": 107,
+      "source_member": "XFAIL03.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL03.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|107"
+    },
+    {
+      "member_index": 108,
+      "source_member": "XFAIL06.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL06.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|108"
+    },
+    {
+      "member_index": 109,
+      "source_member": "XFAIL02.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL02.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|109"
+    },
+    {
+      "member_index": 110,
+      "source_member": "XFAIL05.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL05.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|110"
+    },
+    {
+      "member_index": 111,
+      "source_member": "XFAIL01.VRL",
+      "disposition": "converted",
+      "target_member": "XFAIL01.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|111"
+    },
+    {
+      "member_index": 112,
+      "source_member": "SAFECARA.VRL",
+      "disposition": "converted",
+      "target_member": "SAFECARA.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|112"
+    },
+    {
+      "member_index": 113,
+      "source_member": "SAFECARA01.VRL",
+      "disposition": "converted",
+      "target_member": "SAFECARA01.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|113"
+    },
+    {
+      "member_index": 114,
+      "source_member": "SAFECARA02.VRL",
+      "disposition": "converted",
+      "target_member": "SAFECARA02.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|114"
+    },
+    {
+      "member_index": 115,
+      "source_member": "MEDCARA01.VRL",
+      "disposition": "converted",
+      "target_member": "MEDCARA01.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|115"
+    },
+    {
+      "member_index": 116,
+      "source_member": "MEDCARA02.VRL",
+      "disposition": "converted",
+      "target_member": "MEDCARA02.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|116"
+    },
+    {
+      "member_index": 117,
+      "source_member": "XSCNE99.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNE99.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|117"
+    },
+    {
+      "member_index": 118,
+      "source_member": "XSCNS001.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNS001.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|118"
+    },
+    {
+      "member_index": 119,
+      "source_member": "XSCNS003.VRL",
+      "disposition": "converted",
+      "target_member": "XSCNS003.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|119"
+    },
+    {
+      "member_index": 120,
+      "source_member": "CONE60.VRL",
+      "disposition": "converted",
+      "target_member": "CONE60.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|120"
+    },
+    {
+      "member_index": 121,
+      "source_member": "GOGO09.VRL",
+      "disposition": "converted",
+      "target_member": "GOGO09.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|121"
+    },
+    {
+      "member_index": 122,
+      "source_member": "BRAK08.VRL",
+      "disposition": "converted",
+      "target_member": "BRAK08.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|122"
+    },
+    {
+      "member_index": 123,
+      "source_member": "CONE61.VRL",
+      "disposition": "converted",
+      "target_member": "CONE61.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|123"
+    },
+    {
+      "member_index": 124,
+      "source_member": "CONE62.VRL",
+      "disposition": "converted",
+      "target_member": "CONE62.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONT.MAS|124"
+    }
+  ],
+  "written": 125,
+  "archive_relative_path": "SEASON00/TRACKS/MONZA/MONT.MAS",
+  "conversion_reported_counts": {
+    "converted": 125,
+    "copied": 0,
+    "failed": 0,
+    "extracted": 0,
+    "decrypted": 0,
+    "skipped_by_limit": 0
+  },
+  "readback": {
+    "archive_member_count": 125,
+    "geometry_census_rows": 125,
+    "geometry_outputs_parsed_with_meshes": 125
+  }
+}

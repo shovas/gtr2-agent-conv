@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T02:10:51Z",
+  "generated_at_utc": "2026-12-28T02:16:41Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -11686,6 +11686,45 @@
       "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
       "source_reports": {
         "progress/outcomes/source_reports/f12000_mono_member_outcomes_v1.json": "0ecff57c2135dc9a23438a1059476b23ae658507f01708e10ec09e6d498f1556"
+      }
+    },
+    {
+      "snapshot_id": "f12000-track-subset-geometry-v1",
+      "root_id": "F12000",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "f12000"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "archive_subset",
+        "archive_relative_paths": [
+          "SEASON00/TRACKS/MONZA/MONT.MAS",
+          "SEASON00/TRACKS/INDIAN~1/INDT.MAS"
+        ],
+        "denominator_records": 262
+      },
+      "summary": {
+        "records": 262,
+        "assessed_records": 262,
+        "assessment_coverage_percent": 100.0,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 262,
+          "not_assessed": 0,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 262,
+        "complete_applicable_records": 262,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/f12000_mont_member_outcomes_v1.json": "dbf4e4bea47b52a935921c46482b3b2076f53be790ee3a83667c78d3ba376b78",
+        "progress/outcomes/source_reports/f12000_indt_member_outcomes_v1.json": "75a29a45da609e29eb19e85b3950f246b17c935963c570e7e7fc87cd750b8848"
       }
     },
     {

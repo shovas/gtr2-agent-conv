@@ -61,6 +61,35 @@ class AmsTrackPackageTest(unittest.TestCase):
                              "PilotRoot|member|GameData/Locations/Pilot/Mesh.mas|0")
             self.assertEqual(member["disposition"], "copied")
 
+    def test_reused_archive_exports_exact_but_unassessed_member_outcomes(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td).resolve()
+            location = root / "GameData" / "Locations" / "Pilot"
+            layout = location / "Pilot"
+            layout.mkdir(parents=True)
+            (layout / "Pilot.trk").write_text(
+                "CUBEASF\nMASFile=Mesh.mas\n", encoding="latin-1")
+            mas_tool.write_archive(location / "Mesh.mas", [
+                mas_tool.Entry(name="TEX.BMP", offset=0, size=6, zsize=0,
+                               type=0, flags=0, data=b"BMdata")], mas_type=0)
+            content_dir = root / "shared"
+            first = track_to_gtr2.build(
+                location, layout, root / "first", content_dir=content_dir,
+                source_root_id="PilotRoot", source_root=root)
+            self.assertFalse(first["mas"]["Mesh.mas"].get("reused", False))
+
+            second = track_to_gtr2.build(
+                location, layout, root / "second", content_dir=content_dir,
+                source_root_id="PilotRoot", source_root=root)
+            reused = second["mas"]["Mesh.mas"]
+            self.assertTrue(reused["reused"])
+            self.assertEqual(reused["member_outcomes_status"], "not_assessed")
+            self.assertEqual(reused["member_outcomes"], [{
+                "member_index": 0, "source_member": "TEX.BMP",
+                "disposition": "reused_unverified", "target_member": None,
+                "record_id": "PilotRoot|member|GameData/Locations/Pilot/Mesh.mas|0",
+            }])
+
     def test_bounded_package_has_trk_aiw_and_archives(self):
         if not (AMS / "Ibarra" / "Ibarra.AIW").is_file():
             self.skipTest("Automobilista Ibarra corpus not present")

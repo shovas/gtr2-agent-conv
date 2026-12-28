@@ -170,6 +170,21 @@ temporary. No wider-root or project-wide completion claim follows.
   as 1/1 assessed, 1/1 complete for `offline_structural_validation`. The scope
   remains separate from global root totals. This pilot does not establish the
   F12000 root denominator or cover reused/embedded archives.
+- Non-SCGT archive-subset follow-up (2026-12-27): converted
+  `SEASON00/TRACKS/MONZA/MONT.MAS` (125 geometry members) and
+  `SEASON00/TRACKS/INDIAN~1/INDT.MAS` (137) directly with exact `F12000`
+  member identities. All **262/262** census rows joined once and all **262/262**
+  target GMTs read back and parsed with nonempty meshes. The persisted
+  `f12000_track_subset_geometry_v1.json` is an `archive_subset` scope, separate
+  from the 1-record MONO archive pilot and excluded from global root totals.
+  This run did not use `track_to_gtr2.build(content_dir=...)`: no archive was
+  reused, so its 262/262 result does not include reused outputs. The shared
+  builder now exports exact member IDs for `content_dir` reuse as
+  `reused_unverified` with `member_outcomes_status=not_assessed`; this preserves
+  denominator accounting without claiming the existing target matches those
+  source bytes. Reuse-output provenance and any same-name source archive
+  deduplication still need separate treatment. Do not infer F12000 root
+  completion or reused-output validity from this subset.
 - `progress_outcomes.validate_snapshot()` now validates a versioned, scoped
   snapshot envelope and recomputes measures from its rows against the census
   and source-report hash manifest. `write_snapshot()` validates before an
@@ -270,8 +285,9 @@ Required checks:
 
 The published report shows 908,189 physical census records. Geometry assessment
 is 13,293/570,541 (2.33%) from the exact SCGT root scope; all other physical
-categories currently have zero linked assessment coverage. The CT2 ATLN pilot
-remains a separate nested archive view and does not inflate project totals.
+categories currently have zero linked root assessment coverage. The CT2 ATLN
+pilot and F12000 archive scopes remain separate evidence views and do not
+inflate project totals.
 Other archived conversion evidence still includes aggregate package counts and
 reference-closure counts that cannot be promoted to per-file evidence without
 producer-side identity mapping. Further CT3 work is extending exact root
