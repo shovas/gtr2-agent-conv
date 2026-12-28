@@ -10311,3 +10311,17 @@ evidence regressions.
   **38,685/570,541 (6.78%)** from exact SCGT and F12000 roots. The root reports
   100% completion only at its offline structural gate; project-wide completion
   and other simulator roots remain open.
+
+#### Worker preregistration — F1 2001 MTS geometry root (2026-12-27 21:44:16 -0500)
+
+- Scope: all **11,365** F12001 `geometry_mesh` records, classified as `.mts`
+  members across **53 MAS archives**. Convert each archive serially through
+  the existing `track_to_gtr2.convert_mas()` MTS path into unique disposable
+  target names; do not use shared-content reuse or mutate source data.
+- Success criterion: every census record gets one exact root/member outcome.
+  Count a record complete only if its target GTR reads back and the named GMT
+  parses to a nonempty mesh list. Preserve failures as partial or blocked; no
+  Level 5/runtime claim follows from structural parsing.
+- Stop conditions: source mutation, scratch pressure, archive/member identity
+  mismatch, unexpected output-name collision, or unbounded run behavior. Keep
+  generated archives in TMPDIR and delete them on completion.
