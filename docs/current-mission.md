@@ -10524,3 +10524,15 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   reports with 0 warnings and `progress_report.py --check` passed. Global
   assessed geometry is **154,563/570,541 (27.09%)**. Full package closure,
   runtime loading, fidelity, and playability remain unproven.
+
+#### Worker preregistration — GTR1Vanilla exact GTR1 GMT geometry root (2026-12-27 23:03 -0500)
+
+- Scope: all **36,128 census-listed `.gmt` records** across 125 GTR1 MAS/GTR
+  archives. Use `track_to_gtr2._convert_member_bytes()` and its GTR1 bridge;
+  exact census ordinal/name joins are required. Output names carry ordinals to
+  avoid collisions and each temporary GTR is geometry-only.
+- Success: one exact outcome per census record; completion requires archive
+  readback and nonempty GMT parsing. Conversion exceptions and `None` results
+  remain explicit blocked outcomes, including the historical three failures.
+- Stop on identity mismatch, target collision, source mutation, scratch
+  pressure, or unbounded behavior. This is offline structural evidence only.
