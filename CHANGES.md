@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-28 05:48:00 -0500
+
+- Stock Car Extreme's 60,841 physical GMTs now pass GSC-family conversion and exact GTR readback across 121 MAS archives; five HATs remain unassessed. Unique geometry coverage reaches 449,319/570,541 (78.75%). Package and runtime acceptance remain separate.
+
 
 ## 2026-12-28 04:19:00 -0500
 
