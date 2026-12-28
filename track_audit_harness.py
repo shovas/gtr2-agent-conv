@@ -339,7 +339,7 @@ def _audit_summary(audit: dict) -> dict:
         "gmt_parse_errors": len(audit.get("gmt_parse_errors", [])),
         "hat_problems": len(audit.get("hat_problems", [])),
     }
-    return {
+    summary = {
         "trks": audit.get("trks", 0),
         "trk_refs": audit.get("trk_refs", 0),
         "trk_searchpaths": audit.get("trk_searchpaths", 0),
@@ -370,6 +370,9 @@ def _audit_summary(audit: dict) -> dict:
         "gmt_parse_errors": audit.get("gmt_parse_errors", [])[:10],
         "hat_problems": audit.get("hat_problems", [])[:10],
     }
+    if "material_closure" in audit:
+        summary["material_closure"] = audit["material_closure"]
+    return summary
 
 
 def run_case(family: str, name: str, *, converter: str = "existing",
@@ -378,7 +381,8 @@ def run_case(family: str, name: str, *, converter: str = "existing",
              package: str | Path | None = None,
              limit: int = 0, jobs: int = 1,
              content_dir: str | Path | None = None,
-             sample_gmt: int = 5, keep: bool = False,
+             sample_gmt: int = 5, full_material_closure: bool = False,
+             keep: bool = False,
              scratch_root: str | Path | None = None) -> dict:
     """Convert (unless existing), audit, and metadata-delta one track case."""
     if converter not in CONVERTERS:
@@ -429,7 +433,8 @@ def run_case(family: str, name: str, *, converter: str = "existing",
             # subdirectory; resolve relative references from the output root.
             audit_content = target
         audit = package_report.audit_package(
-            audit_target, content_dir=audit_content, sample_gmt=sample_gmt)
+            audit_target, content_dir=audit_content, sample_gmt=sample_gmt,
+            full_material_closure=full_material_closure)
         a_summary = _audit_summary(audit)
         delta = None
         rar_delta_source = None
@@ -454,10 +459,14 @@ def run_case(family: str, name: str, *, converter: str = "existing",
                 family, name, delta_source, audit_target)
         problem_count = a_summary["problem_count"]
         conversion_failure_count = _conversion_failure_count(conversion)
+        material_closure = a_summary.get("material_closure")
         if exit_error:
             status = "error"
         elif problem_count:
             status = "problems"
+        elif (full_material_closure and material_closure is not None
+              and not material_closure.get("clean", False)):
+            status = "review"
         elif (conversion_failure_count
               or (delta is not None and delta.get("status") != "clean")):
             status = "review"
@@ -505,6 +514,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--sample-gmt", type=int, default=5)
+    ap.add_argument("--full-material-closure", action="store_true",
+                    help="read every referenced GMT and resolve all active texture refs")
     ap.add_argument("--keep", action="store_true",
                     help="keep generated scratch package for inspection")
     ap.add_argument("--report", default=None,
@@ -539,6 +550,7 @@ def main(argv: list[str] | None = None) -> int:
             source=source_arg, layout=args.layout, package=args.package,
             limit=max(0, args.limit), jobs=max(1, min(args.jobs, 4)),
             content_dir=args.content_dir, sample_gmt=args.sample_gmt,
+            full_material_closure=args.full_material_closure,
             keep=args.keep)
     except Exception as exc:
         print(f"track_audit_harness: {type(exc).__name__}: {exc}",

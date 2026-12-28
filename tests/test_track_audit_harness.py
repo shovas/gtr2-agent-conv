@@ -80,6 +80,34 @@ class TrackAuditHarnessTest(unittest.TestCase):
             self.assertEqual(saved["status"], "clean")
             self.assertEqual(saved["audit"]["trk_refs"], 1)
 
+    def test_full_material_closure_option_reaches_package_audit(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            td = Path(td)
+            src, pkg = self._fixture(td)
+            with mock.patch.object(
+                    harness.package_report, "audit_package",
+                    wraps=harness.package_report.audit_package) as audit:
+                result = harness.run_case(
+                    "rf1", "TestTrack", converter="existing",
+                    source=src, package=pkg, sample_gmt=0,
+                    full_material_closure=True)
+            self.assertTrue(audit.call_args.kwargs["full_material_closure"])
+            self.assertEqual(result["audit"]["material_closure"]["mode"], "full")
+
+    def test_incomplete_full_material_closure_sets_review_status(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            td = Path(td)
+            _, pkg = self._fixture(td)
+            with mock.patch.object(
+                    harness.package_report, "audit_package",
+                    return_value={"material_closure": {"clean": False}}):
+                result = harness.run_case(
+                    "rf1", "TestTrack", converter="existing", package=pkg,
+                    full_material_closure=True)
+            self.assertEqual(result["status"], "review")
+
     def test_empty_trk_scene_marks_case_problems(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
