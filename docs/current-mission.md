@@ -9800,3 +9800,17 @@ evidence regressions.
 - `progress_sync.py` regenerated the standard measurements from the gzip
   snapshot without warnings. Text and JSON agree on **13,293/570,541 (2.33%)**
   geometry assessment, one exact root, and null project-wide completion.
+
+#### Worker result — close stale bounded archive-limit warning (2026-12-27 19:35 -0500)
+
+- Rechecked the old queue warning that `track_to_gtr2.convert_mas(--limit)`
+  silently dropped unprocessed archive members. Current code records
+  `skipped_by_limit` dispositions and exposes the count in its CLI summary.
+- `AmsTrackPackageTest.test_convert_mas_limit_reports_skipped_by_limit` passed
+  against the available F1 2002 Malaysia archive. Its synthetic three-member
+  archive verifies serial and parallel bounded runs each report one converted,
+  two skipped, and one written; the unlimited run reports three converted and
+  zero skipped. Do not repeat this item unless a new regression appears.
+- The historical warning in the 2026-12-25 worker plan predates this fix; it is
+  not an open current breadth issue. The next breadth selection remains per
+  §13.5 step 4 and the live N-card queue.

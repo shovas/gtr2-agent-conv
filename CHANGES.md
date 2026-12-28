@@ -3,6 +3,12 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 19:35:31 -0500
+
+- Verified that bounded track archive conversion accounts for omitted members
+  in both serial and parallel modes; closed the stale planner queue warning.
+
+
 ## 2026-12-27 19:28:37 -0500
 
 - Added shared-root-safe project assessment from exact physical outcome scopes.
