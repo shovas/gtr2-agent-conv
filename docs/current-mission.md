@@ -10551,3 +10551,15 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   `offline_structural_validation`. `progress_sync.py` imported 42 source
   reports with 0 warnings and `progress_report.py --check` passed. Global
   assessed geometry is **190,691/570,541 (33.42%)**.
+
+#### Worker preregistration — Formula Truck 2013 exact GMT geometry root (2026-12-27 23:14 -0500)
+
+- Scope: **28,868 census-listed `.gmt` members** across 49 Formula Truck 2013
+  MAS archives. Reuse the established generic member converter after exact
+  source index/name checks; make target GMT names ordinal-unique and write
+  geometry-only temporary GTRs.
+- Success: one outcome per census record, complete only after temporary GTR
+  readback and nonempty GMT parsing. This supplements the already verified
+  offline track/vehicle package audits; it does not add runtime evidence.
+- Stop on identity mismatch, target collision, source mutation, scratch
+  pressure, or unbounded behavior. No playability claim follows.
