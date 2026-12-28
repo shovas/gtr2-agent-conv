@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-28 10:54:00 -0500
+
+- Copa Petrobras full-family closure covers all six layouts: 6,809/6,809 referenced GMTs parsed and 56,341/56,717 active texture refs resolved. Texture and shader residuals remain; no runtime or maturity promotion.
+
 ## 2026-12-28 10:32:00 -0500
 
 - Exact-name scans found the three Top Race full-closure texture residuals absent from all 15 source MAS archives and 623 stock GTR archives; no alias or replacement was inferred.
