@@ -10137,3 +10137,15 @@ evidence regressions.
   No converted package or normalized non-SCGT scope snapshot was generated.
   Next gate is a bounded non-SCGT archive pilot, exact census join, and read-back
   before any project/root coverage claim.
+
+#### Worker follow-up — exact identity propagation exercised through shared builder (2026-12-27 21:07:11 -0500)
+
+- Added an end-to-end synthetic `track_to_gtr2.build()` fixture containing one
+  MAS with one copied BMP. With `source_root_id="PilotRoot"` and the fixture
+  census root, the emitted member row is exactly
+  `PilotRoot|member|GameData/Locations/Pilot/Mesh.mas|0` and reports `copied`.
+  This exercises caller forwarding in addition to the path helper.
+- The integration regression passed **1/1 (0.309 s)**. No corpus conversion was
+  needed; the bounded synthetic output was removed with its temporary directory.
+  Next CT3 gate remains a non-SCGT archive pilot joined against current census
+  IDs, with skipped/reused/embedded source cases kept out of completion claims.

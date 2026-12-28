@@ -42,6 +42,25 @@ class AmsTrackPackageTest(unittest.TestCase):
                 track_to_gtr2._census_archive_identity(
                     archive, "DifferentRoot", root / "Elsewhere")
 
+    def test_build_forwards_exact_census_identity_to_member_outcomes(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td).resolve()
+            location = root / "GameData" / "Locations" / "Pilot"
+            layout = location / "Pilot"
+            layout.mkdir(parents=True)
+            (layout / "Pilot.trk").write_text(
+                "CUBEASF\nMASFile=Mesh.mas\n", encoding="latin-1")
+            mas_tool.write_archive(location / "Mesh.mas", [
+                mas_tool.Entry(name="TEX.BMP", offset=0, size=6, zsize=0,
+                               type=0, flags=0, data=b"BMdata")], mas_type=0)
+            report = track_to_gtr2.build(
+                location, layout, root / "out", source_root_id="PilotRoot",
+                source_root=root)
+            member = report["mas"]["Mesh.mas"]["member_outcomes"][0]
+            self.assertEqual(member["record_id"],
+                             "PilotRoot|member|GameData/Locations/Pilot/Mesh.mas|0")
+            self.assertEqual(member["disposition"], "copied")
+
     def test_bounded_package_has_trk_aiw_and_archives(self):
         if not (AMS / "Ibarra" / "Ibarra.AIW").is_file():
             self.skipTest("Automobilista Ibarra corpus not present")
