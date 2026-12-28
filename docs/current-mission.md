@@ -10666,3 +10666,25 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   `progress_report.py --check` passed. Global assessed geometry is
   **197,604/570,541 (34.63%)**. This is offline structural evidence only;
   runtime loading, package closure, fidelity, and playability remain unproven.
+
+#### Worker preregistration — Game Stock Car exact GMT geometry root (2026-12-28)
+
+- Scope: the current physical census contains **16,904 `.gmt` archive-member
+  records** under the `GameStockCar` root, across 32 MAS archives. A bounded
+  `SalvadorMesh.MAS` pilot converted census record
+  `GameStockCar|member|GameData/Locations/Salvador/SalvadorMesh.MAS|0`
+  (`ADVERTISEMENT_COL01.GMT`) and passed temporary GTR write/readback with
+  three nonempty parsed meshes. The exact root snapshot will conserve all
+  16,904 census IDs; no HAT, package-closure, runtime, fidelity, or playability
+  claim is in scope.
+- For each archive, verify the relative path, source member index/name, and
+  unchanged source bytes against the current census before conversion. Use
+  the shared GSC-aware `_convert_member_bytes()` path. Write only converted
+  GMTs to a source-archive-unique temporary GTR, rename target members with
+  their source index to avoid collisions, then read back and parse each with
+  a nonempty mesh. Persist one identity-linked outcome per census record;
+  failed conversions/readbacks remain explicit partial outcomes.
+- Run serially with a single archive in scratch at a time. Stop on archive or
+  member identity mismatch, source mutation, output collision, parse failure
+  outside the recorded partial taxonomy, or scratch pressure that would reduce
+  `/tmp` headroom below 8 GB. No game-data writes and no runtime launch.
