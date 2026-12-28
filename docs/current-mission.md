@@ -18,6 +18,8 @@ claim in-game acceptance from offline validation.
 
 ---
 
+**Physical GMT status (2026-12-28):** Automobilista now passes exact offline conversion/readback for **92,162/92,162** classified GMT archive members across 283 MAS archives and one RAR; all 284 source archives retained their hashes. Deduplicated complete physical geometry reaches **541,481/570,541 (94.91%)**. This is offline GMT structure evidence only; HAT, material/package, runtime, and playability gates remain separate.
+
 ## How to read this plan
 
 - **Verified** = backed by recorded evidence in this repo (tests, conversion reports, client runs, measurements).
@@ -43,7 +45,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 ---
 
-## 2. Verified state (updated 2026-12-27)
+## 2. Verified state (updated 2026-12-28)
 
 Hierarchical numeric snapshot: `python3 progress_report.py`; filter with
 `--game <id>` or `--category <id>`. Refresh archived evidence with
@@ -10997,3 +10999,12 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
 
 - The first bounded profile stopped before any output write when the census-selected `GameData/Locations/Donington/DoningtonGP/DoningtonGP.rar` reached `mas_tool.read_archive()`. Census classification shows 188 GMT members in this single RAR path and 91,974 GMTs in MAS archives. This was an archive-reader mismatch, not a GMT conversion failure.
 - `lsar -json` exposes stable `XADIndex` entries: all 188 RAR census rows match exact member index, name, and uncompressed size; the GMT member names are unique. A private-scratch `unar` extraction of `ambulance002.gmt` returned the expected 441,242-byte payload. The profile/full preregistration now routes that archive through index-validated listing plus targeted `unar` extraction; all other MAS paths retain the existing reader. No source or repository output changed in the failed attempt.
+
+
+#### Worker result — Automobilista exact physical GMT geometry root passed offline structural gate (2026-12-28 08:53 -0500)
+
+- The registered 256-member profile passed all samples after routing the sole RAR archive through `lsar` index/name/size validation and private `unar` extraction. Read + conversion measured 22.156 s for 44,418,016 bytes (86.55 ms/member); GTR readback added 1.642 s. The earlier 45.121 s sample measurement included hashing 106 whole archives twice and was not a conversion-only projection.
+- Converted and read back **92,162/92,162** GMTs in **181** temporary GTR chunks capped at 512 members. The census contained 91,974 members across 283 type-1 MAS archives and 188 members in one RAR. Exact MAS index/name/size joins and the RAR `XADIndex`/name/size joins passed; every readback GTR had the exact member set and all GMTs parsed with nonempty meshes (**168,391 meshes** total). All **284/284** source archive SHA-256 values were unchanged.
+- `progress_outcomes.write_snapshot()` conserved all 92,162 census records and reports 100% assessment and completion for this offline geometry gate. `progress_sync.py --dry-run` and the write each found 42 source reports with zero warnings; `progress_report.py --check` passed for 35 products, 35 game rows and six work items. Unique complete physical geometry across scopes is now **541,481/570,541 (94.91%)**. Package/material closure, HAT validation, runtime loading and playability remain separate and unproven by this evidence.
+- Two initial worker launches exited before converting members (a setup assertion and an incorrectly constructed temporary `mas_tool.Entry`); both were corrected before the successful pass. They wrote no outcomes and changed no source archives.
+- Durable evidence: `progress/outcomes/ams_geometry_root_v1.json.gz` and `progress/outcomes/source_reports/ams_geometry_root_member_outcomes_v1.json.gz`.

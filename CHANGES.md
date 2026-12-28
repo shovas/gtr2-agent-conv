@@ -1,5 +1,10 @@
 # Changes
 
+## 2026-12-28 08:53:00 -0500
+
+- Automobilista's 92,162 physical GMT archive members now pass GSC-family conversion and exact temporary GTR readback across 283 MAS archives and one RAR; all 284 source hashes are unchanged. The offline geometry scope is 100% complete, and deduplicated physical geometry coverage reaches 541,481/570,541 (94.91%). Package/material, HAT, runtime and playability acceptance remain separate.
+
+
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 ## 2026-12-28 05:48:00 -0500
