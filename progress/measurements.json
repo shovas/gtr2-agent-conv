@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T02:42:13Z",
+  "generated_at_utc": "2026-12-28T02:46:52Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -11819,6 +11819,95 @@
       "source_reports": {
         "progress/outcomes/source_reports/f12000_mont_member_outcomes_v1.json": "dbf4e4bea47b52a935921c46482b3b2076f53be790ee3a83667c78d3ba376b78",
         "progress/outcomes/source_reports/f12000_indt_member_outcomes_v1.json": "75a29a45da609e29eb19e85b3950f246b17c935963c570e7e7fc87cd750b8848"
+      }
+    },
+    {
+      "snapshot_id": "f12001-geometry-root-v1",
+      "root_id": "F12001",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "f12001"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "root",
+        "archive_relative_paths": [
+          "Options/BMARK.MAS",
+          "Season01/School/drivingschool.MAS",
+          "Season01/Tracks/Australia/Australia.mas",
+          "Season01/Tracks/Australia/Track.mas",
+          "Season01/Tracks/Austria/Austria.mas",
+          "Season01/Tracks/Austria/Track.mas",
+          "Season01/Tracks/Belgium/Belgium.MAS",
+          "Season01/Tracks/Belgium/Track.mas",
+          "Season01/Tracks/Brazil/Brazil.mas",
+          "Season01/Tracks/Brazil/Track.mas",
+          "Season01/Tracks/Canada/Canada.mas",
+          "Season01/Tracks/Canada/Track.mas",
+          "Season01/Tracks/Europe/Europe.mas",
+          "Season01/Tracks/Europe/Track.mas",
+          "Season01/Tracks/France/France.mas",
+          "Season01/Tracks/France/Track.mas",
+          "Season01/Tracks/Germany/Germany.mas",
+          "Season01/Tracks/Germany/Track.mas",
+          "Season01/Tracks/GreatBritain/GreatBritain.mas",
+          "Season01/Tracks/GreatBritain/Track.mas",
+          "Season01/Tracks/Hungary/Hungary.MAS",
+          "Season01/Tracks/Hungary/Track.mas",
+          "Season01/Tracks/Italy/Italy.MAS",
+          "Season01/Tracks/Italy/Track.mas",
+          "Season01/Tracks/Japan/JAPAN.MAS",
+          "Season01/Tracks/Japan/Track.mas",
+          "Season01/Tracks/Malaysia/Malaysia.mas",
+          "Season01/Tracks/Malaysia/Track.mas",
+          "Season01/Tracks/Monaco/Monaco.mas",
+          "Season01/Tracks/Monaco/Track.mas",
+          "Season01/Tracks/Pits/PITS.MAS",
+          "Season01/Tracks/SanMarino/SanMarino.mas",
+          "Season01/Tracks/SanMarino/Track.mas",
+          "Season01/Tracks/Spain/Spain.MAS",
+          "Season01/Tracks/Spain/Track.mas",
+          "Season01/Tracks/UnitedStates/Track.mas",
+          "Season01/Tracks/UnitedStates/UnitedStates.MAS",
+          "Season01/Vehicles/Arrows/TEAM.MAS",
+          "Season01/Vehicles/BAR/TEAM.MAS",
+          "Season01/Vehicles/Benetton/TEAM.MAS",
+          "Season01/Vehicles/DRIVERS.MAS",
+          "Season01/Vehicles/FIA/TEAM.MAS",
+          "Season01/Vehicles/Ferrari/TEAM.MAS",
+          "Season01/Vehicles/Jaguar/TEAM.MAS",
+          "Season01/Vehicles/Jordan/TEAM.MAS",
+          "Season01/Vehicles/McLaren/TEAM.MAS",
+          "Season01/Vehicles/Minardi/TEAM.MAS",
+          "Season01/Vehicles/Prost/TEAM.MAS",
+          "Season01/Vehicles/Sauber/TEAM.MAS",
+          "Season01/Vehicles/School_Arrows/TEAM.MAS",
+          "Season01/Vehicles/School_Minardi/TEAM.MAS",
+          "Season01/Vehicles/Williams/TEAM.MAS",
+          "Season01/Vehicles/cdb.mas"
+        ],
+        "denominator_records": 11365
+      },
+      "summary": {
+        "records": 11365,
+        "assessed_records": 11365,
+        "assessment_coverage_percent": 100.0,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 11365,
+          "not_assessed": 0,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 11365,
+        "complete_applicable_records": 11365,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/f12001_mts_archives_member_outcomes_v1.json": "aa112d83bcf0d0a2a7adc1424e5ec69b0a4cbf0fb9be0167190ef942ee31cfc8"
       }
     },
     {
