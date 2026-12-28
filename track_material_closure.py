@@ -19,7 +19,7 @@ import gmt_format
 import mas_tool
 
 IMAGE_EXTENSIONS = ('.dds', '.tga', '.bmp', '.png', '.jpg', '.jpeg')
-RESOLVER_VERSION = 'track-material-resolver-v2-20261218'
+RESOLVER_VERSION = 'track-material-resolver-v3-20261228'
 
 # Same-role/family fallback mappings for source assets absent from the whole
 # read-only Formula Truck corpus (2026-12-18 §2.1). Targets must already exist in
@@ -526,14 +526,15 @@ def resolve_package_active_textures(
         fallback_map: dict[str, dict] | None = None,
         target_archive: Path | None = None,
         trk_refs: set[str] | None = None,
-        source_media_key: str | None = None) -> dict:
+        source_media_key: str | None = None,
+        exact_source_only: bool = False) -> dict:
     """Resolve all active texture refs above into a provenance report.
 
-    Resolution order per missing basename: (1) exact same-title source archive
-    or loose image; (2) same-title source counter-suffix alias; (3) explicit
-    same-role fallback mapping to an existing package/content texture
-    (length-preserving field patch).  Anything else is reported unresolved and
-    nothing is fabricated.
+    By default, resolution may use source aliases and package-local/fallback
+    field remaps after exact source members. With ``exact_source_only=True``,
+    only unambiguous exact same-title source archive or loose-image members are
+    added; animation sequences, counter aliases, same-stem extensions and
+    fallback field patches are skipped and unresolved names remain unchanged.
     """
     package = Path(package)
     fallback = fallback_map if fallback_map is not None else FALLBACK_TEXTURE_MAP
@@ -552,6 +553,7 @@ def resolve_package_active_textures(
         'source_roots': [str(Path(r)) for r in source_roots],
         'trk_refs': len(trk_refs),
         'source_media_key': source_media_key,
+        'exact_source_only': exact_source_only,
         'active_texture_names': len(by_name),
         'initial_missing': missing,
         'resolved': [],
@@ -611,7 +613,8 @@ def resolve_package_active_textures(
             except Exception:
                 continue
             candidates.append((path, member, data, etype))
-        if (not candidates and sample.get('gate', 1) > 1):
+        if (not exact_source_only and not candidates
+                and sample.get('gate', 1) > 1):
             frames = animated_frame_names(display_name, frame_index)
             if frames:
                 report['resolved'].append({
@@ -627,9 +630,9 @@ def resolve_package_active_textures(
                                        'numbered-frame animation',
                 })
                 continue
-        if not candidates:
+        alias_hit = None
+        if not exact_source_only and not candidates:
             # 2) source counter-suffix alias (BASE00.EXT etc)
-            alias_hit = None
             for alias in _alias_names(display_name):
                 if alias in source_index:
                     path, member = source_index[alias][0]
@@ -656,7 +659,7 @@ def resolve_package_active_textures(
                 })
                 continue
         # 2b) package-local counter-suffix alias or same-stem image sibling
-        if not candidates and not alias_hit:
+        if not exact_source_only and not candidates and not alias_hit:
             pkg_alias = next((a for a in _alias_names(display_name)
                               if a in texture_index), None)
             if pkg_alias is None:
@@ -700,6 +703,17 @@ def resolve_package_active_textures(
             by_hash: dict[str, list] = {}
             for c in candidates:
                 by_hash.setdefault(_sha256(c[2]), []).append(c)
+            if exact_source_only and len(by_hash) > 1:
+                report['unresolved'].append({
+                    'name': display_name, 'basename': name_lower,
+                    'occurrences': len(by_name[name_lower]),
+                    'reason': 'ambiguous_exact_source_payloads',
+                    'source_variants': sorted(by_hash),
+                    'samples': [{'gmt': r['gmt'], 'material': r['material'],
+                                 'slot': r['slot']}
+                                for r in by_name[name_lower][:4]],
+                })
+                continue
             # Majority variant wins; tie broken by lexicographically first path
             best_hash = sorted(
                 by_hash, key=lambda h: (-len(by_hash[h]),
@@ -724,7 +738,7 @@ def resolve_package_active_textures(
             })
             continue
         # 3) package-local fallback mapping to existing same-role texture
-        fb = fallback.get(name_lower)
+        fb = None if exact_source_only else fallback.get(name_lower)
         if fb:
             target = fb['target']
             target_base = _basename(target)

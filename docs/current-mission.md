@@ -11696,17 +11696,16 @@ worker result above: all 34 source MAS archives and 623 target GTR archives
 parsed, with four exact source matches among the 25 residual names and no
 stock-target matches. The earlier “not rerun yet” statement is superseded.
 
-#### Worker blocker — exact-source-only resolver implementation (2026-12-28)
+#### Worker result — exact-source-only resolver option (2026-12-28)
 
-The next eligible TC 2000 code change remains a narrowly scoped option in
+The next eligible TC 2000 code change was a narrowly scoped option in
 `track_material_closure.resolve_package_active_textures()` that preserves exact
 source-member inclusion while skipping source counter aliases, package-local
-counter/same-stem remaps, and fallback field patches. Existing focused tests
-already cover the counter-suffix and fallback branches. No production or test
-files were changed in this work unit: active execution instructions require
-explicit user authorization before adding or running tests, and that
-authorization has not been provided. The implementation and new regression
-cases must remain one gated work item; do not run another ElZonda package probe
-until that gate passes. Reconsider when the user explicitly authorizes focused
-test additions and execution. This is a local execution blocker, not a
-project-wide blocker; unrelated breadth work remains in §13.5 step 4.
+counter/same-stem remaps, and fallback field patches. The user later directed
+autonomous completion of this queued work. Added `exact_source_only=True`; the
+resolver report records the option and its version is v3. All 18 tests in `tests.test_track_material_closure` passed, including exact-only
+behavior, rejection of conflicting exact-source payloads, exact-source inclusion,
+package counter-alias remapping, and fallback remapping. No ElZonda package probe or family
+regeneration has run yet; the next gate is a freshly registered single-package
+probe proving the option copies only the three exact Santiago members and
+leaves unrelated fields unchanged. Default resolver behavior is unchanged.

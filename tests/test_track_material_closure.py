@@ -452,6 +452,64 @@ class TextureResolverTest(unittest.TestCase):
             # Content/shared ref was already resolved and not added.
             self.assertNotIn("shared.dds", names)
 
+    def test_exact_source_only_skips_aliases_and_field_remaps(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = _package(root, {
+                "mesh.gmt": _gmt([
+                    ("M", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                     ("EXACT.DDS", "ALIAS.DDS", "SIBLING.TGA",
+                      "FALLBACK.TGA"), b"")])},
+                {"SIBLING.DDS": b"sibling", "SAFE.DDS": b"fallback"})
+            src = root / "source"
+            src.mkdir()
+            _write_archive(src / "Source.MAS", {
+                "EXACT.DDS": b"exact", "ALIAS00.DDS": b"alias"})
+
+            res = tmc.resolve_package_active_textures(
+                pkg, [src], exact_source_only=True,
+                fallback_map={"fallback.tga": {
+                    "target": "SAFE.DDS", "rationale": "test"}})
+
+            self.assertTrue(res["exact_source_only"])
+            self.assertEqual([r["missing_name"] for r in res["resolved"]],
+                             ["EXACT.DDS"])
+            self.assertEqual(res["unresolved"], [
+                "alias.dds", "fallback.tga", "sibling.tga"])
+            self.assertEqual(res["remapped_fields"], [])
+            _mt, entries = mas_tool.read_archive(pkg / "Track.gtr")
+            names = {e.name.lower() for e in entries}
+            self.assertIn("exact.dds", names)
+            self.assertNotIn("alias.dds", names)
+            mesh = next(e for e in entries if e.name.lower() == "mesh.gmt")
+            parsed = gmt_format.parse_gmt("mesh.gmt", mesh.data)
+            recs = gmt_format.material_texture_records(parsed.materials[0])
+            self.assertEqual([r["name"] for r in recs], [
+                "EXACT.DDS", "ALIAS.DDS", "SIBLING.TGA", "FALLBACK.TGA"])
+
+    def test_exact_source_only_rejects_conflicting_exact_payloads(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = _package(root, {
+                "mesh.gmt": _gmt([
+                    ("M", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                     ("EXACT.DDS",), b"")])}, {})
+            src = root / "source"
+            src.mkdir()
+            _write_archive(src / "A.MAS", {"EXACT.DDS": b"first"})
+            _write_archive(src / "B.MAS", {"EXACT.DDS": b"second"})
+
+            res = tmc.resolve_package_active_textures(
+                pkg, [src], exact_source_only=True)
+
+            self.assertEqual(res["unresolved"], ["exact.dds"])
+            self.assertEqual(res["added_members"], [])
+            self.assertEqual(res["remapped_fields"], [])
+            _mt, entries = mas_tool.read_archive(pkg / "Track.gtr")
+            self.assertNotIn("exact.dds", {e.name.lower() for e in entries})
+
     def test_package_counter_suffix_alias_across_extension_remaps_field(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
