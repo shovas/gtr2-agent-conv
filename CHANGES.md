@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 19:59:58 -0500
+
+- Extended full material-closure evidence across all six Superleague layouts: 3,449/3,449 referenced GMTs parsed and 46,409/48,017 active texture slots resolved. Residuals remain classified; the family stays at Level 3.
+
+
 ## 2026-12-27 19:51:47 -0500
 
 - Added an opt-in full material-closure mode to the track audit harness, preserving detailed closure evidence in reports. A Donington_GP run parsed 637/637 referenced GMTs; four missing texture names and one unproven shader stage remain classified. Incomplete full closure now marks the harness result `review` rather than `clean`.
