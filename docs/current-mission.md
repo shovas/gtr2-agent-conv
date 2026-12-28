@@ -10429,3 +10429,15 @@ evidence regressions.
   reports with 0 warnings and `progress_report.py --check` passed. Global
   assessed geometry is **92,234/570,541 (16.17%)**. Runtime and package
   acceptance remain unproven.
+
+#### Worker preregistration — NT2003 MTS geometry root (2026-12-27 22:32 -0500)
+
+- Scope: all **10,397 census-listed `.mts` geometry records** across 83 NT2003
+  MAS archives. Reuse the established MTS member converter and exact census
+  ordinal/member-name join; stage geometry-only GTRs in a temporary directory
+  with source-path-derived unique names.
+- Success: every source ID gets one outcome; complete requires GTR readback and
+  a nonempty parsed mesh. Failed conversion or readback stays blocked/partial.
+  This gate proves offline structure only.
+- Stop on member identity mismatch, target collision, source mutation, scratch
+  pressure, or unbounded conversion. No runtime or playability claim follows.
