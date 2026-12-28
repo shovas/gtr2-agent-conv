@@ -11084,3 +11084,28 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   Archive MANIFEST/README synchronized to 7,272 files / 5,611,642,657 bytes.
   Offline structure is complete for this family; texture/shader closure and
   runtime acceptance remain open, so the track maturity level is unchanged.
+
+#### Worker preregistration — Top Race 2009 remaining-layout material closure (2026-12-28 09:48 -0500)
+
+- **Scope:** follow the category report's measured 24-layout Top Race denominator
+  (`toprace_track_harness_aggregate_20261227.json`). Rebuild and full-audit all
+  23 layouts except `Baires_baires`, which already has a fresh closure report.
+  Resolve each source/layout from the archived N28 report and require it to stay
+  inside the read-only `SimuladorTopRace2009/GameData/Locations` corpus.
+- **Success criteria:** 23 serial conversions exit cleanly with zero failed
+  members and unresolved MAS refs; each audit has zero missing TRK meshes and
+  parses every unique TRK-referenced GMT. Save active/resolved texture slots,
+  exact unresolved basenames and unproven shader stages independently; retain
+  the existing Baires result in the joined family report. This is offline
+  closure only; no runtime claim or family promotion.
+- **Stop criteria:** identity mismatch, converter failure, audit exception, or
+  insufficient scratch headroom. Preserve exact failure and completed-case
+  checkpoint. A material or shader residual alone is not a stop. Do not apply
+  the rejected Top Race Baires stage-map candidates or fabricate texture aliases.
+- **Resource bound:** at most 23 cases; one process at a time, `nice`/`ionice`,
+  300-second conversion timeout per case, randomized temporary package removed
+  after audit, rolling compact JSON checkpoint. N28 averaged 94.4 seconds per
+  layout, so the serial projection is about 36 minutes; no tests/runtime launch.
+- **Done when:** 23 fresh outcomes join to the existing Baires closure for
+  exactly 24/24 layout identities, archive evidence is manifested, and matrix,
+  simulator-coverage, negative-results and changelog summaries are reconciled.
