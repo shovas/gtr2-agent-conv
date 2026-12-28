@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T06:14:50Z",
+  "generated_at_utc": "2026-12-28T06:32:48Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -17363,6 +17363,69 @@
       "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
       "source_reports": {
         "progress/outcomes/source_reports/scgt_geometry_root_v1.json.gz": "b06d9e100c873dedf065db46962cbb8fa3cf1861aec0aa9d6ecec5ad312579d3"
+      }
+    },
+    {
+      "snapshot_id": "tc2000-geometry-root-v1",
+      "root_id": "TC2000",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "tc2000"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "root",
+        "archive_relative_paths": [
+          "GameData/Locations/Baires/Baires.mas",
+          "GameData/Locations/Cabalen/Cabalen.mas",
+          "GameData/Locations/Chaco/Chaco.mas",
+          "GameData/Locations/CommonMaps.mas",
+          "GameData/Locations/ElZonda/ElZonda.mas",
+          "GameData/Locations/Neuquen/Neuquen.mas",
+          "GameData/Locations/Obera/Obera.mas",
+          "GameData/Locations/Potrero/Potrero.mas",
+          "GameData/Locations/Roca/roca.mas",
+          "GameData/Locations/SanMartin/SanMartin.mas",
+          "GameData/Locations/SantaFe/SantaFe.mas",
+          "GameData/Locations/Santiago/Santiago.mas",
+          "GameData/Locations/Viedma/Viedma.mas",
+          "GameData/Scripts/pits.mas",
+          "GameData/Vehicles/Multicar.mas",
+          "GameData/Vehicles/TC2000_2009/307.mas",
+          "GameData/Vehicles/TC2000_2009/astra.mas",
+          "GameData/Vehicles/TC2000_2009/autos.mas",
+          "GameData/Vehicles/TC2000_2009/bora.mas",
+          "GameData/Vehicles/TC2000_2009/civic.mas",
+          "GameData/Vehicles/TC2000_2009/fiat.mas",
+          "GameData/Vehicles/TC2000_2009/ford.mas",
+          "GameData/Vehicles/TC2000_2009/megane.mas",
+          "GameData/Vehicles/TC2000_2009/oc.mas",
+          "GameData/Vehicles/TC2000_2009/toyota.mas",
+          "GameData/Vehicles/TC2000_2009/vectra.mas",
+          "GameData/Vehicles/showroom.mas"
+        ],
+        "denominator_records": 18888
+      },
+      "summary": {
+        "records": 18888,
+        "assessed_records": 18888,
+        "assessment_coverage_percent": 100.0,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 18888,
+          "not_assessed": 0,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 18888,
+        "complete_applicable_records": 18888,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/tc2000_geometry_root_member_outcomes_v1.json.gz": "bedcf8e2eaa503c1d7b5025e447b8c8fe348edad8b036de1077603cb38205289"
       }
     }
   ]
