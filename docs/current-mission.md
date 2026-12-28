@@ -11137,3 +11137,27 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   source files were changed and no tests/runtime launches were performed.
   Offline structure is complete, while texture/shader closure and runtime
   acceptance remain separate; maturity remains Level 3.
+
+#### Worker preregistration — Top Race unresolved texture exact-name inventory (2026-12-28 10:30 -0500)
+
+- **Scope:** search the three exact unresolved basenames in the 24-layout
+  Top Race Locations tree and stock `GTR2Steam/GameData`, including all loose
+  files and supported MAS/GTR archive member tables. Report per-side file and
+  archive coverage, exact case-insensitive basename matches, member index/name,
+  size and SHA-256 for each payload. This discriminates a source/package
+  omission from a true same-name absence; it does not establish semantic alias
+  compatibility.
+- **Success criteria:** every matching archive in both scoped trees parses and
+  is counted; all exact-name candidates are preserved as inventory evidence.
+  No payload is copied or rewritten. If a Top Race source member exists, inspect
+  its N28 case relationship and package inclusion before proposing any converter
+  edit; the stage-map no-go remains independent.
+- **Stop criteria:** archive parse errors, path-identity mismatch or scratch
+  headroom below 8 GB. Preserve incomplete coverage and do not claim absence for
+  any scope with unparsed archives.
+- **Resource bound:** one read-only serial scan; three names; no package rebuild,
+  tests or runtime launch. Archive only compact JSON with relative paths and
+  payload hashes.
+- **Done when:** source and stock scopes are completely scanned or exact
+  limitations are recorded, and the resulting inventory is reconciled with the
+  family closure report and negative-results index.
