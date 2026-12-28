@@ -10622,3 +10622,14 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
 - Mixed archive/loose scope validation passed. `progress_sync.py` imported 42
   reports with 0 warnings and `progress_report.py --check` passed. Global
   assessed geometry is **193,379/570,541 (33.89%)**. Runtime remains untested.
+
+#### Worker preregistration — RaceRoom The Game loose GMT geometry root (2026-12-27 23:36 -0500)
+
+- Scope: **4,225 loose `.gmt` files**; the three loose `.hat` records remain
+  `not_assessed`. Use the established member converter and verify each exact
+  census relative path. Write each GMT to a path-unique temporary GTR, read it
+  back, parse a nonempty mesh, then remove that temporary GTR to bound scratch.
+- Success: exact root snapshot covers all 4,228 records, with 4,225 complete
+  and three unassessed. This is offline structure only.
+- Stop on identity mismatch, source mutation, scratch pressure, or unbounded
+  behavior. No runtime/playability claim follows.
