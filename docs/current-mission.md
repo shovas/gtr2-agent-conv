@@ -10022,3 +10022,46 @@ evidence regressions.
 - Evidence: `../gtr2-project-archive/conversion-reports/tracks/
   rr2_laguna_seca_full_closure_20261227.json`. Archive synchronized to
   7,268 files / 5,610,295,880 bytes.
+
+
+#### Worker result — checkpoint Level 3 track closure breadth and pivot (2026-12-27 20:49:44 -0500)
+
+- Rechecked the live track matrix and progress report after the offline samples.
+  Each currently Level 3 track family now has representative full-closure
+  evidence: Volvo, RaceRoom 2, Copa, AMS, Superleague, Top Race, and TC 2000;
+  Superleague is covered on all six AIW-bearing layouts. These are representative
+  or family-limited measurements, not full simulator closure. Texture, shader,
+  metadata, or runtime residuals remain and no family was promoted by sample
+  evidence.
+- Further one-layout audits have diminishing value until an exact resolver or
+  shader-map improvement applies. Per §13.5 step 4 and the CT3 plan, next choose
+  an exact physical-root outcome scope or an unclosed vehicle package with a
+  real source denominator. Keep sample closure results separate from census
+  outcomes and runtime acceptance.
+
+
+#### Worker recheck — offline breadth remains open; runtime capture held at scratch soft limit (2026-12-27 20:54:51 -0500)
+
+- Re-read the current §13.5 plan, the CT3 remaining work contract, and the latest
+  inventory and runtime records before choosing another unit. The current progress
+  report still shows **16/35** products at the tracks-and-cars Level 4 proxy; the
+  physical census has **13,293/570,541** geometry records assessed from the SCGT
+  root (2.33%), with project-wide completion not measured. These remain substantive
+  breadth gaps. The seven present products below the proxy gate and CT3 root-scope
+  expansion remain candidates; one-layout material audits alone have diminishing
+  value after the Level 3 family samples recorded above.
+- Rechecked GTR1 as a candidate. Its archived native-`.car` full-family report is
+  19/19 roots and 232 descriptors with zero invalid packages or audit problems;
+  the 214 report-level CAS count is not a new defect, and the matrix separately
+  identifies the 152 external/shared mesh cases. Its runtime observations have no
+  newly registered retry. No evidence-backed GTR1 converter change was identified
+  in this review.
+- Rechecked the Kroger HAT-query gate: the PE-aware resolver and live-map capture
+  preparer are implemented, but the previous registration is closed and requires
+  a fresh registration plus a live derived-base/minidump cross-check. Resource
+  inspection found `/tmp` at **53/64 GB** (above the 32 GB soft limit, with 12 GB
+  free). The 4.0 GB owned AMS no-AIW conversion scratch is under 24 hours old and
+  retained outputs are already archived; it was reviewed but not deleted. No GTR2
+  launch or scratch cleanup was performed. Resume runtime capture only after a
+  documented cleanup/grace decision and fresh registration; meanwhile continue
+  with the earliest unblocked offline breadth or CT3 exact-root outcome work.
