@@ -11709,3 +11709,28 @@ package counter-alias remapping, and fallback remapping. No ElZonda package prob
 regeneration has run yet; the next gate is a freshly registered single-package
 probe proving the option copies only the three exact Santiago members and
 leaves unrelated fields unchanged. Default resolver behavior is unchanged.
+
+#### Worker preregistration — ElZonda exact-source-only package probe (2026-12-28)
+
+- **Basis:** the prior registered ElZonda probe reproduced 3/5/8 unresolved
+  slots for `ROAD_GRILLA.TGA`, `ROAD_LISO.TGA`, and `ROAD_MAIN.TGA`; exact
+  source members were byte-identical but the default resolver remapped 31
+  unrelated package fields. Commit `6bf93b5f` adds a tested opt-in mode that
+  excludes source aliases, package-local remaps, and fallback patches, and
+  rejects divergent same-name source payloads.
+- **Scope:** rebuild the same ElZonda/elZonda N28 source/layout pair into a
+  private random scratch directory; audit the baseline; only if all 3/5/8
+  counts reproduce, call the resolver with the TC 2000 Locations source root,
+  empty fallback map, and `exact_source_only=True`; audit again. No source or
+  tracked generated data writes.
+- **Success criteria:** all three exact names resolve from the Santiago MAS
+  with source hashes matching the inventory; no unrelated field remaps or
+  non-exact additions occur; all 373 referenced GMTs parse with zero missing
+  TRK meshes and the active reference total remains stable. This is package
+  closure only, not runtime or visual-fidelity acceptance.
+- **Stop criteria:** any baseline mismatch, any source payload divergence,
+  unexpected non-exact addition/remap, parse/audit error, or TMPDIR free space
+  below 8 GiB. Preserve compact evidence and remove scratch; no family rerun.
+- **Resource bound:** one case/process, 180-second timeout, `nice`/`ionice`,
+  private random scratch, no runtime. Current `/tmp` free space is 12 GiB; stop
+  immediately if it falls below 8 GiB.
