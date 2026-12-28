@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T04:13:06Z",
+  "generated_at_utc": "2026-12-28T04:28:44Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -12383,6 +12383,50 @@
       "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
       "source_reports": {
         "progress/outcomes/source_reports/gtr1_vanilla_gmt_archives_member_outcomes_v1.json": "e6d06cff00e7fd674f09b767fe7adabdcbcf77365ce8767ea0dfe09274e8c561"
+      }
+    },
+    {
+      "snapshot_id": "lexus-geometry-root-v1",
+      "root_id": "LexusIsfTrackTime",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "lexus"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "root",
+        "archive_relative_paths": [
+          "GameData/Locations/Essington/Essington_Long.mas",
+          "GameData/Locations/OrchardLake/ORCHARDLAKE.MAS",
+          "GameData/Locations/Toban/Toban.mas",
+          "GameData/Locations/commonmaps.mas",
+          "GameData/Scripts/pits.mas",
+          "GameData/Vehicles/Lexus/LISF.mas",
+          "GameData/Vehicles/Multicar.mas",
+          "GameData/Vehicles/showroom.mas"
+        ],
+        "denominator_records": 1712
+      },
+      "summary": {
+        "records": 1712,
+        "assessed_records": 1712,
+        "assessment_coverage_percent": 100.0,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 1712,
+          "not_assessed": 0,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 1712,
+        "complete_applicable_records": 1712,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/lexus_gmt_archives_member_outcomes_v1.json": "3c0447ee8c797b9c5bedbd3720fd4fa050d4fc7c809cb73b2fb1e091ca7f03da"
       }
     },
     {

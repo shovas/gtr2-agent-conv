@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 23:28:44 -0500
+
+- Lexus IS F Track Time's 1,712 geometry members now pass exact offline conversion and readback across eight MAS archives; global geometry assessment reached 192,403/570,541 (33.72%).
+
+
 ## 2026-12-27 23:13:20 -0500
 
 - GTR1Vanilla's 36,128 geometry members now pass exact offline conversion and readback across 125 MAS/GTR archives; global geometry assessment reached 190,691/570,541 (33.42%).
