@@ -1,5 +1,10 @@
 # Changes
 
+## 2026-12-28 09:08:00 -0500
+
+- TC 2000 Baires Wet full closure parsed 2,119/2,119 referenced GMTs and resolved 8,271/11,119 active texture refs. Its 2,848 unresolved slots all name absent `raindrop0.DDS`; three shader stages remain unproven. This is one layout's material review, not family or runtime acceptance.
+
+
 ## 2026-12-28 08:53:00 -0500
 
 - Automobilista's 92,162 physical GMT archive members now pass GSC-family conversion and exact temporary GTR readback across 283 MAS archives and one RAR; all 284 source hashes are unchanged. The offline geometry scope is 100% complete, and deduplicated physical geometry coverage reaches 541,481/570,541 (94.91%). Package/material, HAT, runtime and playability acceptance remain separate.

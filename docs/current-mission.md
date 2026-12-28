@@ -11008,3 +11008,11 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
 - `progress_outcomes.write_snapshot()` conserved all 92,162 census records and reports 100% assessment and completion for this offline geometry gate. `progress_sync.py --dry-run` and the write each found 42 source reports with zero warnings; `progress_report.py --check` passed for 35 products, 35 game rows and six work items. Unique complete physical geometry across scopes is now **541,481/570,541 (94.91%)**. Package/material closure, HAT validation, runtime loading and playability remain separate and unproven by this evidence.
 - Two initial worker launches exited before converting members (a setup assertion and an incorrectly constructed temporary `mas_tool.Entry`); both were corrected before the successful pass. They wrote no outcomes and changed no source archives.
 - Durable evidence: `progress/outcomes/ams_geometry_root_v1.json.gz` and `progress/outcomes/source_reports/ams_geometry_root_member_outcomes_v1.json.gz`.
+
+
+#### Worker result — TC 2000 Baires Wet full material-closure sample (2026-12-28 09:08 -0500)
+
+- Rebuilt `TC2000/GameData/Locations/Baires/bairesWet` into private temporary output and ran the full package audit. Conversion processed three MAS archives, converting **2,145 GMTs**, copying 1,051 members and failing none. The package audit found 2,129 TRK mesh references and zero missing mesh refs; full closure parsed **2,119/2,119** referenced GMTs with no parse errors.
+- The audit resolved **8,271/11,119 active texture refs**. All **2,848 unresolved slots** use the single name `raindrop0.DDS` in rain-effect meshes. Three shader stages remain unproven and 40 shader-sequence mismatches were recorded; package-level material closure remains review, while structural package audit is clean.
+- Exact-name lookup found no loose `raindrop0.DDS` in TC 2000 or GTR2Steam and no matching member in the classified TC 2000 census. No replacement was inferred. The finding is scoped to Baires Wet; it does not generalize to all TC 2000 layouts or runtime behavior.
+- Durable audit report: `../gtr2-project-archive/conversion-reports/tracks/tc2000_baireswet_full_closure_20261228.json` (archive manifest synchronized; 7,269 files / 5,610,934,439 bytes).
