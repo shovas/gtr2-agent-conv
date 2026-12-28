@@ -11541,3 +11541,7 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   runtime registration with hashes, predictions, and remaining-attempt proof.
   This is not a project-wide completion or impossibility claim; the overall
   conversion goal and the documented gaps remain open.
+- **Latest check:** no newer plan, corpus mount, material evidence, or runtime
+  registration appeared after the preceding blocker review. The scoped blocker
+  remains the current handoff; no conversion, test, or runtime condition was
+  started in this recheck.
