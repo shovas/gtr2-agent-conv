@@ -11512,6 +11512,11 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
 - A subsequent status check found only a mission-summary copyedit commit; no
   queue, corpus-availability, material-mapping, or runtime-budget evidence has
   changed since this blocker was recorded.
+- Verified the PE-rebase prerequisite against the durable record: the
+  section-aware resolver is implemented and synthetic-tested **7/7**, but the
+  Kroger v6 raw `/proc/maps` rows were not archived, so that spent condition
+  cannot be retroactively validated against its minidump. This confirms the
+  fresh-registration condition; it does not create permission to relaunch.
 
 #### Worker queue review — no eligible next unit without new evidence/registration (2026-12-28)
 
