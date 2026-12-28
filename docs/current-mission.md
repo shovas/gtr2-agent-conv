@@ -10958,3 +10958,9 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   --check` passed. Unique assessed geometry is now **365,112/570,541 (63.99%)**.
   The existing 1,608 unresolved texture slots and unproven shader stages remain
   open; this geometry gate does not promote package/material or runtime status.
+
+#### Worker preregistration — Copa Petrobras de Marcas exact geometry profile and root (2026-12-28 03:55 -0500)
+
+- The 2026-12-27 classified census has **12,994 geometry records** under `CopaPetrobrasdeMarcas`: 12,990 GMT members in 50 type-1X MAS archives plus four loose gzip HATs. The GMT members total 1,254,470,445 source bytes. Current outcomes contain no Copa geometry-root scope. This is an offline physical-GMT census task; the completed Copa vehicle reports and track packages are separate evidence.
+- Profile 256 GMT records evenly across sorted census IDs using `track_to_gtr2._convert_member_bytes()`. Check exact archive path, source index and member name; write ordinal-unique members to temporary GTR chunks and require exact membership plus a nonempty parsed mesh for every sample. Record sample bytes, elapsed time, action counts, archive hashes and failures. Continue only if all samples pass and sampled MAS hashes are unchanged.
+- If the profile passes, process all 12,990 GMTs serially in source-archive chunks, retaining exact record ID/path/index/name joins. Require exact temporary-GTR readback and nonempty parsed meshes; rehash every source MAS. The four HATs stay `not_assessed`. Stop on identity mismatch, output collision, conversion/readback failure, source mutation, or `/tmp` headroom below 8 GB. Done when the outcome snapshot conserves all 12,994 census rows, the importer writes with zero warnings, and `progress_report.py --check` passes. Do not infer material closure, package completeness, runtime load, or playability.
