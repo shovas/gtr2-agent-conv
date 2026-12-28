@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-28 09:44:00 -0500
+
+- TC 2000 full-family material closure now covers all 24 layouts: 30,659/30,659 referenced GMTs parsed, 111,092/123,822 active texture refs resolved, and zero missing meshes/conversion failures. Twenty-three layouts have texture residuals, 23 have shader residuals, and 22 have both; runtime status is unchanged.
+
 ## 2026-12-28 09:12:00 -0500
 
 - TC 2000 Neuquen full closure parsed 586/586 referenced GMTs and resolved 4,776/4,784 active texture refs. Its eight unresolved `PPPFLASHX0.DDS` slots match the source gap recorded for Chaco; three shader stages remain unproven. This adds a second layout sample, not family or runtime acceptance.
