@@ -141,9 +141,9 @@ def apply_stage_name_remaps(data: bytes) -> tuple[bytes, list[dict]]:
 def decrypt_gmt(data: bytes) -> bytes | None:
     """Decrypt one JCA-wrapped GMT, returning payload or None on failure.
 
-    Tries the auto-detected key first, then ``volvo`` (the documented
-    RaceRoom key), then every other known key until a recognized GMT magic
-    appears.
+    Tries the auto-detected key first (including JCA's default key), then
+    ``volvo`` (the documented RaceRoom key), then the default key as a fallback
+    and every other known key until a recognized GMT magic appears.
     """
     if data[:4] != JCA_MAGIC:
         return None
@@ -151,12 +151,18 @@ def decrypt_gmt(data: bytes) -> bytes | None:
     order = []
     if detected and detected in jca_crypt.CUSTOM_KEYS:
         order.append(detected)
+    elif detected == "default":
+        order.append(None)
     if "volvo" in jca_crypt.CUSTOM_KEYS:
-        order.append("volvo")
+        if "volvo" not in order:
+            order.append("volvo")
+    if None not in order:
+        order.append(None)
     order += [k for k in jca_crypt.CUSTOM_KEYS if k not in order]
     for name in order:
         try:
-            dec = jca_crypt.decrypt_bytes(data, jca_crypt.CUSTOM_KEYS[name])
+            key = jca_crypt.CUSTOM_KEYS[name] if name is not None else None
+            dec = jca_crypt.decrypt_bytes(data, key)
         except Exception:
             continue
         if dec[8:24] == GTR2_MAGIC or dec[:8] == RACE_MAGIC:

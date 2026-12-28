@@ -10869,3 +10869,14 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   `progress_report.py --check` passed. Deduplicating record IDs across all
   current geometry scopes gives **273,458/570,541 (47.93%)** assessed. This
   remains an offline geometry metric, not package closure or runtime coverage.
+
+#### Worker preregistration — recognize default-key JCA GMTs in shared decoder (2026-12-28 02:29 -0500)
+
+- A Race07Vanilla Anderstorp GMT sample (`GameData/Locations/Anderstorp_2007/MODELS/2007_track_01.gmt`) is JCA v3; `media_tool.detect_jca_key()` returns `default`. The existing `raceroom_to_gtr2.decrypt_gmt()` returned `None` because it only tried `CUSTOM_KEYS`. Direct default-key decryption produced GTR2 magic and one parseable mesh. Existing format notes already establish the GTR2-layout target; do not broaden the format claim.
+- Include the default JCA key candidate in `decrypt_gmt()` when detected, and retain default-key fallback after the current Volvo/custom-key candidates when detection is inconclusive. Validate with three real samples: the failing Race07 GMT, Volvo's custom-key GMT, and a RaceRoom GMT; each must decrypt, convert through `convert_bytes()`, and read back from a temporary GTR with nonempty meshes. Compare source hashes before/after. No converter-wide or family acceptance claims from these pilots.
+- If all three pilots pass, proceed to a separately registered Race07Vanilla exact geometry scope (21,686 loose GMTs, five `crew.gtr` GMT members, 41 HATs; 21,691 GMTs total). Keep HATs not assessed. If the shared wrapper remains unsuitable, use the documented Race07 pipeline or pivot with the exact per-format blocker; do not treat an unrecognized key as an unsupported mesh format.
+
+#### Worker result — shared GMT decoder now accepts default-key Race07 JCA (2026-12-28 02:30 -0500)
+
+- The `decrypt_gmt()` wrapper now tries the default JCA key when key detection identifies it, and as a fallback after the existing Volvo candidate. The previous Race07 pilot had returned `None` despite the payload being valid; this was a missing key candidate, not a mesh-format failure.
+- Three real samples passed conversion and temporary GTR readback: Race07Vanilla Anderstorp (detected `default`, one mesh), VolvoTheGame animation GMT (detected `volvo`, two meshes), and RaceRoomTheGame2 Imola pitwall (detected `volvo`, one mesh). Source hashes matched before and after. These are decoder-path pilots only. No suite tests were run; full Race07Vanilla scope remains preregistered next.

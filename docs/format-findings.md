@@ -1342,7 +1342,12 @@ Start there when opening a new format; this section keeps the short rules.
   offset 8). All 1338 GMTs written into the converted Marrakech archive have
   valid magic and mesh tables. `parse_gmt()` is best-effort, so converted
   output is checked with explicit magic/count assertions in
-  `race07_to_gtr2.validate_output()`.
+  `race07_to_gtr2.validate_output()`. Race07's JCA v3 mesh payloads use the
+  default JCA key; `raceroom_to_gtr2.decrypt_gmt()` now includes that key when
+  auto-detected (and as a fallback), in addition to the custom Volvo/RaceRoom
+  keys. Three-corpus pilots for Race07Vanilla, VolvoTheGame and RaceRoomTheGame2
+  each converted and read back with nonempty meshes; this is decoder-path
+  evidence, not full-family validation.
 - **Race07 configs lack GTR2-only session/camera/animation keys**: decrypted
   Race07 `.gdb` files miss 15 of the 16 session keys present in every GTR2
   `.gdb`; AIWs lack `scrpos`/`scrori`; ANIs lack up to 7 GTR2 motion blocks.
