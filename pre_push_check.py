@@ -44,6 +44,36 @@ EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 
 GAME_DATA_EXT = {".gtr", ".gtl", ".mas", ".bmw", ".dds", ".gmt", ".bik", ".car", ".exe", ".dll", ".zip", ".7z", ".rar"}
 MAX_TRACKED_BYTES = 2 * 1024 * 1024  # 2 MiB
+# These normalized/raw progress evidence files are the checked-in source for
+# exact outcome conservation. Keep large-file exceptions explicit and bounded.
+PROGRESS_EVIDENCE_ALLOWLIST = {
+    "progress/measurements.json",
+    "progress/outcomes/gtr1_vanilla_geometry_root_v1.json",
+    "progress/outcomes/nsr_geometry_root_v1.json",
+    "progress/outcomes/f1cs2000_geometry_root_v1.json",
+    "progress/outcomes/f12000_geometry_root_v1.json",
+    "progress/outcomes/f1c_geometry_root_v1.json",
+    "progress/outcomes/nt2004_geometry_root_v1.json",
+    "progress/outcomes/nt2003_geometry_root_v1.json",
+    "progress/outcomes/f12002_geometry_root_v1.json",
+    "progress/outcomes/f12001_geometry_root_v1.json",
+    "progress/outcomes/raceroom1_geometry_root_v1.json",
+    "progress/outcomes/ams_geometry_root_v1.json.gz",
+    "progress/outcomes/source_reports/gtr1_vanilla_gmt_archives_member_outcomes_v1.json",
+    "progress/outcomes/source_reports/nsr_mts_geometry_member_outcomes_v1.json",
+    "progress/outcomes/source_reports/ams_geometry_root_member_outcomes_v1.json.gz",
+    "progress/outcomes/source_reports/sce_geometry_root_member_outcomes_v1.json.gz",
+    "progress/outcomes/source_reports/f1cs2000_vrl_archives_member_outcomes_v1.json",
+    "progress/outcomes/source_reports/f12000_track_archives_member_outcomes_v1.json",
+    "progress/outcomes/source_reports/nt2004_mts_archives_member_outcomes_v1.json",
+    "progress/outcomes/source_reports/f1c_mts_archives_member_outcomes_v1.json",
+    "progress/outcomes/source_reports/f12002_mts_archives_member_outcomes_v1.json",
+    "progress/outcomes/source_reports/f12001_mts_archives_member_outcomes_v1.json",
+    "progress/outcomes/source_reports/nt2003_mts_archives_member_outcomes_v1.json",
+    "progress/outcomes/source_reports/race07complete_geometry_root_member_outcomes_v1.json.gz",
+}
+MAX_PROGRESS_EVIDENCE_FILE_BYTES = 32 * 1024 * 1024
+MAX_PROGRESS_EVIDENCE_TOTAL_BYTES = 256 * 1024 * 1024
 # These files intentionally contain example secrets/PII as detection patterns.
 EXCLUDE_FROM_CONTENT_SCAN = {"pre_push_check.py", "tests/test_pre_push_check.py"}
 
@@ -79,15 +109,26 @@ def scan_text(text: str, where: str) -> list[Issue]:
     return issues
 
 
+def oversized_tracked_file(rel: str, size: int) -> bool:
+    """Apply the normal cap, with explicit bounded exceptions for evidence."""
+    if size <= MAX_TRACKED_BYTES:
+        return False
+    return rel not in PROGRESS_EVIDENCE_ALLOWLIST or size > MAX_PROGRESS_EVIDENCE_FILE_BYTES
+
+
 def check_repo(allow_untracked: bool = False) -> list[Issue]:
     issues: list[Issue] = []
 
     tracked = _git("ls-files").splitlines()
+    progress_evidence_total = 0
     for rel in tracked:
         path = ROOT / rel
         if not path.is_file():
             continue
-        if path.stat().st_size > MAX_TRACKED_BYTES:
+        size = path.stat().st_size
+        if rel in PROGRESS_EVIDENCE_ALLOWLIST:
+            progress_evidence_total += size
+        if oversized_tracked_file(rel, size):
             issues.append(Issue("SIZE", rel, f"file exceeds {MAX_TRACKED_BYTES} bytes"))
         if path.suffix.lower() in GAME_DATA_EXT:
             issues.append(Issue("BINARY", rel, "game-data/binary file should not be committed"))
@@ -98,6 +139,13 @@ def check_repo(allow_untracked: bool = False) -> list[Issue]:
         except (UnicodeDecodeError, OSError):
             continue  # binary content scanned only by extension/size rules
         issues.extend(scan_text(text, rel))
+
+    if progress_evidence_total > MAX_PROGRESS_EVIDENCE_TOTAL_BYTES:
+        issues.append(Issue(
+            "SIZE", "progress evidence",
+            f"allowlisted evidence totals {progress_evidence_total} bytes; "
+            f"limit is {MAX_PROGRESS_EVIDENCE_TOTAL_BYTES} bytes",
+        ))
 
     if not allow_untracked:
         untracked = [f for f in _git("ls-files", "--others", "--exclude-standard").splitlines() if f]

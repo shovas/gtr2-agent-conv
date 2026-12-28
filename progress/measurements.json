@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T13:53:06Z",
+  "generated_at_utc": "2026-12-28T17:26:18Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -12688,6 +12688,91 @@
       "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
       "source_reports": {
         "progress/outcomes/source_reports/f1cs2000_vrl_archives_member_outcomes_v1.json": "57164fbfb0f0b3fb177a590f47f2e6beb87be041bd6d49f2043c7ee370163f69"
+      }
+    },
+    {
+      "snapshot_id": "formula-truck-2013-geometry-root-v1",
+      "root_id": "FormulaTruck2013",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "formula_truck"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "archive_set",
+        "archive_relative_paths": [
+          "Gamedata/Locations/Brasilia/BrasiliaMesh.MAS",
+          "Gamedata/Locations/Brasilia/BrasiliaOval.MAS",
+          "Gamedata/Locations/BuenosAires/BuenosAiresFTruck.MAS",
+          "Gamedata/Locations/BuenosAires/BuenosAiresMesh.MAS",
+          "Gamedata/Locations/BuenosAires/BuenosAiresPatch.MAS",
+          "Gamedata/Locations/BuenosAires/BuenosAiresSummer.MAS",
+          "Gamedata/Locations/CampoGrande/CampoGrandeMesh.MAS",
+          "Gamedata/Locations/Caruaru/CaruaruMesh.MAS",
+          "Gamedata/Locations/Cascavel/CascavelMesh.MAS",
+          "Gamedata/Locations/Cascavel/CascavelPatch2.MAS",
+          "Gamedata/Locations/Cordoba/CordobaMesh.MAS",
+          "Gamedata/Locations/Curitiba/CuritibaMesh.MAS",
+          "Gamedata/Locations/Curitiba/CuritibaOval.MAS",
+          "Gamedata/Locations/Floripa/FloripaFTruck.MAS",
+          "Gamedata/Locations/Floripa/FloripaMesh.MAS",
+          "Gamedata/Locations/Goiania/GoianiaMesh.MAS",
+          "Gamedata/Locations/Goiania/GoianiaPatch.MAS",
+          "Gamedata/Locations/Guapore/GuaporeMesh.MAS",
+          "Gamedata/Locations/Interlagos/InterlagosMesh.MAS",
+          "Gamedata/Locations/Jacarepagua/Jacarepagua2005Mesh.MAS",
+          "Gamedata/Locations/Jacarepagua/JacarepaguaMesh.MAS",
+          "Gamedata/Locations/Jacarepagua/JacarepaguaOvalMesh.MAS",
+          "Gamedata/Locations/Jacarepagua/JacarepaguaShort.MAS",
+          "Gamedata/Locations/Londrina/LondrinaFT.MAS",
+          "Gamedata/Locations/Londrina/LondrinaMesh.MAS",
+          "Gamedata/Locations/Londrina/LondrinaPatch.MAS",
+          "Gamedata/Locations/Salvador/SalvadorFTruck.MAS",
+          "Gamedata/Locations/Salvador/SalvadorMesh.MAS",
+          "Gamedata/Locations/SantaCruz/SantaCruzMesh.MAS",
+          "Gamedata/Locations/SantaCruz/SantaCruzPatch.MAS",
+          "Gamedata/Locations/Spielberg/SpielbergFTruck.MAS",
+          "Gamedata/Locations/Spielberg/SpielbergMesh.MAS",
+          "Gamedata/Locations/Spielberg/SpielbergPatch.MAS",
+          "Gamedata/Locations/Taruma/TarumaMesh.MAS",
+          "Gamedata/Locations/Taruma/TarumaPatch.MAS",
+          "Gamedata/Locations/Velopark/VeloparkMesh.MAS",
+          "Gamedata/Locations/commonmaps.MAS",
+          "Gamedata/Scripts/pits.mas",
+          "Gamedata/Vehicles/FTruck2013/FC_Teams/FTruck2013_FC.mas",
+          "Gamedata/Vehicles/FTruck2013/Iveco_Teams/FTruck2013_Iveco.mas",
+          "Gamedata/Vehicles/FTruck2013/Mannheim_Teams/FTruck2013_Mannheim_A.mas",
+          "Gamedata/Vehicles/FTruck2013/Mannheim_Teams/FTruck2013_Mannheim_L.mas",
+          "Gamedata/Vehicles/FTruck2013/Skane_Teams/FTruck2013_Skane.mas",
+          "Gamedata/Vehicles/FTruck2013/Skane_Teams/FTruck2013_SkaneF8.mas",
+          "Gamedata/Vehicles/FTruck2013/VW_Teams/FTruck2013_VW.mas",
+          "Gamedata/Vehicles/FTruck2013/Volvo_Teams/FTruck2013_Volvo.mas",
+          "Gamedata/Vehicles/Multicar.mas",
+          "Gamedata/Vehicles/PaceCar/F_Truck_SC/F_Truck_SC.mas",
+          "Gamedata/Vehicles/showroom.mas"
+        ],
+        "denominator_records": 28868
+      },
+      "summary": {
+        "records": 28868,
+        "assessed_records": 28868,
+        "assessment_coverage_percent": 100.0,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 28868,
+          "not_assessed": 0,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 28868,
+        "complete_applicable_records": 28868,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/formula_truck2013_geometry_root_member_outcomes_v1.json.gz": "23b918a838ed1f87dcdc7eeda45b7d3ce8b4c8d5335789466d5527daad7ebd2f"
       }
     },
     {

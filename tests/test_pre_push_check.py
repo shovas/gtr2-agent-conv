@@ -31,6 +31,13 @@ class ScanTextTest(unittest.TestCase):
         issues = ppc.scan_text("token = ghp_" + "a" * 36, "config.py")
         self.assertTrue(any(i.kind == "SECRET" for i in issues))
 
+    def test_large_file_exceptions_are_explicit_and_bounded(self):
+        evidence = "progress/outcomes/gtr1_vanilla_geometry_root_v1.json"
+        self.assertFalse(ppc.oversized_tracked_file(evidence, 3 * 1024 * 1024))
+        self.assertTrue(ppc.oversized_tracked_file("progress/other.json", 3 * 1024 * 1024))
+        self.assertTrue(ppc.oversized_tracked_file(
+            evidence, ppc.MAX_PROGRESS_EVIDENCE_FILE_BYTES + 1))
+
     def test_repository_is_clean(self):
         issues = ppc.check_repo(allow_untracked=True)
         self.assertEqual(issues, [], "\n".join(str(i) for i in issues))
