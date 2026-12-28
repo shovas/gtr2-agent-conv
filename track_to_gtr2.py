@@ -2167,6 +2167,7 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
           config_layout: str | Path | None = None,
           referenced_only: bool = False,
           resolve_textures: bool = False,
+          exact_source_only: bool = False,
           texture_source_roots: list[str | Path] | None = None,
           source_root_id: str | None = None,
           source_root: str | Path | None = None) -> dict:
@@ -2532,12 +2533,13 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
         report["garpos_hat_floor_projection_error"] = str(exc)
     report["track_template_textures"] = _ship_track_template_textures(
         Path(target))
-    if resolve_textures:
+    if resolve_textures or exact_source_only:
         import track_material_closure as tmc
         roots = ([Path(p) for p in texture_source_roots]
                  if texture_source_roots else [location.parent])
         report["texture_resolution"] = (
-            tmc.resolve_package_active_textures(Path(target), roots))
+            tmc.resolve_package_active_textures(
+                Path(target), roots, exact_source_only=exact_source_only))
         report["stage2_compat"] = gsc_stage_compat.compatibility_report()
     return report
 
@@ -2577,6 +2579,9 @@ def main(argv=None) -> int:
     ap.add_argument("--resolve-textures", action="store_true",
                     help="resolve missing active texture refs from same-title "
                          "source archives / documented same-role fallback map")
+    ap.add_argument("--exact-source-only", action="store_true",
+                    help="resolve only exact source members (implies "
+                         "--resolve-textures; never alias or remap fields)")
     ap.add_argument("--texture-source-root", action="append", dest="texture_source_roots",
                     default=None,
                     help="read-only root searched by --resolve-textures "
@@ -2599,6 +2604,7 @@ def main(argv=None) -> int:
             config_layout=args.config_layout,
             referenced_only=args.referenced_only,
             resolve_textures=args.resolve_textures,
+            exact_source_only=args.exact_source_only,
             texture_source_roots=args.texture_source_roots,
             source_root_id=args.source_root_id, source_root=args.source_root)
     except (OSError, ValueError) as exc:

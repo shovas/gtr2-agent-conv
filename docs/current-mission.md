@@ -11750,3 +11750,13 @@ afterward); 34 other refs remained unresolved. No family closure or runtime
 claim follows. The private scratch package was removed. A tool-command setup
 attempt was rejected before process launch because its cleanup used prohibited
 `rm -rf`; the rerun used `TemporaryDirectory` for guaranteed cleanup.
+
+#### Worker result — exact-only builder and CLI wiring (2026-12-28)
+
+`track_to_gtr2.build()` now accepts `exact_source_only`; setting it runs texture
+resolution even when `resolve_textures` is false and forwards the mode to the
+resolver. The CLI exposes `--exact-source-only` with the same implication, so
+future N28 harness code can select this mode without direct resolver calls. A
+focused builder pass-through test passed and CLI help lists the option. No
+family sweep has run; preregister one before attempting the 24-layout closure
+reconciliation, using the exact-only mode and existing per-layout audit gates.

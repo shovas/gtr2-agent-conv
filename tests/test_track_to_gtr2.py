@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -24,6 +25,21 @@ AMS = CORPUS_ROOT / "Automobilista" / "GameData" / "Locations" / "Ibarra"
 
 
 class AmsTrackPackageTest(unittest.TestCase):
+    def test_exact_source_only_build_option_forwards_and_enables_resolution(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td).resolve()
+            location = root / "GameData" / "Locations" / "Pilot"
+            layout = location / "Pilot"
+            layout.mkdir(parents=True)
+            with mock.patch(
+                    "track_material_closure.resolve_package_active_textures",
+                    return_value={"exact_source_only": True}) as resolver:
+                report = track_to_gtr2.build(
+                    location, layout, root / "out", exact_source_only=True)
+            resolver.assert_called_once()
+            self.assertTrue(resolver.call_args.kwargs["exact_source_only"])
+            self.assertTrue(report["texture_resolution"]["exact_source_only"])
+
     def test_census_archive_identity_is_exact_and_root_guarded(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td).resolve()
