@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-28 10:28:00 -0500
+
+- Top Race 2009 full-family closure covers all 24 layouts: 27,488/27,488 referenced GMTs parsed and 117,545/133,733 active texture refs resolved. Texture and shader residuals remain; Level 5 evidence and the blocked shader-map decision are unchanged.
+
 ## 2026-12-28 09:44:00 -0500
 
 - TC 2000 full-family material closure now covers all 24 layouts: 30,659/30,659 referenced GMTs parsed, 111,092/123,822 active texture refs resolved, and zero missing meshes/conversion failures. Twenty-three layouts have texture residuals, 23 have shader residuals, and 22 have both; runtime status is unchanged.
