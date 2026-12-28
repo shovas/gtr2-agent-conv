@@ -10924,3 +10924,9 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   (63.33%)**; Race07Vanilla overlaps by content but has a distinct census root.
   This remains offline geometry evidence; it does not establish HAT, material,
   package, or runtime acceptance.
+
+#### Worker preregistration — Superleague Formula 2009 exact geometry root (2026-12-28 03:20 -0500)
+
+- Census scope is **3,773 geometry GMT records**, all archive members across 13 type-1 MAS archives. The title has 28 MAS archives total; the other archives remain outside this geometry census. Existing six-layout closure evidence parsed 3,449 TRK-referenced GMTs but retains 1,608 unresolved texture slots and shader-stage residuals; this pass only measures structural GMT geometry and does not repeat or supersede those findings.
+- Pilot `GameData/Locations/commonmaps.mas` member index 9 (`STARTBOX.GMT`) before processing the full root. Convert all 3,773 members through `track_to_gtr2._convert_member_bytes()`; verify archive path, member index, exact member name, and source MAS hash before/after. Write temporary GTR chunks by source archive, then require exact member-set readback and nonempty parsed meshes. Stop on census/source identity mismatch, failure, source mutation, or `/tmp` below 8 GB.
+- Done when the exact snapshot conserves all 3,773 GMTs as complete, the importer writes without warnings, and `progress_report.py --check` passes. Material closure, source texture gaps, package acceptance, and runtime remain separate; the recorded Superleague texture dead end must not be repeated.
