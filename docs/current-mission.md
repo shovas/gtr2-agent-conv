@@ -11612,6 +11612,35 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   exact evidence; only then decide whether enabling this exact resolver path
   in N28's source-root harness merits a separately registered family run.
 
+#### Worker preregistration — ElZonda cross-layout source texture probe (2026-12-28 14:02 -0500)
+
+- **Basis:** the complete TC 2000 inventory found exact source members
+  `ROAD_GRILLA.TGA`, `ROAD_LISO.TGA`, and `ROAD_MAIN.TGA` only in
+  `Santiago/Santiago.mas` (indices 1317, 1319, 1320). The archived ElZonda
+  full-closure row reports 3, 5, and 8 unresolved active slots respectively.
+  The SanMartin probe stopped because its archived baseline did not reproduce;
+  this independent cross-layout case is eligible only if its baseline does.
+- **Scope:** rebuild the exact N28 `ElZonda/elZonda` source/layout pair into
+  random private scratch and run a full baseline audit. Only if the baseline
+  reproduces all three residual counts, apply the existing exact-source
+  resolver against the TC 2000 Locations root with its fallback map empty.
+  Compare added members to the three source payload SHA-256 values and audit
+  all referenced GMTs again.
+- **Success criteria:** all three baseline counts reproduce; the resolver adds
+  exactly those three same-basename source payloads byte-for-byte; no other
+  member is added and no material field is remapped; full GMT parse and TRK
+  mesh audit remain clean; all three names resolve afterward. This is an
+  offline package probe only, not runtime or visual-fidelity acceptance.
+- **Stop criteria:** source/layout mismatch, any baseline count mismatch,
+  unexpected addition/remap, conversion/audit failure, or `/tmp` free space
+  below 8 GiB. Preserve the exact stop and remove scratch; do not rerun without
+  a new registration.
+- **Resource bound:** one case, one process, 180-second timeout, `nice`/
+  `ionice`, no game-data writes, tests, runtime, or repository generation.
+- **Done when:** the cross-layout exact-source candidate is confirmed or
+  rejected with the baseline, byte identities, resolver actions, and full
+  audit counts recorded. No family-wide enablement follows from one layout.
+
 #### Worker correction — TC 2000 exact-name inventory source scope (2026-12-28 13:42 -0500)
 
 Before any scan, direct corpus inspection showed the `Locations` subtree has
