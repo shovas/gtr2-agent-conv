@@ -11177,3 +11177,26 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   closure report now links its complete scan status. No conversion changes or
   tests were made; no material was copied or fabricated. The stage-map no-go
   remains unchanged.
+
+#### Worker preregistration — Copa Petrobras remaining-layout material closure (2026-12-28 10:34 -0500)
+
+- **Scope:** the category report shows Copa track maturity at 75% with six N28
+  layout identities. Full closure exists for Taruma only; rebuild/audit the
+  other five exact N28 source/layout pairs and join them to the Taruma report.
+- **Success criteria:** each identity resolves inside the read-only Copa
+  Locations corpus; each serial conversion has zero failed members and
+  unresolved MAS refs; each audit has zero missing TRK meshes and parses every
+  unique TRK-referenced GMT. Preserve exact unresolved textures and shader
+  stage counts per layout. Do not copy the known absent `flagbi.dds` from
+  another family/layout or infer a compatibility remap from a basename.
+- **Stop criteria:** source identity mismatch, conversion/audit failure or
+  `/tmp` headroom below 8 GB. Preserve completed-case checkpoint and exact
+  failure; material residuals alone are recorded, not a stop condition.
+- **Resource bound:** five serial layouts, one converter/auditor at a time,
+  `nice`/`ionice`, 300-second conversion timeout per case, temporary output
+  removed after each audit, compact rolling JSON checkpoint. The six-case N28
+  sweep took 1,104.6 s total; projected remainder is under 16 minutes. No
+  tests/runtime launch.
+- **Done when:** five new outcomes join to six exact N28 identities, family
+  conversion totals reconcile, the joined report is manifested, and matrix,
+  simulator-coverage, negative-results and changelog summaries are updated.
