@@ -9909,3 +9909,23 @@ evidence regressions.
   `../gtr2-project-archive/conversion-reports/tracks/
   toprace_baires_full_closure_20261227.json`. Manifest synchronized to
   7,261 files / 5,610,168,949 bytes.
+
+
+#### Worker result — separate Baires shader-map candidates from sequence diagnostics (2026-12-27 20:14:16 -0500)
+
+- Checked the Baires full-closure residuals against `gsc_stage_compat.py` and
+  the full repository call graph. Shape-guarded map entries exist for
+  `L0SPECULARMAPT0` and `L1BUMPT0XT1`, but `apply_stage_compat()` has no
+  production conversion call site; only the helper and its unit tests call it.
+  Therefore the mappings do not explain the generated package's unproven names
+  and must not be described as applied. The level-1 candidate explicitly
+  approximates bump with a specular template and loses bump perturbation.
+- Of the 40 Baires stage-sequence mismatches, the report retains 10 samples;
+  all 10 are `L1SpecularMapT0` material `GURDRC` with `MATH` at the slot
+  classified as Normalizer. These diagnostics are distinct from the two
+  unproven labels and do not establish a runtime fault.
+- Next useful experiment: make a disposable Baires package copy, apply only the
+  existing shape-guarded candidates, then re-run the material audit and compare
+  exact changed fields, unproven counts, and sequence diagnostics. Promote no
+  production rewrite unless shape matches and the visual-fidelity tradeoff is
+  explicitly accepted.
