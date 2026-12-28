@@ -11495,3 +11495,27 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
 - The allowlist is intentionally closed: a new large evidence file requires
   an explicit path and must fit both caps. No Normal or Full suite was run; no
   new conversion was started in this unit.
+
+#### Worker queue review — no eligible next unit without new evidence/registration (2026-12-28)
+
+- Re-read the live §13.5 queue, §13.4.3 sprint order, current car/track
+  category reports, applicable N-cards, and the negative-results index. The
+  recent 75–99% category products already have broad offline package or
+  geometry evidence. The remaining material gaps include exact-name assets
+  documented absent from scoped source/stock corpora and shader stages with no
+  evidence-backed semantic map; copying same-name variants or substituting
+  shader names would repeat rejected approaches, not produce a justified fix.
+- The 0% catalog products do not currently have available corpus content in
+  this workspace. N32's SCGT archive-only config path remains explicitly
+  blocked on absent mapping evidence. N17/N41 runtime checks require a newly
+  registered, budget-eligible condition; the `0x51d61f` capture additionally
+  requires a PE-section-aware base resolver validated against the dump. N13
+  promotion is runtime-gated. No new eligible registration or source evidence
+  is present in the mission.
+- **Scoped planner blocker:** this worker found no currently authorized,
+  evidence-backed converter change or unspent runtime condition to execute
+  from the ordered queue. Reconsider when the planner supplies a new target
+  family/evidence source, a supported shader/material mapping, or a fresh
+  runtime registration with hashes, predictions, and remaining-attempt proof.
+  This is not a project-wide completion or impossibility claim; the overall
+  conversion goal and the documented gaps remain open.
