@@ -11580,6 +11580,38 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   negative-results index / matrix / coverage / changelog are updated with the
   evidence and offline-only caveat.
 
+#### Worker preregistration — SanMartin exact-source texture inclusion probe (2026-12-28 13:48 -0500)
+
+- **Basis:** the complete exact-name inventory found `ROADVERDE.TGA` at member
+  index 1051 of `TC2000/GameData/Locations/SanMartin/SanMartin.mas` (66,086
+  bytes; SHA-256
+  `87f925eb5f6a91d037425369b6bc241ab35aa8972ae0414d9801a624a9cae664`). The
+  full closure still reports six unresolved `roadverde.tga` slots in
+  `SanMartin_SanMartin`, while N28 records three MAS archives converted and
+  zero conversion failures. This is enough to justify checking package
+  inclusion, not assuming a reusable compatibility rule.
+- **Scope:** rebuild only the exact N28 SanMartin source/layout pair in a
+  randomly named private scratch directory, audit baseline full material
+  closure, then call the existing resolver with only the SanMartin source
+  location and an empty fallback map. Compare the exact `ROADVERDE.TGA` source
+  hash, added archive member, and before/after unresolved names/slot counts.
+- **Success criteria:** baseline reproduces the `roadverde.tga` residual; the
+  resolver adds exactly the same-name source payload byte-for-byte; full GMT
+  parse and package mesh audit remain clean; `roadverde.tga` disappears from
+  unresolved names while other residuals remain separately reported. This
+  tests offline package closure only and does not establish visual/runtime
+  fidelity or justify cross-layout aliases.
+- **Stop criteria:** source/member identity or hash mismatch, baseline does
+  not reproduce, conversion/audit failure, unexpected payload additions, or
+  `/tmp` free space below 8 GiB. Preserve the failure and remove temporary
+  output.
+- **Resource bound:** one layout, one process at a time, 180-second timeout,
+  `nice`/`ionice`, private random scratch path, no source edits, no runtime, and
+  no repository generation. Remove scratch after compact evidence is saved.
+- **Done when:** the package inclusion mechanism is confirmed or rejected with
+  exact evidence; only then decide whether enabling this exact resolver path
+  in N28's source-root harness merits a separately registered family run.
+
 #### Worker correction — TC 2000 exact-name inventory source scope (2026-12-28 13:42 -0500)
 
 Before any scan, direct corpus inspection showed the `Locations` subtree has
