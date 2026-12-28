@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T04:43:34Z",
+  "generated_at_utc": "2026-12-28T06:14:50Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -12298,6 +12298,74 @@
       "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
       "source_reports": {
         "progress/outcomes/source_reports/f1cs2000_vrl_archives_member_outcomes_v1.json": "57164fbfb0f0b3fb177a590f47f2e6beb87be041bd6d49f2043c7ee370163f69"
+      }
+    },
+    {
+      "snapshot_id": "gsc-geometry-root-v1",
+      "root_id": "GameStockCar",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "gsc"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "root",
+        "archive_relative_paths": [
+          "GameData/Locations/Brasilia/BrasiliaMesh.MAS",
+          "GameData/Locations/Brasilia/BrasiliaOval.MAS",
+          "GameData/Locations/Brasilia/BrasiliaStockMesh.MAS",
+          "GameData/Locations/Brasilia/patch.MAS",
+          "GameData/Locations/CampoGrande/CampoGrandeMesh.MAS",
+          "GameData/Locations/CampoGrande/CampoGrandeStockMesh.MAS",
+          "GameData/Locations/Curitiba/CuritibaMesh.MAS",
+          "GameData/Locations/Curitiba/CuritibaStockCar.MAS",
+          "GameData/Locations/Curitiba/patch.MAS",
+          "GameData/Locations/Interlagos/InterlagosAltColours.MAS",
+          "GameData/Locations/Interlagos/InterlagosMesh.MAS",
+          "GameData/Locations/Interlagos/InterlagosStockCar.MAS",
+          "GameData/Locations/Interlagos/patch.MAS",
+          "GameData/Locations/Jacarepagua/JacarepaguaMesh.MAS",
+          "GameData/Locations/Jacarepagua/JacarepaguaSC.MAS",
+          "GameData/Locations/Londrina/LondrinaMesh.MAS",
+          "GameData/Locations/Londrina/LondrinaMesh2010.MAS",
+          "GameData/Locations/Londrina/LondrinaStockCarMesh.MAS",
+          "GameData/Locations/Salvador/SalvadorMesh.MAS",
+          "GameData/Locations/Salvador/patch.MAS",
+          "GameData/Locations/SantaCruzdoSul/SantaCruzMesh.MAS",
+          "GameData/Locations/SantaCruzdoSul/patch.MAS",
+          "GameData/Locations/Velopark/VeloparkMesh.MAS",
+          "GameData/Locations/Velopark/VeloparkStock.MAS",
+          "GameData/Locations/commonmaps.mas",
+          "GameData/Locations/ribeirao/RibeiraoMesh.MAS",
+          "GameData/Vehicles/Multicar.mas",
+          "GameData/Vehicles/PaceCar/VectraGT_SC/VectraGT_SC.mas",
+          "GameData/Vehicles/StockV8/307_lights.mas",
+          "GameData/Vehicles/StockV8/StockV8.mas",
+          "GameData/Vehicles/StockV8/vectra_lights.mas",
+          "GameData/Vehicles/showroom.mas"
+        ],
+        "denominator_records": 16904
+      },
+      "summary": {
+        "records": 16904,
+        "assessed_records": 16904,
+        "assessment_coverage_percent": 100.0,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 16904,
+          "not_assessed": 0,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 16904,
+        "complete_applicable_records": 16904,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/gsc_geometry_root_member_outcomes_v1.json.gz": "14f26a7b2d7946f4c215c2cec5694f07aefe0633f10250e10afad369b1645a67"
       }
     },
     {

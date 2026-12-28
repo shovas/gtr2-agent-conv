@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-28 01:16:00 -0500
+
+- Game Stock Car's 16,904 GMT archive members now pass exact offline conversion and GTR readback across 32 MAS archives. The physical geometry assessment reaches 214,508/570,541 (37.60%); package closure, material fidelity, and runtime remain separate gates.
+
+
 ## 2026-12-27 23:44:00 -0500
 
 - RaceRoom The Game's 4,225 loose GMTs now pass offline structural conversion/readback; three HAT files remain unassessed. Progress reporting now accepts pure-loose geometry roots, raising global assessed geometry to 197,604/570,541 (34.63%).
