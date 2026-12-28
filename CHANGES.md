@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 23:13:20 -0500
+
+- GTR1Vanilla's 36,128 geometry members now pass exact offline conversion and readback across 125 MAS/GTR archives; global geometry assessment reached 190,691/570,541 (33.42%).
+
+
 ## 2026-12-27 23:01:35 -0500
 
 - F1CS2000's 25,392 VRL geometry members now pass exact offline conversion and readback across 53 MAS archives, with ordinal-based output names preventing source-stem collisions; global geometry assessment reached 154,563/570,541 (27.09%).
