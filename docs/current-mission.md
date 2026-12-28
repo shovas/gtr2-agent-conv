@@ -10598,3 +10598,15 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   reports with 0 warnings and `progress_report.py --check` passed. Global
   assessed geometry is **192,403/570,541 (33.72%)**. Runtime and package
   acceptance remain distinct, unproven gates.
+
+#### Worker preregistration — BMW M3 Challenge exact GMT geometry scope (2026-12-27 23:29 -0500)
+
+- Scope: 976 `.gmt` records, comprising 950 archive members across nine MAS
+  archives and 26 loose files. The two `.hat` records remain `not_assessed`.
+  Convert GMTs through the established member converter; require exact source
+  identities and ordinal-unique targets for archive and loose members.
+- Success: all assessed GMTs parse with nonempty meshes after temporary GTR
+  readback, and the exact census snapshot retains the two HAT records as
+  unassessed. This is offline structure only.
+- Stop on identity mismatch, target collision, source mutation, scratch
+  pressure, or unbounded behavior. No runtime/playability claim follows.
