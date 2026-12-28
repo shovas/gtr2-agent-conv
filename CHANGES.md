@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 23:01:35 -0500
+
+- F1CS2000's 25,392 VRL geometry members now pass exact offline conversion and readback across 53 MAS archives, with ordinal-based output names preventing source-stem collisions; global geometry assessment reached 154,563/570,541 (27.09%).
+
+
 ## 2026-12-27 22:51:50 -0500
 
 - NASCAR SimRacing's 26,540 MTS geometry members (including 68 loose files) now pass offline readback; mixed archive and loose-root outcome scopes are supported by project progress reporting. Thirty-one `.x`/`.ply` records remain unassessed.

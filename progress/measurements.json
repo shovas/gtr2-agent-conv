@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T03:51:34Z",
+  "generated_at_utc": "2026-12-28T04:01:35Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -12133,6 +12133,95 @@
       "source_reports": {
         "progress/outcomes/source_reports/f1c_mts_archives_member_outcomes_v1.json": "1be39c6d58a5dfb808d1e6c4bb98e91e094f4b8552b6af318b1956a295c78afe",
         "progress/outcomes/source_reports/f1c_max_geometry_not_assessed_v1.json": "30352e0fdbce7584a66a989b64f39f3a8aea517d0da8974489d380ccf8674913"
+      }
+    },
+    {
+      "snapshot_id": "f1cs2000-geometry-root-v1",
+      "root_id": "F1CS2000",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "f1cs2000"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "root",
+        "archive_relative_paths": [
+          "SEASON00/SCHOOL/VEHICLES/ARROWS/TEAM.MAS",
+          "SEASON00/TRACKS/A1-RING/A1RA.MAS",
+          "SEASON00/TRACKS/A1-RING/A1RW.MAS",
+          "SEASON00/TRACKS/BARCEL~1/BRCA.MAS",
+          "SEASON00/TRACKS/BARCEL~1/BRCW.MAS",
+          "SEASON00/TRACKS/HOCKEN~1/HOCK.MAS",
+          "SEASON00/TRACKS/HOCKEN~1/HOCW.MAS",
+          "SEASON00/TRACKS/HUNGAR~1/HGRW.MAS",
+          "SEASON00/TRACKS/HUNGAR~1/HGRY.MAS",
+          "SEASON00/TRACKS/IMOLA/IMOL.MAS",
+          "SEASON00/TRACKS/IMOLA/IMOW.MAS",
+          "SEASON00/TRACKS/INDIAN~1/INDT.MAS",
+          "SEASON00/TRACKS/INDIAN~1/INDW.MAS",
+          "SEASON00/TRACKS/INDIAN~1/INDY.MAS",
+          "SEASON00/TRACKS/INTERL~1/INTE.MAS",
+          "SEASON00/TRACKS/INTERL~1/INTW.MAS",
+          "SEASON00/TRACKS/MAGNY-~1/MGCA.MAS",
+          "SEASON00/TRACKS/MAGNY-~1/MGCW.MAS",
+          "SEASON00/TRACKS/MELBOU~1/MELB.MAS",
+          "SEASON00/TRACKS/MELBOU~1/MELW.MAS",
+          "SEASON00/TRACKS/MONACO/MNCA.MAS",
+          "SEASON00/TRACKS/MONACO/MNCW.MAS",
+          "SEASON00/TRACKS/MONTREAL/MTRA.MAS",
+          "SEASON00/TRACKS/MONTREAL/MTRW.MAS",
+          "SEASON00/TRACKS/MONZA/MONO.MAS",
+          "SEASON00/TRACKS/MONZA/MONT.MAS",
+          "SEASON00/TRACKS/MONZA/MONW.MAS",
+          "SEASON00/TRACKS/MONZA/MONZ.MAS",
+          "SEASON00/TRACKS/NURBUR~1/NURB.MAS",
+          "SEASON00/TRACKS/NURBUR~1/NURW.MAS",
+          "SEASON00/TRACKS/SEPANG/SEPA.MAS",
+          "SEASON00/TRACKS/SEPANG/SEPW.MAS",
+          "SEASON00/TRACKS/SILVER~1/SILV.MAS",
+          "SEASON00/TRACKS/SILVER~1/SILW.MAS",
+          "SEASON00/TRACKS/SPA-FR~1/SPAF.MAS",
+          "SEASON00/TRACKS/SPA-FR~1/SPAW.MAS",
+          "SEASON00/TRACKS/SUZUKA/SZKA.MAS",
+          "SEASON00/TRACKS/SUZUKA/SZKT.MAS",
+          "SEASON00/TRACKS/SUZUKA/SZKW.MAS",
+          "SEASON00/VEHICLES/ARROWS/TEAM.MAS",
+          "SEASON00/VEHICLES/BAR/TEAM.MAS",
+          "SEASON00/VEHICLES/BENETTON/TEAM.MAS",
+          "SEASON00/VEHICLES/CDB.MAS",
+          "SEASON00/VEHICLES/EMS/TEAM.MAS",
+          "SEASON00/VEHICLES/FERRARI/TEAM.MAS",
+          "SEASON00/VEHICLES/JAGUAR/TEAM.MAS",
+          "SEASON00/VEHICLES/JORDAN/TEAM.MAS",
+          "SEASON00/VEHICLES/MCLAREN/TEAM.MAS",
+          "SEASON00/VEHICLES/MINARDI/TEAM.MAS",
+          "SEASON00/VEHICLES/PROST/TEAM.MAS",
+          "SEASON00/VEHICLES/SAUBER/TEAM.MAS",
+          "SEASON00/VEHICLES/SCHOOL~1/TEAM.MAS",
+          "SEASON00/VEHICLES/WILLIAMS/TEAM.MAS"
+        ],
+        "denominator_records": 25392
+      },
+      "summary": {
+        "records": 25392,
+        "assessed_records": 25392,
+        "assessment_coverage_percent": 100.0,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 25392,
+          "not_assessed": 0,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 25392,
+        "complete_applicable_records": 25392,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/f1cs2000_vrl_archives_member_outcomes_v1.json": "57164fbfb0f0b3fb177a590f47f2e6beb87be041bd6d49f2043c7ee370163f69"
       }
     },
     {
