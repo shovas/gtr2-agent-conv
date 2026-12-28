@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 22:03:19 -0500
+
+- F1C's 14,834 MTS geometry members now pass exact offline conversion and readback across 116 MAS archives; its one MAX member remains unassessed, and global geometry assessment reached 77,984/570,541 (13.67%).
+
+
 ## 2026-12-27 21:51:39 -0500
 
 - F1 2002's 13,100 MTS geometry records now have exact read-back outcomes across 36 MAS archives; global geometry assessment reached 63,150/570,541 (11.07%).

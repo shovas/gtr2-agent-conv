@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "report_kind": "unsupported_geometry_format_not_assessed",
+  "root_id": "F1C",
+  "category": "geometry_mesh",
+  "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+  "record_ids": [
+    "F1C|member|SeasonData/Circuits/Malaysia/Malaysia.mas|404"
+  ],
+  "reason": "The census identifies an archived .MAX member; this pass only exercised the MTS converter and did not test a 3ds Max import path.",
+  "created_at_utc": "2026-12-28T02:54:47.376377+00:00"
+}
