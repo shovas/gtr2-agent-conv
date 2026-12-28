@@ -10455,7 +10455,7 @@ evidence regressions.
   **102,631/570,541 (17.99%)**. Runtime and complete-package acceptance remain
   unproven.
 
-#### Worker preregistration — NASCAR SimRacing MTS geometry scope (2026-12-27 22:38 -0500)
+#### Worker preregistration — NASCAR SimRacing MTS geometry scope (2026-12-27 22:38 -0500; corrected after census-kind check)
 
 - Census denominator: **26,571 geometry records** in NASCAR SimRacing, comprising
   **26,540 `.mts`** records in 92 MAS archives and 31 `.x`/`.ply` records.
@@ -10468,3 +10468,12 @@ evidence regressions.
 - Stop on identity mismatch, target collision, source mutation, scratch
   pressure, or unbounded behavior. This is offline structural evidence only;
   no runtime or playability claim follows.
+
+#### Worker correction — NASCAR SimRacing MTS includes loose members (2026-12-27 22:41 -0500)
+
+The initial count correctly found **26,540 MTS records** but incorrectly
+described all of them as archive members. A census-kind audit found **26,472
+archived MTS members in 92 MAS files and 68 loose MTS files**. The amended
+scope converts both groups; each loose MTS gets a path-unique temporary GTR
+and exact basename/member readback. The 31 `.x`/`.ply` records remain
+`not_assessed`. No conversion had started before this scope correction.
