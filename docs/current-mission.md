@@ -10065,3 +10065,21 @@ evidence regressions.
   launch or scratch cleanup was performed. Resume runtime capture only after a
   documented cleanup/grace decision and fresh registration; meanwhile continue
   with the earliest unblocked offline breadth or CT3 exact-root outcome work.
+
+#### Worker investigation — Copa Taruma unresolved stage labels cross-checked against compatibility evidence (2026-12-27 20:58:15 -0500)
+
+- Inspected the two stage-2 residual labels in the full Taruma closure report.
+  `L2SPECULART0XT1` appears on `BR2SHADOW.GMT` and `NEWPITS.GMT`; the existing
+  shader audit records this two-stage DX9 shader as absent from stock `gfx.gtr`
+  and expected to cascade safely to `L1SpecularT0xT1`. That establishes a
+  lower-tier fallback expectation, not exact DX9 material equivalence, so no
+  compatibility mapping was added and full closure remains `review`.
+- `WATERSHADER` occurs on the `WATER.GMT` WATERA/WATERB materials and has no
+  proven equivalent in the current compatibility map. No target or texture
+  substitution was inferred from the name. The two shader residuals therefore
+  remain separate: one has documented safe fallback behavior; the other still
+  lacks an evidence-backed target mapping.
+- Evidence: `copa_taruma_full_closure_20261227.json`,
+  `shader_stage_audit.py` (`L2SPECULART0XT1` disposition), and
+  `gsc_stage_compat.py`. No source or target package was edited and no runtime
+  claim changed.
