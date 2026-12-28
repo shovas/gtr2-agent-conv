@@ -24,6 +24,24 @@ AMS = CORPUS_ROOT / "Automobilista" / "GameData" / "Locations" / "Ibarra"
 
 
 class AmsTrackPackageTest(unittest.TestCase):
+    def test_census_archive_identity_is_exact_and_root_guarded(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td).resolve()
+            archive = root / "GameData" / "Locations" / "Pilot" / "Mesh.mas"
+            archive.parent.mkdir(parents=True)
+            archive.write_bytes(b"fixture")
+            identity = track_to_gtr2._census_archive_identity(
+                archive, "PilotRoot", root)
+            self.assertEqual(identity, {
+                "source_root_id": "PilotRoot",
+                "source_archive_relative": "GameData/Locations/Pilot/Mesh.mas",
+            })
+            self.assertEqual(track_to_gtr2._census_archive_identity(
+                archive, None, None), {})
+            with self.assertRaisesRegex(ValueError, "outside census root"):
+                track_to_gtr2._census_archive_identity(
+                    archive, "DifferentRoot", root / "Elsewhere")
+
     def test_bounded_package_has_trk_aiw_and_archives(self):
         if not (AMS / "Ibarra" / "Ibarra.AIW").is_file():
             self.skipTest("Automobilista Ibarra corpus not present")

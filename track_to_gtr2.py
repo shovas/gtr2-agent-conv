@@ -2167,15 +2167,22 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
           config_layout: str | Path | None = None,
           referenced_only: bool = False,
           resolve_textures: bool = False,
-          texture_source_roots: list[str | Path] | None = None) -> dict:
+          texture_source_roots: list[str | Path] | None = None,
+          source_root_id: str | None = None,
+          source_root: str | Path | None = None) -> dict:
     """Assemble one puzzle layout into ``target`` (a GTR2 track directory).
 
     ``config_location``/``config_layout`` optionally supply SCN/TRK/AIW/GDB/
     CAM/CIN from a separate extracted config overlay while media/archives are
     read from ``location``/``layout`` (for titles whose configs live in a RAR).
     ``referenced_only`` limits archive conversion to SCN-referenced archives.
+    Supplying both ``source_root_id`` and ``source_root`` exports exact census
+    identities for converted archive members. Reused archives remain unassessed.
     """
+    if (source_root_id is None) != (source_root is None):
+        raise ValueError("source_root_id and source_root must be supplied together")
     location = Path(location)
+    source_root_path = Path(source_root).resolve() if source_root is not None else None
     layout = Path(layout)
     config_location = (Path(config_location) if config_location is not None
                        else location)
@@ -2325,9 +2332,11 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                     members = 0
                 report["mas"][source.name] = {"reused": True, "written": members}
             else:
+                identity = _census_archive_identity(
+                    source, source_root_id, source_root_path)
                 report["mas"][source.name] = convert_mas(
                     source, destination, limit=limit, jobs=jobs,
-                    vrl_template=_gtr2_track_template())
+                    vrl_template=_gtr2_track_template(), **identity)
             gtr_names.append(destination.name)
             gtr_paths.append(destination)
     finally:
@@ -2487,6 +2496,21 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     return report
 
 
+def _census_archive_identity(source: Path, source_root_id: str | None,
+                             source_root: Path | None) -> dict:
+    """Return exact per-member identity arguments, or none when disabled."""
+    if source_root_id is None:
+        return {}
+    if source_root is None:
+        raise ValueError("source_root is required when source_root_id is set")
+    try:
+        archive_rel = source.resolve().relative_to(source_root)
+    except ValueError as exc:
+        raise ValueError(f"source archive is outside census root: {source}") from exc
+    return {"source_root_id": source_root_id,
+            "source_archive_relative": archive_rel.as_posix()}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("location", help="AMS location directory (read-only)")
@@ -2514,6 +2538,11 @@ def main(argv=None) -> int:
     ap.add_argument("--content-dir", default=None,
                     help="shared archive directory: convert location archives "
                          "once there instead of in every layout package")
+    ap.add_argument("--source-root-id", default=None,
+                    help="exact census root ID for member-outcome exports; "
+                         "requires --source-root")
+    ap.add_argument("--source-root", default=None,
+                    help="read-only census root containing each converted MAS")
     ap.add_argument("--report", default=None, help="write the JSON report here")
     args = ap.parse_args(argv)
     try:
@@ -2524,9 +2553,10 @@ def main(argv=None) -> int:
             config_layout=args.config_layout,
             referenced_only=args.referenced_only,
             resolve_textures=args.resolve_textures,
-            texture_source_roots=args.texture_source_roots)
-    except OSError as exc:
-        print(f"gsc_track_to_gtr2: {exc}", file=sys.stderr)
+            texture_source_roots=args.texture_source_roots,
+            source_root_id=args.source_root_id, source_root=args.source_root)
+    except (OSError, ValueError) as exc:
+        print(f"track_to_gtr2: {exc}", file=sys.stderr)
         return 2
     if args.report:
         Path(args.report).write_text(json.dumps(report, indent=2))

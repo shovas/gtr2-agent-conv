@@ -10115,3 +10115,25 @@ evidence regressions.
 - Source reviewed: `track_to_gtr2.py` `convert_mas()` / `build()` and the
   SCGT call in `scgt_track_to_gtr2.py`; no code or generated package changed
   in this investigation.
+
+#### Worker result — shared track build exports exact archive identities on request (2026-12-27 21:06:11 -0500)
+
+- Implemented the bounded CT3 caller step: `track_to_gtr2.build()` now accepts
+  paired optional `source_root_id` / `source_root` values, derives each converted
+  MAS path relative to that root, and forwards them to `convert_mas()` for exact
+  per-member `record_id`s. The CLI exposes the same opt-in pair. Supplying only one
+  argument or selecting an archive outside the declared root fails closed.
+- Existing callers remain unchanged when identity export is omitted. Reused
+  `content_dir` archives retain their `reused` report and are not presented as
+  identity-linked outcomes; temporary embedded archives fail the root containment
+  guard instead of receiving invented physical IDs.
+- Added a root-relative identity / disabled mode / outside-root regression. The
+  first focused module run exercised 16 tests: 15 passed and one failed because
+  the test's supposed outside path was actually an ancestor containing the
+  archive. Corrected that fixture; the remaining test then passed **1/1**.
+- Verification: `tests.test_track_to_gtr2`'s other 15 cases passed in that run,
+  including serial/parallel member-outcome stability; corrected regression passed
+  separately. Full module was not rerun after the fixture-only correction.
+  No converted package or normalized non-SCGT scope snapshot was generated.
+  Next gate is a bounded non-SCGT archive pilot, exact census join, and read-back
+  before any project/root coverage claim.
