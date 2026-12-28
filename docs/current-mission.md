@@ -11653,13 +11653,14 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   1320). The other 21 names have no exact match in either complete scope.
   Payload sizes/hashes and all per-name outcomes are in
   `tc2000_texture_exact_name_inventory_20261228.json`; archive MANIFEST/README
-  synchronized to 7,280 files / 5,612,038,425 bytes after these reports.
+  synchronized to 7,281 files / 5,612,065,110 bytes after these reports.
 - **SanMartin stop:** a fresh scratch conversion parsed 514/514 referenced
-  GMTs with zero missing TRK meshes or parse errors, but its baseline had zero
-  unresolved `roadverde.tga` slots rather than the archived six. The resolver
-  added no `ROADVERDE.TGA`; it remapped 16 `DIRTA.TGA` fields to package-local
-  `DIRTA.DDS` despite `fallback_map={}`. The registered non-reproduction stop
-  was reached; no family claim is updated from this candidate.
+  GMTs with zero missing TRK meshes or parse errors, and had zero
+  unresolved `roadverde.tga` slots. The resolver added no `ROADVERDE.TGA`; it
+  remapped 16 `DIRTA.TGA` fields to package-local `DIRTA.DDS` despite
+  `fallback_map={}`. The later registered 24-layout reconciliation matched its
+  archive baseline and established the six `roadverde.tga` slots are in
+  Cabalen, correcting the earlier report attribution.
 - **ElZonda stop:** its fresh baseline reproduced the 3/5/8 residual slots
   for the three Santiago payloads and parsed 373/373 referenced GMTs with zero
   missing TRK meshes or parse errors. Exact resolution copied all three
@@ -11787,3 +11788,20 @@ reconciliation, using the exact-only mode and existing per-layout audit gates.
 - **Resource bound:** one process/layout, 180-second timeout per case, serial,
   `nice`/`ionice`, secure temporary directories, no game-data writes/runtime;
   delete only owned temporary output. Current TMPDIR free space is 12 GiB.
+
+
+#### Worker result — TC 2000 exact-only family material reconciliation (2026-12-28)
+
+The registered serial run rebuilt all 24 N28 cases in private temporary
+packages. All 24 fresh baseline unresolved-name maps exactly matched their
+archived per-layout rows; every baseline parsed all **30,659/30,659** referenced
+GMTs with zero missing meshes and zero parse errors. Applying the exact-only
+resolver produced zero field remaps and ten exact source-member additions
+across Cabalen dry/wet (`ROAD_MAIN.TGA`, `ROADVERDE.TGA`) and ElZonda dry/wet
+(`ROAD_GRILLA.TGA`, `ROAD_LISO.TGA`, `ROAD_MAIN.TGA`). Aggregate resolution
+increased by 80 slots to **111,172/123,822**; **12,650** remain across 21 names.
+This reconciles the earlier SanMartin report: its six `ROADVERDE` slots were
+misattributed and belong to Cabalen; the SanMartin baseline has none. Shader
+residuals and other texture gaps remain, so no maturity/runtime promotion.
+Evidence: `tc2000_exact_only_family_reconciliation_20261228.json`. Archive
+MANIFEST/README synchronized to 7,281 files / 5,612,065,110 bytes.
