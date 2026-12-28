@@ -10279,3 +10279,19 @@ evidence regressions.
 - `progress_report.py --check` passed. Exact root assessment is now
   **37,765/570,541 (6.62%)** across SCGT and F12000; project-wide completion
   remains unmeasured and this offline structural gate is not runtime acceptance.
+
+#### Worker preregistration — F12000 vehicle/shared MAS geometry (2026-12-27 21:40:32 -0500)
+
+- Scope: all 15 remaining non-track F12000 MAS archives and their **920**
+  classified geometry records. Use `track_to_gtr2.convert_mas()` without a
+  track template, matching `f12000_car_to_gtr2.convert_vehicle()`'s direct
+  `_convert_member_bytes()` call. Give each temporary target GTR a unique
+  source-path-derived name so repeated `TEAM.MAS` basenames cannot collide.
+- Success criterion: each census record gets one exact source-root member ID;
+  complete requires conversion or copy, target archive read-back, and a GMT
+  parse with nonempty meshes. Keep unsupported/failed members partial and
+  archive-level exceptions blocked; do not claim full vehicle package or
+  runtime completion.
+- Stop on source mutation, target-name collision, scratch pressure, or any
+  unbounded behavior. Generated targets stay in disposable TMPDIR and source
+  data remains read-only.
