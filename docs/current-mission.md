@@ -10095,3 +10095,23 @@ evidence regressions.
   `RZTS_WATERSHADER` cases. Keep the label unresolved until a bounded converted
   material artifact can be produced after scratch capacity/grace review. No
   package or converter change was made.
+
+#### Worker investigation — CT3 next adapter boundary located in shared track build (2026-12-27 21:01:37 -0500)
+
+- Compared the CT3 archive-member outcome producer with its shared caller.
+  `track_to_gtr2.convert_mas()` already accepts `source_root_id` and
+  `source_archive_relative` and emits exact `record_id`s, but
+  `track_to_gtr2.build()` does not accept or forward those identity fields.
+  SCGT's direct caller supplies them, which explains why the existing exact
+  outcome scopes are SCGT-only even though other track families use the shared
+  builder.
+- This gives CT3 a bounded next implementation step: add optional root identity
+  parameters to `build()`, forward the root-relative archive path for each
+  converted MAS, and add a synthetic regression that proves IDs and serial/
+  parallel outcomes remain stable. Then pilot one fully inventoried non-SCGT
+  source archive and validate exact census membership before considering a
+  root-wide adapter. Reused archives must remain unassessed unless their
+  original identity-linked outcome report is available.
+- Source reviewed: `track_to_gtr2.py` `convert_mas()` / `build()` and the
+  SCGT call in `scgt_track_to_gtr2.py`; no code or generated package changed
+  in this investigation.
