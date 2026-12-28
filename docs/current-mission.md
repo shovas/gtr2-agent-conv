@@ -10742,7 +10742,8 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
 #### Worker preregistration — Top Race 2009 exact GMT geometry root (2026-12-28)
 
 - Scope: all **18,429 `.gmt` records** in the `SimuladorTopRace2009` physical
-  root: 18,311 archive members across 26 MAS archives and 118 loose files.
+  root: 18,311 archive members across 19 geometry-bearing MAS archives and 118
+  loose files (the title has 26 MAS archives in total).
   Bounded pilots for the first census archive member (`Commonmaps.mas` index
   50, `RSKY.GMT`) and a loose vehicle member (`BACKFIRE.GMT`) both converted
   through the shared GSC-family geometry path and passed temporary GTR
