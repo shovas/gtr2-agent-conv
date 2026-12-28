@@ -6600,6 +6600,34 @@ risk is tunnel vision: a solved failure class is not equivalent to coverage of
 the 35 known products. The worker must keep advancing the ordered breadth queue
 and independently measured category denominators.
 
+### Worker preregistration — TC 2000 remaining-layout material closure (2026-12-28 09:15 -0500)
+
+- **Scope:** use N28's audited `tc2000_track_harness_aggregate_20261227.json`
+  denominator of 24 clean layouts. Rebuild and run full material closure on
+  every layout except the three already freshly closed (Chaco, Baires Wet, and
+  Neuquen), for a maximum of 21 serial cases. Resolve identity from each
+  archived report's source and layout paths against the read-only TC2000
+  Locations corpus; reject missing/ambiguous identities rather than guess.
+- **Success criteria:** each conversion exits cleanly with zero failed members;
+  each package audit has zero missing TRK meshes; all unique TRK-referenced GMTs
+  parse; preserve per-layout active/resolved texture slots, unresolved exact
+  names, and unproven shader-stage counts as separate offline outcomes. The
+  family report must retain the three prior samples and explicitly label the
+  closure denominator. No source or GTR2 corpus files are modified and every
+  temporary converted package is removed after its audit.
+- **Stop criteria:** stop on an identity mismatch, a conversion failure, audit
+  exception, or insufficient scratch headroom; preserve exact case/error and
+  clean scratch. One case's material/shader residual is not a stop condition.
+- **Resource bound:** one converter/auditor process at a time, `nice`/`ionice`,
+  21-case ceiling, monitor `/tmp` free space; archive only compact JSON evidence.
+  Estimated converter time is bounded from the prior 24-layout N28 run (about
+  1,200 seconds total), with no runtime launch and no test run.
+- **Done when:** all eligible cases have compact closure summaries and the
+  aggregate report is archived with synchronized manifest; update matrix,
+  simulator coverage, this mission, and changelog with aggregate counts and
+  explicit offline-only caveats. If interrupted, record completed cases and
+  the exact stopping point before any resume.
+
 ### Audit correction — pre-report conversion commits and vehicle metric units (2026-12-26 22:50 -0500)
 
 The commits immediately before the progress-report work contain substantial
