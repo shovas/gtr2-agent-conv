@@ -1,5 +1,10 @@
 # Changes
 
+## 2026-12-28 09:12:00 -0500
+
+- TC 2000 Neuquen full closure parsed 586/586 referenced GMTs and resolved 4,776/4,784 active texture refs. Its eight unresolved `PPPFLASHX0.DDS` slots match the source gap recorded for Chaco; three shader stages remain unproven. This adds a second layout sample, not family or runtime acceptance.
+
+
 ## 2026-12-28 09:08:00 -0500
 
 - TC 2000 Baires Wet full closure parsed 2,119/2,119 referenced GMTs and resolved 8,271/11,119 active texture refs. Its 2,848 unresolved slots all name absent `raindrop0.DDS`; three shader stages remain unproven. This is one layout's material review, not family or runtime acceptance.

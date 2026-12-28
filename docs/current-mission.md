@@ -11016,3 +11016,10 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
 - The audit resolved **8,271/11,119 active texture refs**. All **2,848 unresolved slots** use the single name `raindrop0.DDS` in rain-effect meshes. Three shader stages remain unproven and 40 shader-sequence mismatches were recorded; package-level material closure remains review, while structural package audit is clean.
 - Exact-name lookup found no loose `raindrop0.DDS` in TC 2000 or GTR2Steam and no matching member in the classified TC 2000 census. No replacement was inferred. The finding is scoped to Baires Wet; it does not generalize to all TC 2000 layouts or runtime behavior.
 - Durable audit report: `../gtr2-project-archive/conversion-reports/tracks/tc2000_baireswet_full_closure_20261228.json` (archive manifest synchronized; 7,269 files / 5,610,934,439 bytes).
+
+
+#### Worker result — TC 2000 Neuquen full material-closure sample (2026-12-28 09:12 -0500)
+
+- Rebuilt `TC2000/GameData/Locations/Neuquen/Neuquen` into private temporary output. Conversion processed 1,310 GMTs, copied 424 members and failed none. The audit found 596 TRK mesh references, zero missing mesh refs, and parsed all **586/586** referenced GMTs.
+- Full closure resolved **4,776/4,784 active texture refs**. The eight unresolved slots all reference `PPPFLASHX0.DDS`, also unresolved in the earlier Chaco closure. Three shader stages remain unproven; 138 shader-sequence mismatches were recorded. The repeated exact name strengthens the family source-gap evidence but does not prove all TC 2000 layouts share the same closure state.
+- Durable report: `../gtr2-project-archive/conversion-reports/tracks/tc2000_neuquen_full_closure_20261228.json`; archive manifest synchronized (7,270 files / 5,611,292,410 bytes). This is offline package/material evidence only; runtime remains separate.
