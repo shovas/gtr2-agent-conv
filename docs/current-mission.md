@@ -58,8 +58,8 @@ unknown. The report also emits a coarse completion proxy: **16/35 products
 maturity; the report gives every product a completion bin. Scoring and limitations:
 `docs/progress-reporting.md` and `progress/conversion_maturity.json`; this proxy
 does not claim minor-asset or runtime completeness. Physical-file outcome
-assessment now includes exact root scopes: geometry is **13,293/570,541
-(2.33%)** assessed from the SCGT root, with project-wide completion still not
+  assessment now includes exact root scopes: geometry is **13,556/570,541
+(2.38%)** assessed from SCGT and F12000, with project-wide completion still not
 measured. Design decisions and implementation boundaries:
 `docs/progress-reporting-hierarchy-plan.md`.
 
@@ -10224,3 +10224,20 @@ evidence regressions.
 - This closes identity accounting for both `content_dir` reuse and same-name
   source collisions, but not target provenance: no alias member is complete
   until its exact source-to-target correspondence is demonstrated.
+
+#### Worker result — F1 2000 exact root denominator recorded with explicit unassessed outcomes (2026-12-27 21:30:51 -0500)
+
+- Combined the existing one-record MONO and 262-record MONT/INDT validated
+  scopes with explicit `not_assessed` rows for every other physical geometry
+  member in the F12000 census. The persisted root snapshot covers all **53
+  archives / 25,392 geometry records**: **263 complete**, **25,129
+  not_assessed**, **1.04% assessment coverage**. Its 100% completion rate is
+  only among the 263 assessed records.
+- First import exposed a category-selection bug: archive-prefix selection also
+  loaded non-geometry census members, causing the exact join to reject the
+  snapshot. `progress_sync.py` now filters candidate census rows by the
+  snapshot's `primary_category`; the mixed-category importer regression passed.
+- `progress_sync.py` imported 42 source reports with 0 warnings;
+  `progress_report.py --check` passed. The global geometry assessment now
+  includes exact SCGT and F12000 roots: **13,556/570,541 (2.38%)**. Completion
+  remains unmeasured project-wide; F12000 reused/alias rows were not promoted.

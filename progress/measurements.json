@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T02:16:41Z",
+  "generated_at_utc": "2026-12-28T02:30:39Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -11653,6 +11653,98 @@
     "shared_roots_are_reused_for_product_views": true
   },
   "physical_outcome_scopes": [
+    {
+      "snapshot_id": "f12000-geometry-root-v1",
+      "root_id": "F12000",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "f12000"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "root",
+        "archive_relative_paths": [
+          "SEASON00/SCHOOL/VEHICLES/ARROWS/TEAM.MAS",
+          "SEASON00/TRACKS/A1-RING/A1RA.MAS",
+          "SEASON00/TRACKS/A1-RING/A1RW.MAS",
+          "SEASON00/TRACKS/BARCEL~1/BRCA.MAS",
+          "SEASON00/TRACKS/BARCEL~1/BRCW.MAS",
+          "SEASON00/TRACKS/HOCKEN~1/HOCK.MAS",
+          "SEASON00/TRACKS/HOCKEN~1/HOCW.MAS",
+          "SEASON00/TRACKS/HUNGAR~1/HGRW.MAS",
+          "SEASON00/TRACKS/HUNGAR~1/HGRY.MAS",
+          "SEASON00/TRACKS/IMOLA/IMOL.MAS",
+          "SEASON00/TRACKS/IMOLA/IMOW.MAS",
+          "SEASON00/TRACKS/INDIAN~1/INDT.MAS",
+          "SEASON00/TRACKS/INDIAN~1/INDW.MAS",
+          "SEASON00/TRACKS/INDIAN~1/INDY.MAS",
+          "SEASON00/TRACKS/INTERL~1/INTE.MAS",
+          "SEASON00/TRACKS/INTERL~1/INTW.MAS",
+          "SEASON00/TRACKS/MAGNY-~1/MGCA.MAS",
+          "SEASON00/TRACKS/MAGNY-~1/MGCW.MAS",
+          "SEASON00/TRACKS/MELBOU~1/MELB.MAS",
+          "SEASON00/TRACKS/MELBOU~1/MELW.MAS",
+          "SEASON00/TRACKS/MONACO/MNCA.MAS",
+          "SEASON00/TRACKS/MONACO/MNCW.MAS",
+          "SEASON00/TRACKS/MONTREAL/MTRA.MAS",
+          "SEASON00/TRACKS/MONTREAL/MTRW.MAS",
+          "SEASON00/TRACKS/MONZA/MONO.MAS",
+          "SEASON00/TRACKS/MONZA/MONT.MAS",
+          "SEASON00/TRACKS/MONZA/MONW.MAS",
+          "SEASON00/TRACKS/MONZA/MONZ.MAS",
+          "SEASON00/TRACKS/NURBUR~1/NURB.MAS",
+          "SEASON00/TRACKS/NURBUR~1/NURW.MAS",
+          "SEASON00/TRACKS/SEPANG/SEPA.MAS",
+          "SEASON00/TRACKS/SEPANG/SEPW.MAS",
+          "SEASON00/TRACKS/SILVER~1/SILV.MAS",
+          "SEASON00/TRACKS/SILVER~1/SILW.MAS",
+          "SEASON00/TRACKS/SPA-FR~1/SPAF.MAS",
+          "SEASON00/TRACKS/SPA-FR~1/SPAW.MAS",
+          "SEASON00/TRACKS/SUZUKA/SZKA.MAS",
+          "SEASON00/TRACKS/SUZUKA/SZKT.MAS",
+          "SEASON00/TRACKS/SUZUKA/SZKW.MAS",
+          "SEASON00/VEHICLES/ARROWS/TEAM.MAS",
+          "SEASON00/VEHICLES/BAR/TEAM.MAS",
+          "SEASON00/VEHICLES/BENETTON/TEAM.MAS",
+          "SEASON00/VEHICLES/CDB.MAS",
+          "SEASON00/VEHICLES/EMS/TEAM.MAS",
+          "SEASON00/VEHICLES/FERRARI/TEAM.MAS",
+          "SEASON00/VEHICLES/JAGUAR/TEAM.MAS",
+          "SEASON00/VEHICLES/JORDAN/TEAM.MAS",
+          "SEASON00/VEHICLES/MCLAREN/TEAM.MAS",
+          "SEASON00/VEHICLES/MINARDI/TEAM.MAS",
+          "SEASON00/VEHICLES/PROST/TEAM.MAS",
+          "SEASON00/VEHICLES/SAUBER/TEAM.MAS",
+          "SEASON00/VEHICLES/SCHOOL~1/TEAM.MAS",
+          "SEASON00/VEHICLES/WILLIAMS/TEAM.MAS"
+        ],
+        "denominator_records": 25392
+      },
+      "summary": {
+        "records": 25392,
+        "assessed_records": 263,
+        "assessment_coverage_percent": 1.04,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 263,
+          "not_assessed": 25129,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 263,
+        "complete_applicable_records": 263,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/f12000_mono_member_outcomes_v1.json": "0ecff57c2135dc9a23438a1059476b23ae658507f01708e10ec09e6d498f1556",
+        "progress/outcomes/source_reports/f12000_mont_member_outcomes_v1.json": "dbf4e4bea47b52a935921c46482b3b2076f53be790ee3a83667c78d3ba376b78",
+        "progress/outcomes/source_reports/f12000_indt_member_outcomes_v1.json": "75a29a45da609e29eb19e85b3950f246b17c935963c570e7e7fc87cd750b8848",
+        "progress/outcomes/source_reports/f12000_geometry_root_declaration_v1.json": "3024c9068136a0cf89821a9e003064086a4d159dc67ef23ec11ca44ee678c27c"
+      }
+    },
     {
       "snapshot_id": "f12000-mono-geometry-v1",
       "root_id": "F12000",

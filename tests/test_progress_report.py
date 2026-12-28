@@ -40,8 +40,12 @@ class ProgressReportTest(unittest.TestCase):
             inventory_dir = archive / "conversion-reports" / "inventory"
             for directory in (reports_dir, inventory_dir):
                 directory.mkdir(parents=True)
-            census_rows = [{"record_id": "Root|member|Mas/a.mas|0", "root_id": "Root",
-                            "primary_category": "geometry_mesh"}]
+            census_rows = [
+                {"record_id": "Root|member|Mas/a.mas|0", "root_id": "Root",
+                 "primary_category": "geometry_mesh"},
+                {"record_id": "Root|member|Mas/a.mas|1", "root_id": "Root",
+                 "primary_category": "texture_image"},
+            ]
             census_path = inventory_dir / "census.jsonl.gz"
             with gzip.open(census_path, "wt", encoding="utf-8") as handle:
                 handle.write(json.dumps(census_rows[0]) + "\n")
@@ -71,7 +75,7 @@ class ProgressReportTest(unittest.TestCase):
                     "target_outputs": ["target.gtr::mesh.gmt"]}],
                 "available_target_outputs": ["target.gtr::mesh.gmt"],
                 "validated_target_outputs": ["target.gtr::mesh.gmt"]}
-            progress_outcomes.write_snapshot(outcomes_dir / "root_a.json", snapshot, census_rows,
+            progress_outcomes.write_snapshot(outcomes_dir / "root_a.json", snapshot, census_rows[:1],
                                               expected_inventory_sha256=inventory_hash)
             with patch.object(progress_sync, "PROJECT", project):
                 scopes = progress_sync._load_outcome_scopes(archive)

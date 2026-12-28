@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 21:30:51 -0500
+
+- F1 2000 now has a root-wide geometry snapshot: 263/25,392 assessed and complete, with the other 25,129 rows explicitly unassessed; global geometry assessment is 13,556/570,541.
+
+
 ## 2026-12-27 21:26:54 -0500
 
 - Same-name source MAS archives now retain exact member identities as explicitly unassessed aliases instead of disappearing from the builder report.

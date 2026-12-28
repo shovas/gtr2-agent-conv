@@ -299,7 +299,8 @@ def _load_outcome_scopes(archive_root: Path) -> list[dict[str, Any]]:
             for line in handle:
                 row = json.loads(line)
                 record_id = row.get("record_id")
-                if isinstance(record_id, str) and record_id.startswith(prefixes):
+                if (isinstance(record_id, str) and record_id.startswith(prefixes)
+                        and row.get("primary_category") == raw.get("category")):
                     census_rows.append(row)
         report_hashes = {}
         for report_path, report in raw.get("source_reports", {}).items():

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "report_kind": "root_scope_not_assessed_declaration",
+  "root_id": "F12000",
+  "category": "geometry_mesh",
+  "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+  "census_records": 25392,
+  "archive_count": 53,
+  "complete_records_carried_forward": 263,
+  "not_assessed_records": 25129,
+  "gate": "offline_structural_validation",
+  "reason": "No identity-linked conversion outcome and target readback evidence exists for these physical source members in this root snapshot.",
+  "source_snapshots": [
+    "progress/outcomes/f12000_mono_geometry_v1.json",
+    "progress/outcomes/f12000_track_subset_geometry_v1.json"
+  ],
+  "created_at_utc": "2026-12-28T02:29:23.568777+00:00"
+}
