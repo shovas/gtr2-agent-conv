@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 21:51:39 -0500
+
+- F1 2002's 13,100 MTS geometry records now have exact read-back outcomes across 36 MAS archives; global geometry assessment reached 63,150/570,541 (11.07%).
+
+
 ## 2026-12-27 21:46:56 -0500
 
 - F1 2001's 11,365 MTS geometry records now have exact read-back outcomes across all 53 MAS archives; global geometry assessment reached 50,050/570,541 (8.77%).

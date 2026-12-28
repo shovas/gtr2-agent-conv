@@ -58,8 +58,8 @@ unknown. The report also emits a coarse completion proxy: **16/35 products
 maturity; the report gives every product a completion bin. Scoring and limitations:
 `docs/progress-reporting.md` and `progress/conversion_maturity.json`; this proxy
 does not claim minor-asset or runtime completeness. Physical-file outcome
-  assessment now includes exact root scopes: geometry is **50,050/570,541
-(8.77%)** assessed from SCGT, F12000, and F12001, with project-wide completion still not
+  assessment now includes exact root scopes: geometry is **63,150/570,541
+(11.07%)** assessed from SCGT, F12000, F12001, and F12002, with project-wide completion still not
 measured. Design decisions and implementation boundaries:
 `docs/progress-reporting-hierarchy-plan.md`.
 
@@ -10353,3 +10353,17 @@ evidence regressions.
   failures as partial or blocked; this is offline structural evidence only.
 - Stop on identity mismatch, source mutation, target collision, scratch
   pressure, or unbounded conversion. No runtime or playability claim follows.
+
+#### Worker result — F1 2002 exact MTS geometry root passed offline structural gate (2026-12-27 21:51:39 -0500)
+
+- Converted all **13,100** F12002 `.mts` geometry records across **36** MAS
+  archives with the existing member converter. Every census member received one
+  exact source ID and every generated GMT read back with a nonempty mesh list;
+  there were zero failed members or archive-level errors.
+- The persisted `f12002-geometry-root-v1` snapshot covers **13,100/13,100**
+  records at `offline_structural_validation`. This is offline geometry evidence,
+  not runtime acceptance or full package fidelity.
+- `progress_sync.py` imported 42 reports with 0 warnings;
+  `progress_report.py --check` passed. Exact geometry assessment is now
+  **63,150/570,541 (11.07%)** across SCGT, F12000, F12001, and F12002 roots;
+  project-wide completion remains unmeasured.

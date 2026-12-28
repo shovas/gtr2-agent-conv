@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T02:46:52Z",
+  "generated_at_utc": "2026-12-28T02:51:34Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -11908,6 +11908,78 @@
       "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
       "source_reports": {
         "progress/outcomes/source_reports/f12001_mts_archives_member_outcomes_v1.json": "aa112d83bcf0d0a2a7adc1424e5ec69b0a4cbf0fb9be0167190ef942ee31cfc8"
+      }
+    },
+    {
+      "snapshot_id": "f12002-geometry-root-v1",
+      "root_id": "F12002",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "f12002"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "root",
+        "archive_relative_paths": [
+          "Options/bmark.MAS",
+          "Season02/School/drivingschool.MAS",
+          "Season02/Tracks/Australia/Australia.mas",
+          "Season02/Tracks/Austria/Austria.mas",
+          "Season02/Tracks/Belgium/Belgium.MAS",
+          "Season02/Tracks/Brazil/BRAZIL.MAS",
+          "Season02/Tracks/Canada/CANADA.MAS",
+          "Season02/Tracks/Europe/Europe.mas",
+          "Season02/Tracks/France/France.mas",
+          "Season02/Tracks/Germany/Germany.mas",
+          "Season02/Tracks/GreatBritain/GreatBritain.mas",
+          "Season02/Tracks/Hungary/Hungary.MAS",
+          "Season02/Tracks/Italy/Italy.MAS",
+          "Season02/Tracks/Japan/JAPAN.mas",
+          "Season02/Tracks/Malaysia/Malaysia.mas",
+          "Season02/Tracks/Monaco/Monaco.mas",
+          "Season02/Tracks/Pits/pits.mas",
+          "Season02/Tracks/SanMarino/SanMarino.mas",
+          "Season02/Tracks/Spain/Spain.MAS",
+          "Season02/Tracks/UnitedStates/UnitedStates.MAS",
+          "Season02/Vehicles/Arrows/TEAM.MAS",
+          "Season02/Vehicles/BAR/TEAM.MAS",
+          "Season02/Vehicles/FIA/team.mas",
+          "Season02/Vehicles/Ferrari/TEAM.MAS",
+          "Season02/Vehicles/Jaguar/TEAM.MAS",
+          "Season02/Vehicles/Jordan/TEAM.MAS",
+          "Season02/Vehicles/McLaren/TEAM.MAS",
+          "Season02/Vehicles/Minardi/TEAM.MAS",
+          "Season02/Vehicles/Renault/TEAM.MAS",
+          "Season02/Vehicles/Sauber/TEAM.MAS",
+          "Season02/Vehicles/School_Arrows/TEAM.MAS",
+          "Season02/Vehicles/School_Minardi/TEAM.MAS",
+          "Season02/Vehicles/Toyota/TEAM.MAS",
+          "Season02/Vehicles/Williams/TEAM.MAS",
+          "Season02/Vehicles/cdb.mas",
+          "Season02/Vehicles/drivers.mas"
+        ],
+        "denominator_records": 13100
+      },
+      "summary": {
+        "records": 13100,
+        "assessed_records": 13100,
+        "assessment_coverage_percent": 100.0,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 13100,
+          "not_assessed": 0,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 13100,
+        "complete_applicable_records": 13100,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/f12002_mts_archives_member_outcomes_v1.json": "06d7e722ded589ce8d812b245145c438ddf8515c64a265ee18a2d9e1c3832e95"
       }
     },
     {

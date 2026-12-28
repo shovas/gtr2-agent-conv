@@ -11,6 +11,9 @@ across 53 MAS archives. This is physical geometry conversion evidence, not full
 vehicle package or runtime validation. F12001's exact root geometry scope is
 now **11,365/11,365 complete** at the offline structural gate. SCGT, F12000,
 and F12001 together contribute **50,050/570,541 (8.77%)** assessed geometry
+records. F12002's exact root geometry scope is also **13,100/13,100 complete**
+at the offline structural gate across 36 MAS archives. SCGT, F12000, F12001, and
+F12002 together contribute **63,150/570,541 (11.07%)** assessed geometry
 records. Nested/archive-only pilots remain excluded from that numerator.
 Project-wide completion remains not measured.
 Broader simulator/category coverage remains open under CT5.** This is a
@@ -292,7 +295,7 @@ Required checks:
 ## Current constraint
 
 The published report shows 908,189 physical census records. Geometry assessment
-is 50,050/570,541 (8.77%) from exact SCGT, F12000, and F12001 root scopes; all other
+is 63,150/570,541 (11.07%) from exact SCGT, F12000, F12001, and F12002 root scopes; all other
 physical categories currently have zero linked root assessment coverage. The
 CT2 ATLN and F12000 archive-subset pilots remain separate evidence views and do
 not inflate project totals.
