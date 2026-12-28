@@ -10496,3 +10496,16 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   reports with 0 warnings and `progress_report.py --check` passed. Project-wide
   assessed geometry is **129,171/570,541 (22.64%)**. No runtime or playability
   claim follows.
+
+#### Worker preregistration — F1CS2000 exact VRL geometry root (2026-12-27 22:54 -0500)
+
+- Scope: all **25,392 `.vrl` geometry members** in 53 F1CS2000 MAS archives.
+  Reuse the F12000-tested VRL parser/converter through the established member
+  path. Keep source member IDs exact and derive unique output GMT names from
+  member ordinals so the 24-name-collision behavior in the historical F12000
+  batch cannot overwrite evidence.
+- Success: each census row joins one indexed source member; generated GMTs
+  read back from path-unique temporary GTRs and parse with nonempty meshes.
+  This is offline structural evidence only.
+- Stop on identity mismatch, target collision, source mutation, scratch
+  pressure, or unbounded conversion. No runtime or playability claim follows.
