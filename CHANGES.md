@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+
+## 2026-12-28 04:19:00 -0500
+
+- Copa Petrobras de Marcas' 12,990 physical GMTs now pass GSC-family conversion and exact GTR readback across 27 source archives; four HATs remain unassessed. Unique geometry coverage reaches 388,478/570,541 (68.09%). Material, package, and runtime gates remain separate.
+
+
 ## 2026-12-28 03:48:00 -0500
 
 - RaceRoom The Game 2's 10,376 physical GMTs now pass chunked offline conversion and exact temporary GTR readback (9,404 GTR2-layout and 972 RaceGMT conversions); six HATs remain unassessed. Deduplicated geometry coverage reaches 375,488/570,541 (65.81%). Package/material/runtime gates remain separate.

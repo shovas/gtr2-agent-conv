@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T08:47:19Z",
+  "generated_at_utc": "2026-12-28T09:18:43Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -11727,6 +11727,75 @@
       "source_reports": {
         "progress/outcomes/source_reports/bmwm3_gmt_member_outcomes_v1.json": "199d8f4f2804a369f970939939853b8ac067c62a2b61396bf157b057112e3f33",
         "progress/outcomes/source_reports/bmwm3_hat_not_assessed_v1.json": "1bf4bc311e05277d2861380404f890684faf3484a3d30115ffb5ec165bcd6fe6"
+      }
+    },
+    {
+      "snapshot_id": "copa-geometry-root-v1",
+      "root_id": "CopaPetrobrasdeMarcas",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "copa"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "root",
+        "archive_relative_paths": [
+          "Gamedata/Locations/Brasilia/BrasiliaMesh.MAS",
+          "Gamedata/Locations/Brasilia/BrasiliaOval.MAS",
+          "Gamedata/Locations/Brasilia/BrasiliaPatch.MAS",
+          "Gamedata/Locations/Brasilia/BrasiliaSkyOct.MAS",
+          "Gamedata/Locations/Curitiba/CuritibaMesh.MAS",
+          "Gamedata/Locations/Curitiba/CuritibaOctSky.MAS",
+          "Gamedata/Locations/Curitiba/CuritibaPatch.MAS",
+          "Gamedata/Locations/Goiania/GoianiaMesh.MAS",
+          "Gamedata/Locations/Interlagos/InterlagosMesh.MAS",
+          "Gamedata/Locations/Interlagos/InterlagosPatch.MAS",
+          "Gamedata/Locations/Interlagos/InterlagosPatch2.MAS",
+          "Gamedata/Locations/Interlagos/InterlagosSkyMar.MAS",
+          "Gamedata/Locations/Taruma/TarumaMesh.MAS",
+          "Gamedata/Locations/Taruma/TarumaPatch.MAS",
+          "Gamedata/Locations/Velopark/VeloparkLong.MAS",
+          "Gamedata/Locations/Velopark/VeloparkMesh.MAS",
+          "Gamedata/Locations/Velopark/VeloparkPatch.MAS",
+          "Gamedata/Locations/commonmaps.MAS",
+          "Gamedata/Scripts/pits.mas",
+          "Gamedata/Vehicles/Marcas/Chevrolet_Teams/Marcas_Cruze.mas",
+          "Gamedata/Vehicles/Marcas/Ford_Teams/Marcas_Focus.mas",
+          "Gamedata/Vehicles/Marcas/Mitsubishi_Teams/Marcas_Lancer.mas",
+          "Gamedata/Vehicles/Marcas/Toyota_Teams/Marcas_Corolla.mas",
+          "Gamedata/Vehicles/Multicar.mas",
+          "Gamedata/Vehicles/PaceCar/CamaroSS_SC/CamaroSS.mas",
+          "Gamedata/Vehicles/PaceCar/CamaroSS_SC/CamaroSS_SC.mas",
+          "Gamedata/Vehicles/showroom.mas"
+        ],
+        "loose_relative_paths": [
+          "UserData/LOG/HAT/BRASILIA.hat",
+          "UserData/LOG/HAT/GOIANIA.hat",
+          "UserData/LOG/HAT/TARUMA.hat",
+          "UserData/LOG/HAT/VELOPARK2.hat"
+        ],
+        "denominator_records": 12994
+      },
+      "summary": {
+        "records": 12994,
+        "assessed_records": 12990,
+        "assessment_coverage_percent": 99.97,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 12990,
+          "not_assessed": 4,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 12990,
+        "complete_applicable_records": 12990,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/copa_geometry_root_member_outcomes_v1.json.gz": "2c483b9657fd793fc606b1afdb2e23087c9766a80f016496eea33401cb8e2617"
       }
     },
     {
