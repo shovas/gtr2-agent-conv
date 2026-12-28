@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 20:06:52 -0500
+
+- Checked the 30 Superleague residual texture names against all loose files and `.gtr` archives in the stock GTR2 target corpus; none matched exactly. Semantic aliases and runtime lookup remain open.
+
+
 ## 2026-12-27 20:03:22 -0500
 
 - Full Superleague source inventory found none of the 30 unresolved texture names in 59 loose files or 14 MAS archives. Recorded the exact-name gap; GTR2-global resolution remains untested.
