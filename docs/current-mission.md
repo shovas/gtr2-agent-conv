@@ -9929,3 +9929,20 @@ evidence regressions.
   exact changed fields, unproven counts, and sequence diagnostics. Promote no
   production rewrite unless shape matches and the visual-fidelity tradeoff is
   explicitly accepted.
+
+
+#### Worker result — Baires shape-guarded map comparison (2026-12-27 20:17:54 -0500)
+
+- Reconverted the Baires case into a disposable kept package, read the generated
+  `.gtr` GMT members, and applied `gsc_stage_compat.apply_stage_compat()` only
+  to in-memory bytes. **Zero members/fields changed**: neither existing map
+  candidate matched Baires material shapes/levels. The scratch package was
+  deleted; no output was edited and no production rewrite is justified.
+- A whole-package scan saw `L0SPECULARMAPT0` (2), `L1BUMPT0XT1` (5), and
+  `L1CMAPADDALPHAREFLECTT0T1` (11) unproven-stage occurrences; that broader
+  denominator includes GMTs outside the TRK-referenced 687-file closure. Keep
+  the closure's two-label result and package-wide occurrences separate. With no
+  bytes changed, the 40 sequence diagnostics are unchanged.
+- Reconsider these map candidates only if a different layout yields matching
+  material shapes or new evidence justifies new shape-guarded targets. Resume
+  the project-wide breadth queue rather than weakening the guards for Baires.
