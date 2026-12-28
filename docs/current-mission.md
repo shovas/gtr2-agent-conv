@@ -10176,6 +10176,9 @@ evidence regressions.
   137 `geometry_mesh` records respectively. `convert_mas()` emitted exact
   `F12000|member|...|index` IDs; both outputs were read back, and all 262
   target GMTs parsed with nonempty mesh arrays.
+- Census context: F12000 has **25,392 geometry records across 53 MAS archives**;
+  this 262-record subset and the separate one-record MONO pilot do not establish
+  root-wide assessment.
 - Persisted two hashed source reports and the normalized
   `f12000-track-subset-geometry-v1` snapshot (`scope.kind=archive_subset`).
   Exact join: **262/262 assessed, 262/262 complete**, offline structural gate.

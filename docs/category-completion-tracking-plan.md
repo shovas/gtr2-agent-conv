@@ -177,6 +177,8 @@ temporary. No wider-root or project-wide completion claim follows.
   target GMTs read back and parsed with nonempty meshes. The persisted
   `f12000_track_subset_geometry_v1.json` is an `archive_subset` scope, separate
   from the 1-record MONO archive pilot and excluded from global root totals.
+  The current F12000 classified census has **25,392 geometry records across
+  53 MAS archives**; this subset covers 262 records and is not root-wide.
   This run did not use `track_to_gtr2.build(content_dir=...)`: no archive was
   reused, so its 262/262 result does not include reused outputs. The shared
   builder now exports exact member IDs for `content_dir` reuse as
