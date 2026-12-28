@@ -10367,3 +10367,18 @@ evidence regressions.
   `progress_report.py --check` passed. Exact geometry assessment is now
   **63,150/570,541 (11.07%)** across SCGT, F12000, F12001, and F12002 roots;
   project-wide completion remains unmeasured.
+
+#### Worker preregistration — F1C MTS geometry root with MAX residual (2026-12-27 21:53:40 -0500)
+
+- Scope: **14,834 `.mts` records** in 116 geometry-bearing MAS archives.
+  Convert only census-listed MTS members with the established generic MTS
+  member converter and write geometry-only temporary GTR archives using
+  source-path-derived unique names; this avoids copying unrelated archive
+  payloads under the current TMPDIR pressure. The remaining one `.max` geometry
+  record stays `not_assessed` unless a format-aware conversion path is found.
+- Success: each MTS census ID joins once, its generated target member is read
+  back from the GTR and parses with a nonempty mesh. Failed/missing MTS members
+  are partial/blocked, never complete. Project and source data are read-only.
+- Stop: source mutation, census/member identity mismatch, target collision,
+  scratch pressure, or unbounded behavior. This evidence is offline structural
+  conversion only, not runtime or full package acceptance.
