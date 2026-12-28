@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-28 12:27:58 -0500
+
+- The tracked progress-evidence size policy now permits only 23 explicitly named artifacts (32 MiB per file, 256 MiB combined); the 2 MiB limit remains for all other files. Quick validation passed 634 tests with one optional skip, and the refreshed progress snapshot records 570,349/570,541 physical GMT records assessed. This remains offline geometry evidence, separate from package, material, runtime and playability acceptance.
+
 ## 2026-12-28 12:05:54 -0500
 
 - Formula Truck 2013's exact physical GMT root now has offline structural readback for 28,868/28,868 records across 49 MAS archives. This is geometry evidence only; package, material, runtime, and playability status remain separate.
