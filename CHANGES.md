@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-28 02:10:00 -0500
+
+- GT Legends' 9,946 GMTs now pass exact offline conversion and GTR readback across 111 archives and 26 loose files; two HATs and one CDB remain unassessed. The physical geometry assessment reaches 271,433/570,541 (47.57%). Runtime and package closure remain separate gates.
+
+
 ## 2026-12-28 02:00:00 -0500
 
 - rFactor Vanilla's 9,662 GMT archive members now pass exact offline conversion and GTR readback across 56 MAS archives; one loose HAT remains unassessed. The physical geometry assessment reaches 261,487/570,541 (45.83%).
