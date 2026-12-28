@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-27 23:44:00 -0500
+
+- RaceRoom The Game's 4,225 loose GMTs now pass offline structural conversion/readback; three HAT files remain unassessed. Progress reporting now accepts pure-loose geometry roots, raising global assessed geometry to 197,604/570,541 (34.63%).
+
+
 
 ## 2026-12-27 23:33:32 -0500
 

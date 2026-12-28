@@ -485,16 +485,18 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
             summary = row["summary"]
             scope = row["scope"]
             archive_paths = scope.get("archive_relative_paths", [])
+            loose_paths = scope.get("loose_relative_paths", [])
             if scope.get("archive_relative_path"):
                 scope_label = scope["archive_relative_path"]
             elif len(archive_paths) == 1:
                 scope_label = archive_paths[0]
             elif archive_paths:
                 scope_label = f"{len(archive_paths)} archives"
+            elif loose_paths:
+                scope_label = f"{len(loose_paths)} loose files"
             else:
                 scope_label = "scope unknown"
-            loose_paths = scope.get("loose_relative_paths", [])
-            if loose_paths:
+            if loose_paths and archive_paths:
                 scope_label += f" + {len(loose_paths)} loose files"
             lines.append(
                 f"- {row['root_id']} :: {scope_label} "

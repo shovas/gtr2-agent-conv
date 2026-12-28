@@ -102,7 +102,8 @@ For project-wide assessment, a root contributes only when a validated snapshot
 exactly matches that root's category census denominator. Root scopes can name
 both `archive_relative_paths` and `loose_relative_paths`; the sync importer
 joins archived member IDs and exact `root|loose|relative-path` IDs, preserving
-mixed roots without dropping loose-file records. Nested or partial
+mixed roots without dropping loose-file records. Pure-loose roots are valid
+scopes as well and are labeled by their loose-file count. Nested or partial
 scopes are shown separately and do not enter the global numerator. Exact root
 scopes are deduplicated by root ID even when products reuse the root. JSON
 output exposes the assessment and exact-scope roots under `category_progress`,

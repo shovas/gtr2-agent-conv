@@ -287,7 +287,8 @@ def _load_outcome_scopes(archive_root: Path) -> list[dict[str, Any]]:
         root_id = raw.get("root_id")
         archive_paths = (scope.get("archive_relative_paths") if isinstance(scope, dict) else None)
         if archive_paths is None and isinstance(scope, dict):
-            archive_paths = [scope.get("archive_relative_path")]
+            archive_path = scope.get("archive_relative_path")
+            archive_paths = [archive_path] if archive_path else []
         loose_paths = scope.get("loose_relative_paths", []) if isinstance(scope, dict) else []
         if (not isinstance(root_id, str) or not isinstance(archive_paths, list)
                 or not isinstance(loose_paths, list)

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "report_kind": "geometry_formats_not_assessed",
+  "root_id": "RaceRoomTheGame",
+  "category": "geometry_mesh",
+  "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+  "record_ids": [
+    "RaceRoomTheGame|loose|GameData/Locations/Hockenheim/HockenheimGP/HockenheimGP.hat",
+    "RaceRoomTheGame|loose|GameData/Locations/Hockenheim/Hockenheim_National/Hockenheim_National.hat",
+    "RaceRoomTheGame|loose|GameData/Locations/Hockenheim/Hockenheim_Short/Hockenheim_Short.hat"
+  ],
+  "formats": {
+    ".hat": 3
+  },
+  "reason": "This GMT-only pass did not exercise the HAT format.",
+  "created_at_utc": "2026-12-28T04:36:58.823629+00:00"
+}
