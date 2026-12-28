@@ -11690,5 +11690,8 @@ covered the full TC 2000 product at 938 files / 34 MAS archives. A follow-up
 count showed `TC2000/GameData` alone has 675 files / 33 MAS archives and omits
 the product's UI archive. The registered source scope is therefore the entire
 `TC2000` product root; the first GameData-only scan is an incomplete
-intermediate and cannot support source-absence conclusions. The scan has not
-been rerun yet.
+intermediate and cannot support source-absence conclusions. The rerun over the
+full product root and stock GTR2 `GameData` completed in the later 14:10
+worker result above: all 34 source MAS archives and 623 target GTR archives
+parsed, with four exact source matches among the 25 residual names and no
+stock-target matches. The earlier “not rerun yet” statement is superseded.
