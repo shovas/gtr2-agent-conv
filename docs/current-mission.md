@@ -11805,3 +11805,12 @@ misattributed and belong to Cabalen; the SanMartin baseline has none. Shader
 residuals and other texture gaps remain, so no maturity/runtime promotion.
 Evidence: `tc2000_exact_only_family_reconciliation_20261228.json`. Archive
 MANIFEST/README synchronized to 7,281 files / 5,612,065,110 bytes.
+
+#### Worker result — test-tier count reconciliation (2026-12-28)
+
+The loader-authoritative `python3 run_tests.py --list --count` now reports quick
+636/66 modules, normal 855/89, and full 1,554/124. This reflects the added
+exact-only resolver and builder regression cases; it is a discovery/count pass,
+not a suite execution. Updated `docs/testing-protocol.md` counts only; the
+latest completed suite evidence and skips remain unchanged. Documentation
+consistency tests passed 8/8 after the update.
