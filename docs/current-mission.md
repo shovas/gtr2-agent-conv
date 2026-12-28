@@ -9894,3 +9894,18 @@ evidence regressions.
   semantic aliases or runtime lookup behavior; do not infer package failure
   from this offline inventory alone. The sidecar records both source and
   target scopes and the non-claims.
+
+
+#### Worker result — Top Race Baires full material-closure sample (2026-12-27 20:11:18 -0500)
+
+- Used the latest clean N28 per-layout case as a cross-title sample.
+  Regenerated `Baires_baires` serially: 2,145 meshes converted, zero failed,
+  687/687 referenced GMTs parsed, 1,746 materials scanned, and 8,237/8,237
+  active texture refs resolved. The result is `review` because two shader
+  names are unproven and 40 stage-sequence mismatches are reported; no
+  texture residual exists. This is not a whole Top Race closure or runtime
+  promotion. Do not treat sequence diagnostics as a conversion defect
+  without validating the shader-role mapping. Evidence:
+  `../gtr2-project-archive/conversion-reports/tracks/
+  toprace_baires_full_closure_20261227.json`. Manifest synchronized to
+  7,261 files / 5,610,168,949 bytes.

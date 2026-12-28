@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 20:11:18 -0500
+
+- A full-closure sample of Top Race Baires resolved 8,237/8,237 active texture refs across 687 GMTs; two shader names remain unproven and 40 sequence diagnostics need mapping review.
+
+
 ## 2026-12-27 20:06:52 -0500
 
 - Checked the 30 Superleague residual texture names against all loose files and `.gtr` archives in the stock GTR2 target corpus; none matched exactly. Semantic aliases and runtime lookup remain open.
