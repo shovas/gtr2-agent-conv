@@ -57,8 +57,11 @@ unknown. The report also emits a coarse completion proxy: **16/35 products
 (45.71%)** currently have both tracks and cars at Level 4 offline conversion
 maturity; the report gives every product a completion bin. Scoring and limitations:
 `docs/progress-reporting.md` and `progress/conversion_maturity.json`; this proxy
-does not claim minor-asset or runtime completeness. Design decisions and
-implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
+does not claim minor-asset or runtime completeness. Physical-file outcome
+assessment now includes exact root scopes: geometry is **13,293/570,541
+(2.33%)** assessed from the SCGT root, with project-wide completion still not
+measured. Design decisions and implementation boundaries:
+`docs/progress-reporting-hierarchy-plan.md`.
 
 ### 2.1 Shared conversion infrastructure
 
@@ -334,15 +337,15 @@ implementation boundaries: `docs/progress-reporting-hierarchy-plan.md`.
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 627 tests in 65 modules | 60 s | 2026-12-27 run: 160.2 s, 0 failures, 1 skipped; wall budget exceeded by 100.2 s. |
-| Normal | 846 cases in 88 modules | 300 s | 2026-12-27 run: 762.1 s, 0 failures, 3 skipped; wall budget exceeded by 462.1 s. |
-| Full | 1,538 tests in 123 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after scoped outcome reporting coverage. Full rerun explicit-only. **Explicit prompt only** |
+| Normal | 846 cases in 88 modules | 300 s | 2026-12-27 run: 602.8 s, 0 failures, 3 skipped; wall budget exceeded by 302.8 s. |
+| Full | 1,540 tests in 123 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-27 after exact-root aggregation and gzip snapshot coverage. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
 explicit unresolved bucket. ASAR names are indexed; `.pak`, `.gpk`, and
 InstallShield packages keep three roots partial. The report snapshot passes
 `--check`. Per-file conversion outcome measurement is separate follow-on work.
-Latest quick run passed 627 tests with one optional skip in 160.2 s. Latest normal run passed 846 tests with three optional skips in 762.1 s. Both exceeded their wall budgets under shared host load.
+Latest quick run passed 627 tests with one optional skip in 160.2 s. Latest normal run passed 846 tests with three optional skips in 602.8 s. Both exceeded their wall budgets under shared host load.
 
 ---
 
@@ -9739,8 +9742,8 @@ evidence regressions.
   is unavailable, it omits the scope rather than emitting unverified measures.
 - Text/Markdown and filtered JSON expose each result under `physical_outcome_scopes`;
   the entry explicitly says it is excluded from global census totals. The
-  physical-category dashboard remains unchanged until evidence covers its full
-  denominator. Product/root mappings now ensure `--game scgt` includes the
+  physical-category dashboard remains unchanged until global denominator
+  coverage is implemented. Product/root mappings ensure `--game scgt` includes the
   ATLN row while `--game f12001` excludes it.
 - The new temp-root integration regression initially caught a stale hash-helper
   name and then a missing fixture denominator; both were fixed. A first normal
@@ -9760,8 +9763,9 @@ evidence regressions.
   records. This made a bounded root/category pass feasible without changing
   conversion rules.
 - Converted each archive serially to a temporary target, read back outputs, and
-  parsed every generated GMT. Persisted `scgt_geometry_root_v1.json` plus its
-  hashed raw report: exact join **13,293/13,293**, outputs read back
+  parsed every generated GMT. Persisted `progress/outcomes/scgt_geometry_root_v1.json.gz`
+  plus `progress/outcomes/source_reports/scgt_geometry_root_v1.json.gz`: exact
+  join **13,293/13,293**, outputs read back
   **13,293/13,293**, structurally parsed **13,293/13,293**, all complete at
   `offline_structural_validation`.
 - `progress_sync.py` now accepts explicit archive-set scope, verifies all
@@ -9770,6 +9774,29 @@ evidence regressions.
   Reports label it “30 archives”; SCGT-filtered JSON includes it.
 - Progress-report module passed **24/24**; normal passed **846/846, 3 skips,
   536.3 s**. Full was not run. The normal tier exceeded its 300 s budget.
-- Remaining: aggregate complete root scopes into product/project reports with
-  shared-root deduplication, then extend evidence to other simulator/category
-  roots. Global geometry remains unassessed beyond this SCGT root.
+- Remaining: extend exact outcome evidence to other simulator/category roots.
+  Geometry assessment is 13,293/570,541 (2.33%); project-wide completion remains
+  not measured.
+
+#### Worker result — CT3 shared-root-safe global assessment and compact evidence (2026-12-27 19:29 -0500)
+
+- Global category assessment now admits a scope only when its validated record
+  count and declared denominator both equal that root/category's census count.
+  Exact scopes are deduplicated by root ID, so the nested 465-record ATLN pilot
+  cannot inflate the 13,293-record SCGT root result. Global completion stays
+  null until category denominator coverage is complete.
+- Geometry assessment is **13,293/570,541 (2.33%)**; project-wide geometry
+  completion remains not measured. Other physical categories have no exact
+  full-root outcome coverage yet.
+- The full SCGT root snapshot and raw source report were moved to deterministic
+  gzip JSON after the test suite caught both expanded files above the 2 MiB
+  repository limit. Their compressed sizes are **224,066** and **167,657 bytes**;
+  snapshot loading, synchronization, and atomic writes now support `.json.gz`.
+- The first normal run completed 846 tests with 3 skips and 2 failures: both
+  oversized evidence files and the stale documented full-tier count. After
+  gzip support and the count correction, focused suites passed **64/64** and
+  normal passed **846/846, 3 skips, 602.8 s**. The loader-authoritative full
+  count is **1,540/123 modules**; no full suite was run.
+- `progress_sync.py` regenerated the standard measurements from the gzip
+  snapshot without warnings. Text and JSON agree on **13,293/570,541 (2.33%)**
+  geometry assessment, one exact root, and null project-wide completion.

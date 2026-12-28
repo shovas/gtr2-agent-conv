@@ -98,6 +98,9 @@ AMS_TRACK_RECONCILIATION_REPORT = "tracks/reiza_track_regen_reconciliation_20261
 
 
 def _json(path: Path) -> Any:
+    if path.suffix == ".gz":
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            return json.load(handle)
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -278,7 +281,7 @@ def _load_outcome_scopes(archive_root: Path) -> list[dict[str, Any]]:
             for root in product.get("roots", []):
                 product_ids_by_root.setdefault(root["root_id"], []).append(product["id"])
     scopes = []
-    for path in sorted(snapshot_dir.glob("*.json")):
+    for path in sorted((*snapshot_dir.glob("*.json"), *snapshot_dir.glob("*.json.gz"))):
         raw = _json(path)
         scope = raw.get("scope", {})
         root_id = raw.get("root_id")

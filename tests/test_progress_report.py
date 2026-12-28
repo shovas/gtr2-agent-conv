@@ -121,6 +121,38 @@ class ProgressReportTest(unittest.TestCase):
             measurements["games"]["scgt"]["categories"].get("geometry_mesh", {}),
         )
 
+    def test_global_assessment_uses_exact_root_coverage_once(self):
+        catalog = {"category_definitions": [{
+            "id": "geometry_mesh", "inventory_view": "physical_file_records",
+        }]}
+        inventory = {
+            "primary_category_counts": {"geometry_mesh": 100},
+            "source_root_category_counts": {
+                "RootA": {"geometry_mesh": 20},
+                "RootB": {"geometry_mesh": 30},
+            },
+        }
+        full_scope = {
+            "root_id": "RootA", "category": "geometry_mesh", "product_ids": ["a"],
+            "scope": {"denominator_records": 20},
+            "summary": {"records": 20, "assessed_records": 20, "completion_percent": 100.0},
+        }
+        nested_scope = {
+            "root_id": "RootA", "category": "geometry_mesh", "product_ids": ["b"],
+            "scope": {"denominator_records": 5},
+            "summary": {"records": 5, "assessed_records": 5, "completion_percent": 100.0},
+        }
+        result = progress_report.physical_category_progress(
+            inventory, catalog, outcome_scopes=[full_scope, nested_scope, dict(full_scope)]
+        )["geometry_mesh"]
+        self.assertEqual(result["records"], 100)
+        self.assertEqual(result["assessed_records"], 20)
+        self.assertEqual(result["assessment_percent"], 20.0)
+        self.assertEqual(result["exact_scope_roots"], ["RootA"])
+        self.assertEqual(result["exact_scope_records"], 20)
+        self.assertIsNone(result["verified_complete_records"])
+        self.assertIsNone(result["verified_completion_percent"])
+
     def test_unknown_categories_do_not_get_invented_as_zero(self):
         catalog = {"products": [{"id": "a"}]}
         measurements = {"games": {}}
@@ -206,6 +238,8 @@ class ProgressReportTest(unittest.TestCase):
             "records": 70,
             "assessed_records": 0,
             "assessment_percent": 0.0,
+            "exact_scope_roots": [],
+            "exact_scope_records": 0,
             "verified_complete_records": None,
             "verified_completion_percent": None,
             "conversion_status": "not_measured",

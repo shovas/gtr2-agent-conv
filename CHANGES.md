@@ -3,6 +3,15 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 19:28:37 -0500
+
+- Added shared-root-safe project assessment from exact physical outcome scopes.
+  The SCGT geometry root now contributes 13,293/570,541 records (2.33%);
+  project-wide conversion completion remains unmeasured.
+- Preserved the full validated outcome evidence as compressed JSON and added
+  gzip-aware snapshot loading and synchronization.
+
+
 ## 2026-12-27 18:56:40 -0500
 
 - Extended SCGT geometry outcome evidence to the full 13,293-record root across

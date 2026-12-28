@@ -192,9 +192,12 @@ def validate_file_inventory_snapshot(data: dict[str, Any]) -> None:
 
 
 def physical_category_progress(snapshot: dict[str, Any], catalog: dict[str, Any],
-                               category_filter: str | None = None) -> dict[str, dict[str, Any]]:
-    """Expose assessment coverage without treating missing outcomes as failures."""
+                               category_filter: str | None = None,
+                               outcome_scopes: list[dict[str, Any]] | None = None) -> dict[str, dict[str, Any]]:
+    """Expose only assessment evidence that exactly covers a root/category census."""
     counts = snapshot.get("primary_category_counts", {})
+    root_counts = snapshot.get("source_root_category_counts", {})
+    outcome_scopes = outcome_scopes or []
     result: dict[str, dict[str, Any]] = {}
     for definition in catalog["category_definitions"]:
         category_id = definition["id"]
@@ -203,12 +206,33 @@ def physical_category_progress(snapshot: dict[str, Any], catalog: dict[str, Any]
         if category_filter is not None and category_id != category_filter:
             continue
         records = int(counts.get(category_id, 0))
-        # Physical conversion evidence is not yet joined to census records.
-        assessed = 0
+        exact_by_root: dict[str, dict[str, Any]] = {}
+        for scope in outcome_scopes:
+            root_id = scope.get("root_id")
+            summary = scope.get("summary", {})
+            if not root_id or int(root_counts.get(root_id, {}).get(category_id, 0)) <= 0:
+                continue
+            root_records = int(root_counts[root_id][category_id])
+            denominator = int(scope.get("scope", {}).get("denominator_records", -1))
+            if (scope.get("category") != category_id
+                    or int(summary.get("records", -1)) != root_records
+                    or denominator != root_records):
+                continue
+            prior = exact_by_root.get(root_id)
+            if prior is not None and prior.get("summary") != summary:
+                raise ProgressError(
+                    f"conflicting exact outcome scopes for {root_id}/{category_id}"
+                )
+            exact_by_root[root_id] = scope
+        assessed = sum(int(scope["summary"].get("assessed_records", 0))
+                       for scope in exact_by_root.values())
+        covered_records = sum(int(root_counts[root_id][category_id]) for root_id in exact_by_root)
         result[category_id] = {
             "records": records,
             "assessed_records": assessed,
             "assessment_percent": round(100 * assessed / records, 2) if records else None,
+            "exact_scope_roots": sorted(exact_by_root),
+            "exact_scope_records": covered_records,
             "verified_complete_records": None,
             "verified_completion_percent": None,
             "conversion_status": "not_measured" if records else "no_records",
@@ -425,7 +449,10 @@ def render_text(catalog: dict[str, Any], measurements: dict[str, Any], ledger: d
             f"  {inventory_snapshot.get('rows', 0)} census records; status {inventory_snapshot.get('status', 'unknown')}; "
             f"{inventory_snapshot.get('non_file_directory_entries', 0)} archive directory entries are separate from files."
         )
-        category_progress = physical_category_progress(inventory_snapshot, catalog, category_filter)
+        category_progress = physical_category_progress(
+            inventory_snapshot, catalog, category_filter,
+            measurements.get("physical_outcome_scopes", []),
+        )
         lines += [
             "  | Category | Records | Assessed | Assessment % | Verified completion % |",
             "  |---|---:|---:|---:|---:|",
@@ -604,7 +631,8 @@ def filtered_measurements(measurements: dict[str, Any], catalog: dict[str, Any],
     inventory_snapshot = measurements.get("file_inventory_snapshot")
     if inventory_snapshot:
         result["category_progress"] = physical_category_progress(
-            inventory_snapshot, catalog, category_filter
+            inventory_snapshot, catalog, category_filter,
+            measurements.get("physical_outcome_scopes", []),
         )
     result["physical_outcome_scopes"] = [
         row for row in measurements.get("physical_outcome_scopes", [])

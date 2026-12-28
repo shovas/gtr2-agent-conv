@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+import gzip
 import json
 import os
 import re
@@ -31,7 +32,11 @@ def load_snapshot(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Read and validate a persisted snapshot against the current census hash."""
     try:
-        snapshot = json.loads(path.read_text(encoding="utf-8"))
+        if path.suffix == ".gz":
+            with gzip.open(path, "rt", encoding="utf-8") as handle:
+                snapshot = json.load(handle)
+        else:
+            snapshot = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise OutcomeValidationError(f"cannot read outcome snapshot {path}: {exc}") from exc
     summary = validate_snapshot(snapshot, census_rows,
@@ -53,11 +58,15 @@ def write_snapshot(
     temp_path: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=path.parent,
+            mode="wb", dir=path.parent,
             prefix=f".{path.name}.", suffix=".tmp", delete=False,
         ) as handle:
             temp_path = Path(handle.name)
-            handle.write(json.dumps(snapshot, indent=2, ensure_ascii=False) + "\n")
+            payload = (json.dumps(snapshot, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+            if path.suffix == ".gz":
+                handle.write(gzip.compress(payload, mtime=0))
+            else:
+                handle.write(payload)
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temp_path, path)

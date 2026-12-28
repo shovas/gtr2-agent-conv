@@ -4,7 +4,10 @@ Status: **CT2 geometry identity pilot complete for one ATLN MAS archive
 (2026-12-27); 465/465 member outcomes joined and stored in a versioned scoped
 snapshot, all 465 converted outputs read back and parsed with nonempty meshes.
 CT3 report ingestion is active; SCGT root geometry is now covered at 13,293/13,293
-across 30 MAS archives. Broader simulator/category coverage remains open under
+across 30 MAS archives. Its exact root/category denominator contributes 13,293
+assessed records to project-wide geometry assessment (2.33% of 570,541); the
+nested ATLN scope is excluded from that numerator. Project-wide completion
+remains not measured. Broader simulator/category coverage remains open under
 CT5.** This is a
 reporting side project. C1–C3 file discovery,
 classification, and category inventory are already complete for the readable
@@ -165,8 +168,10 @@ temporary. No wider-root or project-wide completion claim follows.
   census totals. Scope rows carry their product/root mapping and honor product
   and category filters. SCGT's entire root geometry category now has an exact
   13,293-record denominator across 30 archive scopes; other products and the
-  project-wide category denominator remain unassessed. Shared-root-safe
-  product/project aggregation remains open.
+  project-wide category denominator is still mostly unassessed. Global category
+  assessment now accepts only exact root/category scopes and deduplicates by
+  root ID; the nested ATLN scope does not inflate the root result. Project-wide
+  completion remains unmeasured until full denominator coverage.
 - Preserve the source report hash, timestamp, inventory hash, category contract
   version, and exact denominator scope in stored snapshots.
 - Validate count conservation and duplicate/unknown identity guards at load
@@ -251,14 +256,14 @@ Required checks:
 
 ## Current constraint
 
-The published report still shows 908,189 physical census records and 0% outcome
-assessment coverage for every category because normalized outcomes are not yet
-persisted by CT3. The CT2 ATLN pilot now proves one exact physical-file join;
-other archived conversion evidence still includes aggregate package counts and
+The published report shows 908,189 physical census records. Geometry assessment
+is 13,293/570,541 (2.33%) from the exact SCGT root scope; all other physical
+categories currently have zero linked assessment coverage. The CT2 ATLN pilot
+remains a separate nested archive view and does not inflate project totals.
+Other archived conversion evidence still includes aggregate package counts and
 reference-closure counts that cannot be promoted to per-file evidence without
-producer-side identity mapping. The next implementation task is CT3's versioned
-outcome snapshot/adapter and recomputed report integration, not changing the
-percentage formula or reclassifying the census.
+producer-side identity mapping. Further CT3 work is extending exact root
+coverage, not changing the percentage formula or reclassifying the census.
 
 ## Links
 

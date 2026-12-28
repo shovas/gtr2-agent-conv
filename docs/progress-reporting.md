@@ -96,19 +96,24 @@ denominator.
 The physical-file census table includes `Records`, `Assessed`, `Assessment %`,
 and `Verified completion %` for each physical category. Assessment percentage
 counts records that have a linked conversion outcome. Verified completion is
-left as `Not measured` until category-specific evidence is connected; it is not
-calculated by treating unassessed records as incomplete. JSON output exposes
-the same per-category values under `category_progress`, with null completion
-values while the outcome mapping is absent. A zero-record category has no
-assessment denominator and displays a dash.
+left as `Not measured` until the full category denominator has accepted outcome
+evidence; it is not calculated by treating unassessed records as incomplete.
+For project-wide assessment, a root contributes only when a validated snapshot
+exactly matches that root's category census denominator. Nested or partial
+scopes are shown separately and do not enter the global numerator. Exact root
+scopes are deduplicated by root ID even when products reuse the root. JSON
+output exposes the assessment and exact-scope roots under `category_progress`,
+with null completion values until full denominator coverage exists. A
+zero-record category has no assessment denominator and displays a dash.
 
 The implementation plan for adding identity-linked outcomes and category
 completion gates is [Category completion tracking](category-completion-tracking-plan.md).
 `progress_outcomes.py` provides validated exact joins plus atomic versioned
 snapshot write/load helpers. `progress_sync.py` verifies persisted scopes
 against the retained census and report hashes. Text/Markdown/JSON show the
-available evidence as a bounded scope row, while global category completion
-remains unmeasured until a full denominator is covered.
+available evidence as a bounded scope row. Global assessment includes only
+exactly covered root/category denominators, while category completion remains
+unmeasured until the project-wide denominator is covered.
 
 ## What the report means
 
