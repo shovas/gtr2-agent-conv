@@ -90,6 +90,30 @@ class AmsTrackPackageTest(unittest.TestCase):
                 "record_id": "PilotRoot|member|GameData/Locations/Pilot/Mesh.mas|0",
             }])
 
+    def test_same_name_archive_alias_exports_unassessed_member_identities(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td).resolve()
+            location = root / "GameData" / "Locations" / "Pilot"
+            layout = location / "Pilot"
+            layout.mkdir(parents=True)
+            (layout / "Pilot.trk").write_text("CUBEASF\n", encoding="latin-1")
+            for archive, member_name in (
+                    (location / "Mesh.mas", "ROOT.BMP"),
+                    (layout / "Mesh.mas", "LAYOUT.BMP")):
+                mas_tool.write_archive(archive, [mas_tool.Entry(
+                    name=member_name, offset=0, size=6, zsize=0,
+                    type=0, flags=0, data=b"BMdata")], mas_type=0)
+
+            report = track_to_gtr2.build(
+                location, layout, root / "out", source_root_id="PilotRoot",
+                source_root=root)
+            aliases = report["archive_aliases"]
+            self.assertEqual(len(aliases), 1)
+            self.assertEqual(aliases[0]["disposition"], "same_name_unverified")
+            self.assertEqual(aliases[0]["member_outcomes_status"], "not_assessed")
+            self.assertEqual(aliases[0]["member_outcomes"][0]["record_id"],
+                             "PilotRoot|member|GameData/Locations/Pilot/Pilot/Mesh.mas|0")
+
     def test_bounded_package_has_trk_aiw_and_archives(self):
         if not (AMS / "Ibarra" / "Ibarra.AIW").is_file():
             self.skipTest("Automobilista Ibarra corpus not present")

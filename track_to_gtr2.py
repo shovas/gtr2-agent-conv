@@ -2299,7 +2299,7 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
 
     gtr_names = []
     gtr_paths: list[Path] = []
-    seen = set()
+    seen: dict[str, Path] = {}
     content = Path(content_dir) if content_dir is not None else None
     if content is not None:
         # Shared content: convert each location archive ONCE (resumable by
@@ -2318,9 +2318,36 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             archives.append(tmp_path)
     try:
         for source in archives:
-            if source.name.lower() in seen:
+            archive_key = source.name.lower()
+            if archive_key in seen:
+                prior_source = seen[archive_key]
+                if (source_root_id is not None
+                        and source.resolve() != prior_source.resolve()):
+                    identity = _census_archive_identity(
+                        source, source_root_id, source_root_path)
+                    _source_type, source_members = mas_tool.read_archive(
+                        source, read_data=False)
+                    report.setdefault("archive_aliases", []).append({
+                        "source_archive_relative": identity["source_archive_relative"],
+                        "canonical_source_archive_relative": (
+                            prior_source.resolve().relative_to(source_root_path).as_posix()),
+                        "disposition": "same_name_unverified",
+                        "member_outcomes_status": "not_assessed",
+                        "member_outcomes": [
+                            {
+                                "member_index": index,
+                                "source_member": member.name,
+                                "disposition": "same_name_unverified",
+                                "target_member": None,
+                                "record_id": (
+                                    f"{identity['source_root_id']}|member|"
+                                    f"{identity['source_archive_relative']}|{index}"),
+                            }
+                            for index, member in enumerate(source_members)
+                        ],
+                    })
                 continue
-            seen.add(source.name.lower())
+            seen[archive_key] = source
             destination = (content / (source.stem + ".gtr")
                            if content is not None else target / (source.stem + ".gtr"))
             if content is not None and destination.is_file() and destination.stat().st_size:

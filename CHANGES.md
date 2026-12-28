@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 21:26:54 -0500
+
+- Same-name source MAS archives now retain exact member identities as explicitly unassessed aliases instead of disappearing from the builder report.
+
+
 ## 2026-12-27 21:22:38 -0500
 
 - F1 2000 now has a persisted two-archive geometry outcome scope: 262/262 exact census rows joined and converted GMTs read back. Shared-builder reuse emits exact member IDs as explicitly unassessed until source/output provenance is available.

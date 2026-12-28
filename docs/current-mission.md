@@ -10208,3 +10208,19 @@ evidence regressions.
   complete `tests.test_track_to_gtr2` module passed **18/18 in 126.3 s**. The
   two-archive F12000 outcome scope remains 262/262 complete, but did not invoke
   the reuse path and is not retroactively evidence for reused outputs.
+
+#### Worker result — same-name source MAS aliases retain unassessed identities (2026-12-27 21:26:54 -0500)
+
+- Extended the opt-in identity report for a distinct source MAS whose filename
+  collides with an archive already selected by the builder. Rather than silently
+  skipping the second physical archive, `build()` appends its root-relative
+  identity-bearing members under `archive_aliases`, marked
+  `same_name_unverified` / `not_assessed`. Repeated references to the same
+  physical source path remain deduplicated.
+- A synthetic root/layout pair with two different `Mesh.mas` files verified
+  that the alias member receives its own exact census ID and is not claimed as
+  represented by the first output. The focused regression passed **1/1** and
+  the complete `tests.test_track_to_gtr2` module passed **19/19 in 128.6 s**.
+- This closes identity accounting for both `content_dir` reuse and same-name
+  source collisions, but not target provenance: no alias member is complete
+  until its exact source-to-target correspondence is demonstrated.

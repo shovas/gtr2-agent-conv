@@ -184,9 +184,12 @@ temporary. No wider-root or project-wide completion claim follows.
   builder now exports exact member IDs for `content_dir` reuse as
   `reused_unverified` with `member_outcomes_status=not_assessed`; this preserves
   denominator accounting without claiming the existing target matches those
-  source bytes. Reuse-output provenance and any same-name source archive
-  deduplication still need separate treatment. Do not infer F12000 root
-  completion or reused-output validity from this subset.
+  source bytes. A distinct source archive with a colliding MAS filename is
+  also surfaced under `archive_aliases` with exact member IDs and
+  `same_name_unverified` / `not_assessed` dispositions. This accounts for its
+  physical rows but does not establish which content the shared target archive
+  contains. Do not infer F12000 root completion or reused-output validity from
+  this subset.
 - `progress_outcomes.validate_snapshot()` now validates a versioned, scoped
   snapshot envelope and recomputes measures from its rows against the census
   and source-report hash manifest. `write_snapshot()` validates before an
