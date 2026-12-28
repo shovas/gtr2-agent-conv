@@ -4,7 +4,9 @@ Status: **CT2 geometry identity pilot complete for one ATLN MAS archive
 (2026-12-27); 465/465 member outcomes joined and stored in a versioned scoped
 snapshot, all 465 converted outputs read back and parsed with nonempty meshes.
 CT3 report ingestion is active; SCGT root geometry is now covered at 13,293/13,293
-across 30 MAS archives. Its exact root/category denominator contributes 13,293
+across 30 MAS archives. A non-SCGT F1 2000 archive scope also passes exact join
+at 1/1, but remains an archive-level scope and does not yet contribute to global
+root assessment. SCGT's exact root/category denominator contributes 13,293
 assessed records to project-wide geometry assessment (2.33% of 570,541); the
 nested ATLN scope is excluded from that numerator. Project-wide completion
 remains not measured. Broader simulator/category coverage remains open under
@@ -158,6 +160,16 @@ temporary. No wider-root or project-wide completion claim follows.
 
 ### CT3 — Store normalized outcomes and report the measures
 
+- Non-SCGT archive pilot (2026-12-27): F1 2000
+  `SEASON00/TRACKS/MONZA/MONO.MAS` contains one `CLOUDS.VRL`. The shared build
+  identity export produced `F12000|member|SEASON00/TRACKS/MONZA/MONO.MAS|0`; the
+  exact census join found one `geometry_mesh` row, and the output
+  `MONO.gtr::CLOUDS.gmt` read back with one mesh. Persisted scope snapshot
+  `progress/outcomes/f12000_mono_geometry_v1.json` and raw report
+  `progress/outcomes/source_reports/f12000_mono_member_outcomes_v1.json` validate
+  as 1/1 assessed, 1/1 complete for `offline_structural_validation`. The scope
+  remains separate from global root totals. This pilot does not establish the
+  F12000 root denominator or cover reused/embedded archives.
 - `progress_outcomes.validate_snapshot()` now validates a versioned, scoped
   snapshot envelope and recomputes measures from its rows against the census
   and source-report hash manifest. `write_snapshot()` validates before an

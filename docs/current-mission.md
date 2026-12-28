@@ -10149,3 +10149,22 @@ evidence regressions.
   needed; the bounded synthetic output was removed with its temporary directory.
   Next CT3 gate remains a non-SCGT archive pilot joined against current census
   IDs, with skipped/reused/embedded source cases kept out of completion claims.
+
+#### Worker result — F1 2000 non-SCGT exact archive outcome pilot (2026-12-27 21:11:33 -0500)
+
+- Followed CT3's shared-caller identity change with a bounded F1 2000 archive
+  pilot. `SEASON00/TRACKS/MONZA/MONO.MAS` has one source mesh member,
+  `CLOUDS.VRL`, and one exact census record at
+  `F12000|member|SEASON00/TRACKS/MONZA/MONO.MAS|0`. Conversion wrote
+  `CLOUDS.gmt`; read-back parsed one mesh.
+- Persisted the raw member report and normalized archive-scope snapshot under
+  `progress/outcomes/`. Exact snapshot validation is **1/1 assessed and 1/1
+  complete** at `offline_structural_validation`. The archive evidence is
+  attributed to F1 2000 but remains outside project-wide root totals; no
+  root-wide F12000 completion is claimed.
+- `tests.test_progress_outcomes` passed **14/14** before generation;
+  `tests.test_progress_report` passed **25/25** before refresh;
+  `progress_sync.py` imported 42 reports with zero warnings, and
+  `progress_report.py --check` passed (35 product rows, 6 work items).
+  Next: extend identity export over a bounded non-SCGT root subset and account
+  for archives reused from `content_dir` before attempting root-level coverage.

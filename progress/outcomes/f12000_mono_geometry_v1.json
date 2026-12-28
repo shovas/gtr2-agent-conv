@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "f12000-mono-geometry-v1",
+  "root_id": "F12000",
+  "category": "geometry_mesh",
+  "gate": "offline_structural_validation",
+  "contract_version": 1,
+  "scope": {
+    "kind": "archive",
+    "archive_relative_path": "SEASON00/TRACKS/MONZA/MONO.MAS",
+    "denominator_records": 1
+  },
+  "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+  "source_reports": {
+    "progress/outcomes/source_reports/f12000_mono_member_outcomes_v1.json": {
+      "path": "progress/outcomes/source_reports/f12000_mono_member_outcomes_v1.json",
+      "sha256": "0ecff57c2135dc9a23438a1059476b23ae658507f01708e10ec09e6d498f1556"
+    }
+  },
+  "available_target_outputs": [
+    "MONO.gtr::CLOUDS.gmt"
+  ],
+  "validated_target_outputs": [
+    "MONO.gtr::CLOUDS.gmt"
+  ],
+  "outcomes": [
+    {
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONO.MAS|0",
+      "root_id": "F12000",
+      "category": "geometry_mesh",
+      "outcome": "complete",
+      "applicability": "applicable",
+      "gate": "offline_structural_validation",
+      "source_report": "progress/outcomes/source_reports/f12000_mono_member_outcomes_v1.json",
+      "source_report_sha256": "0ecff57c2135dc9a23438a1059476b23ae658507f01708e10ec09e6d498f1556",
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "report_timestamp": "2026-12-28T02:10:26.105006+00:00",
+      "contract_version": 1,
+      "target_outputs": [
+        "MONO.gtr::CLOUDS.gmt"
+      ]
+    }
+  ]
+}

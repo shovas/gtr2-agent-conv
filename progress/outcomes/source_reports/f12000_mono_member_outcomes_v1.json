@@ -1,0 +1,18 @@
+{
+  "converted": 1,
+  "copied": 0,
+  "failed": 0,
+  "extracted": 0,
+  "decrypted": 0,
+  "skipped_by_limit": 0,
+  "member_outcomes": [
+    {
+      "member_index": 0,
+      "source_member": "CLOUDS.VRL",
+      "disposition": "converted",
+      "target_member": "CLOUDS.gmt",
+      "record_id": "F12000|member|SEASON00/TRACKS/MONZA/MONO.MAS|0"
+    }
+  ],
+  "written": 1
+}
