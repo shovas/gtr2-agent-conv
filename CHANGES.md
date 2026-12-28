@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-28 01:50:00 -0500
+
+- Top Race 2009's 18,429 GMT records now pass exact offline conversion and GTR readback across archive and loose files. The physical geometry assessment reaches 251,825/570,541 (44.14%); HAT, material/shader, package, and runtime gates remain separate.
+
+
 ## 2026-12-28 01:32:00 -0500
 
 - TC 2000's 18,888 GMT archive members now pass exact offline conversion and GTR readback across 27 MAS archives. The physical geometry assessment reaches 233,396/570,541 (40.91%); shader, material, package, and runtime gates remain separate.
