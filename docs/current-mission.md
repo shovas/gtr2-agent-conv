@@ -11705,10 +11705,9 @@ counter/same-stem remaps, and fallback field patches. The user later directed
 autonomous completion of this queued work. Added `exact_source_only=True`; the
 resolver report records the option and its version is v3. All 18 tests in `tests.test_track_material_closure` passed, including exact-only
 behavior, rejection of conflicting exact-source payloads, exact-source inclusion,
-package counter-alias remapping, and fallback remapping. No ElZonda package probe or family
-regeneration has run yet; the next gate is a freshly registered single-package
-probe proving the option copies only the three exact Santiago members and
-leaves unrelated fields unchanged. Default resolver behavior is unchanged.
+package counter-alias remapping, and fallback remapping. The later registered
+ElZonda exact-only package probe is recorded below. Default resolver behavior
+is unchanged.
 
 #### Worker preregistration — ElZonda exact-source-only package probe (2026-12-28)
 
@@ -11734,3 +11733,20 @@ leaves unrelated fields unchanged. Default resolver behavior is unchanged.
 - **Resource bound:** one case/process, 180-second timeout, `nice`/`ionice`,
   private random scratch, no runtime. Current `/tmp` free space is 12 GiB; stop
   immediately if it falls below 8 GiB.
+
+
+#### Worker result — ElZonda exact-source-only package probe (2026-12-28)
+
+The registered scratch rebuild reproduced the archived baseline counts for the
+three source-present residuals: `ROAD_GRILLA.TGA` 3, `ROAD_LISO.TGA` 5, and
+`ROAD_MAIN.TGA` 8. Baseline had 2,592 active refs, 2,542 resolved, and zero
+missing TRK meshes. With `exact_source_only=True`, the resolver added exactly
+three 786,476-byte Santiago payloads with SHA-256 values matching the exact-name
+inventory (GRILLA `d702968d6916eba3de70a9c190fce7abf20f3737ec20cf2fd3ffff90f6f591ac`,
+LISO `cc13af7e305a85736d75c12ccd110e88908ed8e48a3142370e28353accb988ef`,
+MAIN `41799f6b3f87d82950195988ea2e7de13b957b963755f441c66478f2afdcc486`). It
+reported zero field remaps and cleared those 16 slots (2,558/2,592 resolved
+afterward); 34 other refs remained unresolved. No family closure or runtime
+claim follows. The private scratch package was removed. A tool-command setup
+attempt was rejected before process launch because its cleanup used prohibited
+`rm -rf`; the rerun used `TemporaryDirectory` for guaranteed cleanup.
