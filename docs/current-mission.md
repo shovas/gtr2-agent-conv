@@ -10401,3 +10401,15 @@ evidence regressions.
   `progress_report.py --check` passed. Global assessed geometry is now
   **77,984/570,541 (13.67%)**. This proves offline structure only, not full
   package closure, runtime loading, fidelity, or playability.
+
+#### Worker preregistration — NT2004 MTS geometry root (2026-12-27 22:06 -0500)
+
+- Scope: the census-listed **14,250 `.mts` geometry records** in 40 NT2004 MAS
+  archives. Use the established MTS member converter, identify each source
+  ordinal from the census record ID, and verify the archive member name before
+  conversion. Write only converted GMTs to unique geometry-only temporary GTRs.
+- Success: one exact result per census record; a member is complete only when
+  it reads back from its temporary GTR and parses with a nonempty mesh. Keep
+  conversion/readback failures explicit. This is offline structural evidence.
+- Stop on identity mismatch, target collision, source mutation, scratch
+  pressure, or unbounded behavior. No runtime/playability claim follows.
