@@ -11545,3 +11545,37 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   registration appeared after the preceding blocker review. The scoped blocker
   remains the current handoff; no conversion, test, or runtime condition was
   started in this recheck.
+
+#### Worker preregistration — TC 2000 unresolved-texture exact-name inventory (2026-12-28 13:39 -0500)
+
+- **Reason to proceed:** the current §13.5 breadth direction calls for offline
+  follow-through when runtime branches are stopped. The TC 2000 24-layout
+  closure has 25 unresolved exact basenames, while the negative-results index
+  establishes source/stock absence for only `raindrop0.DDS` and
+  `PPPFLASHX0.DDS`. A complete name-only inventory may identify an existing
+  payload that was omitted from packages; it cannot establish semantic alias
+  compatibility.
+- **Scope:** extract the 25 unresolved basenames from
+  `tc2000_family_full_material_closure_20261228.json`; scan loose files and
+  every supported MAS/GTR archive member table under the TC 2000 Locations
+  source root and stock GTR2 `GameData` root. Report loose/archive coverage,
+  archive parse failures, and case-insensitive exact matches with relative
+  path/member index, member name, payload size, and SHA-256 for matches. Verify
+  each root is the expected corpus path before scanning.
+- **Success criteria:** all 25 names are searched across both complete scopes;
+  every archive is parsed or its error is retained as an explicit coverage
+  limitation. Do not copy payloads, rebuild packages, infer shader maps, or
+  claim aliases. If source matches occur, compare their identities against the
+  N28 source/layout records and package inclusion before proposing a converter
+  change.
+- **Stop criteria:** source-root identity mismatch, any archive parse failure
+  that prevents a complete conclusion, or `/tmp` headroom below 8 GiB. Preserve
+  partial coverage and stop without claiming absence.
+- **Resource bound:** one read-only serial scan; 25 names; no runtime launch,
+  package conversion, tests, or game-data writes. Save only compact JSON under
+  `../gtr2-project-archive/conversion-reports/tracks/`; synchronize its archive
+  manifest after the result is complete.
+- **Done when:** both scoped roots are fully inventoried or limitations are
+  exact, the 25-name outcomes are joined to the TC 2000 family report, and the
+  negative-results index / matrix / coverage / changelog are updated with the
+  evidence and offline-only caveat.
