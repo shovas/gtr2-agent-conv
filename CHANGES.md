@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-28 12:05:54 -0500
+
+- Formula Truck 2013's exact physical GMT root now has offline structural readback for 28,868/28,868 records across 49 MAS archives. This is geometry evidence only; package, material, runtime, and playability status remain separate.
+
 ## 2026-12-28 11:36:40 -0500
 
 - Added an explicit optional native ISI block-transform adapter for POSIX systems with a C compiler. The pure-Python converter path remains the default; deterministic parity tests cover both enctypes, skip offsets, feedback modes, and block boundaries.
