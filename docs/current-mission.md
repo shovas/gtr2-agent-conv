@@ -10937,6 +10937,10 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
 - First select 256 GMT records evenly across sorted census IDs. Use the existing default/custom-key JCA decoder and converter; pack the sample into a temporary GTR and require exact member-set readback plus nonempty meshes. Record elapsed time, byte volume, conversion actions, source hashes, and failures. Proceed to full scope only if all 256 pass and source hashes are unchanged.
 - Full-pass scope is 10,376 GMTs in 512-member temporary GTR chunks, with all six HAT records `not_assessed`. Preserve census ID/path joins and source hashes. Stop on identity mismatch, failed conversion/readback, source mutation, or `/tmp` below 8 GB. Done when the snapshot conserves all 10,382 records, the importer writes without warnings, and `progress_report.py --check` passes. Package/material/runtime claims remain separate.
 
+#### Worker profile result — RaceRoom The Game 2 GMT path passed bounded sample (2026-12-28 03:34 -0500)
+
+- Deterministic 256-file sample across the sorted 10,376-GMT census processed **8,642,280 source bytes in 6.911 s** (27.0 ms/file; projected full scope about 280 s). Actions: 232 GTR2-layout and 24 RaceGMT-converted. All 256 temporary GTR members read back with nonempty meshes; sampled source hashes were unchanged. The registered full pass is feasible within the guarded scratch and runtime bounds and can proceed.
+
 #### Worker result — Superleague Formula exact geometry root passed offline structural gate (2026-12-28 03:31 -0500)
 
 - Converted and read back **3,773/3,773** GMT archive members across all 13
