@@ -11760,3 +11760,30 @@ future N28 harness code can select this mode without direct resolver calls. A
 focused builder pass-through test passed and CLI help lists the option. No
 family sweep has run; preregister one before attempting the 24-layout closure
 reconciliation, using the exact-only mode and existing per-layout audit gates.
+
+#### Worker preregistration — TC 2000 exact-only family material reconciliation (2026-12-28)
+
+- **Basis:** the exact-only resolver passed its 18-test module suite, the
+  builder/CLI pass-through test passed, and the fresh ElZonda candidate copied
+  only the three matching source textures with zero remaps and preserved the
+  package's mesh/GMT audit. This meets the §13.5 condition to consider bounded
+  family reconciliation; it does not pre-approve promotion.
+- **Scope:** serially rebuild each of the 24 exact N28 aggregate cases in a
+  random private scratch directory. For every layout, run full baseline
+  material closure and compare unresolved-name counts to its archived N28
+  family row. Only on exact baseline agreement apply `exact_source_only=True`
+  against the full TC 2000 Locations root and run full closure again. Remove
+  each package immediately after its compact summary is captured.
+- **Success criteria:** every baseline either matches its archived per-layout
+  unresolved-name counts or is stopped and recorded as drift; where it matches,
+  exact-only adds only exact source payloads, makes zero field remaps, and
+  preserves parse/missing-mesh invariants. Report all per-layout before/after
+  counts and aggregate deltas. No shader alias inference or runtime claims.
+- **Stop criteria:** any pre-run source identity mismatch, TMPDIR below 8 GiB,
+  package conversion/audit error, unexpected field remap, or unexpected
+  non-exact addition. Stop only that package, preserve evidence, clean scratch,
+  and continue other independent registered cases if space remains above 8 GiB.
+  Do not change family maturity from offline closure alone.
+- **Resource bound:** one process/layout, 180-second timeout per case, serial,
+  `nice`/`ionice`, secure temporary directories, no game-data writes/runtime;
+  delete only owned temporary output. Current TMPDIR free space is 12 GiB.
