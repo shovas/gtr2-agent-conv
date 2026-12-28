@@ -11227,3 +11227,37 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   temporary packages removed. No tests/runtime launches. Offline structure is
   complete, but texture/shader closure and runtime acceptance remain separate;
   no maturity promotion.
+
+#### Worker preregistration — Formula Truck ISI decryption accelerator probe (2026-12-28 11:06 -0500)
+
+- **Reason:** the existing Formula Truck exact-root registration covers 28,868
+  GSC-encrypted GMT members from 49 MAS archives (3,897,725,810 uncompressed
+  member bytes), but the generic Python decryptor consumed more than eight
+  minutes of CPU on the first 1,650-member archive and reached about 3.8 GiB
+  RSS before any archive checkpoint. That run was stopped before evidence or
+  target writes. The old full-pass condition is closed; do not repeat it.
+- **Question:** can a small source-format-aware native block-decrypt routine
+  preserve the existing GSC/ISI output exactly while raising measured member
+  throughput enough to make the root pass bounded? Keep the current pure-Python
+  implementation as oracle/fallback. Do not change production behavior until
+  parity and speed are measured.
+- **Pilot:** choose 128 encrypted `.gmt` members deterministically across the
+  49 archives, weighted across small/median/large source payloads. Verify exact
+  census record ID, archive member index, name, and size for every sample.
+  Compare the current Python decoder and a temporary native implementation on
+  identical bytes; require byte-identical decrypted buffers, matching parsed
+  mesh counts/nonempty arrays, and unchanged source-MAS hashes. Capture
+  per-member and aggregate timings, payload bytes, compiler/tool identity, and
+  peak RSS. No source/archive mutation.
+- **Proceed gate:** native output must match Python for every sampled byte and
+  parse identically for every sample, while improving measured total wall time
+  by at least 5x on the same stratified sample and remaining below 1 GiB RSS.
+  Only after that gate, inspect how to integrate a portable optional fast path
+  with the pure-Python fallback and its tests. Do not launch the 28,868-member
+  pass in this work unit.
+- **Stop/fallback:** on any identity/parity/parse mismatch, compiler/runtime
+  portability issue, less than 5x measured improvement, or sample RSS at/above
+  1 GiB, discard temporary artifacts, leave converter behavior untouched, and
+  preserve the exact result. The full physical root remains not assessed;
+  existing Formula Truck track/vehicle closure stays separate. No runtime or
+  playability claim follows from this probe.
