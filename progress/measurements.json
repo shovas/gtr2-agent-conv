@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T02:37:11Z",
+  "generated_at_utc": "2026-12-28T02:42:13Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -11722,19 +11722,19 @@
       },
       "summary": {
         "records": 25392,
-        "assessed_records": 24472,
-        "assessment_coverage_percent": 96.38,
+        "assessed_records": 25392,
+        "assessment_coverage_percent": 100.0,
         "outcome_counts": {
           "blocked": 0,
-          "complete": 24472,
-          "not_assessed": 920,
+          "complete": 25392,
+          "not_assessed": 0,
           "partial": 0,
           "source_invalid": 0,
           "source_missing": 0,
           "unsupported": 0
         },
-        "applicable_assessed_records": 24472,
-        "complete_applicable_records": 24472,
+        "applicable_assessed_records": 25392,
+        "complete_applicable_records": 25392,
         "completion_percent": 100.0
       },
       "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
@@ -11743,7 +11743,8 @@
         "progress/outcomes/source_reports/f12000_mont_member_outcomes_v1.json": "dbf4e4bea47b52a935921c46482b3b2076f53be790ee3a83667c78d3ba376b78",
         "progress/outcomes/source_reports/f12000_indt_member_outcomes_v1.json": "75a29a45da609e29eb19e85b3950f246b17c935963c570e7e7fc87cd750b8848",
         "progress/outcomes/source_reports/f12000_geometry_root_declaration_v1.json": "3024c9068136a0cf89821a9e003064086a4d159dc67ef23ec11ca44ee678c27c",
-        "progress/outcomes/source_reports/f12000_track_archives_member_outcomes_v1.json": "a13e2f5b447da06b9ab74aa9950da2b46f8fe17c181bd1078e167d00dd27fa55"
+        "progress/outcomes/source_reports/f12000_track_archives_member_outcomes_v1.json": "a13e2f5b447da06b9ab74aa9950da2b46f8fe17c181bd1078e167d00dd27fa55",
+        "progress/outcomes/source_reports/f12000_vehicle_archives_member_outcomes_v1.json": "02c7b1d4c3118364d8e54c27d97612261d307c06820402a89967279f3143261a"
       }
     },
     {

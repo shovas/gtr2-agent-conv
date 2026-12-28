@@ -58,8 +58,8 @@ unknown. The report also emits a coarse completion proxy: **16/35 products
 maturity; the report gives every product a completion bin. Scoring and limitations:
 `docs/progress-reporting.md` and `progress/conversion_maturity.json`; this proxy
 does not claim minor-asset or runtime completeness. Physical-file outcome
-  assessment now includes exact root scopes: geometry is **37,765/570,541
-(6.62%)** assessed from SCGT and F12000, with project-wide completion still not
+  assessment now includes exact root scopes: geometry is **38,685/570,541
+(6.78%)** assessed from SCGT and F12000, with project-wide completion still not
 measured. Design decisions and implementation boundaries:
 `docs/progress-reporting-hierarchy-plan.md`.
 
@@ -10295,3 +10295,19 @@ evidence regressions.
 - Stop on source mutation, target-name collision, scratch pressure, or any
   unbounded behavior. Generated targets stay in disposable TMPDIR and source
   data remains read-only.
+
+#### Worker result — F12000 geometry root closed at the offline structural gate (2026-12-27 21:42:18 -0500)
+
+- Ran the registered direct VRL member path over all 15 non-track MAS archives.
+  All 920 geometry records received exact root/member IDs; each conversion was
+  written to a unique temporary GTR, read back, and parsed with nonempty meshes.
+  No archive errors, failed members, or output-name collisions occurred.
+- The F12000 root snapshot now reports **25,392/25,392 assessed and complete**
+  across all 53 MAS archives at `offline_structural_validation`. This closes the
+  physical geometry record outcome denominator for F12000 only; it does not
+  validate full car packages, material fidelity, runtime load, or playability.
+- `progress_sync.py` imported 42 reports with 0 warnings and
+  `progress_report.py --check` passed. Global geometry assessment is now
+  **38,685/570,541 (6.78%)** from exact SCGT and F12000 roots. The root reports
+  100% completion only at its offline structural gate; project-wide completion
+  and other simulator roots remain open.
