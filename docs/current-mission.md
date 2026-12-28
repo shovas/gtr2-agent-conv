@@ -10563,3 +10563,26 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   offline track/vehicle package audits; it does not add runtime evidence.
 - Stop on identity mismatch, target collision, source mutation, scratch
   pressure, or unbounded behavior. No playability claim follows.
+
+#### Worker result — Formula Truck 2013 full geometry scope paused on converter cost (2026-12-27 23:24 -0500)
+
+- A pilot member converted and parsed, but the registered full pass then spent
+  over eight minutes CPU-bound in the generic `_decrypt_isi_member()` path
+  while processing the first 1,650-member MAS, without reaching the first
+  archive checkpoint. RSS rose to about 3.8 GB; scratch remained 53/64 GB.
+- The process was stopped before writing any outcome report or target data.
+  A raw-source inspection found encrypted bytes that do not parse as GMT, so
+  skipping decryption is not a valid shortcut. Do not repeat the full pass
+  until a measured, source-format-aware decryption fast path can be tested.
+  Existing Formula Truck package closure remains independent evidence.
+
+#### Worker preregistration — Lexus IS F Track Time exact geometry root (2026-12-27 23:24 -0500)
+
+- Scope: **1,712 census-listed `.gmt` members** across eight MAS archives.
+  The representative `commonmaps.mas::STARTBOX.GMT` member converts and parses
+  with one mesh. Use exact source ordinal/name joins, ordinal-unique GMT
+  outputs, geometry-only temporary GTRs, and readback parsing.
+- Success: one outcome per census record, complete only after nonempty GMT
+  readback. Stop on identity mismatch, target collision, source mutation,
+  scratch pressure, or unexpectedly unbounded conversion. Offline evidence
+  only; no runtime or playability claim follows.
