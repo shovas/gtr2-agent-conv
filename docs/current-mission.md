@@ -11557,8 +11557,8 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   compatibility.
 - **Scope:** extract the 25 unresolved basenames from
   `tc2000_family_full_material_closure_20261228.json`; scan loose files and
-  every supported MAS/GTR archive member table under the TC 2000 Locations
-  source root and stock GTR2 `GameData` root. Report loose/archive coverage,
+  every supported MAS/GTR archive member table under the full TC 2000
+  `GameData` source root and stock GTR2 `GameData` root. Report loose/archive coverage,
   archive parse failures, and case-insensitive exact matches with relative
   path/member index, member name, payload size, and SHA-256 for matches. Verify
   each root is the expected corpus path before scanning.
@@ -11579,3 +11579,12 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   exact, the 25-name outcomes are joined to the TC 2000 family report, and the
   negative-results index / matrix / coverage / changelog are updated with the
   evidence and offline-only caveat.
+
+#### Worker correction — TC 2000 exact-name inventory source scope (2026-12-28 13:42 -0500)
+
+Before any scan, direct corpus inspection showed the `Locations` subtree has
+185 loose files and 14 MAS archives, while the prior Chaco exact-name inventory
+covered the full TC 2000 product at 938 files / 34 MAS archives. The registered
+source scope is therefore the full `TC2000/GameData` tree; using `Locations`
+alone would not support a source-absence conclusion. No scan or source read
+beyond file/archive counts has been performed yet.
