@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_date": "2026-12-28",
-  "generated_at_utc": "2026-12-28T08:17:44Z",
+  "generated_at_utc": "2026-12-28T08:30:44Z",
   "catalog_game_count": 35,
   "archive_root_name": "gtr2-project-archive",
   "source_reports": {
@@ -105724,6 +105724,56 @@
       "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
       "source_reports": {
         "progress/outcomes/source_reports/scgt_geometry_root_v1.json.gz": "b06d9e100c873dedf065db46962cbb8fa3cf1861aec0aa9d6ecec5ad312579d3"
+      }
+    },
+    {
+      "snapshot_id": "superleague-geometry-root-v1",
+      "root_id": "SuperleagueFormula2009",
+      "category": "geometry_mesh",
+      "product_ids": [
+        "superleague"
+      ],
+      "gate": "offline_structural_validation",
+      "scope": {
+        "kind": "archive_member_set",
+        "archive_relative_paths": [
+          "GameData/Locations/Brianza/Brianza.mas",
+          "GameData/Locations/Brianza/Brianza_ItalianGP/BrianzaIGP.MAS",
+          "GameData/Locations/Donington/donington.mas",
+          "GameData/Locations/Estoril/Estoril.mas",
+          "GameData/Locations/Jarama/Jarama.mas",
+          "GameData/Locations/Magny Cours/MagnyCours.mas",
+          "GameData/Locations/Zolder/zolder.mas",
+          "GameData/Locations/commonmaps.mas",
+          "GameData/Scripts/pits.mas",
+          "GameData/Vehicles/Multicar.mas",
+          "GameData/Vehicles/PaceCar/SLF_PC/SLF_PC.mas",
+          "GameData/Vehicles/SuperLeagueFormula/2009/SLF09.MAS",
+          "GameData/Vehicles/showroom.mas"
+        ],
+        "loose_relative_paths": [],
+        "denominator_records": 3773
+      },
+      "summary": {
+        "records": 3773,
+        "assessed_records": 3773,
+        "assessment_coverage_percent": 100.0,
+        "outcome_counts": {
+          "blocked": 0,
+          "complete": 3773,
+          "not_assessed": 0,
+          "partial": 0,
+          "source_invalid": 0,
+          "source_missing": 0,
+          "unsupported": 0
+        },
+        "applicable_assessed_records": 3773,
+        "complete_applicable_records": 3773,
+        "completion_percent": 100.0
+      },
+      "inventory_sha256": "b5c4bba278a377f98115a483cc3c2e0734aac6d038ce2e7d57eb6b25cfa0418c",
+      "source_reports": {
+        "progress/outcomes/source_reports/superleague_geometry_root_member_outcomes_v1.json.gz": "ab9704854eb4ffa5ef743b81e1aa53efd6da396ed47dde970f1d645b1cd32f93"
       }
     },
     {
