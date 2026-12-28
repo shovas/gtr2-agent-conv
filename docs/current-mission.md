@@ -10931,6 +10931,12 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
 - Pilot `GameData/Locations/commonmaps.mas` member index 9 (`STARTBOX.GMT`) before processing the full root. Convert all 3,773 members through `track_to_gtr2._convert_member_bytes()`; verify archive path, member index, exact member name, and source MAS hash before/after. Write temporary GTR chunks by source archive, then require exact member-set readback and nonempty parsed meshes. Stop on census/source identity mismatch, failure, source mutation, or `/tmp` below 8 GB.
 - Done when the exact snapshot conserves all 3,773 GMTs as complete, the importer writes without warnings, and `progress_report.py --check` passes. Material closure, source texture gaps, package acceptance, and runtime remain separate; the recorded Superleague texture dead end must not be repeated.
 
+#### Worker preregistration — RaceRoom The Game 2 geometry profile and exact root (2026-12-28 03:33 -0500)
+
+- The current census classifies **10,382 geometry records**: 10,376 loose GMTs and six loose HATs. A separate `UiData/SpinnerAlphaFloor.gmt` is `ui_menu`, explaining why the older source inventory reports 10,377 loose GMTs. The GMT byte total is 356,412,484. The earlier “RaceRoom vehicle batch heavy” note is superseded by N30's 6/6 clean vehicle closure; this profile is for the new physical-geometry scope.
+- First select 256 GMT records evenly across sorted census IDs. Use the existing default/custom-key JCA decoder and converter; pack the sample into a temporary GTR and require exact member-set readback plus nonempty meshes. Record elapsed time, byte volume, conversion actions, source hashes, and failures. Proceed to full scope only if all 256 pass and source hashes are unchanged.
+- Full-pass scope is 10,376 GMTs in 512-member temporary GTR chunks, with all six HAT records `not_assessed`. Preserve census ID/path joins and source hashes. Stop on identity mismatch, failed conversion/readback, source mutation, or `/tmp` below 8 GB. Done when the snapshot conserves all 10,382 records, the importer writes without warnings, and `progress_report.py --check` passes. Package/material/runtime claims remain separate.
+
 #### Worker result — Superleague Formula exact geometry root passed offline structural gate (2026-12-28 03:31 -0500)
 
 - Converted and read back **3,773/3,773** GMT archive members across all 13
