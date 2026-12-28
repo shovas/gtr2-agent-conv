@@ -11641,6 +11641,47 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   rejected with the baseline, byte identities, resolver actions, and full
   audit counts recorded. No family-wide enablement follows from one layout.
 
+#### Worker result — TC 2000 texture inventory and exact-resolution probes (2026-12-28 14:10 -0500)
+
+- The complete exact-name scan covered **938 source files / 34 MAS archives /
+  23,604 archive members** under the TC 2000 product root and **3,868 stock
+  files / 623 GTR archives / 36,174 archive members** under GTR2 GameData.
+  Every archive parsed. Of the 25 unresolved closure basenames, four have an
+  exact TC 2000 payload and none exists in stock GTR2: `ROADVERDE.TGA`
+  (SanMartin MAS member 1051), `ROAD_GRILLA.TGA` (Santiago member 1317),
+  `ROAD_LISO.TGA` (Santiago member 1319), and `ROAD_MAIN.TGA` (Santiago member
+  1320). The other 21 names have no exact match in either complete scope.
+  Payload sizes/hashes and all per-name outcomes are in
+  `tc2000_texture_exact_name_inventory_20261228.json`; archive MANIFEST/README
+  synchronized to 7,280 files / 5,612,038,425 bytes after these reports.
+- **SanMartin stop:** a fresh scratch conversion parsed 514/514 referenced
+  GMTs with zero missing TRK meshes or parse errors, but its baseline had zero
+  unresolved `roadverde.tga` slots rather than the archived six. The resolver
+  added no `ROADVERDE.TGA`; it remapped 16 `DIRTA.TGA` fields to package-local
+  `DIRTA.DDS` despite `fallback_map={}`. The registered non-reproduction stop
+  was reached; no family claim is updated from this candidate.
+- **ElZonda stop:** its fresh baseline reproduced the 3/5/8 residual slots
+  for the three Santiago payloads and parsed 373/373 referenced GMTs with zero
+  missing TRK meshes or parse errors. Exact resolution copied all three
+  matching source TGAs byte-for-byte and cleared those 16 slots, but also
+  remapped **31 other fields** to package-local same-stem DDS files. Source
+  MAS hashes remained unchanged and temporary packages were removed. This
+  fails the registered no-remap criterion; it does not justify enabling the
+  resolver across the family.
+- **Next eligible code work:** add a separately selectable exact-source-only
+  resolver mode that copies only unambiguous exact source members and skips
+  counter aliases, same-stem extension remaps, and fallback maps. Add focused
+  regressions before a new ElZonda candidate run; then consider a bounded
+  family closure rerun only if exact-only behavior preserves all existing
+  closure/audit invariants. The archived 24-layout report remains the family
+  aggregate until that reconciliation; no maturity or runtime promotion.
+- **Execution deviations:** two setup scripts stopped before corpus conversion
+  while adapting report shape (`unresolved_active_texture_names` stores a
+  `count` object; inventory matches store `member_name`, not `basename`). The
+  first SanMartin probe evaluated the baseline stop after running the resolver,
+  so it performed scratch-only remaps even though baseline non-reproduction
+  should have halted first. No source or tracked repository data was changed.
+
 #### Worker correction — TC 2000 exact-name inventory source scope (2026-12-28 13:42 -0500)
 
 Before any scan, direct corpus inspection showed the `Locations` subtree has
