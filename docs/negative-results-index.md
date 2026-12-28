@@ -677,3 +677,6 @@ rebuilt `UserData/Log/HAT`).
 
 
 **2026-12-27 TC 2000 Chaco exact-name texture gap:** `PPPFLASHX0.DDS` is referenced four times by animated-light materials, but no case-insensitive exact basename exists among 938 TC2000 source files/34 MAS archives or 3,985 stock GTR2 files/630 `.gtr` archives. Semantic aliases and runtime lookup were not tested; do not synthesize a payload. Evidence: `../gtr2-project-archive/conversion-reports/tracks/tc2000_chaco_texture_gap_inventory_20261227.json`; closure: `../gtr2-project-archive/conversion-reports/tracks/tc2000_chaco_full_closure_20261227.json`.
+
+
+**2026-12-27 Copa Taruma exact-name texture gap:** `flagbi.dds` is referenced twice in the Taruma package but no case-insensitive exact basename was found among 718 Copa source files/50 MAS archives or 3,985 stock GTR2 files/630 `.gtr` archives. Semantic aliases and runtime lookup remain untested; do not fabricate a payload. Evidence: `../gtr2-project-archive/conversion-reports/tracks/copa_taruma_texture_gap_inventory_20261227.json`; closure: `../gtr2-project-archive/conversion-reports/tracks/copa_taruma_full_closure_20261227.json`.

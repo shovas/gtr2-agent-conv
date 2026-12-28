@@ -9966,3 +9966,23 @@ evidence regressions.
   `../gtr2-project-archive/conversion-reports/tracks/
   tc2000_chaco_full_closure_20261227.json`. Archive synchronized to
   7,263 files / 5,610,188,575 bytes.
+
+
+#### Worker result — Copa Taruma full material-closure sample (2026-12-27 20:29:31 -0500)
+
+- Selected Taruma as the clean N28 representative from the next Level 3
+  track family. The full serial regeneration took 270.28 s and produced
+  2,570 converted meshes, zero failures, and zero package-audit problems.
+  Full closure parsed 648/648 referenced GMTs and scanned 1,318 materials;
+  6,099/6,101 active texture refs resolved. The two misses are `flagbi.dds`
+  in `FLAGBI_A` and `FLAGBI_C`. `L2SPECULART0XT1` and `WATERSHADER` remain
+  unproven (2 materials each); 91 sequence diagnostics remain, with zero
+  parse errors or shader bounds overflow. Status is `review`; no family
+  promotion.
+- Exact basename scan found no `flagbi.dds` in 718 Copa source files / 50
+  MAS archives or 3,985 stock target files / 630 `.gtr` archives. Aliases
+  and runtime lookup remain untested. Reports:
+  `../gtr2-project-archive/conversion-reports/tracks/
+  copa_taruma_full_closure_20261227.json` and
+  `copa_taruma_texture_gap_inventory_20261227.json`. Archive synchronized
+  to 7,265 files / 5,610,210,905 bytes.

@@ -3,6 +3,11 @@
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
 
+## 2026-12-27 20:29:31 -0500
+
+- Copa Taruma full closure parsed 648/648 GMTs; `flagbi.dds` remained unresolved in two materials and was absent by exact name from source and stock GTR2 inventories.
+
+
 ## 2026-12-27 20:21:47 -0500
 
 - TC 2000 Chaco full closure resolved 2,500/2,504 active texture refs; the remaining `PPPFLASHX0.DDS` is absent by exact name in both source and stock-target inventories.
