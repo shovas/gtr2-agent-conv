@@ -11453,3 +11453,23 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
 - This closes only Formula Truck's physical GMT structural scope. The 26 track
   layouts, 27 vehicle packages, material closure, runtime, and playability remain
   separate evidence. No new simulator maturity level is implied.
+
+#### Worker investigation — quick-tier repository-size gate scope (2026-12-28 12:18 -0500)
+
+- Read `tests/test_pre_push_check.py::ScanTextTest.test_repository_is_clean`
+  and `pre_push_check.py::check_repo()`. The failing test runs the complete
+  tracked-file pre-push scan; its **2 MiB** limit applies to every tracked file,
+  without a progress-evidence exception.
+- A read-only size inventory found **23 tracked `progress/` files** over the
+  limit, totaling **244,819,950 bytes** (about 233.5 MiB). The largest are the
+  GTR1 Vanilla geometry snapshot (30,978,648 B), NSR snapshot (22,760,221 B),
+  F1CS2000 snapshot (20,855,593 B), F12000 snapshot (19,651,213 B), and GTR1
+  raw member report (14,013,526 B). Several already use `.json.gz` and still
+  exceed the threshold, so applying gzip uniformly does not clear the gate.
+- No policy/code change was made: broad exemptions would weaken the repository
+  size guard, while removing or compacting evidence may affect exact outcome
+  provenance and aggregate import. **Test-gate blocker:** reconcile retained
+  progress evidence with the repository-size policy, then rerun the required
+  quick tier. Until it passes, do not run another converter/generator or
+  progress-sync write. This is a scoped validation blocker; §13.5 and the
+  project-wide work queue remain actionable.
