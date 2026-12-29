@@ -467,11 +467,17 @@ class TextureResolverTest(unittest.TestCase):
             _write_archive(src / "Source.MAS", {
                 "EXACT.DDS": b"exact", "ALIAS00.DDS": b"alias"})
 
-            res = tmc.resolve_package_active_textures(
-                pkg, [src], exact_source_only=True,
-                fallback_map={"fallback.tga": {
-                    "target": "SAFE.DDS", "rationale": "test"}})
+            with mock.patch.object(
+                    tmc, "_active_refs_by_name",
+                    wraps=tmc._active_refs_by_name) as active_ref_scan:
+                res = tmc.resolve_package_active_textures(
+                    pkg, [src], exact_source_only=True,
+                    fallback_map={"fallback.tga": {
+                        "target": "SAFE.DDS", "rationale": "test"}})
 
+            # Exact-only adds archive members without modifying any GMT field,
+            # so the initial active-reference collection remains authoritative.
+            self.assertEqual(active_ref_scan.call_count, 1)
             self.assertTrue(res["exact_source_only"])
             self.assertEqual([r["missing_name"] for r in res["resolved"]],
                              ["EXACT.DDS"])

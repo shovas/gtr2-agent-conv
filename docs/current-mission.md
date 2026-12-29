@@ -12134,3 +12134,55 @@ offline texture work can proceed while it is occupied.
   action, and immediate scratch removal. Archive the compact probe report at
   `conversion-reports/tracks/copa_exact_only_material_probes_20261228.json`;
   sync archive MANIFEST/README after all outcomes are recorded.
+
+#### Worker result — Copa exact-only probe exceeded the first resource cap (2026-12-28 22:57 -0500)
+
+The first Brasilia/Brasilia probe was stopped after the registered 300-second
+limit. The process had advanced into the resolver's final package-wide
+active-GMT rescan, but the resolver had not returned its report and the
+post-resolution full closure audit had not run. The random temporary package
+was removed by `TemporaryDirectory`; no partial package or resolver report is
+accepted as evidence. Curitiba and Goiania were not attempted. The timeout
+handler was ineffective because converter code catches broad exceptions, so
+the process was interrupted at its owned PID after the cap; future limits must
+be enforced by an outer process timeout. Reconsider only after removing the
+redundant exact-only active-GMT rescan while retaining post-write texture-index
+verification, focused tests, and a fresh probe registration. No conversion or
+runtime acceptance claim is made.
+
+#### Worker preregistration — avoid redundant exact-only closure rescan (2026-12-28 22:57 -0500)
+
+- **Scope:** optimize only `resolve_package_active_textures(...,
+  exact_source_only=True)`. Its initial active-reference index already covers
+  every package GMT; exact-only mode never patches GMT texture fields or TRKs
+  except the required archive mount when creating a new texture archive. Keep
+  the default resolver's post-remap full rescan unchanged.
+- **Alternatives:** raising the package timeout repeats expensive reads and
+  delays other cases; removing all post-write verification would weaken the
+  closure gate. Instead, reuse the immutable initial active-reference mapping
+  in exact-only mode, while rebuilding the lightweight texture-member index
+  from package archives after writing and checking every active name against
+  that index. Default mode continues reparsing GMTs after field remaps.
+- **Acceptance:** focused regression proves exact-only collects active GMT
+  references once, exact additions appear in the package texture index, and
+  source-only/no-remap/conflicting-payload behavior remains unchanged. Run the
+  required quick tier before conversion, then all 18 material-closure module
+  tests. Do not loosen any structural or material criteria.
+- **Stop:** any test failure, default-mode behavior change, or inability to
+  verify archive membership after writes. After a pass, preregister a fresh
+  package probe with an outer 300-second process timeout and existing full
+  baseline/post-closure acceptance criteria.
+
+#### Worker result — exact-only resolver avoids a redundant GMT pass (2026-12-28 22:57 -0500)
+
+Implemented the registered optimization in
+`track_material_closure.resolve_package_active_textures()`: exact-only mode
+reuses its initial active-reference map after adding texture members and still
+rebuilds the package texture index to check the written members. The default
+resolver retains its post-remap GMT rescan. Added a regression asserting the
+exact-only path collects references once. `python3 -m unittest
+tests.test_track_material_closure -v` passed **18/18** in 0.299 s, including
+default alias/fallback behavior, conflicting-source rejection, and exact-only
+no-remap behavior. The interrupted Brasilia probe remains non-evidence and
+must be freshly registered; the process limit must be enforced outside the
+converter process because the attempted in-process alarm was ineffective.

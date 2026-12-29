@@ -812,7 +812,13 @@ def resolve_package_active_textures(
     texture_index_after = (collect_package_texture_index(package, content_dir)
                            | mounted_shared_after)
     frame_index_after = texture_index_after
-    by_name_after = _active_refs_by_name(package, content_dir, trk_refs)
+    # Exact-only resolution adds image members but never patches a GMT field.
+    # The initial active-ref index is therefore still authoritative, and
+    # `texture_index_after` above verifies the newly written members. Avoid a
+    # second full read/decompression of every package GMT in this mode. The
+    # default path may patch fields, so it must rebuild the index after edits.
+    by_name_after = (by_name if exact_source_only else
+                     _active_refs_by_name(package, content_dir, trk_refs))
     still_missing = sorted(
         name for name in by_name_after
         if name not in texture_index_after
