@@ -13424,3 +13424,378 @@ MANIFEST/README now match **7,356 files / 5,676,480,526 bytes**. The ATLN4
 converter-path integration card is closed. Continue the next eligible queue
 item, preserving the separate surface-fidelity, synthetic-AIW, sustained-drive
 and native-Windows unknowns.
+
+#### Next registered investigation — ATLN4 white forward view and spawn geometry (2026-12-29)
+
+The reviewed compressed-AMBC Wine frame reaches the drive cockpit but shows
+a nearly uniform white area through the windshield, with no identifiable
+track surface. The earlier two-second input probe moved only 0.602 m. A new
+sustained-drive runtime cell would be hard to interpret until the spawn's
+relationship to converted road geometry is checked. Primary agent owns the
+AIW/telemetry/frame comparison; a read-only subagent independently checks
+bounded converted-GMT geometry near the measured Ferrari position
+`(12.22,-1.74,-8.58)`. No code edit, conversion, test or runtime launch is
+authorized by this investigation.
+
+Compare the synthetic `GRID`/`GARAGE` positions and headings with the actual
+telemetry and with nearby local road/HAT-target mesh triangles. Distinguish
+spawn-below-road/collision hypotheses from camera clipping or texture/sky
+hypotheses, and preserve exact GMT names, coordinate bounds, methods, and
+uncertainty. Stop after a bounded local query around spawn and a small
+representative geometry set; do not decode all 21,338 SCGT GMTs or infer
+surface fidelity from a nonblack cockpit. If the cause is specific enough,
+register one discriminating follow-up; otherwise classify the white-view
+blocker and return to the next eligible breadth item. Continue autonomously
+through that ordered decision, subject to guards and evidence.
+
+The bounded converted-GMT query found 465 parsed GMTs, 74,340 finite vertices,
+24,780 indexed triangles, and no invalid triangle indices. At the measured
+Ferrari telemetry position `(12.22,-1.74,-8.58)`, `TRK10.gmt` mesh 0 triangle 4
+contains the horizontal point; its interpolated road height is `-2.080`, only
+`0.340 m` below the telemetry Y. Its stored vertex normals point upward. The
+AIW grid/garage start is `(10.86,2.43,-6.62)`; the earlier short-drive telemetry
+stayed near Y `-1.75` and moved `0.602 m`. These facts argue against an off-track
+or falling spawn. Triangle winding has the opposite cross-product sign from
+stored normals, but target culling convention has not been established; do not
+label that a render defect. The white windshield area remains unexplained.
+
+#### Next registered runtime cell — ATLN4 camera-view discriminator (2026-12-29)
+
+**Question and alternatives:** Is the nearly uniform white cockpit windshield
+an aperture/seat-view effect, or does the track surface fail to render? The
+grounded spawn above `TRK10` makes a bounded change-view control more useful
+than another unqualified drive. First test the existing `Control - Change View`
+PLR binding `(0,42)` (DirectInput left Shift candidate) in the same loaded
+ATLN4 session; do not change geometry, materials, AIW, car, source install, or
+the proven package bytes. If the binding does not change perspective, classify
+the view control as inconclusive rather than inferring absent road.
+
+**Scope and ownership:** Primary agent owns one fresh full-copy private sandbox,
+the existing six-file ATLN4 package (whose ATLNMAP hash is
+`13512bd0...6189`), stock unpatched GTR2, one serial Wine/Xvfb launch, and
+the evidence/mission update. The runtime slot must be idle. Before launch,
+check disk/process limits, the canonical Wine environment/no-op debugger,
+zero sandbox symlinks, exact package hashes, and register evidence paths. Cap
+GTR2 at 120 s and the navigation to at most three 0.35 s view-key taps; use
+`ulimit -u 400`, nice 5, ionice class 2, and owned process-group cleanup.
+No second launch or uncontrolled driving under this cell.
+
+**Predetermined interpretation:** Capture baseline cockpit and a screenshot
+after each view tap, plus telemetry, trace, HAT and minidump/crash reports.
+PASS for this limited question requires an unambiguous changed noncockpit
+perspective with identifiable road surface under or ahead of the car, no new
+minidump, and stable on-track telemetry. A changed perspective with no visible
+road is a surface-render concern, not a definitive texture/material root cause.
+No perspective change, a navigation failure, or an early load/crash is
+INCONCLUSIVE for surface visibility and must preserve diagnostics. A PASS does
+not establish road texture fidelity, sustained drive, a lap, or native-Windows
+acceptance. Stop after one launch, archive compact evidence, and then choose
+the next eligible §13.4.3 breadth item based on the result.
+
+**Result (one cell):** The fresh six-file converter package, all six hashes,
+stock EXE hash, full-copy/no-symlink sandbox and Wine environment passed
+preflight. The single `:82` run reached `PlayerFile::Restart` in 34.1 s and
+ended in 57.3 s; it built a 445,224-byte HAT, loaded Ferrari 550 Maranello
+telemetry at `(12.22,-1.74,-8.58)` with stable zero speed, and produced no
+minidump or AMBC/CUBE material error. All three `Shift_L` view taps returned
+success and visibly changed the camera from cockpit to nose/bumper and chase
+views. The nose views show a **100% near-black lower-center ground region**
+(`x=100..1179, y=540..779`, every fourth pixel), despite visible sky/HUD;
+the chase view shows the Ferrari against the same black ground. No
+identifiable road appeared. This meets the registered **surface-render
+concern** branch, not its PASS branch. The runner's raw FAIL again counts the
+known unrelated `ExtDriver-ShiftR_M.lma` warning as a CUBE error; review of
+trace shows zero actual material errors. Evidence including screenshots,
+trace, summary and registration is under
+`../gtr2-project-archive/runtime-evidence/atln4-camera-view-20261229/`.
+This supersedes the cockpit-only ambiguity, but it does not establish whether
+road geometry is culled, unlit, untextured, covered, or otherwise invisible.
+Do not use the nonblack cockpit percentage as surface acceptance and do not
+repeat this unchanged runtime condition. A stock GTR2 Donington road comparison
+matches the ATLN4 inverted-winding convention, so index reversal is not an
+evidence-backed fix. Next: a bounded offline comparison of road render flags,
+mesh/material/shader records, texture contents, and source scene transforms
+against a rendered stock road. Register one discriminating variant only if
+that comparison isolates a likely cause; otherwise pivot to the earliest
+eligible breadth package in §13.4.3.
+
+#### Next registered investigation — ATLN4 road material discriminator (2026-12-29)
+
+The surface failure is now observed across changed views. Offline checks
+found `TRK10.gmt` mesh 0 over the car has eight source-matched submeshes:
+positions, triangle indices and corner UVs match `TRK10.VRL` after material
+splitting (positions/UVs within `1e-5`, indices exact). Its road `ROADA.BMP`
+decodes as a nonblack 128×128 image (mean RGB 107/103/108), vertex colors are
+white, the UV stream is present, and TRK marks collision/HAT targets true.
+The road GMT uses a stock `Zhuhai.gtr::SHED1.GMT` *fence* material profile,
+flags `0x68900803`, stages `L0DIFFUSET0/L1USEVERTEXONLY/L2USEVERTEXPIXEL`.
+Stock Donington road instead uses `0x68900003`/`L0NOLIGHTING` plus DDS
+bump/spec stages; 53 stock single-BMP materials use a simpler non-lighting
+profile. Stock Donington road meshes share the ATLN4 inverted-winding
+convention, so flipping indices is excluded by this control. These facts
+elevate a shader/material mismatch hypothesis but do not prove it.
+
+**Bounded plan:** A specialist owns a private, archive-only diagnostic variant
+that changes only `TRK10.gmt` material 0 to a verified stock single-BMP
+non-lighting profile, preserving the original `ROADA.BMP` texture reference,
+all geometry, indices, UVs, normals, AIW, other GMTs and package files. The
+primary agent independently readbacks and compares the decoded archive members
+and geometry. If the exact one-material substitution cannot be made or checked,
+stop this variant and pivot. Otherwise preregister one fresh full-copy,
+single-instance Wine comparison with the same Ferrari, spawn and camera-view
+sequence as `atln4-camera-view-20261229`, 120 s game cap, process cap 400,
+nice 5/ionice class 2 and no-op debugger. This is a diagnostic, never a
+production converter change on its own.
+
+**Decision:** Visible `TRK10` road under/ahead of the car in the variant while
+the unchanged baseline is black supports the material-profile hypothesis;
+no road despite a successful load weakens that particular profile but leaves
+BMP lookup, other material choices, scene visibility and lighting open.
+Crash/load failure is inconclusive. Capture screenshots, telemetry, HAT,
+trace and minidumps; a raw harness warning about `ExtDriver-ShiftR_M.lma`
+does not count as a material error. Do not claim fidelity or playability from
+one visible patch. After one run, decide whether a narrow converter profile
+change is justified or move to the next unblocked breadth item. Continue
+autonomously through the ordered steps while prerequisites and evidence allow;
+if blocked, record why and move to the next eligible item.
+
+**Result:** The private `atln.gtr` variant SHA-256
+`b6fac03052359ffe375e42f356ff0a6020297a9883e71235e9b35d0f11e06b86`
+cloned stock GTR2 `Hockenheim/GPHockenheim.gtr::BIGSTAND02.GMT` material 8
+(`LOGOSAPO`, flags `0x68900003`,
+`L0NOLIGHTING/L1DIFFUSET0/L2USEVERTEXPIXEL`) into only the 1,144-byte first
+material record of `TRK10.gmt`, preserving `ROADA`/`ROADA.BMP`. Independent
+readback found 465/465 members, exactly one differing decoded member, and
+TRK10 bytes outside GMT-relative `[29052,30196)` identical. The one full-copy
+Wine comparison reached Restart at 34.1 s, built the same 445,224-byte HAT,
+showed Ferrari telemetry at the same stationary position, produced three
+changed views and zero minidumps/material errors. Nose-view lower-center
+ground remained **100% near-black**, as in the baseline; chase still showed
+the car against black ground. Runtime ended in 57.3 s. The runner raw FAIL
+again reflects only the unrelated `ExtDriver-ShiftR_M.lma` warning.
+Registration, variant audit, exact runner, trace and screenshots:
+`../gtr2-project-archive/runtime-evidence/atln4-road-material-variant-20261229/`.
+This **weakens the specific fence-vs-unlit single-BMP shader-profile
+hypothesis**; it does not exclude a broader BMP lookup/render path, scene
+visibility, draw flags or lighting issue. No production material change is
+justified. Do not repeat this variant. Pause ATLN4 runtime until a new offline
+discriminator separates those alternatives; resume the highest-value
+eligible breadth item from §13.4.3 while that question remains open.
+
+#### Next registered breadth pilot — SCE/AMS full track-material closure (2026-12-29)
+
+**Basis and benefit:** N15/N28 structural track audits used five sampled GMTs
+per package. SCE has 70/70 and AMS 122/122 AIW-bearing scene-complete offline
+packages, but no **family-wide** referenced-GMT material-closure sweep for
+those two families is recorded. One earlier AMS Velopark2 full closure had
+already found 102 `CEMENT_NATURAL.DDS` residual slots and classified 32
+same-name copies across 21 source hashes; that single-layout evidence is a
+required control for this pilot. Formula Truck's sampled clean audits missed active
+texture residuals, so scene/audit-clean alone should not be treated as
+texture-complete. This pilot can expose a shared resolver defect across up to
+192 layout packages. The ATLN4 surface question is paused above and does not
+block this independent breadth work.
+
+**Scope:** Primary agent runs quick tier first for the current docs change,
+then one serial fresh `track_audit_harness.py --full-material-closure`
+conversion/audit of SCE `Ortona/Ortona1` and one AMS `Velopark/Velopark`
+`Velopark1` layout, each with the proper family root/shared content. No full
+family sweep is authorized by this pilot alone. Use private random scratch,
+`--jobs 1`, process cap 400, nice 5/ionice class 2, a 300 s wall cap per case,
+and existing harness cleanup. Confirm source layout and content paths before
+each run. Capture compact reports in the sibling project archive. Preserve
+conversion errors, referenced GMT/texture denominators, unique unresolved
+names, stage warnings, source provenance and any timing/resource stop; do not
+infer runtime playability. Existing 24/28 AMS no-AIW packages and four
+source-missing-mesh cases are outside scope.
+
+**Decision:** If both cases are closure-clean, register a bounded, cost-aware
+family sweep in batches; if unresolved names cluster around one resolver
+behavior, investigate and fix the narrowest shared cause with quick then
+normal tests before a rerun; if they are source-missing or unproven shader
+cases, classify them and select the next layout/family. Stop individual runs
+at 300 s or resource guard, preserve the partial evidence and pivot. This is
+offline structural/texture evidence only. Continue through ordered eligible
+steps autonomously; do not wait for another planning run.
+
+**Preflight correction:** The first Ortona harness invocation erroneously set
+`--content-dir` to the read-only source `GameData/Locations`. In this harness
+that option is a *writable target* for shared converted archives; the run
+stopped on `PermissionError` while trying to create `OrtonaMesh.gtr` in the
+source tree, before producing a report. No source file was changed. The
+targeted docs quick check passed 8/8 in 13.8 s. Retry once with
+`--content-dir` omitted so shared archives stay inside the harness's private
+generated package; keep the same source/layout, 300 s cap and output audit
+criteria. This correction does not count as material-closure evidence.
+
+**Pilot result:** The corrected serial SCE Ortona1 run completed in 135.98 s:
+seven archives, 793 converted/422 copied members, zero failed, 663 TRK mesh
+refs, zero structural audit problems, and **653/653** referenced package GMTs
+parsed. Full material scan saw 1,272 materials and **6,166/6,208** active
+texture refs resolved. The 42 residual slots are `FENCEB.DDS` (36) and
+`FLOODLIGHT_GLOW.DDS` (6); three unproven stage-2 names occur 36/3/13 times
+(`TERRAINV2E`, `TERRAINV2EUD`, `TERRAINV2MAPPEDVC`) with 37 stage-sequence
+diagnostics and zero bounds/capacity overflow. Read-only provenance scanned
+all 140 SCE location MAS tables with zero errors: neither texture is in the
+Ortona source archives; SCE sibling `FENCEB` has seven distinct decoded
+payload hashes and `FLOODLIGHT_GLOW` two, so choosing a same-name donor is
+unjustified. E/MAPPEDVC terrain shapes are documented no-go mappings;
+`TERRAINV2EUD` merits a separate shape comparison, not automatic remapping.
+Evidence: `../gtr2-project-archive/conversion-reports/tracks/
+sce_ortona1_full_material_closure_20261229.json`.
+
+AMS Velopark1 completed in 240.29 s: eight archives, 1,397 converted/541
+copied members, zero failed, 1,007 TRK mesh refs, zero structural audit
+problems, and **997/997** referenced package GMTs parsed. Full scan saw 1,564
+materials and **8,089/8,191** active texture refs resolved. The 102 residual
+slots all name `CEMENT_NATURAL.DDS`; ten unproven stage-2 names occur (see
+report), with 118 stage-sequence diagnostics and zero bounds/capacity
+overflow. AMS texture provenance is under read-only review. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/
+ams_velopark1_full_material_closure_20261229.json`.
+
+Both `review` statuses are **full-material residual classifications**, not
+conversion failures or runtime evidence. A whole-family sweep is not yet
+justified until the AMS texture provenance and cost/expected benefit are
+reconciled. Next ordered decision: classify `CEMENT_NATURAL.DDS`, check the
+three SCE `TERRAINV2EUD` signatures against the proven stock stage catalog,
+then either register a narrow evidence-backed resolver/shader improvement or
+a small stratified family sweep. Avoid inventing mappings or copying an
+unattributed same-name texture.
+
+**Reconciled control:** Velopark1's 102 `CEMENT_NATURAL.DDS` residual slots
+exactly repeat the previously archived Velopark2 full-closure result; its ten
+unproven stage-2 names are a subset of Velopark2's twelve. Prior Velopark2
+provenance already found no same-name file in Velopark, 32 copies across 21
+different AMS location payload hashes, and no stock GTR2 exact-name payload
+(`docs/negative-results-index.md`). This new run adds one layout's full
+coverage, not a new repair path. Do not repeat Velopark carryover searches.
+
+**Registered stratified continuation:** To determine whether residuals are
+specific to Ortona/Velopark or widespread, audit one different SCE location
+(`Salvador/SalvadorStockCar`) and one different AMS location with a loose SCN
+(`Caruaru/Caruaru`) using the same full-closure harness. Run serially, private
+scratch, no `--content-dir` source path, jobs 1, process cap 400, nice 5/
+ionice class 2, 300 s per case. Confirm expected AIW/scene paths, record
+package/audit counts and exact residual names; preserve partial evidence if
+timed out. Stop this four-layout stratified sample after those two results.
+If a repeated exact-name missing pattern spans independent locations, focus
+on a resolver/provenance check; if distinct source-side gaps dominate,
+classify and defer costly 192-layout full sweeps until a shared fix or runtime
+acceptance question warrants them. No runtime or fidelity claim.
+
+The bounded source-shape comparison classified Ortona `TERRAINV2EUD` as an
+additional **unmappable under the current proven catalog** case: three source
+`GRASSB` records are each 2,520 bytes with 9 active textures and stage-tail
+shape `[[1,1],[2,7],[0,0]]`; the adjacent `TERRAINV2E` record in the same
+`GRASS01.GMT` has the identical shape and first eight texture slots. Its
+ninth differs (`GRASS_ROCKFACE` versus `GRASS_DIFFD`). The existing no-go
+catalog has no exact target for that shape; do not rename it to an eight-slot
+shader. Reconsider only with a proven exact-shape target/semantics.
+
+SCE SalvadorStockCar (different location) completed in 161.29 s: seven
+archives, 1,011 converted/421 copied members, zero failed, 893 TRK mesh refs,
+zero structural problems, **883/883** referenced GMTs parsed and
+**8,018/8,108** active texture refs resolved. Its 90 residual slots are
+`BIGRADIO.DDS` (4), `CEMENT_WHITE2.DDS` (4), `GRASS_MULTE.DDS` (80), and
+`RED-BRICKS.DDS` (2), distinct from Ortona's names. The only unproven stage-2
+name is the previously documented no-go `TERRAINV2MAPPEDVC` (40). It has 83
+stage-sequence diagnostics, zero bounds/capacity overflow. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/
+sce_salvadorstockcar_full_material_closure_20261229.json`. Source provenance
+for the four names is under read-only review. Caruaru remains the final
+registered pilot case.
+
+AMS Caruaru (different location and loose SCN) completed in 144.88 s: seven
+archives, 776 converted/462 copied members, zero failed, 663 TRK mesh refs,
+zero structural problems, **653/653** referenced GMTs parsed and
+**6,031/6,079** active texture refs resolved. Its 48 residual slots name
+`BLUE_WHITE_WOOD.DDS` (6), `FENCEPOLEC_B.DDS` (2),
+`FLOODLIGHT_GLOW.DDS` (38), and `ROADDETAIL_DX8.DDS` (2). Seven unproven
+stage-2 names and 106 sequence diagnostics remain, with zero bounds/capacity
+overflow. Evidence: `../gtr2-project-archive/conversion-reports/tracks/
+ams_caruaru_full_material_closure_20261229.json`. Ortona and Caruaru share
+the unresolved name `FLOODLIGHT_GLOW.DDS`, but source families/locations and
+payload provenance must be reconciled before any carryover. The four-case
+stratified sample is complete: all four are scene/structure clean with full
+GMT parse coverage yet none has full active-texture/stage closure. The
+distinct residuals argue against launching a costly 192-layout sweep as a
+repair strategy now. Source attribution for Caruaru is pending read-only
+review; next, update the classified blockers and pivot to a smaller
+evidence-backed converter or runtime task. Preserve that full-family material
+coverage remains unmeasured.
+
+The read-only Caruaru provenance check found none of those four names in its
+three source MAS archives or loose Caruaru DDS files. A complete 258/258 AMS
+Locations MAS scan found each name elsewhere with **multiple distinct
+decoded payloads**: `BLUE_WHITE_WOOD` two, `FENCEPOLEC_B` three,
+`FLOODLIGHT_GLOW` three, `ROADDETAIL_DX8` two. Caruaru's near names
+`FENCEPOLEC`, `FLOODLIGHT_AO` and `ROADDETAIL` have no established equivalent
+roles. Thus all 48 slots are source-local omissions with ambiguous
+cross-layout candidates; no resolver bug is evidenced. Even the shared
+Ortona/Caruaru `FLOODLIGHT_GLOW` name does not select a unique family-local
+payload. Reconsider only with an attributed source asset or controlled
+material-role evidence; do not copy a convenient same-name file.
+
+The Salvador provenance check likewise found none of its four names in its
+three local MAS archives. SCE sibling `BIGRADIO` copies are byte-identical
+but lack Salvador object provenance; `CEMENT_WHITE2` has two hashes;
+`GRASS_MULTE` only appears in Ribeirao; `RED-BRICKS` has no SCE exact
+payload. FT-specific approximations for the latter names do not establish
+SCE equivalence. Classify its 90 slots as source-local omissions unless
+new attributed assets or material evidence arrive.
+
+#### Next registered ATLN4 scene discriminator — unwrap SCGT groups (2026-12-29)
+
+Fresh `ATLN4.trk` retains ten `Group=~atlndb*` wrappers; `TRK10` is inside
+`Group=~atlndbb`. The stock GTR2 Donington/Barcelona TRKs and a stock
+Locations TRK name scan found no `Group=` declarations. The shared
+`track_to_gtr2._strip_scn_groups` notes GTR2 load trouble with F1 cyclic
+groups, but it removes whole group contents and therefore cannot be applied
+unchanged to SCGT's road-containing groups. Existing Wine evidence establishes
+that HAT collision and car load work while all track surface views remain
+black, including after one road-material substitution. **Hypothesis only:**
+the group wrappers may exclude render instances while their meshes still
+participate in HAT/collision.
+
+**Plan and ownership:** A specialist creates a private ATLN4 TRK-only variant
+that unwraps exactly the ten `Group=... { ... }` blocks while preserving every
+inner `Instance` and its order, all `MeshFile` references, transforms, flags,
+MAS mounts, `View`/lighting and other TRK lines. Primary agent independently
+compares before/after ordered instance/mesh lists and byte-identical six-file
+package except `ATLN4.trk`. Stop if nesting/brace balance or preservation
+cannot be proven. Otherwise preregister one fresh full-copy Wine 11.22/NVIDIA
+`:82` camera-view run with the same Ferrari/AIW, max three view taps, 120 s
+game cap, process cap 400, nice 5/ionice class 2, no-op debugger, and owned
+cleanup. Capture baseline-matched screenshots, telemetry, HAT, trace and
+minidumps. Visible road in nose/chase view with zero minidumps supports a
+group-render cause and warrants a narrow SCGT converter fix with quick then
+normal tests; unchanged black ground weakens this hypothesis and closes this
+variant; load/crash/navigation failure is inconclusive. This is diagnostic,
+not playability or native-Windows acceptance. Then continue with the next
+eligible queue item without repeating a closed condition.
+
+**Result:** A private TRK variant removed exactly ten group names/open/close
+lines (30 deletions) with braces balanced and all **432 ordered MeshFile refs**,
+instances, MAS mounts, SearchPaths, and other lines preserved. The baseline
+TRK SHA is `6df57b0b...acec`; variant SHA is
+`0f5c7973ea6a581b69144f719dfb678a7de8e2fe0fdfbb7a7e961573f06be329`.
+The one preregistered full-copy Wine run reached Restart at 34.1 s, built the
+same 445,224-byte HAT, retained stationary Ferrari telemetry at the same
+position, completed three view taps and had zero minidumps or material errors.
+Nose views still showed **100% near-black lower-center ground**; chase view
+still showed the car against black. The raw harness FAIL again reflects only
+the unrelated `ExtDriver-ShiftR_M.lma` warning. Evidence:
+`../gtr2-project-archive/runtime-evidence/atln4-group-unwrapped-20261229/`.
+This **weakens the group-wrapper hypothesis** and does not warrant an SCGT
+converter group change. The three matched camera/material/group probes have
+not exposed road; pause this runtime branch to avoid repeated low-yield
+variants until a fresh offline control identifies a discriminating render
+state or file lookup. Continue independent breadth/coverage work.
+
+The four-case SCE/AMS reports, three ATLN4 camera/material/group cells and
+their registrations are archived; MANIFEST/README synchronized to **7,408
+files / 5,854,134,142 bytes**. The scoped documentation consistency check
+passed **8/8 in 16.2 s** after these updates. This work unit makes no
+production converter change, texture-fidelity claim, sustained-drive claim,
+or native-Windows claim.

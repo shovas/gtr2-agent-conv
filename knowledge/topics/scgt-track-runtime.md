@@ -1102,3 +1102,61 @@ local GMT names, ten additional stock `Skies_North.gtr` sky names, and
 integration with the tested archive bytes; it is not a new runtime or surface
 appearance test. Detailed report:
 `../gtr2-project-archive/conversion-reports/tracks/scgt_atln4_type0_integration_20261229.json`.
+
+## 2026-12-29 ATLN4 camera-view ground diagnostic
+
+A registered, fresh full-copy Wine 11.22/NVIDIA `:82` run used the exact six-file
+converter package above and stock GTR2 EXE. Three successful 0.35 s
+`Shift_L` taps of the PLR `(0,42)` Change View binding produced visibly
+different cockpit, nose and chase views. The nose views' lower center region
+was 100% near-black, and the chase view showed the Ferrari against black
+ground; no identifiable road appeared. `PlayerFile::Restart` occurred at
+34.1 s, Ferrari telemetry stayed at `(12.22,-1.74,-8.58)`, a 445,224-byte HAT
+was built, and no minidump or AMBC/CUBE material error occurred. The runner's
+raw FAIL again counted the unrelated `ExtDriver-ShiftR_M.lma` warning.
+Evidence: `../gtr2-project-archive/runtime-evidence/atln4-camera-view-20261229/`.
+This confirms a surface-render concern across camera positions, not its cause.
+
+Offline, the spawn is 0.340 m above `TRK10.gmt` mesh 0 triangle 4 (`ROADA`),
+whose stored normals point upward. Converted TRK10 has 85 source shared
+vertices/242 corners/62 faces split into eight selector submeshes; output
+positions, indices and UVs match source `atln.mas::TRK10.VRL` (float tolerance
+`1e-5`, indices exact). `ROADA.BMP` decodes as nonblack 128×128 RGB (mean
+107.4/102.6/108.1), all vertex colors are white, and TRK marks TRK10
+CollTarget/HATTarget true. Stock Donington road triangle winding is likewise
+inverted relative to upward normals, so index reversal is unsupported.
+
+The ROADA material uses stock `Zhuhai.gtr::SHED1.GMT` fence profile
+`TWRFENCE`, flags `0x68900803`, stages
+`L0DIFFUSET0/L1USEVERTEXONLY/L2USEVERTEXPIXEL`; its suitability for an
+asphalt road is unproven. Stock Donington road uses `0x68900003`/
+`L0NOLIGHTING` plus DDS bump/spec stages; 53 sampled stock single-BMP
+materials use a simpler unlit profile. A one-material private variant is
+registered in `docs/current-mission.md` to distinguish this profile from
+broader scene/lookup causes. No surface fidelity, sustained driving, lap or
+native-Windows claim follows from these observations.
+
+The preregistered one-material diagnostic variant used stock GTR2
+`Hockenheim/GPHockenheim.gtr::BIGSTAND02.GMT` material 8
+(`L0NOLIGHTING/L1DIFFUSET0/L2USEVERTEXPIXEL`, flags `0x68900003`), renamed
+only its material and texture slots to `ROADA`/`ROADA.BMP`, and replaced the
+1,144-byte first material record of TRK10. Independent archive readback found
+only `TRK10.gmt` changed among 465 members and no change outside its
+material span `[29052,30196)`; geometry, other seven materials, and AIW were
+unchanged. In the single matched Wine run, Restart, HAT, car telemetry and
+three changed views all reproduced without minidumps or material errors, but
+the nose views still had 100% near-black lower-center ground. This weakens
+that particular stock unlit BMP profile as a fix. It does not settle BMP
+lookup, scene draw visibility, lighting or other material profiles. No
+production material change was made. Variant audit and matched runtime:
+`../gtr2-project-archive/runtime-evidence/atln4-road-material-variant-20261229/`.
+
+A separate TRK-only diagnostic removed the ten source `Group=~atlndb*`
+wrappers (each name/open/close line) while preserving all 432 ordered
+`MeshFile` refs, `Instance` blocks, archive mounts and every other line. The
+stock GTR2 Locations TRK name scan found no `Group=` declarations, making
+this a plausible control, but the matched Wine camera run again showed black
+ground with stable Ferrari telemetry, the same 445,224-byte HAT, no minidumps
+or material errors. This weakens group rendering as the cause; no converter
+change was made. Audit/diff, registration and screenshots:
+`../gtr2-project-archive/runtime-evidence/atln4-group-unwrapped-20261229/`.
