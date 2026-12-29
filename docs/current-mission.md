@@ -11945,3 +11945,42 @@ runtime was launched and no converter or maturity claim changed. Reopen on a
 new current supported package that reproduces non-finite inertia; the next
 queue candidate still requires an independent measurable gap and evidence not
 already closed in the latest breadth review.
+
+#### Worker preregistration — N18 Gothenburg pit-assignment diagnostic (2026-12-28 22:06 -0500)
+
+The Dec 27 stock Ferrari #03052 + Gothenburg control supplies new discriminating
+evidence for N18 step 3: the pair repeats `No pit-spot assigned` and a box stall
+even though its `PitGroup=JMB360` matches the track GDB `PitOrder`. This does
+not identify the warning's cause. It makes a separate diagnostic-only live
+lookup capture eligible; it does not reopen the spent Level 6 driver attempt.
+
+Registered one run against the unchanged, exact 854-file Gothenburg package and
+stock Ferrari car. The probe will attach before menu navigation, resolve the
+unpatched stock executable's live module base from its exact file mapping, and
+validate PE identity plus instruction bytes at `GTR2.exe` PE VA `0x403620`
+(RVA `0x3620`) and caller return `0x42a1ea` (RVA `0x2a1ea`). It will capture
+the TeamIndex 51 call arguments/query position, bounded waypoint-array count
+and matching-filter candidates, then the caller's return EAX. The older
+Velopark delta is not reused. Repeating the driver attempt or editing PitGroup,
+GDB, PITS, or AIW was rejected because neither would discriminate the live
+consumer branch and previous static/Velopark evidence already constrains those
+inputs.
+
+**Diagnostic acceptance:** exact PE validation succeeds and both the TeamIndex
+51 assignment call and its return are captured. A miss, crash, timeout, input
+or hash drift, unavailable display, occupied runtime slot, or PE/signature
+mismatch is a failed one-shot registration; no retry. Resource bounds: one
+runtime instance, existing runner's `ulimit -u 400`, `nice 5`/`ionice 2:6`,
+90-second session timeout, 150-second debugger watchdog, and at least 8 GiB
+free in `/tmp`. Even a capture is not pit-in, playability, converter, or
+native-Windows acceptance.
+
+Preregistration, 854-member input manifest, PE-validating GDB script, and
+one-shot wrapper are archived at
+`../gtr2-project-archive/runtime-evidence/pit-assignment-gothenburg-breakpoint-20261228/`.
+The current preflight is Wine environment 24/24; exact track and car hashes
+match; no GTR2 process is active. This registration is **REGISTERED, NOT
+LAUNCHED**. The specific open question is whether Gothenburg's player lookup
+returns null at the registered call and what filter/waypoint evidence explains
+it. If this diagnostic is blocked or misses, do not repeat it; resume the next
+unblocked §13.4 breadth item with its own verified prerequisites.
