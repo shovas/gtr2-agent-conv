@@ -12948,8 +12948,86 @@ conversion; this included an unexpectedly expensive test and no full suite.
   enrichment. This could reflect coordinate-frame/conversion behavior, an
   inappropriate selected surface, or a sampler defect. A discriminating result
   could unblock a broadly useful correction or prevent unsafe HAT claims.
-- **Evidence boundary:** read-only review found `media_tool.terrain_triangles_from_gmt()` consumes parsed GMT vertices, while `terrain_layers_from_archives()` selects by basename-level TRK flags and can pool surfaces. More importantly, the Monza probe records `converted_racegmt=0`; `race07_to_gtr2.convert_track()` JCA-decrypts ordinary GMTs, parses them and packages the same bytes, while only `RaceGMT\0` payloads call `race_gmt.to_gtr2_gmt()`. Read-only decode of all three Monza TRKs found 1,068–1,125 flat `MeshFile` lines and **zero** `Instance=`, `Position=`, or `Orientation=` fields. Therefore a TRK transform omission is not a supported explanation for this layout. The source HAT is a strong reference because it matches the same-layout stock template nearly exactly.
+- **Evidence boundary:** read-only review found `media_tool.terrain_triangles_from_gmt()` consumes parsed GMT vertices, while `terrain_layers_from_archives()` selects by basename-level TRK flags and can pool surfaces. More importantly, the Monza probe records `converted_racegmt=0`; `race07_to_gtr2.convert_track()` JCA-decrypts ordinary GMTs, parses them and packages the same bytes, while only `RaceGMT\0` payloads call `race_gmt.to_gtr2_gmt()`. Read-only decode of all three Monza TRKs found 1,068–1,125 flat `MeshFile` lines and **zero** `Instance=`, `Position=`, or `Orientation=` fields. Therefore a TRK transform omission is not a supported explanation for this layout. The source HAT matches the same-layout stock template, but that agreement alone does not establish absolute terrain-height truth; the subsequent AIW comparison is part of this diagnostic.
 - **Scope / alternatives:** perform a no-reconversion, read-only per-mesh HATTarget attribution audit of the exact Race07Complete Monza source folder. Join the decrypted TRK references to loose source GMTs by exact case-insensitive basename, preserve source path/hash, material names, triangle count and XZ bounds, and use the existing GMT parser/surface filter. At fixed source-HAT record positions inside each terrain GMT footprint, compare individual mesh sample height with the source HAT; separately compare AIW waypoint Y where present. Report per-mesh hit counts, signed median delta, MAE/p90, terrain height range, material names and shuffled-position control. Then compare all accepted HATTarget meshes, demonstrably road/ground HATTarget meshes, and CollTarget-only meshes without changing selection or generation. This is preferable to another full conversion: ordinary GMT vertex bytes are passed through unchanged, all needed loose GMTs plus TRK/AIW/HAT are mounted, and the failing aggregate can be decomposed by mesh without conflating per-instance transforms.
 - **Ordered steps / ownership:** primary agent owns the read-only audit, compact JSON evidence, mission update, and commit. (1) Confirm the exact source tree identity and hash the TRK/AIW/HAT plus selected GMTs; (2) decrypt/parse the TRK and reconcile every HATTarget basename against the source `MODELS` GMT inventory; stop on ambiguity, missing terrain refs or parse errors; (3) parse the source HAT's exact `(x,z,height)` record table and source AIW waypoint positions; (4) compute each candidate GMT's accepted terrain triangles and projected footprint; (5) compare per-mesh height evidence at identical XZ points and calculate fixed-seed shuffled controls, with at least 10 valid points for an interpretable per-mesh result; (6) aggregate the three predeclared selection groups; (7) preserve metrics and exact inputs, state a supported cause or mark inconclusive, revise the queue, and commit. No converter edits, API/CLI/default changes, conversion, or runtime launch.
 - **Resources / stops:** one serial read-only process, 300 s wall timeout, process cap 400, `nice -n 5`/`ionice -c 2 -n 6`; no extraction, scratch output, or corpus writes. Stop on source identity/hash drift, ambiguous duplicate basename with different bytes, unaccounted HATTarget refs, GMT/HAT/AIW parse failure, or no selection group with enough sample points. Keep raw versus filtered/pooled assumptions explicit. No tests are necessary for this non-mutating analysis; run the targeted docs-consistency check after recording results.
 - **Acceptance / disposition:** all HATTarget refs are exactly classified as resolved/missing/ambiguous; preserve selected source hashes, material and terrain counts; report at least 10 fixed points per interpretable group or explicitly label it inconclusive; include signed/absolute error and shuffled controls. A cause is supported only if the per-mesh or selection-group evidence materially distinguishes the competing explanation from the pooled result. Do not change converter behavior unless a separate implementation plan is based on that evidence. If the audit does not isolate a cause, record the exact unresolved question and pivot to the GTR1 native-`.car` full-family refresh (19 roots, expected 232 descriptors), classifying rather than blindly eliminating the 214 historical unresolved CAS refs.
+
+#### Worker correction/result — Monza mesh/HAT/AIW reference conflict (2026-12-29 11:26 -0500)
+
+This supersedes the prior result's overly strong wording that the mesh-derived
+candidate was rejected as a usable HAT. The source HAT matches the stock
+3Monza template, but that relation alone does not prove either is an absolute
+terrain-height reference. The no-reconversion per-mesh audit found **1,070/1,070**
+unique TRK mesh basenames resolved with no missing or byte-ambiguous payloads;
+155 have `HATTarget=True`, and 55 of those contain accepted terrain materials
+(26,890 triangles). All **1,396/1,396** AIW waypoints are covered by pooled
+HATTarget terrain, with median signed mesh-minus-AIW delta **−0.099985 m**,
+MAE **0.100144 m**, p90 **0.101405 m**, and shuffled MAE 3.661233 m (36.56x
+enrichment). Restricting to the explicit road/ground prefix set changes this
+only to 26,795 triangles with the same 0.100144 m AIW MAE. CollTarget-only
+terrain has no AIW waypoint hits.
+
+At the source HAT's own 27,856 exact record positions, the pooled HATTarget
+terrain differs by 21.128802 m MAE, median signed mesh-minus-HAT −21.278950 m,
+p90 26.066676 m; the shuffled control is exactly the same. Independently,
+nearest source-HAT records are a median 4.715709 m from AIW XZ positions and
+sit +22.272113 m median signed HAT-minus-AIW above AIW Y (MAE 21.685823 m,
+p90 25.154315 m). Thus source HAT and stock template agree with each other,
+while mesh and AIW geometry agree with each other; these two evidence groups
+conflict vertically by about 22 m. This does **not** prove the source HAT is
+wrong or that AIW Y is the engine's collision ground truth. The probe remains
+offline-only, and actual HAT consumer/runtime semantics are unresolved. No
+converter/default change or runtime claim is justified. Evidence:
+`hat_mesh_race07_monza_per_mesh_20261229.json`; the earlier probe report was
+updated to `offline_structure_safety_coverage_pass_conflicting_height_references`.
+
+The audit used the repository HAT gzip reader after its first read-only attempt
+correctly stopped on raw gzip bytes without a record table. No source file was
+changed. The earlier full-layout conversion is not repeated because ordinary
+GMT vertex bytes were passed through unchanged and the source folder contains
+the exact mesh/config inputs. The next useful action is the registered GTR1
+family refresh below, not an N13 code edit or runtime launch.
+
+#### Worker preregistration — refresh GTR1 native-car family after converter changes (2026-12-29 11:26 -0500)
+
+- **Reason / value:** the archived `gtr1_full_batch_20261215.json` is pinned to
+  pipeline version `a3bf6fb49b97acaf` (19 roots / 232 descriptors, 31.38 s).
+  Vehicle-conversion changes landed after that report through 2026-12-27,
+  including GTR1 material/CAS/shadow handling and shared MAS/gear-reference
+  resolution. Re-running the exact family denominator is a bounded regression
+  check with broader project value than further N13 speculation while its
+  offline height references conflict and runtime is unavailable.
+- **Alternatives:** refresh the full native `.car` family instead of a small
+  sample because the previous complete run took only 31.38 s and source
+  comparison can expose regressions across all 232 descriptors. Do not use the
+  RF1 `.veh` report or interpret 214 unresolved CAS references as defects
+  without their existing class/provenance evidence.
+- **Order / ownership:** primary agent owns the three targeted test modules,
+  serial no-output batch, archived JSON, mission result and archive manifest;
+  no subagent should run a duplicate batch. (1) Verify clean/known worktree,
+  exact 19-root/232-descriptor denominator and source identity; (2) run
+  `tests.test_race07_vehicle_pipeline`, `tests.test_vehicle_batch`, and
+  `tests.test_vehicle_package_report` serially and stop on failures; (3) run
+  `vehicle_batch.py --family gtr1 --no-resume --source-compare --jobs 1` with
+  `--report ../gtr2-project-archive/conversion-reports/vehicles/gtr1_full_batch_20261229.json`, no output tree or manifest; (4) review all 19 root
+  records, class/source-compare warnings and unresolved-reference classes
+  against the old report; (5) verify source identity and report, sync the
+  external archive manifest, update any related coverage doc only if measured
+  status changes, then commit coherent mission evidence.
+- **Resources / stops:** one serial batch, 300 s timeout, process cap 400,
+  `nice -n 5`/`ionice -c 2 -n 6`, no runtime. Use a fresh secure `TMPDIR` under
+  `/home/isiconv/rfactortools2gtr2` for the tool's temporary per-car output;
+  do not write scratch to shared `/tmp` (only 8.7 GiB free, near the 8 GiB
+  floor). Check disk before/during and preserve only the report. Stop on
+  denominator/source identity drift, test failure, temp-space guard, parse or
+  conversion failure, or timeout; clean only the task-owned temp directory.
+- **Acceptance:** exactly 19 discovered roots and 232 source descriptors unless
+  an evidenced source change explains a different denominator; report every
+  item; zero errors, invalid packages, failed meshes, and package audit
+  problems; report source-compare differences and unresolved CAS/MAS/HDC/VEH
+  refs with existing class/provenance categories. Compare counts and warning
+  classes with the Dec 15 baseline, but do not require unresolved CAS count to
+  be zero and do not claim runtime/playability. Any new hard failure blocks
+  acceptance and requires a precise per-item diagnosis before code edits.
