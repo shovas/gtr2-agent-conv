@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -29,7 +30,14 @@ class RaceRoomTrackPackageTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
             target = Path(td) / "out"
-            report = raceroom_track_to_gtr2.build(RR, layout, target, limit=5)
+            with patch(
+                    "track_material_closure.resolve_package_active_textures"
+                    ) as resolver:
+                report = raceroom_track_to_gtr2.build(
+                    RR, layout, target, limit=5)
+            resolver.assert_not_called()
+            self.assertFalse(report["exact_source_only"])
+            self.assertNotIn("exact_texture_resolution", report)
             self.assertEqual(report["gmt_failed"], 0)
             self.assertGreater(report["gmt_converted"], 0)
             trk = next(target.rglob("*.trk"))
@@ -63,6 +71,27 @@ class RaceRoomTrackPackageTest(unittest.TestCase):
             self.assertTrue(gmts, "no converted GMTs written")
             for g in gmts:
                 gmt_format.parse_gmt(g.name, data=g.read_bytes())
+
+    def test_exact_source_only_is_opt_in_and_scoped_to_locations_root(self):
+        layout = RR / "HockenheimGP"
+        if not (layout / "HockenheimGP.trk").is_file():
+            self.skipTest("RaceRoom Hockenheim corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            target = Path(td) / "out"
+            expected = {"exact_source_only": True, "resolved": [],
+                        "added_members": [], "remapped_fields": [],
+                        "unresolved": []}
+            with patch(
+                    "track_material_closure.resolve_package_active_textures",
+                    return_value=expected) as resolver:
+                report = raceroom_track_to_gtr2.build(
+                    RR, layout, target, limit=1, exact_source_only=True)
+            resolver.assert_called_once_with(
+                target, [RR.parent], content_dir=target,
+                source_media_key="volvo", exact_source_only=True)
+            self.assertTrue(report["exact_source_only"])
+            self.assertEqual(report["exact_texture_resolution"], expected)
 
     def test_parallel_jobs_match_serial(self):
         """jobs>1 converts the same GMT outputs as a serial run."""

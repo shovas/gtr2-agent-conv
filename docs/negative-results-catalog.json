@@ -155,6 +155,17 @@
       "techniques": ["forensic trace review", "mapping identity and cadence checks", "PLR/control audit", "positive and negative runtime controls"],
       "reconsider_when": ["only after telemetry mapping, cadence, control settings, and input validity are independently verified"],
       "source": {"file": "negative-results-index.md", "heading": "13. Playability Phase 0 forensic audit — cell4b wall hypothesis refuted, controller deadlock + telemetry map artifact (2026-12-18, 2026-12-17)"}
+    },
+    {
+      "id": "NEG-RR2-HOCKENHEIM-MISSING-MESH",
+      "simulators": ["RaceRoom The Game 2"],
+      "formats": ["GMT", "track package"],
+      "subsystems": ["source inventory", "mesh dependency closure"],
+      "symptoms": ["3d_l_people48.gmt is unresolved in all three Hockenheim layouts"],
+      "hypotheses": ["the missing same-name GMT exists elsewhere in the RaceRoom 2 Locations corpus"],
+      "techniques": ["complete case-insensitive basename scan of 12,247 source files", "archive inventory"],
+      "reconsider_when": ["a new correctly attributed Hockenheim source file or archive is added"],
+      "source": {"file": "negative-results-index.md", "heading": "2026-12-29 RaceRoom 2 Hockenheim mesh absent from source"}
     }
   ]
 }

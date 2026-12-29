@@ -117,7 +117,8 @@ def _stock_sky_archive(region: str) -> str:
 
 def build(location: str | Path, layout: str | Path, target: str | Path,
           limit: int = 0, jobs: int = 1,
-          sky_archive: str | None = None) -> dict:
+          sky_archive: str | None = None,
+          exact_source_only: bool = False) -> dict:
     """Convert one RaceRoom location into ``target`` keeping relative paths.
 
     ``jobs > 1`` converts the GMTs in a bounded process pool (the same worker
@@ -131,7 +132,8 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     gmt_format.parse_gmt("template.gmt", data=template)
     report = {"location": location.name, "layout": layout.name,
               "gmt_converted": 0, "gmt_failed": 0, "copied": 0,
-              "configs": [], "source_hats_omitted": [], "errors": []}
+              "configs": [], "source_hats_omitted": [], "errors": [],
+              "exact_source_only": exact_source_only}
     region = _layout_gdb_region(layout)
     selected_sky = sky_archive or _stock_sky_archive(region)
     shared_mas_names = ["Misc.gtr", selected_sky]
@@ -228,6 +230,16 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                         f"{rel}: jca decrypt failed: {type(exc).__name__}: {exc}"[:160])
             destination.write_bytes(data)
             report["copied"] += 1
+    if exact_source_only:
+        # A location can reference exact assets in RaceRoom's sibling shared
+        # tree. Keep lookup within this source product's Locations tree and
+        # delegate ambiguity, JCA decoding and byte provenance to the shared
+        # resolver. Exact-only mode never applies aliases or field remaps.
+        import track_material_closure
+        report["exact_texture_resolution"] = (
+            track_material_closure.resolve_package_active_textures(
+                target, [location.parent], content_dir=target,
+                source_media_key="volvo", exact_source_only=True))
     return report
 
 
@@ -242,20 +254,29 @@ def main(argv=None) -> int:
                     help="parallel GMT workers (1 = serial, max 4)")
     ap.add_argument("--sky-archive", default=None,
                     help="override stock sky MAS (e.g. Skies_South.gtr)")
+    ap.add_argument("--exact-source-only", action="store_true",
+                    help="add only unambiguous exact RaceRoom source textures")
     ap.add_argument("--report", default=None, help="write the JSON report here")
     args = ap.parse_args(argv)
     try:
         report = build(args.location, args.layout, args.target, limit=args.limit,
-                       jobs=args.jobs, sky_archive=args.sky_archive)
+                       jobs=args.jobs, sky_archive=args.sky_archive,
+                       exact_source_only=args.exact_source_only)
     except OSError as exc:
         print(f"raceroom_track_to_gtr2: {exc}", file=sys.stderr)
         return 2
     if args.report:
         Path(args.report).write_text(json.dumps(report, indent=2))
-    print(f"gmt_converted={report['gmt_converted']} gmt_failed={report['gmt_failed']} "
-          f"copied={report['copied']} configs={len(report['configs'])} "
-          f"hats_omitted={len(report['source_hats_omitted'])} "
-          f"errors={len(report['errors'])}")
+    summary = (f"gmt_converted={report['gmt_converted']} "
+               f"gmt_failed={report['gmt_failed']} copied={report['copied']} "
+               f"configs={len(report['configs'])} "
+               f"hats_omitted={len(report['source_hats_omitted'])} "
+               f"errors={len(report['errors'])}")
+    if args.exact_source_only:
+        resolved = (report.get("exact_texture_resolution") or {}).get(
+            "resolved", [])
+        summary += f" exact_textures={len(resolved)}"
+    print(summary)
     return 0
 
 

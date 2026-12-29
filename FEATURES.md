@@ -200,7 +200,9 @@ AIW to SimBin conventions and produces the TRK from the layout's own SCN (or syn
 one). Old-layout GMT descriptors on 2-byte boundaries (e.g. Top Race / TC 2000 Baires
 `JET.GMT`) are decoded too. For RaceRoom (`raceroom_track_to_gtr2.py`) it converts the loose GMT tree,
 carries media, decrypts the TRK/GDB/CAM/AIW/GRD/HAT/CIN configs and keeps the TRK's
-SearchPath structure.
+SearchPath structure. The opt-in `--exact-source-only` flag adds only
+unambiguous, byte-verified exact-name textures from the same RaceRoom product's
+Locations tree; it does not guess aliases or rewrite material fields.
 
 **How to ask**:
 - "Build a GTR2 track package for Top Race's Interlagos layout."
@@ -209,7 +211,7 @@ SearchPath structure.
 **Commands**:
 ```bash
 python3 track_to_gtr2.py <location-dir> <layout-dir> <output-dir> [--limit N] [--report report.json]
-python3 raceroom_track_to_gtr2.py <location-dir> <layout-dir> <output-dir> [--limit N] [--report report.json]
+python3 raceroom_track_to_gtr2.py <location-dir> <layout-dir> <output-dir> [--limit N] [--exact-source-only] [--report report.json]
 ```
 A runner for whole titles lives in scratch: `run_track_packages.sh <CorpusName> <output-name>`.
 

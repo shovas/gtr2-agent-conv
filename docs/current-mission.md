@@ -12402,3 +12402,245 @@ SHA-256 and mode `0444` were restored exactly; no GTR2 process remained. This
 does not identify the live PE section mapping or pit lookup result. V4 is
 spent; do not repeat with only the same pathname-filter adjustment. Evidence:
 `runtime-evidence/pit-assignment-gothenburg-breakpoint-v4-20261228/`.
+
+#### Worker preregistration — RaceRoom 2 remaining-layout full material closure (2026-12-28)
+
+- **Basis:** §13.5 step 4 calls for measured breadth after the N18 debugger
+  branch stopped. The RaceRoom The Game 2 corpus has six layouts; retained
+  full-material audits cover Imola 2008 (10,077/10,077 active refs, runtime
+  evidence) and Laguna Seca (7,217 refs, 6,141 resolved), while the three
+  Hockenheim layouts and Nurburgring have only bounded N28 structural/sample
+  audits. The four remaining cases are a finite, source-present quality gap.
+- **Scope:** run the existing `track_audit_harness.py` RaceRoom converter and
+  full-material audit serially for exactly Hockenheim GP, Hockenheim National,
+  Hockenheim Short, and Nurburgring from the verified
+  `RaceRoomTheGame2/GameData/Locations` corpus. Hockenheim layouts are child
+  directories; direct inspection confirms the Nurburgring layout/configs live
+  at the `Nurburgring` source root (not a nested `Nurburgring/Nurburgring`).
+  Do not rebuild Imola or Laguna.
+  No converter code or source files will be changed; output packages are private
+  randomized scratch and are deleted by the harness after each compact report.
+- **Success criteria:** each case converts with zero failed GMTs/errors,
+  structurally audits with zero missing TRK meshes/MAS refs/parse errors, and
+  parses every unique TRK-referenced GMT. Record per-case active/resolved
+  texture slots, exact unresolved names, shader-stage residuals, and source
+  identity separately. This is offline package/material evidence only; no
+  runtime, playability, visual fidelity, or family-level promotion is implied.
+- **Competing approach:** an exact-name source inventory or runtime launch could
+  follow residuals, but would not measure the four unassessed layouts and risks
+  repeating the spent Imola runtime conditions. First establish the four
+  baselines; only source-backed residuals justify a later, separately scoped
+  exact-source probe.
+- **Stop criteria:** path/source identity mismatch, converter error or nonzero
+  failed members, audit exception, missing mesh/MAS or GMT parse failure, or
+  `/tmp` free space below 8 GiB. Stop that case, preserve its exact error and
+  completed-case checkpoint, clean only owned scratch, and do not claim family
+  closure. A texture/shader residual alone is a measured outcome, not a stop.
+- **Resources:** four serial cases, one converter/auditor process at a time,
+  `nice 5`/`ionice 2:6`, 300-second outer timeout per case, no tests/runtime
+  launch. Initial `/tmp` free space is 8.4 GiB; recheck before every case and
+  during outputs, with the 8 GiB floor as a hard stop. Preserve four compact
+  reports plus a joined family report and synchronized archive manifest.
+- **Done when:** all four report identities join to the six-layout source
+  denominator without replacing existing Imola/Laguna results; update the
+  matrix, simulator coverage, mission, and changelog with exact totals and
+  offline-only limits.
+
+#### Worker preregistration — RaceRoom 2 exact residual provenance inventory (2026-12-29)
+
+- **Basis:** the four new closure reports complete. Their exact unresolved
+  material names are `banner_regular_metal.dds` (three Hockenheim layouts) and
+  `seated1.dds` (Nurburgring; also present in the prior Laguna report). The
+  Hockenheim closure repeats `3d_l_people48.gmt`; a complete Hockenheim loose
+  file scan found no such file and that source location contains no MAS/GTR
+  archives. Do not borrow same-name geometry across layouts.
+- **Scope:** read-only exact-basename inventory for those three names over the
+  entire RaceRoom 2 `GameData/Locations` source tree, and `banner_regular_metal.dds`
+  / `seated1.dds` over stock GTR2 `GameData` loose files and all MAS/GTR member
+  tables. Read payload bytes and hash only exact basename matches. No converter
+  changes, extraction, package rebuild, alias inference, or runtime launch.
+- **Competing approaches:** the residuals may be source-absent, have one unique
+  exact source payload, or have multiple byte-distinct candidates. Only an
+  exact, unique, byte-verified source payload can support a separately scoped
+  exact-only package probe; aliases and cross-layout geometry borrowing remain
+  out of scope. Existing Laguna findings are context, not a reason to repeat a
+  runtime attempt.
+- **Acceptance:** every source archive table in scope parses or its exact error
+  is preserved; report loose/member matches and payload hashes by provenance;
+  make no resolver change unless the exact candidate is unique and source-backed.
+  If no unique source payload exists, classify the residual and pivot to the
+  next eligible queue item.
+- **Resources / stop:** one serial, read-only inventory process, `nice 5`,
+  `ionice 2:6`, process cap 400, 300-second timeout; no scratch extraction and
+  no writes to corpora. Stop on source identity mismatch, archive read failure,
+  or `/tmp` free space below 8 GiB. Preserve the compact report in the project
+  archive and synchronize its manifest after completion.
+- **Done when:** exact source/stock presence, payload hashes, and archive-table
+  errors are documented and the next actionable queue item is selected.
+
+#### Worker preregistration — RaceRoom 2 exact-only texture reconciliation (2026-12-29)
+
+- **Basis:** the registered provenance inventory found one payload hash for
+  `BANNER_REGULAR_METAL.DDS` (32,944 bytes) and one hash for `seated1.dds`
+  (126,696 bytes at two source paths); neither basename occurs in stock GTR2.
+  Existing full closures show these names in three Hockenheim layouts, Laguna
+  Seca, and Nurburgring. This is sufficient evidence for exact-source-only
+  probes; no aliases or semantic replacements are proposed.
+- **Scope:** rebuild exactly those five RaceRoom 2 layout packages with the
+  current converter in private scratch. Run the existing resolver with
+  `exact_source_only=True` and the RaceRoom 2 Locations source root, then
+  independently run full material closure. Keep Imola out because its retained
+  closure has no unresolved active textures. Do not edit converter code or
+  source data, or launch GTR2.
+- **Alternatives:** the previous breadth result remains the baseline if exact
+  resolution causes any mismatch. A larger shader-map change is not warranted:
+  exact-only texture insertion is independent from the reports' existing
+  shader-stage residuals; these must remain separately measured.
+- **Acceptance:** each rebuilt baseline parses all referenced GMTs with zero
+  parse errors; the resolver adds only the exact unique source texture bytes,
+  performs zero field remaps, and does not increase structural problems. The
+  material closure must show the exact occurrence reduction while preserving
+  any independent missing-mesh problem. No Level 4 family promotion or runtime
+  claim follows from this probe.
+- **Resources / stop:** serial one-process execution, `ulimit -u 400`,
+  `nice 5`/`ionice 2:6`, 300 seconds per case and 600 seconds total. `/tmp`
+  remains read-only and must stay at or above 8 GiB free. Use a private random
+  scratch root on `/home` (356 GiB free at registration) so generated packages
+  cannot consume the shared `/tmp` headroom; clean only that root. Preserve a
+  per-case checkpoint and stop on conversion failure, source identity drift,
+  new parse/structural errors, resolver ambiguity, or failed cleanup.
+- **Done when:** the five identities join to their retained baselines, exact
+  texture deltas and residuals are reported, and the next actionable breadth
+  item is selected.
+
+#### Worker result — RaceRoom 2 remaining-layout full closure and exact-source reconciliation (2026-12-29)
+
+The four preregistered closure cases completed. Each conversion had zero
+converter errors/failed GMTs. Full closure parsed all referenced GMTs (GP
+3,524/3,524, National 3,214/3,214, Short 2,425/2,425, Nurburgring 1,096/1,096)
+with zero GMT parse errors. All three Hockenheim layouts still have exactly one
+missing reference, `3d_l_people48.gmt`; Nurburgring has no missing mesh. The
+Hockenheim source contained 4,589 loose files and no MAS/GTR archives; the
+basename was absent there and in a complete read-only basename scan of all
+12,247 RaceRoom 2 `GameData/Locations` files. It remains a source-side gap; no
+same-name geometry was borrowed from another layout.
+
+Initial closure totals for the four cases: 52,523 active texture refs, 49,961
+resolved, 2,562 unresolved. The four conversion baselines were recorded in
+`rr2_hockenheim_gp_full_closure_20261228.json`,
+`rr2_hockenheim_national_full_closure_20261228.json`,
+`rr2_hockenheim_short_full_closure_20261228.json`, and
+`rr2_nurburgring_full_closure_20261228.json`. Nurburgring's complete report
+was written at 139.7 s; the shared `/tmp` free-space sample briefly reached
+7.9 GiB, below the preregistered 8 GiB floor. No further case used that
+filesystem for generated package output; the report is complete, and the
+resource threshold remains a stop condition for future work.
+
+The exact residual inventory parsed all 623/623 stock GTR2 archives (36,174
+members) with zero errors. RaceRoom 2 has no MAS/GTR archives in `Locations`;
+the inventory covered all 12,247 loose files. `BANNER_REGULAR_METAL.DDS` has
+one exact source payload (32,944 raw source bytes; two wrapper/decrypted forms
+are distinguished in the report), and the two `seated1.dds` source paths have
+the same 126,696-byte raw file hash. Neither exact basename exists in stock
+GTR2. Exact-only package probes then rebuilt Hockenheim GP/National/Short,
+Laguna Seca, and Nurburgring. Across these five layouts, full closure parsed
+all 11,270/11,270 referenced GMTs, with no parse errors. The resolver added
+only byte-verified, unique exact source members, performed zero field remaps,
+and preserved structural issue counts:
+
+| Layout | Baseline resolved/active | Exact-only resolved/active | Exact-source slot gain | Remaining texture slots/names | Structural result |
+|---|---:|---:|---:|---:|---|
+| Hockenheim GP | 14,639/15,197 | 14,962/15,197 | 323 | 235 / 25 | one absent `3d_l_people48.gmt` |
+| Hockenheim National | 14,229/14,770 | 14,541/14,770 | 312 | 229 / 22 | one absent `3d_l_people48.gmt` |
+| Hockenheim Short | 11,521/12,025 | 11,822/12,025 | 301 | 203 / 22 | one absent `3d_l_people48.gmt` |
+| Laguna Seca | 6,141/7,217 | 7,029/7,217 | 888 | 188 / 10 | no structural problems |
+| Nurburgring | 9,572/10,531 | 9,705/10,531 | 133 | 826 / 7 | no structural problems |
+
+The five-layout total improves from 56,102/59,740 to 58,059/59,740 active
+texture refs resolved (**+1,957**, 1,681 remain). Hockenheim retains 3
+unproven stage names (3 at stage 2), 28 sequence mismatches, and one DX9
+over-capacity case per layout; these are unchanged and independent of exact
+texture insertion. Laguna retains 3 unproven names (2 stage 2); Nurburgring
+retains 5 (3 stage 2). No runtime, playability, visual-fidelity, or Level 4
+family promotion follows from this offline evidence. Nurburgring's row is
+`review` due texture/stage residuals, not structural failure.
+
+Evidence: `rr2_exact_residual_provenance_20261229.json` and
+`rr2_exact_texture_probe_20261229.json` under
+`../gtr2-project-archive/conversion-reports/tracks/`. The first report records
+raw exact-source payload hashes; the probe records decrypted payload hashes,
+per-case exact resolutions, all structural/material deltas, and cleanup.
+The converter itself was not changed in that reconciliation unit. The following
+registered unit added an opt-in packaging path for the proven exact texture
+members. Archive sync and final docs verification remained for that unit.
+
+#### Worker preregistration — opt-in RaceRoom exact-source texture packaging (2026-12-29)
+
+- **Basis:** the completed exact-only probes safely added 1,957 active texture
+  slots across five layouts using 34 unique exact source basenames, with zero
+  field remaps, zero newly introduced structural problems, and byte hashes
+  recorded. The shared resolver and analogous opt-in `exact_source_only` path
+  already exist for `track_to_gtr2`; RaceRoom's direct packager lacks this
+  integration. Remaining texture and shader gaps are still explicit.
+- **Scope:** add an opt-in `exact_source_only` argument and CLI switch to
+  `raceroom_track_to_gtr2.build`. After package conversion, call the existing
+  resolver with `location.parent` as the source root, `source_media_key="volvo"`,
+  `content_dir=target`, and exact-only mode. Leave the default path byte-for-byte
+  behaviorally unchanged. Add a focused forwarding/default regression test and
+  a one-layout full-closure integration audit (Hockenheim GP). Do not change
+  fallback maps, shader rules, source assets, or runtime behavior.
+- **Alternatives:** modifying the generic resolver is unnecessary; exact
+  candidate ambiguity and provenance policy already belong to it. Enabling
+  resolution by default is rejected because the five probes still leave
+  unmatched texture and shader residuals and the converter's default behavior
+  should stay stable. Copying a same-name mesh across layouts is unrelated and
+  remains prohibited.
+- **Acceptance:** targeted tests show default mode does not call the resolver
+  and the flag forwards exact-only/source-root/key options. The Hockenheim GP
+  production path reports only unique exact source insertions, zero remaps,
+  0 GMT parse errors, unchanged one-missing-mesh status, and material counts
+  matching the registered probe within report identity. No Level 4/runtime
+  promotion.
+- **Resources / stop:** run the smallest targeted test tier first; then one
+  serial one-worker conversion/audit, `ulimit -u 400`, `nice 5`/`ionice 2:6`,
+  300-second timeout. Use a secure private scratch root on `/home`, keep `/tmp`
+  read-only and above 8 GiB, remove only owned scratch. Stop on conversion
+  failure, resolver ambiguity, changed structural count, source hash mismatch,
+  parse error, or failed cleanup.
+- **Done when:** opt-in code, tests, one matched full-closure integration
+  report, capability/release notes, mission and matrix status are updated and
+  committed.
+
+#### Worker result — opt-in RaceRoom exact-source texture packaging (2026-12-29 00:26 -0500)
+
+`raceroom_track_to_gtr2.build(..., exact_source_only=True)` and CLI
+`--exact-source-only` now invoke the shared exact-only resolver after package
+conversion, scoped to the parent RaceRoom product's `Locations` tree and the
+`volvo` media key. The default remains opt-in: a focused test now asserts that
+the default build does not call the resolver, and the CLI summary keeps its
+prior default text, adding `exact_textures=` only when the option is selected.
+The forwarding test verifies target/source-root/content-root/key and exact-only
+arguments.
+
+The registered Hockenheim GP integrated build converted 4,015 GMTs with zero
+failures/errors and decrypted 546 media files. Full closure parsed 3,524/3,524
+referenced GMTs and resolved 14,962/15,197 active texture refs; 18 exact source
+members cleared 323 slots with zero field remaps. It retained exactly one
+missing `3d_l_people48.gmt`, 28 shader-sequence mismatches, three unproven
+stage names (all stage 2), and one DX9 over-capacity issue, matching the probe.
+The private scratch was removed. Evidence:
+`rr2_hockenheim_gp_exact_source_packager_20261229.json` in the project archive.
+
+Verification: `python3 -m unittest tests.test_raceroom_track_to_gtr2 -v` passed
+4/4 in 8.5 s after adding the explicit default-no-call assertion. No runtime
+launch occurred. This option is not a runtime, playability, fidelity, or Level
+4 promotion; the RaceRoom 2 family remains Level 3 with texture/shader
+residuals. The exact-source texture option is now available for future
+registered RaceRoom packages without changing default behavior.
+
+The source-side Hockenheim mesh absence is indexed in
+`docs/negative-results-index.md`. The matrix and simulator-coverage rows record
+the family-level five-layout exact-only evidence; capability and changelog
+entries now document this opt-in packaging path. Next: review the latest §13.5
+handoff and §13.4.3 breadth queue for a measurable, currently unblocked
+conversion item; do not pursue cross-layout geometry borrowing.

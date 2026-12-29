@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-29 00:26:29 -0500
+
+- Added the opt-in `raceroom_track_to_gtr2.py --exact-source-only` path. A matched Hockenheim GP package added 18 exact source textures and cleared 323 active refs (14,962/15,197); 235 texture refs, one missing GMT, and shader diagnostics remain. This is offline package evidence only; default packaging and runtime/fidelity status are unchanged.
+
 ## 2026-12-28 23:23:11 -0500
 
 - Verified the opt-in exact-source-only track texture resolver on three Copa packages: three byte-identical source textures clear 154 active slots without field remaps. This is offline package evidence; the remaining texture/shader gaps and runtime acceptance are unchanged.
