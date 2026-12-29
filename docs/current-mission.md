@@ -11984,3 +11984,15 @@ LAUNCHED**. The specific open question is whether Gothenburg's player lookup
 returns null at the registered call and what filter/waypoint evidence explains
 it. If this diagnostic is blocked or misses, do not repeat it; resume the next
 unblocked §13.4 breadth item with its own verified prerequisites.
+
+#### Worker prelaunch audit — pit diagnostic wrapper correction (2026-12-28)
+
+Before launching, a static wrapper check found that its GDB-script hash lookup
+used a preregistration key name that was not present. No GTR2/Xvfb process had
+started. Corrected the wrapper to use the recorded `debugger.sha256`, refreshed
+the wrapper hash in the preregistration, synchronized the external archive
+manifest, and reran `tests.test_docs_consistency` (8/8 PASS, 14.8 s). The
+corrected preregistration SHA-256 is
+`92301e4320be21882bbabf746eda9a3428e171cd65e61ace9fef3dc77891b7a5`.
+Scope, acceptance criteria, and one-attempt budget are unchanged; status remains
+**REGISTERED, NOT LAUNCHED**.
