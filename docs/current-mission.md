@@ -12860,3 +12860,53 @@ completion or an impossibility claim.
   census pass and completed in under 10 seconds. The targeted
   `DocsTruthTest.test_current_mission_is_expanded_and_current` check passed
   after the wording correction; no broader suite was run.
+
+#### Worker preregistration — converted Race07 Monza mesh-derived HAT probe (2026-12-29 10:55 -0500)
+
+- **Reason / project-wide value:** the N13 decision keeps mesh-derived HAT
+  generation experimental because it has not been validated through a
+  converted non-GTR2 source layout. That residual was previously unavailable
+  because the Race07 corpus was not mounted. `Race07Complete/GameData/Locations/Monza_2007/2007_Monza.hat`
+  is now present, structurally valid, and has the same layout signature and
+  grid parameters as GTR2 `HAT_Dedicated/3Monza.hat` and `4Monza.hat`. This
+  gives one concrete, bounded converted-layout check for the already-implemented
+  N13 mesh sampler; it does not justify enabling it by default.
+- **Competing approaches:** use the existing AIW-only generator as the baseline
+  because it is the conservative path; compare it with one mesh-derived HAT
+  generated from converted `HATTarget=True` terrain using the exact GTR2
+  template. This directly tests the N13 hypothesis on converted collision
+  geometry. Do not integrate a new CLI/API, edit the default, copy the Race07
+  HAT into output, or claim runtime acceptance in this probe.
+- **Order / ownership:** primary agent owns the preregistration, targeted
+  validation, one-layout conversion/probe, compact evidence report, mission
+  result, and archive manifest update. Independent agents own read-only review
+  only. (1) Verify this exact source layout, its same-stem AIW/TRK/HAT, the
+  matching stock template, and hashes. (2) Run targeted `test_hat_safety`,
+  `test_race07_unresolved_context`, and `git diff --check`; stop without
+  conversion if any fail. (3) With one process, convert only this Race07 layout
+  to a private disposable scratch target. (4) Resolve the converted TRK's
+  `HATTarget` meshes; generate index and `coverage_preserve` candidates from
+  the same template and inputs; compare deterministic bytes, signature/grid,
+  structural/safety metrics, AIW-waypoint XZ coverage, and source-HAT height
+  agreement. (5) Archive a compact JSON report, sync/check the archive manifest,
+  update this mission with the result and next action, and commit the coherent
+  evidence/doc change. No source corpus files may be written.
+- **Bounded resources and stops:** one layout, one serial process, 600-second
+  wall timeout, 2 GiB address-space cap, `nice -n 10`, `ionice -c 3`; no runtime
+  launch. Keep scratch under a secure random directory on `/home` by setting
+  `TMPDIR` for this process only because shared `/tmp` has just 8.7 GiB free;
+  recheck `/tmp` and scratch free space before/during writes, and stop if `/tmp`
+  falls below 8 GiB or the private scratch has under 4 GiB free. Remove only
+  this task's scratch after the evidence report is complete. Stop on source
+  hash drift, wrong layout identity, missing AIW/TRK/template, signature or
+  record-grid mismatch, unresolved/malformed target terrain, conversion
+  failure, timeout, memory/disk guard, or unsafe candidate.
+- **Acceptance:** source hashes are unchanged; converted TRK and all local
+  HATTarget mesh inputs resolve and parse; both candidate outputs retain the
+  GTR2 template signature/grid and pass `validate_hat` plus the default HAT
+  safety validator; the mesh `coverage_preserve` candidate covers at least as
+  many AIW XZ waypoints as the index baseline without introducing non-finite or
+  degenerate leaves. Record height/coverage metrics against the source HAT and
+  baseline even on a negative result. This is one offline layout experiment,
+  not evidence for general support, runtime HAT loading, playability, or a
+  default change.
