@@ -365,3 +365,14 @@ neither the `+file` trace nor the static xref identified archive-member lookup
 or proved rendered texture fidelity. Record exact PE VA/RVA/file offsets and
 resolve runtime addresses against the actual module base. See
 `knowledge/topics/gtr2-runtime-re.md`.
+
+For a relocated PE32 process, do not treat the mapped image's PE `ImageBase`
+header field as independent proof of its live mapping base. Resolve the base
+from a file-offset-zero map for the exact executable, verify an executable
+section mapping using PE section RVA/raw-offset correspondence, and compare
+the computed base with the live header before arming breakpoints. Validate
+exact disk and live instruction bytes at each RVA. The 2026-12-28 Gothenburg
+registration 1 failed before site checks by comparing a live header value
+`0xb20000` to preferred disk base `0x400000`; v2 corrected this check but was
+blocked before launch by the shared runtime-slot guard. See
+`knowledge/topics/gtr2-runtime-re.md` for exact identity, addresses and status.

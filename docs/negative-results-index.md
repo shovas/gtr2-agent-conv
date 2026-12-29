@@ -695,3 +695,16 @@ rebuilt `UserData/Log/HAT`).
 **2026-12-27 AMS Velopark2 `CEMENT_NATURAL.DDS` is not a safe cross-layout carryover:** 102 active refs are unresolved in Velopark2. Exact-name scan found 32 copies in 258 AMS Locations MAS archives, but they span 21 SHA-256 payloads and none is in Velopark; the stock GTR2 corpus has no exact name across 3,985 files/630 `.gtr` archives. Do not copy a convenient same-name variant without material provenance or semantic evidence. Evidence: `../gtr2-project-archive/conversion-reports/tracks/ams_velopark2_texture_gap_inventory_20261227.json`; closure: `../gtr2-project-archive/conversion-reports/tracks/ams_velopark2_full_closure_20261227.json`.
 
 **2026-12-28 TC 2000 exact-only family reconciliation:** a registered serial rebuild matched all 24 archived per-layout unresolved-name maps, parsed 30,659/30,659 referenced GMTs with zero missing meshes/parse errors, and made zero field remaps. It added 10 exact source members across Cabalen dry/wet and ElZonda dry/wet, resolving 80 slots; aggregate is now 111,172/123,822 resolved with 12,650 residual slots across 21 names. The earlier isolated SanMartin discrepancy was an attribution error: six `ROADVERDE.TGA` slots are in Cabalen, none in SanMartin. Remaining texture and shader residuals still block family promotion; no runtime test was performed. Evidence: `../gtr2-project-archive/conversion-reports/tracks/tc2000_exact_only_family_reconciliation_20261228.json`.
+
+## 12. Gothenburg pit-assignment diagnostic v2 blocked by occupied shared runtime slot (2026-12-28)
+
+The one-shot registration's final guard found an active GTR2 runtime outside
+this task's ownership. Private process details were inaccessible. No attach,
+signal, launch, or other action against that runtime occurred; the task-owned
+Xvfb display was stopped. The v2 registration is still unlaunched and has
+consumed zero attempts. This is an environmental block, not evidence about the
+pit lookup or any breakpoint. Do not retry until the shared slot is idle and
+the exact registered input, Wine, display, free-space, and process checks pass.
+The first registration's separate base-validation failure also remains a
+negative diagnostic result; do not repeat it. See `docs/current-mission.md`,
+`docs/format-findings.md`, and `knowledge/topics/gtr2-runtime-re.md`.

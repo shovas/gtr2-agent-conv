@@ -912,3 +912,36 @@ breadth queue while this runtime branch awaits a sound rebase method.
   and independently compare the derived base with that run's minidump module
   list before arming any breakpoint. A synthetic fixture cannot satisfy that
   gate or reopen the unanswered wheel query.
+
+## 2026-12-28 Gothenburg pit-assignment capture prelaunch block
+
+- **Target identity:** the registered, unpatched stock GTR2.exe SHA-256 is
+  `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f` (PE32,
+  preferred ImageBase `0x400000`). The planned call site is static PE VA
+  `0x403620`, RVA `0x3620`, file offset `0x2a20`; its caller return is
+  `0x42a1ea`, RVA `0x2a1ea`, file offset `0x295ea`. Both lie in `.text`
+  (section RVA `0x1000`, raw offset `0x400`).
+- **Prior registration result:** registration 1/1 failed before code-byte
+  validation or breakpoint installation. GDB 17.2 read a live PE header
+  ImageBase field of `0xb20000`, while the wrapper compared it to the preferred
+  disk base `0x400000`. The field value was observed but the mapped base was
+  not independently established. The exact failure, trace/HAT hashes and
+  wrapper cutoff are recorded in the 2026-12-28 registration-1 result above.
+- **Corrected v2 method:** derive the candidate loaded base from the exact
+  file-offset-zero `/proc/<pid>/maps` row; require the live PE ImageBase field
+  to equal that mapping base; require `.text` to fall in one executable map of
+  the exact executable; then validate disk and live call-site bytes at both
+  RVAs before setting breakpoints. The wrapper allows 120 seconds after GDB,
+  beyond the runner's 90-second cleanup bound. This corrects the known
+  preregistration defect; it is not runtime-validated yet.
+- **2026-12-28 v2 prelaunch outcome:** the shared one-runtime-slot guard found
+  an active GTR2 runtime outside this task's ownership. Private process details
+  were inaccessible; no attach, signal, or process action occurred. The
+  registration remains unlaunched, zero attempts consumed, and no breakpoint
+  or query evidence exists. A privacy-safe blocker record is archived at
+  `runtime-evidence/pit-assignment-gothenburg-breakpoint-v2-20261228/prelaunch_blocker.json`.
+  Reopen only after the runtime slot is idle and all registered hashes,
+  Wine/display, disk-space, and process checks pass again.
+- **Confidence / limits:** high confidence that v2 did not launch from the
+  wrapper/preflight record; no conclusion about lookup success, TeamIndex 51,
+  pit-box behavior, playability, or native Windows follows from this block.

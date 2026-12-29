@@ -12066,3 +12066,71 @@ and must be started before launch. Repository quick tier passed **636 tests,
 zero failures/errors, one optional skip in 178.9 s** (118.9 s over the 60 s
 budget); the docs-consistency gate passed 8/8 before the latest protocol
 measurement update. **Status: FRESH REGISTERED / NOT LAUNCHED.**
+
+#### Worker prelaunch blocker — shared GTR2 slot occupied (2026-12-28 22:35 -0500)
+
+The v2 one-shot's final guard found an active GTR2 runtime outside this task's
+ownership. Private process details were inaccessible; no attach, signal, or
+other action was taken against it. No GTR2 launch occurred, and the Xvfb
+instance started for this task was stopped. The v2 registration remains
+**FRESH REGISTERED / NOT LAUNCHED; 0 attempts consumed**. This is an
+environmental prelaunch block, not a debugger result or a pit-assignment
+finding. A privacy-safe record is archived as
+`../gtr2-project-archive/runtime-evidence/pit-assignment-gothenburg-breakpoint-v2-20261228/prelaunch_blocker.json`;
+the archive manifest was synchronized after adding it.
+
+Reconsider this exact registration only after the shared GTR2 slot is idle.
+Before launch, repeat the complete registered checks: stock EXE/car and
+854-member track hashes, Wine 24/24, an available private display, at least
+8 GiB free in `/tmp`, and no active GTR2 process. Do not attach to or stop a
+runtime whose ownership is not this task's.
+
+Queue review at guard time: N18 step 3 was blocked until the runtime slot is
+idle. N18 step 2 remains retired because its old BMW reproducer is absent from
+accepted current evidence; step 4's static/material experiments are already
+extensively recorded in `docs/format-findings.md` and the negative-results
+index, with no new call-path evidence to justify repeating them. N11's two
+unclassified physical records were already examined and intentionally retained
+as unclassified; N19's latest quick and consistency gates are recorded; N26
+still requires user review to delete staged scratch. This “no other item”
+assessment was superseded when the registered Copa inventory found exact
+source candidates below. N18's best next action remains to finish the
+registered pit lookup capture when the shared slot clears; the independent
+offline texture work can proceed while it is occupied.
+
+#### Worker preregistration — Copa exact-source-only material probes (2026-12-28 22:50 -0500)
+
+- **New evidence:** the complete six-name exact-basename inventory found one
+  `C_PITBUILDING_CEMENT.DDS`, one `GRASSBLADE.DDS`, and two byte-identical
+  `STARTLIGHT_GANTRY.DDS` source payloads. `FLOODLIGHT_GLOW.DDS` occurs in
+  three Copa archives with three distinct SHA-256 values; do not select one.
+  `FENCEPOLE_S.DDS` and `RMBLA_S.DDS` are absent from Copa source. The prior
+  `flagbi.dds` source-negative result remains separate. Inventory evidence is
+  `copa_texture_exact_name_inventory_20261228.json` (35 location MAS / 13,810
+  member records and 623 stock GTR / 36,174 records; zero archive errors).
+- **Scope:** independently rebuild only Brasilia/Brasilia, Curitiba/Curitiba1,
+  and Goiania/Goiania from the exact source/layout pairs in the archived N28
+  aggregate. For each, audit the baseline and require the full per-name
+  unresolved counts to match the 2026-12-28 full-closure row before applying
+  `exact_source_only=True` using the complete Copa `Gamedata/Locations` root.
+  Then run full material closure and the package structural audit.
+- **Candidate deltas:** Brasilia `GRASSBLADE.DDS` (148 slots); Curitiba
+  `STARTLIGHT_GANTRY.DDS` (2); Goiania `C_PITBUILDING_CEMENT.DDS` (4). The
+  exact-only resolver must leave all `FLOODLIGHT_GLOW.DDS` slots unresolved
+  with the ambiguity documented; it must not copy or remap that name.
+- **Acceptance:** every baseline matches exactly; the three unique exact
+  payloads are copied byte-for-byte with inventory SHA-256 and no field
+  remaps or non-exact additions; the expected 154 slots clear; all referenced
+  GMTs parse and TRK mesh/structural checks remain clean. This is offline
+  package evidence only; no shader, runtime, fidelity, or family-wide closure
+  claim follows.
+- **Stop:** source/layout identity mismatch, baseline mismatch, any archive
+  read/copy ambiguity beyond the registered floodlight case, unexpected
+  addition/remap, parse/audit error, or TMPDIR free space below 8 GiB. Stop
+  only that case, preserve compact evidence, remove owned scratch, and continue
+  independent cases if headroom remains. No tests or runtime launch.
+- **Resources:** serial, one process at a time, `nice`/`ionice`, private random
+  scratch, 300-second timeout per case, full audit before/after each resolver
+  action, and immediate scratch removal. Archive the compact probe report at
+  `conversion-reports/tracks/copa_exact_only_material_probes_20261228.json`;
+  sync archive MANIFEST/README after all outcomes are recorded.

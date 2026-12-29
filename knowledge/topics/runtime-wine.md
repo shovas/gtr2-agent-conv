@@ -874,3 +874,20 @@ E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged). Offline WU evidence:
 ## 2026-12-18 offline final N37 Formula Truck closure remediation (2026-12-18; no runtime launch)
 
 Update from 2026-12-18 paused CampoGrande/crash runtime investigation with no fresh budget (2026-12-18 open monitor-slot/populator blocker preserved unchanged; FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged) and directed bounded offline N37 remediation. Final 26-layout rebuild/audit with 57-entry shape-checked level-aware stage map + 14 explicit residual names + resolver v2 fallbacks: 26/26 TRK SHA match N37, 287,227/287,227 active texture refs resolved (0 unresolved), closure-clean 2/26 (CampoGrande, Jacarepagua2005); 24 layouts retain explicit shape-gap residuals. No GTR2/Wine launch, no runtime sandbox/package edit, no runtime budget change, no 2026-12-18 crash-evidence mutation; converted playability UNPROVEN; evidence `conversion-reports/tracks/formula_truck_track_closure_20261218/` (archive synced 2580 entries / 1,035,188,735 bytes).
+
+## 2026-12-28 Gothenburg pit-assignment diagnostic — v2 blocked before launch
+
+N18's corrected one-shot registration uses the unchanged stock Ferrari #03052
+and exact Gothenburg input set. Its final shared-slot guard found an active
+GTR2 runtime outside this task's ownership. Private process details were
+inaccessible; no attach, signal, or other process action occurred. The
+registered diagnostic did not launch and remains at **0 attempts consumed**;
+the Xvfb instance started for this task was stopped. No new session, render,
+telemetry, pit assignment, or playability evidence was collected. The
+privacy-safe prelaunch record is archived under
+`pit-assignment-gothenburg-breakpoint-v2-20261228/prelaunch_blocker.json`.
+Retry this registration only when the shared runtime slot is idle and all
+registered identity, environment, display and space checks pass. This Wine
+guard result makes no native-Windows claim. Exact PE site coordinates and
+prior-registration analysis are in `knowledge/topics/gtr2-runtime-re.md` and
+`docs/format-findings.md`.

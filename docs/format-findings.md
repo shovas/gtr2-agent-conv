@@ -2683,3 +2683,23 @@ The B screenshot did not show track surface. Archive resolution and visible
 texture fidelity remain open; details and binary offsets are in
 [`knowledge/topics/gtr2-runtime-re.md`](../knowledge/topics/gtr2-runtime-re.md)
 and runtime evidence under `../gtr2-project-archive/runtime-evidence/atln4-bmp-runtime-20261227/`.
+
+## 2026-12-28 Gothenburg pit-assignment breakpoint registration blocked before launch
+
+For stock GTR2.exe SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`, PE32
+preferred ImageBase `0x400000`, the registered sites are PE VA `0x403620`
+(RVA `0x3620`, `.text` file offset `0x2a20`) and caller return `0x42a1ea`
+(RVA `0x2a1ea`, file offset `0x295ea`). `.text` maps RVA `0x1000` to raw
+offset `0x400`. The first registration failed before site-byte checks because
+its GDB validator compared the live header ImageBase field `0xb20000` to the
+preferred disk base. That observed field was not independent proof of the
+mapping base. V2 corrected the plan to derive the base from the exact
+file-offset-zero mapping, require agreement with the live header, verify an
+executable exact-path `.text` map and both site bytes, and wait through runner
+cleanup. The v2 preflight then found an unrelated active runtime in the shared
+one-instance slot. No attach, signal, or launch occurred; no breakpoint or
+lookup evidence was collected. V2 remains registered, not launched, with zero
+attempts consumed. Evidence and reconsideration conditions are in
+`docs/current-mission.md` and the indexed
+`knowledge/topics/gtr2-runtime-re.md` entry for 2026-12-28.
