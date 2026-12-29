@@ -13799,3 +13799,99 @@ files / 5,854,134,142 bytes**. The scoped documentation consistency check
 passed **8/8 in 16.2 s** after these updates. This work unit makes no
 production converter change, texture-fidelity claim, sustained-drive claim,
 or native-Windows claim.
+
+#### Next registered breadth consolidation — Copa six-layout exact-source closure (2026-12-29)
+
+**Basis:** The 2026-12-28 Copa full-family material baseline covers six
+AIW-bearing layouts with **56,341/56,717** active texture refs resolved and
+6,809/6,809 referenced GMTs parsed. Three later private exact-source-only
+pilots cleared 148/2/4 slots in Brasilia/Curitiba/Goiania using unique
+byte-attributed source payloads, but discarded scratch packages and did not
+rebuild all six; **56,495/56,717** is only arithmetic, not a measured family
+result. Unlike the SCE/AMS pilots above, this is an existing evidence-backed
+converter improvement needing integration/coverage proof. It advances Copa
+measured package closure without new shader guesses or runtime claims.
+
+**Scope and ownership:** Primary agent owns a private serial six-layout
+regeneration/audit using current `track_to_gtr2.build` with
+`exact_source_only=True` and the Copa Locations source root. Layouts are
+Brasilia/Brasilia, Curitiba/Curitiba1, Goiania/Goiania,
+Interlagos/Interlagos1, Taruma/Taruma, and Velopark/Velopark2. Reconcile
+source directories and expected baseline denominators before running.
+Run the focused quick resolver test first. Use private random scratch,
+`--jobs <=2`, process cap 400, nice 5/ionice class 2, no concurrent test or
+conversion, 600 s outer cap per layout with bounded interrupt/kill grace,
+and check `/tmp` free space >=8 GiB and `/home` headroom before each case.
+Keep only compact per-layout reports and failures in the sibling archive;
+delete only task-owned transient packages after each successful extraction.
+
+**Acceptance/stop:** Each package must have zero conversion failures and
+unresolved MAS, nonempty TRK scene refs, zero missing referenced GMT/MAS,
+all referenced GMTs parsed, and a full material-closure report with exact
+source additions/hashes and no field remaps/ambiguous selections. Compare each
+layout's TRK mesh count, GMT count, active texture denominator and unresolved
+names with the old six-layout baseline; changed denominators require separate
+explanation. Sum measured family totals only after all six cases succeed.
+If a case exceeds 600 s, encounters source/space drift, or produces an
+unexplained regression, preserve its partial report, mark family result
+incomplete, and continue only independently safe cases. Do not silently use
+an old layout report in the new aggregate. Update matrix/mission/coverage
+with measured results and limitations; no runtime, shader/fidelity or
+native-Windows promotion. Continue eligible work autonomously after this
+queue item, or record the precise blocker if none remains.
+
+Independent read-only review of the first two reports found that the scratch
+runner's provisional `accepted` flag checks structural and denominator
+invariants but does not itself enforce slot delta, residual-name subset,
+source/target hash equality or shader-metric nonregression. Before any family
+acceptance, perform a separate six-report reconciliation against the prior
+baseline and exact-source pilots, asserting those conditions. The first
+reports record resolver `added_members` SHA values and full post-addition
+material closure but did not retain package bytes for an independent target
+member readback; state that evidence limit rather than implying one.
+
+**Measured result:** Six serial fresh packages completed within their 600 s
+caps (203.55–278.68 s each). Every case passed the source/scene, zero
+conversion-failure, zero missing MAS/TRK mesh, GMT parse, and prior denominator
+checks; no texture field remaps or TRK changes were recorded. All
+**6,809/6,809** referenced GMTs parsed, and **56,495/56,717** active texture
+refs resolved, an exact-source gain of **154** over the prior measured
+56,341/56,717 baseline. Resolver addition reports record
+`GRASSBLADE.DDS` (Brasilia, 148 slots, SHA-256 `b8800bfe...0521c5`),
+`STARTLIGHT_GANTRY.DDS` (Curitiba1, 2, `f18d7fd7...fb896d8`), and
+`C_PITBUILDING_CEMENT.DDS` (Goiania, 4, `10833cd9...04d8de5`), matching the
+earlier exact-source pilots. Interlagos1, Taruma and Velopark2 added no new
+members and exactly reproduced their prior active-reference denominators,
+resolved counts and residual names. A separate six-report reconciliation
+confirmed each expected slot delta, exact unresolved-name counts, source/
+added-member SHA equality to the earlier pilots, unchanged unproven stage-2
+name counts and stage-sequence diagnostics, and zero shader bounds/capacity
+overflow. Compact per-layout reports and
+`copa_exact_six_family_reconciliation_20261229.json` are under
+`../gtr2-project-archive/conversion-reports/tracks/`.
+
+The measured **222** remaining unresolved slots are Brasilia 48
+`FLOODLIGHT_GLOW`, Curitiba1 42 `FLOODLIGHT_GLOW`, Goiania 90
+`FLOODLIGHT_GLOW` + six `FLAGBI`, Interlagos1 one `FENCEPOLE_S` + 33
+`RMBLA_S`, and Taruma two `FLAGBI`; Velopark2 has zero texture misses. Prior
+source inventory classified the residual names as absent/ambiguous; do not
+substitute arbitrary same-name cross-track payloads. All six still have
+unproven shader-stage names, so this is a measured offline material-texture
+coverage improvement, not full material closure, fidelity or runtime
+acceptance. The resolver and audit read the generated packages, and their
+reports record source/added-member hashes; task-owned packages were cleaned
+without a separate retained target-member hash readback. The six-layout
+integration card is closed. Next eligible queue item is a bounded Volvo
+shader-residual classification, independent of ATLN4 and Copa.
+
+An independent read-only reviewer recomputed all six per-layout deltas and
+totals against the prior baseline and pilot records, confirmed all stronger
+reconciliation checks and found no numerical discrepancy. That review did
+not independently read retained target bytes because the transient packages
+had been cleaned.
+
+Archive MANIFEST/README now match **7,421 files / 5,854,179,987 bytes**
+after adding the six per-layout reports/logs and aggregate. The exact-source
+resolver focused quick check passed **18/18 in 0.34 s** before conversions.
+The final scoped documentation consistency check passed **8/8 in 15.1 s**;
+full tier was not run.
