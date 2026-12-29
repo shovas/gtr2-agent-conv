@@ -13031,3 +13031,86 @@ family refresh below, not an N13 code edit or runtime launch.
   classes with the Dec 15 baseline, but do not require unresolved CAS count to
   be zero and do not claim runtime/playability. Any new hard failure blocks
   acceptance and requires a precise per-item diagnosis before code edits.
+
+#### Worker result — fresh GTR1 native-car family batch (2026-12-29 11:30 -0500)
+
+The registered batch completed in **118.06 s**, pipeline version
+`bf0efc21be7172fe`, with all 19 roots and 232 cars represented. Converted
+coverage rose from the Dec 15 report's 2,855 meshes / 5,113 members to 4,546
+meshes / 15,498 members; 960 textures remain, with 0 converter errors and 0
+failed meshes. All **19/19** package structural validators report `ok: true`.
+
+The aggregate `invalid=18` / 70 audit-problem status needs correction before it
+can be interpreted as a conversion regression. The batch ran
+`--source-compare`, which reports 34 differences (17 torque-curve and 17 gear
+pool) because `vehicle_package_report._source_compare()` collects `.veh`,
+`.hdv`, `.ini`, `.eng`, and `.grb` values but does not decode GTR1's native
+`.car` physics. The old Dec 15 report did not run `--source-compare`, so this is
+not a comparable defect count and is not evidence that the converted values
+are wrong. Separately, 36 unresolved mesh occurrences all come from GT/Lister
+CAS `<12>_LISTER_CHASSIS_[A-G].gmt` selectors. Source inspection found 12
+Lister `.car` files carrying `GenString` values beginning `CR` or `LI`, and
+the source `Lister_obj.gtr` contains corresponding `CR_...` / `LI_...` chassis
+members. The current auditor only treats `<token>` as a numeric wildcard, so
+the source evidence suggests a selector-audit blind spot; it does not yet
+prove every converted package resolves those variants. The remaining package
+audit counts include one sampled material warning. Full report:
+`../gtr2-project-archive/conversion-reports/vehicles/gtr1_full_batch_20261229.json`.
+
+**Disposition:** the conversion regression gate is inconclusive until the
+auditor understands letter-valued GenString selectors. Do not patch conversion
+output or call the family audit-clean based on this report. The next card is a
+shared package-auditor correction plus a fresh GTR1 batch with the inapplicable
+native-`.car` source comparison omitted. The report preserves the initial
+`--source-compare` observations for investigation; it is not overwritten.
+
+#### Worker preregistration — audit letter-valued CAS GenString selectors (2026-12-29 11:30 -0500)
+
+- **Reason / value:** GTR1 Lister packages remain marked invalid by 36
+  `<12>_LISTER_CHASSIS_*.gmt` occurrences even though source cars use
+  `GenString=CR...` or `LI...` and the source archive contains the matching
+  `CR_`/`LI_` members. `vehicle_package_report` currently accepts only a digit
+  wildcard for unresolved CAS tokens. Correctly recognizing validated
+  per-package GenString selections will make full-family package status
+  evidence more accurate across simulators without changing conversion output.
+- **Competing approaches:** keep the current numeric wildcard and document all
+  letter-valued tokens as unresolved (conservative but leaves known selector
+  evidence unused), or resolve each token only against actual converted `.car`
+  GenString values and actual package archive/file names. Choose the second;
+  it is evidence-gated and must not accept a selector if the corresponding
+  generated basename is absent. Do not use native `.car` physics values as
+  source-compare ground truth: the current comparator does not parse those
+  descriptors. The confirming GTR1 batch will omit `--source-compare` and
+  preserve that limitation in its report.
+- **Ordered steps / ownership:** primary agent owns `vehicle_package_report.py`,
+  its focused tests, targeted vehicle regression tier, and the follow-up GTR1
+  report. (1) Add a helper that expands numeric-position tokens against the
+  set of nonempty GenString values read from converted package `.car` files,
+  preserving the existing numeric-pattern fallback; (2) in CAS audit, consider
+  a token resolved only when an expansion produces an exact member/file match;
+  (3) add synthetic positive tests for `<12>` → `CR`/`LI` and a negative case
+  where the selected member is absent or the token index is invalid; (4) run
+  `tests.test_vehicle_package_report`, `tests.test_vehicle_batch`, and
+  `tests.test_race07_vehicle_pipeline` first; then run normal tier because the
+  auditor is shared; (5) run one serial full GTR1 batch without
+  `--source-compare`, write a new report
+  `gtr1_full_batch_20261229_genstring_audit.json`, review every root and source
+  denominator, sync the archive manifest, update this mission and any measured
+  simulator coverage row, and commit. No runtime or full test tier.
+- **Resources / stops:** one shared auditor change; test suites serially; one
+  300 s, one-process GTR1 batch with `--no-resume --jobs 1` and no retained
+  output. Use a fresh private `TMPDIR` under `/home/isiconv/rfactortools2gtr2`,
+  process cap 400, `nice -n 5` / `ionice -c 2 -n 6`; never use shared `/tmp`
+  while it remains near the 8 GiB floor. Stop on test failure, changed source
+  denominator, parser ambiguity, audit expansion accepting a nonexistent
+  member, resource guard, or batch failure. Preserve the original
+  source-compare report; clean only owned scratch.
+- **Acceptance:** focused positive/negative token tests pass and existing
+  numeric token behavior remains unchanged; normal tier passes; fresh GTR1
+  report accounts for 19 roots / 232 descriptors, all 19 structural validators
+  pass, no converter errors/failed meshes, all Lister selectors resolve only
+  to existing `CR_`/`LI_` members selected by package GenStrings, and any other
+  unresolved/audit issues are explicitly classified. Do not call package
+  audits clean if a hard unresolved issue remains. The source-physics
+  comparison remains unavailable for native `.car` values and must be labeled
+  not performed, not passed.
