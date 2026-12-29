@@ -83,6 +83,40 @@ def _active_meshes(text: str) -> list[str]:
     return refs
 
 
+def _genstring_mesh_candidates(ref: str,
+                               genstrings: set[str]) -> set[str]:
+    """Expand numeric-position CAS tokens using car GenString values.
+
+    CAS selectors such as ``<12>_CHASSIS.gmt`` select characters 1 and 2
+    from the consuming car's ``GenString``. Values may be letters (e.g.
+    ``CR0061`` -> ``CR``), not only digits. This helper returns candidate
+    relative names; callers must still require an exact CAS-scoped member/file
+    match for every distinct consuming-car selection.
+    """
+    tokens = re.findall(r"<([^<>]+)>", ref)
+    if not tokens or not genstrings:
+        return set()
+    candidates: set[str] = set()
+    for genstring in genstrings:
+        def replace(match):
+            token = match.group(1)
+            if not token.isdigit():
+                return match.group(0)
+            indexes = [int(char) - 1 for char in token]
+            if any(index < 0 or index >= len(genstring)
+                   for index in indexes):
+                return match.group(0)
+            return "".join(genstring[index] for index in indexes)
+
+        expanded = re.sub(r"<([^<>]+)>", replace, ref)
+        if "<" in expanded or ">" in expanded:
+            # A known consumer with a malformed or out-of-range selector
+            # prevents proving the CAS ref resolved for the full car set.
+            return set()
+        candidates.add(expanded.replace("\\", "/").lower())
+    return candidates
+
+
 def _archive_members(path: Path, cache: dict[str, set[str]]) -> set[str]:
     key = str(path.resolve()).lower()
     if key in cache:
@@ -122,6 +156,25 @@ def _resolve_file(package: Path, base: Path, ref: str,
     base_name = clean.rsplit("/", 1)[-1].lower()
     matches = basename_index.get(base_name, [])
     return matches[0] if len(matches) == 1 else None
+
+
+def _package_relative_name(base: str, ref: str) -> str | None:
+    """Normalize a referenced path without allowing it to leave a package."""
+    normalized_ref = ref.replace("\\", "/")
+    if (normalized_ref.startswith("/")
+            or re.match(r"^[A-Za-z]:/", normalized_ref)):
+        return None
+    parts: list[str] = []
+    for part in (base.replace("\\", "/") + "/" + normalized_ref).split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if not parts:
+                return None
+            parts.pop()
+        else:
+            parts.append(part.lower())
+    return "/".join(parts)
 
 
 def _physics_audit(package: Path) -> dict:
@@ -483,11 +536,14 @@ def audit_vehicle_package(package: str | Path, *,
         result["issue_taxonomy"] = {k: len(v) for k, v in buckets.items()}
         result["issue_taxonomy_samples"] = {k: v[:5] for k, v in buckets.items()}
         return result
+    package_resolved = package.resolve()
     local_files = [p for p in package.rglob("*") if p.is_file()]
+    local_package_file_names = {
+        p.relative_to(package).as_posix().lower() for p in local_files
+        if package_resolved in p.resolve().parents}
     basename_index: dict[str, list[Path]] = defaultdict(list)
     for p in local_files:
         basename_index[p.name.lower()].append(p)
-    package_resolved = package.resolve()
     for raw_root in content_roots:
         root = Path(raw_root)
         if not root.is_dir():
@@ -504,6 +560,7 @@ def audit_vehicle_package(package: str | Path, *,
 
     car_paths = [p for p in local_files if p.suffix.lower() == ".car"]
     cas_paths = [p for p in local_files if p.suffix.lower() == ".cas"]
+    cas_genstrings: dict[str, set[str | None]] = defaultdict(set)
     result["cars"] = len(car_paths)
     result["cas_files"] = len(cas_paths)
     if not car_paths:
@@ -512,6 +569,13 @@ def audit_vehicle_package(package: str | Path, *,
     for car in sorted(car_paths):
         rel = car.relative_to(package).as_posix()
         values = gtl.gdb_key_values(_plain(car.read_bytes()))
+        genstring = _clean_ref(values.get("genstring", ""))
+        graphics = values.get("graphics")
+        if graphics:
+            cas_path = _resolve_file(package, car.parent, graphics,
+                                     basename_index)
+            if cas_path is not None and cas_path.suffix.lower() == ".cas":
+                cas_genstrings[str(cas_path.resolve())].add(genstring or None)
         missing_keys = [k for k in gtl.GTR2_CAR_ONLY_KEYS if k not in values]
         if missing_keys:
             result["missing_car_keys"].append({"file": rel, "keys": missing_keys})
@@ -575,11 +639,43 @@ def audit_vehicle_package(package: str | Path, *,
         members = set()
         for gtr in local_for_cas:
             members |= _archive_members(gtr, archive_member_cache)
+        cas_consumers = cas_genstrings.get(str(cas.resolve()), set())
+        genstrings = {value for value in cas_consumers if value}
+        unknown_genstring_consumer = None in cas_consumers
         for ref in _active_meshes(text):
             low = ref.lower()
             if low in members or low in all_file_names:
                 continue
-            if "<" in ref:
+            expanded_names = _genstring_mesh_candidates(ref, genstrings)
+            if genstrings and re.search(r"<\d+>", ref):
+                # Every distinct consuming-car selection must exist. A shared
+                # CAS can serve multiple cars; accepting an intersection lets
+                # one present variant hide another car's missing mesh. Archive
+                # membership is limited to this CAS's own MAS closure. Loose
+                # files may resolve only through the CAS or package root, and
+                # must remain inside the package tree.
+                all_selected_exist = (bool(expanded_names)
+                                      and not unknown_genstring_consumer)
+                if all_selected_exist:
+                    for expanded in expanded_names:
+                        basename = expanded.rsplit("/", 1)[-1]
+                        if basename in members:
+                            continue
+                        cas_rel_dir = cas.parent.relative_to(
+                            package).as_posix()
+                        loose_candidates = {
+                            _package_relative_name(cas_rel_dir, expanded),
+                            _package_relative_name(".", expanded),
+                        }
+                        if not any(
+                                candidate in local_package_file_names
+                                for candidate in loose_candidates
+                                if candidate is not None):
+                            all_selected_exist = False
+                            break
+                if all_selected_exist:
+                    continue
+            elif not genstrings and "<" in ref:
                 before, _, rest = ref.partition("<")
                 after = rest.split(">", 1)[1] if ">" in rest else ""
                 pattern = re.compile(

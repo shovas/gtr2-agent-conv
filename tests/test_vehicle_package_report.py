@@ -164,6 +164,163 @@ class VehiclePackageReportTest(unittest.TestCase):
             self.assertEqual(res["unresolved_meshes"], [])
             self.assertEqual(report._problem_count(res), 0, res)
 
+    def test_letter_genstring_selector_resolves_exact_package_member(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            pkg = self._make_package(base)
+            (pkg / "Car.car").write_text(
+                (pkg / "Car.car").read_text(encoding="latin-1")
+                + "GenString=CR0061\r\n", encoding="latin-1")
+            members = [mas_tool.Entry(
+                name="CR_LISTER_CHASSIS_A.GMT", offset=0,
+                size=len(template), zsize=0, data=template)]
+            mas_tool.write_archive(pkg / "Car.gtr", members, mas_type=0)
+            (pkg / "Car.cas").write_text(
+                " SearchPath=<TEAMDIR>\r\n MASFile=Car.gtr\r\n"
+                " MeshFile=<12>_LISTER_CHASSIS_A.gmt\r\n"
+                " MeshFile=<12>_LISTER_CHASSIS_B.gmt\r\n"
+                " MeshFile=<89>_LISTER_CHASSIS_A.gmt\r\n",
+                encoding="latin-1")
+            res = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertEqual(
+                res["unresolved_meshes"], [
+                    "Car.cas: <12>_LISTER_CHASSIS_B.gmt",
+                    "Car.cas: <89>_LISTER_CHASSIS_A.gmt"], res)
+
+    def test_letter_genstring_selector_resolves_package_local_loose_file(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_package(Path(td))
+            car = pkg / "Car.car"
+            car.write_text(
+                car.read_text(encoding="latin-1")
+                + "GenString=CR0061\r\n", encoding="latin-1")
+            (pkg / "CR_LISTER_CHASSIS_A.GMT").write_bytes(template)
+            (pkg / "Car.cas").write_text(
+                " SearchPath=<TEAMDIR>\r\n MASFile=Car.gtr\r\n"
+                " MeshFile=<12>_LISTER_CHASSIS_A.gmt\r\n",
+                encoding="latin-1")
+            res = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertEqual(res["unresolved_meshes"], [], res)
+
+    def test_letter_genstring_selector_is_scoped_to_referencing_car(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            pkg = self._make_package(base)
+            car = pkg / "Car.car"
+            car.write_text(
+                car.read_text(encoding="latin-1")
+                + "GenString=CR0061\r\n", encoding="latin-1")
+            members = [mas_tool.Entry(
+                name="LI_LISTER_CHASSIS_A.GMT", offset=0,
+                size=len(template), zsize=0, data=template)]
+            mas_tool.write_archive(pkg / "Car.gtr", members, mas_type=0)
+            (pkg / "Car.cas").write_text(
+                " SearchPath=<TEAMDIR>\r\n MASFile=Car.gtr\r\n"
+                " MeshFile=<12>_LISTER_CHASSIS_A.gmt\r\n",
+                encoding="latin-1")
+            res = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertIn(
+                "Car.cas: <12>_LISTER_CHASSIS_A.gmt",
+                res["unresolved_meshes"], res)
+
+    def test_shared_cas_requires_each_consuming_car_variant(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_package(Path(td))
+            original = (pkg / "Car.car").read_text(encoding="latin-1")
+            (pkg / "Car.car").write_text(
+                original + "GenString=CR0061\r\n", encoding="latin-1")
+            (pkg / "Other.car").write_text(
+                original + "GenString=LI0061\r\n", encoding="latin-1")
+            (pkg / "Car.cas").write_text(
+                " SearchPath=<TEAMDIR>\r\n MASFile=Car.gtr\r\n"
+                " MeshFile=<12>_LISTER_CHASSIS_A.gmt\r\n",
+                encoding="latin-1")
+
+            members = [mas_tool.Entry(
+                name=name, offset=0, size=len(template), zsize=0,
+                data=template) for name in (
+                    "CR_LISTER_CHASSIS_A.GMT", "LI_LISTER_CHASSIS_A.GMT")]
+            mas_tool.write_archive(pkg / "Car.gtr", members, mas_type=0)
+            complete = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertEqual(complete["unresolved_meshes"], [], complete)
+
+            mas_tool.write_archive(pkg / "Car.gtr", members[:1], mas_type=0)
+            incomplete = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertIn(
+                "Car.cas: <12>_LISTER_CHASSIS_A.gmt",
+                incomplete["unresolved_meshes"], incomplete)
+
+    def test_genstring_selector_does_not_use_unrelated_archive(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_package(Path(td))
+            car = pkg / "Car.car"
+            car.write_text(
+                car.read_text(encoding="latin-1")
+                + "GenString=CR0061\r\n", encoding="latin-1")
+            unrelated = [mas_tool.Entry(
+                name="CR_LISTER_CHASSIS_A.GMT", offset=0,
+                size=len(template), zsize=0, data=template)]
+            mas_tool.write_archive(pkg / "Unrelated.gtr", unrelated,
+                                   mas_type=0)
+            (pkg / "Car.cas").write_text(
+                " SearchPath=<TEAMDIR>\r\n MASFile=Car.gtr\r\n"
+                " MeshFile=<12>_LISTER_CHASSIS_A.gmt\r\n",
+                encoding="latin-1")
+            res = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertIn(
+                "Car.cas: <12>_LISTER_CHASSIS_A.gmt",
+                res["unresolved_meshes"], res)
+
+    def test_shared_cas_with_unknown_genstring_stays_unresolved(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_package(Path(td))
+            original = (pkg / "Car.car").read_text(encoding="latin-1")
+            (pkg / "Car.car").write_text(
+                original + "GenString=CR0061\r\n", encoding="latin-1")
+            (pkg / "Other.car").write_text(original, encoding="latin-1")
+            member = mas_tool.Entry(
+                name="CR_LISTER_CHASSIS_A.GMT", offset=0,
+                size=len(template), zsize=0, data=template)
+            mas_tool.write_archive(pkg / "Car.gtr", [member], mas_type=0)
+            (pkg / "Car.cas").write_text(
+                " SearchPath=<TEAMDIR>\r\n MASFile=Car.gtr\r\n"
+                " MeshFile=<12>_LISTER_CHASSIS_A.gmt\r\n",
+                encoding="latin-1")
+            res = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertIn(
+                "Car.cas: <12>_LISTER_CHASSIS_A.gmt",
+                res["unresolved_meshes"], res)
+
     def test_missing_mesh_and_stale_cas_ref_are_flagged(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
