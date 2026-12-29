@@ -339,9 +339,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 634 tests in 66 modules | 60 s | 2026-12-28: 633 passed, zero failures, one optional skip, 155.2 s; exceeded budget by 95.2 s. |
-| Normal | 853 cases in 89 modules | 300 s | Loader-authoritative count 2026-12-28; latest normal execution remains 2026-12-27: 602.8 s, 0 failures, 3 skipped. |
-| Full | 1,551 tests in 124 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-28. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 636 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-28; latest full quick run: 636 tests, 0 failures/errors, 1 optional skip, 167.9 s; exceeded budget by 107.9 s. |
+| Normal | 855 cases in 89 modules | 300 s | Loader-authoritative count 2026-12-28; latest normal execution remains 2026-12-27: 602.8 s, 0 failures, 3 skipped. |
+| Full | 1,554 tests in 124 modules | explicit only | Loader-authoritative `python3 run_tests.py --list --count` on 2026-12-28. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -349,6 +349,15 @@ explicit unresolved bucket. ASAR names are indexed; `.pak`, `.gpk`, and
 InstallShield packages keep three roots partial. The report snapshot passes
 `--check`. Per-file conversion outcome measurement is separate follow-on work.
 Latest quick run passed 627 tests with one optional skip in 160.2 s. Latest normal run passed 846 tests with three optional skips in 602.8 s. Both exceeded their wall budgets under shared host load.
+
+**N19 follow-up (2026-12-28):** a fresh quick run discovered one stale-count
+guard failure because this table still listed normal 853 and full 1,551. The
+loader-authoritative count is quick 636/66, normal 855/89, full 1,554/124;
+the table is corrected. The first run took 175.3 s (636 tests, 1 count-guard
+failure, 0 errors, 1 optional skip). After the correction, quick passed **636
+tests, 0 failures/errors, 1 optional skip** in **167.9 s**, exceeding the 60 s
+budget under host load; the optional GSC sample remains absent. The rerun's
+`test_docs_consistency` module passed. No normal or full suite was run.
 
 ---
 
