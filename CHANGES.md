@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-29 16:14:36 -0500
+
+- Type-0 archive writing now tries a smaller zlib encoding when default compression would store a BMP member raw. The exact ATLN4 map archive produced by this writer matched the compressed-member variant that loaded in a controlled Wine session without the prior AMBC material error. This supports the ATLN4 load path; texture appearance, sustained driving and native-Windows behavior remain unverified.
+
 ## 2026-12-29 15:43:42 -0500
 
 - Vehicle package audits now report unresolved meshes in an unselected alternate CAS as advisories while keeping selected-car mesh failures blocking. The fresh GTR1 batch passes 19/19 offline structural and semantic package checks for 232 cars; the alternate Lister CAS retains 18 visible advisories. Runtime playability and source-physics fidelity were not assessed.

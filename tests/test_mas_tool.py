@@ -1,7 +1,9 @@
 import os
+import random
 import sys
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +37,23 @@ class MasToolTest(unittest.TestCase):
         self.assertEqual([e.name for e in entries], ["a.txt", "b.bin", "c.bmp"])
         self.assertEqual(entries[0].data, b"hello")
         self.assertEqual(entries[1].data, b"\x00\x01\x02\x03" * 50)
+
+    def test_type0_tries_smaller_stream_before_storing_raw(self):
+        # Synthetic near-incompressible bytes: default zlib expands them,
+        # while the bounded alternate encoding is one byte below raw size.
+        data = bytearray(random.Random(29).randbytes(512))
+        data[29:58] = b"\0" * 29
+        data = bytes(data)
+        self.assertGreaterEqual(len(zlib.compress(data)), len(data))
+        arc = self.dir / "alternate.gtr"
+        mas_tool.write_archive(arc, [mas_tool.Entry(
+            name="alternate.bmp", offset=0, size=0, zsize=0, data=data)],
+            mas_type=0)
+        mtype, entries = mas_tool.read_archive(arc)
+        self.assertEqual(mtype, 0)
+        self.assertEqual(entries[0].data, data)
+        self.assertEqual(entries[0].size, 512)
+        self.assertLess(entries[0].zsize, entries[0].size)
 
     def _raw_type0_types(self, arc):
         import struct

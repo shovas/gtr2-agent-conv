@@ -561,6 +561,17 @@ def write_archive(path: str | os.PathLike, entries: list[Entry], mas_type: int =
         # writing that stream with equal fields makes readers return zlib bytes
         # as though they were the original payload. Store any non-smaller
         # compression result verbatim instead.
+        # Type-0 GTR2 loading can also fail for a raw BMP member even when
+        # offline readers accept it. A lower-memory zlib strategy compresses
+        # some equal-size payloads (notably the SCGT AMBC BMP) without changing
+        # the decoded bytes. Leave already-smaller default streams untouched.
+        if mas_type == 0 and len(z) >= len(data):
+            compressor = zlib.compressobj(
+                level=3, wbits=15, memLevel=2,
+                strategy=zlib.Z_DEFAULT_STRATEGY)
+            alternate = compressor.compress(data) + compressor.flush()
+            if len(alternate) < len(data):
+                z = alternate
         if len(z) >= len(data):
             z = data
         packed.append((e, data, z))

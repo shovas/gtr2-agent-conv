@@ -1060,3 +1060,35 @@ structural problems. Offline closure does not prove rendering; the prior ATLN4
 runtime remains the only SCGT runtime evidence, with visible BMP fidelity open.
 Evidence: `../gtr2-project-archive/conversion-reports/tracks/
 scgt_full_texture_closure_20261227.json`.
+## 2026-12-29 ATLN4 compressed-member discriminator
+
+The previously failing archive-only ATLN4 package stored reconstructed
+`AMBC.BMP` as the sole raw member of `ATLNMAP.gtr` (`size=zsize=822`);
+the other 128 members were compressed. A scan of 255 stock GTR2 archived BMP
+members found none with equal size fields. A stock Ferrari 360 cockpit GMT
+references `MIRROR.BMP` through `STEX.GTR`, confirming a valid car archive BMP
+control, but a scan of 13,528 stock track GMTs found no matching archived
+BMP payload for their 87 active BMP slots. The car control does not establish
+the track loader behavior.
+
+An alternate zlib stream with level 3, window bits 15 and memory level 2
+encodes the exact AMBC payload in 798 bytes. The canonical type-0 repack kept
+all 129 member names, order, types and decoded SHA values unchanged, while
+AMBC's `zsize` became 798. A single preregistered full-copy Wine run with
+that archive and no loose AMBC reached Restart in 35.1 s, built a 445,224-byte
+HAT, had zero minidumps or AMBC/CUBE material errors, and showed a 94.67%
+nonblack drive frame with Ferrari 550 telemetry. Loose AMBC probes still
+failed. The runner's raw FAIL classified the known unrelated
+`ExtDriver-ShiftR_M.lma` warning as a CUBE error; reviewed registered
+load/render/telemetry criteria passed. This implicates raw type-0 member
+handling under this Wine path, without proving internal archive lookup,
+texture fidelity, sustained driving or native-Windows acceptance.
+
+The production `mas_tool.write_archive` fallback now tries the smaller
+alternate encoding only when default compression does not shrink a type-0
+member. A synthetic roundtrip test and 863-test normal regression passed.
+Writing the original 129 decoded members with this code produced the exact
+Wine-tested archive SHA-256 `13512bd09c9a45fee257f37d3e9d0ba41565db64d144d95b6a8a929a83e56189`.
+Registered inputs, full package hashes, trace, Wine file log, images, raw and
+reviewed verdicts are in
+`../gtr2-project-archive/runtime-evidence/atln4-ambc-compressed-member-20261229/`.

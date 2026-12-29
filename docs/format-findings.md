@@ -2684,6 +2684,34 @@ texture fidelity remain open; details and binary offsets are in
 [`knowledge/topics/gtr2-runtime-re.md`](../knowledge/topics/gtr2-runtime-re.md)
 and runtime evidence under `../gtr2-project-archive/runtime-evidence/atln4-bmp-runtime-20261227/`.
 
+### 2026-12-29 Type-0 raw BMP member runtime discriminator
+
+The failed ATLN4 package's `ATLNMAP.gtr` had 129 valid BMP members; only
+`AMBC.BMP` was stored raw (`size=zsize=822`). A read-only scan found 255
+stock GTR2 archived BMP members and none with equal size fields. Default
+zlib compressed AMBC to exactly 822 bytes, forcing the type-0 writer to store
+raw BMP bytes. `zlib.compressobj(level=3, wbits=15, memLevel=2,
+strategy=Z_DEFAULT_STRATEGY)` produced a 798-byte stream decoding to the
+**identical** 822-byte BMP (SHA-256 `b9f45cf1...ea9b`). A canonical archive
+repack preserved all 129 decoded members, names, order, and types and changed
+only this member's encoding plus required offsets/header size.
+
+In one preregistered, full-copy Wine condition, the repacked archive reached
+`PlayerFile::Restart`, built a 445,224-byte HAT, produced a 94.67% nonblack
+drive frame and live Ferrari 550 telemetry, with zero minidumps and no AMBC
+or CUBE material error. Loose AMBC file probes still failed. The runner's raw
+FAIL was a known classifier false positive for an unrelated steering LMA
+warning; the registered load/render/telemetry criteria passed on review.
+This comparison strongly implicates type-0 raw/equal-size member handling
+under Wine, but does not reveal internal member reads, prove rendered surface
+fidelity, sustained driving, or native-Windows behavior. The type-0 writer
+now tries that smaller alternate zlib encoding only when default compression
+is non-smaller; it retains raw storage if the alternative also fails to shrink.
+Normal regression passed 863 tests, and rewriting the original 129 decoded
+members through the production writer yielded a byte-identical archive to the
+Wine-tested variant (SHA-256 `13512bd0...6189`). Full evidence:
+`../gtr2-project-archive/runtime-evidence/atln4-ambc-compressed-member-20261229/`.
+
 ## 2026-12-28 Gothenburg pit-assignment breakpoint registration blocked before launch
 
 For stock GTR2.exe SHA-256
