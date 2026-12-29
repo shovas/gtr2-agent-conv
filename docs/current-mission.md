@@ -12644,3 +12644,68 @@ the family-level five-layout exact-only evidence; capability and changelog
 entries now document this opt-in packaging path. Next: review the latest §13.5
 handoff and §13.4.3 breadth queue for a measurable, currently unblocked
 conversion item; do not pursue cross-layout geometry borrowing.
+
+#### Worker preregistration — RaceRoom 2 remaining exact-texture provenance (2026-12-29 00:26 -0500)
+
+- **Basis:** the five registered exact-only probes still leave unresolved
+  texture names, and the shared resolver lists residuals per package. The prior
+  source inventory covered only the three then-known names, not the post-probe
+  residual union. This leaves a bounded source-provenance question before the
+  §13.5 breadth pivot.
+- **Scope:** form the case-insensitive union of unresolved active texture
+  basenames from the five retained exact-only reports (Hockenheim GP/National/
+  Short, Laguna Seca, Nurburgring). Search all 12,247 RaceRoom 2 Locations
+  files and all loose files plus all 623 stock GTR2 archives/36,174 members.
+  Read/hash bytes only for exact basename candidates; record source path/archive
+  provenance, raw hashes, JCA-decrypted hashes where applicable, payload
+  ambiguity, and stock presence. Do not edit source, packages, converter code,
+  material fields, or fallback maps; no runtime launch.
+- **Alternatives:** aliases and cross-layout payload substitution remain
+  unsupported without a semantic rule. Re-running the exact-only resolver is
+  not useful unless this inventory identifies a unique source payload that the
+  registered resolver did not include; in that case, verify the specific
+  eligibility mismatch before proposing code changes. Otherwise classify the
+  residual and resume the next independent breadth item.
+- **Acceptance:** every residual basename gets an exact source/stock presence
+  class; all stock archives parse without error; hashes distinguish unique
+  payloads from same-name conflicts; the full unresolved-name union and
+  per-case slot counts reconcile to the archived five-case probes. No inferred
+  semantic alias or conversion maturity promotion.
+- **Resources / stop:** read-only serial scan, process cap 400, `nice 5`/
+  `ionice 2:6`, 300-second timeout, no extraction. Stop on corpus identity
+  mismatch, archive read failure, or `/tmp` free space below 8 GiB. Preserve the
+  exact failing archive/name and completed-case counts; no generated package
+  output is expected.
+- **Done when:** the residual union is fully classified or a precise archive
+  blocker is recorded, evidence is retained under the project archive, and the
+  next actionable breadth item is selected.
+
+#### Worker result — RaceRoom 2 remaining exact-texture provenance (2026-12-29 00:26 -0500)
+
+The read-only scan reconciled all five exact-only reports against the complete
+source and stock inventories: 12,247 RaceRoom 2 Locations files, 3,868 stock
+GTR2 files, and 623/623 stock GTR archives (36,174 members), with zero archive
+errors. The resolver listed 43 residual names; 39 had active closure residuals
+totalling 1,681 slots (GP 235, National 229, Short 203, Laguna 188, Nurburgring
+826). Four additional resolver names had zero active unresolved slots in the
+post-audits.
+
+Only four active-residual basenames occur in the RaceRoom 2 source tree:
+`flaggor_1.dds`, `flaggor_2.dds`, and `flaggor_3.dds` (three byte-distinct
+payloads each), plus `structure_tents_01_c.dds` (two distinct payloads). There
+is no unique exact-source payload for any of them, so no source addition is
+safe. Stock GTR2 has one payload for each of three `driver_arms*.dds` names
+(831 active refs total), and multiple `marbles.dds` payloads; the latter has
+zero active unresolved slots across these audits. Exact stock presence does
+not prove the engine exposes those archives to track materials. The other
+active residual names are absent from both exact-name inventories. No payload,
+alias, or package change was made.
+
+Evidence: `rr2_remaining_texture_provenance_20261229.json` in
+`../gtr2-project-archive/conversion-reports/tracks/`. This closes the registered
+provenance question and rejects a repeat exact-only resolver run absent new
+source provenance. The related negative result is indexed in
+`docs/negative-results-index.md`. Next: assess the 831 stock-only `driver_arms`
+slots against GTR2's mounted shared-archive rules using stock TRK/GDB and
+archive evidence; if no safe and reusable mount rule is established, pivot to
+the next independent breadth item in §13.4.3. No runtime launch is registered.

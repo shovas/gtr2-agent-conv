@@ -166,6 +166,17 @@
       "techniques": ["complete case-insensitive basename scan of 12,247 source files", "archive inventory"],
       "reconsider_when": ["a new correctly attributed Hockenheim source file or archive is added"],
       "source": {"file": "negative-results-index.md", "heading": "2026-12-29 RaceRoom 2 Hockenheim mesh absent from source"}
+    },
+    {
+      "id": "NEG-RR2-EXACT-TEXTURE-RESIDUALS",
+      "simulators": ["RaceRoom The Game 2", "GTR2"],
+      "formats": ["DDS", "TGA", "track package"],
+      "subsystems": ["texture provenance", "shared archive lookup"],
+      "symptoms": ["1,681 active texture refs remain unresolved after exact-source-only probes"],
+      "hypotheses": ["every unresolved texture has one safe exact RaceRoom source payload", "stock shared archives are automatically visible to track materials"],
+      "techniques": ["case-insensitive exact-basename inventory", "payload SHA-256 comparison across loose source and stock archive members"],
+      "reconsider_when": ["one of four conflicting source names gains authoritative payload provenance", "a stock shared-archive lookup rule is proven by track/package or runtime evidence"],
+      "source": {"file": "negative-results-index.md", "heading": "2026-12-29 RaceRoom 2 residual textures have no safe exact-source addition"}
     }
   ]
 }
