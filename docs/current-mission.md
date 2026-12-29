@@ -1516,7 +1516,7 @@ long-term; bounded investigation budgets per step).
 | # | Blocker | State | Next step / reconsider condition |
 |---|---|---|---|
 | 1 | FootController null crash @ 0x432070 | **RESOLVED + RUNTIME VERIFIED 2026-12-16** | `_fix_hdc_tire_settings()` appends 6 GTR2-only HDC keys; cell 2 converted Race07 BMW 320si on stock Anderstorp ran under standalone Wine with no FootController error, nonzero telemetry, gear 0->1, 22.77 m movement (`../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`) |
-| 2 | Inertia tensor −inf components | Open | RF1 `.hdv` corpus checked — all finite. Trace `arr244` writer `0x62e700` chain stock vs converted; source normalization needed on converter side, not a config-key issue |
+| 2 | Inertia tensor −inf components | **Race07 BMW 320si reproducer no longer observed in latest archived runtime pass; cross-family root cause unproven** | The accepted 2026-12-16 converted BMW/stock Anderstorp pass reached `PlayerFile::Restart`, drove 22.77 m, had 0 minidumps, and its trace contains no inertia/3509 warning. Do not repeat the stale `0x62e700` breakpoint: the detailed historical trace records that site clean and locates a distinct old `0x62dce0` normalization path. Reopen only if a current supported package reproduces the warning or equivalent non-finite inertia evidence |
 | 3 | On-track driving / cockpit confirmation | **STOCK CONTROL + CELL 2 + CELL 3 VISUAL/DRIVE VERIFIED; N35 RESOLVED; FULL-LAP CELL NOT YET COMPLETE (2026-12-16)** | Standalone Wine 11.22+DXVK: stock control/stage 16 verified; converted Race07 BMW 320si on stock Anderstorp entered/drove/cockpit-rendered without binary patch (name `BMW 320si E90 2008`, gear 0->1, 22.77 m, max 6.85 m/s, 0 minidumps); converted BMW + skybox-normalized converted GSC Velopark cell 3 entered/drove/rendered (97.4% non-black, 22,405 colors, gear 0->1, 17.18 m, 0 minidumps); N35 root cause was GSC skybox hierarchy, fixed in `track_to_gtr2._normalize_track_skybox`. Full-lap attempts cell4/cell4b did not reach `LAP COMPLETE` (pit-exit turn; main wp146 stop) — level 7 still open; full-lap attempt 3 pre-registered per review (AI-control toggle strategy vs scripted attempts1-2; success=session entry 0 warning/minidumps/rendered + lap counter increment; attempt4 reserved distinct; pit-in budget closed 4/4; debugger 2/<=4); ****full-lap attempt 3 RESULT (2026-12-16 23:35) FAIL**: AI-control toggle key i sent (send_key=True), session loaded (PlayerFile::Restart 1, 0 minidumps, warning 0, name BMW 320si E90 2008), 441 telemetry rows/240 s lap 0->0 gear0 speed0 pos fixed (38.5,237.9) -> no lap counter increment. Full-lap budget 3/4 spent; attempt4 reserved distinct strategy; pit-in 4/4 closed; debugger 2/<=4; evidence `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`; next §3 reclaim -> §7 pass |
 | 4 | Shared-memory telemetry all zeros | Open | `gtr2_drive_linux.py::Telem` already reads correct offsets (lap@4, name@12–76, pos@140, rpm@244); "all zeros" referred to a different memfd. Verify name field on converted car |
 | 5 | Pit-spot assignment warning | **WARNING ELIMINATED ENTRY-LEVEL; PIT-IN ATTEMPT 4 COMPLETION FAILED — pit-in budget 4/4 exhausted (2026-12-16)** | Branch157 synthesis warning count 0 entry-level (attempts 3/4). Attempt 4 pre-registered completion criteria: sentinel+branch157 AIW `ab6182bd...`, GDB source `8efc0222...`, TRK `e533ea94...`; session loaded (0 minidumps), trace 0 `No pit-spot assigned` (warning PASS) but driver arrived dist=4.92 m at ~6.9 m/s then overshot and stopped at (6.60,-143.51) dist=29.83 m from PitPos (12.165,-114.202) (completion FAIL). No fifth pit-in attempt; full-lap 2/4; debugger 2/<=4. Next: full-lap attempt 3 driver change -> §3 reclaim -> §7 pass. Evidence `runtime-evidence/velopark-pit-attempt4-cell11-20261216/` |
@@ -3952,8 +3952,17 @@ Converted car/track matrix and substeps 1–5 below remain to execute.
    on converted Race07 BMW 320si on stock Anderstorp (name `BMW 320si E90 2008`,
    gear 0->1, 22.77 m, max 6.85 m/s, 0 minidumps, cockpit rendered; unpatched
    stock GTR2.exe).
-2. Trace inertia tensor `-inf` / `arr244` writer (`0x62e700` chain) stock vs
-   converted; fix converter normalization or document exact blocker.
+2. **Reassessed 2026-12-28 — old Race07 BMW reproducer not present in current
+   accepted evidence.** The archived `converted-bmw-anderstorp-20261216`
+   summary records the converted 2008 BMW, unpatched stock GTR2.exe hash
+   `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`,
+   `PlayerFile::Restart`, 22.77 m displacement, and 0 minidumps; the retained
+   trace contains no `3509` or inertia warning. The older `docs/status-handoff.md`
+   trace explicitly found `0x62e700` clean and separately identified a
+   `0x62dce0` zero-vector normalization path in the old diagnostic state. This
+   does not prove a cross-family physics fix. Do not rerun the old BMW case or
+   break at `0x62e700`; reopen only on a new supported package with a reproduced
+   non-finite inertia warning, then register a fresh stock/converted comparison.
 3. **Track-dependent (2026-12-16):** absent in cell-2 Anderstorp trace (0
    lines) but reproduced in cell-3 Velopark variant trace
    (`driver.cpp 898: Warning: No pit-spot assigned`); pit-spot assignment
@@ -11924,3 +11933,15 @@ required quick tier then passed 636 tests with zero failures/errors and one
 optional skip in 190.3 s (130.3 s over the 60 s budget under host load); no
 normal or full tier was run. `docs/testing-protocol.md` now records this actual
 latest quick measurement.
+
+#### Worker re-evaluation — N18 inertia trace is no longer an eligible repeat (2026-12-28)
+
+The N18 card still requested a stock-versus-converted trace at `0x62e700`, but
+that site is already recorded as clean in the detailed historical trace, and
+the latest accepted converted Race07 BMW session has no `3509`/inertia warning,
+0 minidumps, and measured movement. Updated the active blocker row and N18 card
+to retire that exact repeat while retaining the cross-family uncertainty. No
+runtime was launched and no converter or maturity claim changed. Reopen on a
+new current supported package that reproduces non-finite inertia; the next
+queue candidate still requires an independent measurable gap and evidence not
+already closed in the latest breadth review.
