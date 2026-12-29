@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-29 15:43:42 -0500
+
+- Vehicle package audits now report unresolved meshes in an unselected alternate CAS as advisories while keeping selected-car mesh failures blocking. The fresh GTR1 batch passes 19/19 offline structural and semantic package checks for 232 cars; the alternate Lister CAS retains 18 visible advisories. Runtime playability and source-physics fidelity were not assessed.
+
 ## 2026-12-29 00:26:29 -0500
 
 - Added the opt-in `raceroom_track_to_gtr2.py --exact-source-only` path. A matched Hockenheim GP package added 18 exact source textures and cleared 323 active refs (14,962/15,197); 235 texture refs, one missing GMT, and shader diagnostics remain. This is offline package evidence only; default packaging and runtime/fidelity status are unchanged.

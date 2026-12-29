@@ -373,6 +373,8 @@ def classify_issues(result: dict) -> dict[str, list[str]]:
             buckets["missing_mesh_member"].append(str(entry))
     for entry in result.get("external_meshes", []):
         buckets["external_shared_mesh"].append(str(entry))
+    for entry in result.get("unreferenced_cas_meshes", []):
+        buckets["unreferenced_cas_mesh"].append(str(entry))
     for item in result.get("gmt_parse_errors", []):
         buckets["gmt_parse_error"].append(str(item))
     if result.get("material_warnings"):
@@ -391,6 +393,7 @@ def classify_issues(result: dict) -> dict[str, list[str]]:
 _AUDIT_LIST_FIELDS = (
     "missing_car_keys", "missing_car_refs", "missing_mas", "stale_mas",
     "invalid_mas", "external_mas", "unresolved_meshes", "external_meshes",
+    "unreferenced_cas_meshes",
     "gmt_parse_errors", "unresolved_texture_names",
 )
 _AUDIT_PROBLEM_FIELDS = (
@@ -450,6 +453,8 @@ def compact_audit(audit: dict) -> dict:
         "external_mas": audit.get("external_mas", [])[:10],
         "unresolved_meshes": audit.get("unresolved_meshes", [])[:10],
         "external_meshes": audit.get("external_meshes", [])[:10],
+        "unreferenced_cas_meshes": audit.get(
+            "unreferenced_cas_meshes", [])[:10],
         "physics_parse_errors": audit.get("physics", {}).get("parse_errors", [])[:10],
         "physics_validation_warnings": len(
             audit.get("physics", {}).get("validation_warnings", [])),
@@ -521,6 +526,7 @@ def audit_vehicle_package(package: str | Path, *,
         "resolved_external_car_refs": [],
         "missing_mas": [], "stale_mas": [], "invalid_mas": [],
         "external_mas": [], "unresolved_meshes": [], "external_meshes": [],
+        "unreferenced_cas_meshes": [],
         "gmt_sampled": 0, "gmt_parse_errors": [], "material_warnings": 0,
         "texture_refs_sampled": 0, "unresolved_texture_names": [],
         "physics": {"files": {}, "parse_errors": [],
@@ -685,7 +691,12 @@ def audit_vehicle_package(package: str | Path, *,
                         pattern.match(n) for n in all_archive_member_names):
                     continue
             entry = f"{rel}: {ref}"
-            if has_external or not local_for_cas:
+            if not cas_consumers:
+                # The package may carry alternate CAS files that no car
+                # selects. Keep their raw unresolved refs visible without
+                # treating them as failed active car dependencies.
+                result["unreferenced_cas_meshes"].append(entry)
+            elif has_external or not local_for_cas:
                 result["external_meshes"].append(entry)
             else:
                 result["unresolved_meshes"].append(entry)

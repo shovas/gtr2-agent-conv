@@ -321,6 +321,38 @@ class VehiclePackageReportTest(unittest.TestCase):
                 "Car.cas: <12>_LISTER_CHASSIS_A.gmt",
                 res["unresolved_meshes"], res)
 
+    def test_unselected_cas_mesh_is_advisory_until_car_selects_it(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_package(Path(td))
+            (pkg / "Alternate.cas").write_text(
+                "MASFile=Car.gtr\r\n"
+                "MeshFile=<12>_ALT_WHEEL.gmt\r\n", encoding="latin-1")
+            car = pkg / "Car.car"
+            original = car.read_text(encoding="latin-1")
+            car.write_text(original + "GenString=CR0061\r\n",
+                           encoding="latin-1")
+
+            advisory = report.audit_vehicle_package(pkg, sample_gmt=1)
+            ref = "Alternate.cas: <12>_ALT_WHEEL.gmt"
+            self.assertEqual(advisory["unresolved_meshes"], [], advisory)
+            self.assertEqual(advisory["unreferenced_cas_meshes"], [ref])
+            self.assertEqual(report._problem_count(advisory), 0)
+            compact = report.compact_audit(advisory)
+            self.assertEqual(compact["counts"]["unreferenced_cas_meshes"], 1)
+            self.assertEqual(compact["unreferenced_cas_meshes"], [ref])
+            aggregate = report.summarize_audits([{"audit": compact}])
+            self.assertEqual(aggregate["counts"]["unreferenced_cas_meshes"], 1)
+            self.assertEqual(aggregate["problems"], 0)
+
+            car.write_text(original.replace("Graphics=Car.cas",
+                                            "Graphics=Alternate.cas")
+                           + "GenString=CR0061\r\n", encoding="latin-1")
+            selected = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertEqual(selected["unresolved_meshes"], [ref], selected)
+            self.assertEqual(selected["unreferenced_cas_meshes"], [])
+            self.assertGreater(report._problem_count(selected), 0)
+
     def test_missing_mesh_and_stale_cas_ref_are_flagged(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
