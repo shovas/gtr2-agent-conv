@@ -11878,3 +11878,12 @@ consistency tests passed 8/8 after the update.
   far as prerequisites, authorization, resource limits, and evidence allow. If
   an item is blocked, record the exact blocker and move to the next eligible
   item; do not wait for another planning run.
+
+#### Worker result — synchronize N19 quick-run evidence in testing protocol (2026-12-28 21:20 -0500)
+
+Updated the protocol's opening Quick-tier statement to match the committed
+mission evidence: 636/636 passed, zero failures/errors, one optional GSC
+sample skip, 167.9 s against the unchanged 60 s budget (107.9 s over). The
+prior 633-pass/155.2 s run remains in mission history, not as the latest
+protocol result. `tests.test_docs_consistency` passed 8/8 (15.4 s); no quick,
+normal, or full rerun was needed. No conversion/runtime claim changed.
