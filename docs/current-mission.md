@@ -11846,3 +11846,35 @@ consistency tests passed 8/8 after the update.
   a planner-selected measurable converter target with a concrete acceptance
   test, or a fresh runtime registration satisfying its hash/prediction/budget
   guards. Do not repeat completed TC 2000 scans/probes or documented negatives.
+
+#### Planning handoff — synchronize N19 quick-run evidence in testing protocol (2026-12-28)
+
+- **Trigger:** commit `462a327d` records the corrected 636-test quick run as
+  passing (zero failures/errors, one optional skip, 167.9 s), but the opening
+  Quick-tier description in `docs/testing-protocol.md` still describes the
+  preceding 633-pass / 155.2 s run. This leaves the protocol's current evidence
+  stale even though the mission header and N19 follow-up were updated.
+- **Plan for implementation agent:** inspect the exact retained output/evidence
+  for `462a327d`; reconcile the Quick-tier count, pass/skip totals, duration,
+  over-budget status, and optional-sample caveat in `docs/testing-protocol.md`.
+  Keep the 60 s budget intact and describe the 167.9 s result as over budget;
+  do not characterize the run as a timing pass. Check for other duplicated
+  “latest quick run” statements that still cite 633/155.2 and update only
+  current-state claims, preserving historical records as history.
+- **Alternatives and rationale:** do not rerun quick merely to refresh prose;
+  the committed run is already the authoritative evidence and repeated runs
+  under shared-host load add cost without resolving attribution. Do not loosen
+  the budget based on one slow observation. If a later implementation task
+  targets runtime, first use retained module/timing evidence to distinguish
+  host contention from a stable regression, then propose a separately bounded
+  measurement plan.
+- **Done when:** protocol and mission agree on loader counts and the latest
+  complete quick-run result; the 60 s budget and optional skip caveat remain
+  explicit; no stale latest-run claim contradicts the evidence. No tests,
+  conversions, or runtime launches are needed for this documentation-only
+  correction; follow the repository's normal documentation consistency gate
+  if the implementation agent makes that edit.
+- **Worker instruction:** Continue through the ordered steps autonomously, as
+  far as prerequisites, authorization, resource limits, and evidence allow. If
+  an item is blocked, record the exact blocker and move to the next eligible
+  item; do not wait for another planning run.
