@@ -12910,3 +12910,46 @@ completion or an impossibility claim.
   baseline even on a negative result. This is one offline layout experiment,
   not evidence for general support, runtime HAT loading, playability, or a
   default change.
+
+#### Worker result — converted Race07 Monza mesh-derived HAT probe (2026-12-29 11:14 -0500)
+
+The registered one-layout conversion completed in **170.8 s**. The source
+layout tree hashes were unchanged. The converted package contained 1,336 GMTs
+in 2,010 archive members; all 155 TRK `HATTarget=True` basenames resolved, and
+the terrain extraction parsed 201 GMTs / 34,532 triangles with zero parse or
+missing-mesh errors. The AIW-only baseline and both mesh candidates were
+structurally valid and passed the default HAT safety checks. Both candidates
+used the same expected signature/grid and deterministic `coverage_preserve`
+covered 978/1,396 AIW XZ waypoints versus 952/1,396 for `index`.
+
+**Physical-height result is rejected:** the source HAT matches the same-layout
+GTR2 3Monza template at 27,773/27,856 positions, mean absolute difference
+0.0000245 m (2,502x shuffled-control enrichment). Both mesh candidates match
+3,465/3,524 sampled source-HAT positions, but their mean absolute height
+difference is **21.12519 m**, exactly equal to the shuffled control
+(enrichment 1.0). Thus structural validity, safety, and waypoint XZ coverage
+do not establish height fidelity; no mesh candidate is accepted as a usable
+HAT and no runtime/default/support claim follows. The report did not capture
+signed height bias or per-waypoint vertical errors, so this result does not
+localize the cause. Report:
+`../gtr2-project-archive/conversion-reports/tracks/hat_mesh_race07_monza_2007_probe_20261229.json`
+(outcome updated to `offline_structural_safety_coverage_pass_height_fidelity_rejected`).
+
+**Execution deviation:** the preregistered 2 GiB address-space cap was too
+small for the already-completed conversion path; the run used a 4 GiB cap,
+still one serial layout with a 600 s timeout and private `/home` scratch. The
+scratch was removed. Targeted HAT/Race07 tests passed 11/11 in 178.2 s before
+conversion; this included an unexpectedly expensive test and no full suite.
+
+#### Worker preregistration — diagnose Monza mesh-HAT height mismatch (2026-12-29 11:14 -0500)
+
+- **Reason / value:** N13's cross-family probe passed structure, safety and XZ
+  coverage but failed physical-height agreement by ~21.1 m with no positional
+  enrichment. This could reflect coordinate-frame/conversion behavior, an
+  inappropriate selected surface, or a sampler defect. A discriminating result
+  could unblock a broadly useful correction or prevent unsafe HAT claims.
+- **Evidence boundary:** read-only review found `media_tool.terrain_triangles_from_gmt()` consumes parsed GMT vertices, while `terrain_layers_from_archives()` selects by basename-level TRK flags and can pool surfaces. More importantly, the Monza probe records `converted_racegmt=0`; `race07_to_gtr2.convert_track()` JCA-decrypts ordinary GMTs, parses them and packages the same bytes, while only `RaceGMT\0` payloads call `race_gmt.to_gtr2_gmt()`. Read-only decode of all three Monza TRKs found 1,068–1,125 flat `MeshFile` lines and **zero** `Instance=`, `Position=`, or `Orientation=` fields. Therefore a TRK transform omission is not a supported explanation for this layout. The source HAT is a strong reference because it matches the same-layout stock template nearly exactly.
+- **Scope / alternatives:** perform a no-reconversion, read-only per-mesh HATTarget attribution audit of the exact Race07Complete Monza source folder. Join the decrypted TRK references to loose source GMTs by exact case-insensitive basename, preserve source path/hash, material names, triangle count and XZ bounds, and use the existing GMT parser/surface filter. At fixed source-HAT record positions inside each terrain GMT footprint, compare individual mesh sample height with the source HAT; separately compare AIW waypoint Y where present. Report per-mesh hit counts, signed median delta, MAE/p90, terrain height range, material names and shuffled-position control. Then compare all accepted HATTarget meshes, demonstrably road/ground HATTarget meshes, and CollTarget-only meshes without changing selection or generation. This is preferable to another full conversion: ordinary GMT vertex bytes are passed through unchanged, all needed loose GMTs plus TRK/AIW/HAT are mounted, and the failing aggregate can be decomposed by mesh without conflating per-instance transforms.
+- **Ordered steps / ownership:** primary agent owns the read-only audit, compact JSON evidence, mission update, and commit. (1) Confirm the exact source tree identity and hash the TRK/AIW/HAT plus selected GMTs; (2) decrypt/parse the TRK and reconcile every HATTarget basename against the source `MODELS` GMT inventory; stop on ambiguity, missing terrain refs or parse errors; (3) parse the source HAT's exact `(x,z,height)` record table and source AIW waypoint positions; (4) compute each candidate GMT's accepted terrain triangles and projected footprint; (5) compare per-mesh height evidence at identical XZ points and calculate fixed-seed shuffled controls, with at least 10 valid points for an interpretable per-mesh result; (6) aggregate the three predeclared selection groups; (7) preserve metrics and exact inputs, state a supported cause or mark inconclusive, revise the queue, and commit. No converter edits, API/CLI/default changes, conversion, or runtime launch.
+- **Resources / stops:** one serial read-only process, 300 s wall timeout, process cap 400, `nice -n 5`/`ionice -c 2 -n 6`; no extraction, scratch output, or corpus writes. Stop on source identity/hash drift, ambiguous duplicate basename with different bytes, unaccounted HATTarget refs, GMT/HAT/AIW parse failure, or no selection group with enough sample points. Keep raw versus filtered/pooled assumptions explicit. No tests are necessary for this non-mutating analysis; run the targeted docs-consistency check after recording results.
+- **Acceptance / disposition:** all HATTarget refs are exactly classified as resolved/missing/ambiguous; preserve selected source hashes, material and terrain counts; report at least 10 fixed points per interpretable group or explicitly label it inconclusive; include signed/absolute error and shuffled controls. A cause is supported only if the per-mesh or selection-group evidence materially distinguishes the competing explanation from the pooled result. Do not change converter behavior unless a separate implementation plan is based on that evidence. If the audit does not isolate a cause, record the exact unresolved question and pivot to the GTR1 native-`.car` full-family refresh (19 roots, expected 232 descriptors), classifying rather than blindly eliminating the 214 historical unresolved CAS refs.
