@@ -12755,3 +12755,34 @@ texture alias, closure, or runtime claim is justified. This closes the
 registered offline branch without a converter change. The next step is the
 §13.5 breadth pivot, selected from current category evidence; no GTR2 runtime
 was launched.
+
+#### Worker queue blocker review — no unblocked follow-up after RR2 archive evidence (2026-12-29 00:46 -0500)
+
+Reviewed the live category reports and §13.5 after closing the RR2 shared-archive
+branch. The progress snapshot remains **16/35 products** at the tracks-and-cars
+Level 4 proxy. Its geometry outcome measure is **570,349/570,541**, leaving 192
+census records without linked exact outcome evidence. Persisted scopes explicitly
+keep some HAT/cache and other non-GMT records `not_assessed`; the 192-record
+shortfall is not evidence of 192 failed GMT conversions. Current Level 3
+material gaps have no unique source candidate or supported shader mapping, and
+the inventory/negative-result evidence does not justify another alias or shared
+archive edit. N32 remains blocked on old-schema SCGT AIW semantics.
+
+N18's v6 matched runtime condition is spent. The section-aware PE resolver is
+implemented and synthetic-tested, but the retained v6 evidence lacks its raw
+`/proc/maps`, so its `0xbe0000` estimate cannot be reconciled retrospectively
+with the crash dump's `0x230000` module base. A read-only process check found
+the shared one-instance runtime slot occupied by a process outside this task;
+no attach, signal, launch, or cleanup action was taken. N13/N17/N41 runtime
+work therefore has no currently eligible launch. No new conversion, test, or
+runtime condition was started after this review.
+
+**Scoped blocker / reopen condition:** no evidence-backed converter change or
+eligible one-instance runtime condition remains in the reviewed queue. Reopen
+the HAT-query branch only after a fresh preregistration can preserve complete
+live mapping evidence and establish the section-aware runtime base against
+independent dump evidence; launch only when the shared slot is idle and all
+runtime/hash/resource guards pass. Otherwise resume with new source or
+consumer evidence that identifies a unique payload, material mapping, or
+supported old-schema conversion rule. This is a local queue stop, not project
+completion or an impossibility claim.
