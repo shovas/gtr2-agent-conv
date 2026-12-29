@@ -3967,7 +3967,18 @@ Converted car/track matrix and substeps 1–5 below remain to execute.
    lines) but reproduced in cell-3 Velopark variant trace
    (`driver.cpp 898: Warning: No pit-spot assigned`); pit-spot assignment
    lookup (`0x403620`/`0x42a218`) remains a dedicated reproducing-track/event
-   breakpoint item.
+   breakpoint item. **Gothenburg diagnostic registration 1/1 failed
+   2026-12-28:** stock Ferrari #03052 + Gothenburg reached
+   `PlayerFile::Restart` and emitted one `No pit-spot assigned`; GDB rejected
+   live PE `ImageBase=0xb20000` against preferred on-disk `0x400000` before
+   checking code bytes or setting breakpoints. No query evidence was captured.
+   Its wrapper then signaled the runner after 20 s, before the runner's 90 s
+   cleanup bound; the exact owned process group was separately stopped. The
+   scratch PLR was restored from the read-only source copy; pre-run sandbox
+   PLR hash was not captured. This is a diagnostic failure, not pit/playability
+   evidence. Registration 1 is spent. A new registration is eligible only
+   with independent loaded-base validation, executable `.text` and exact site
+   byte checks, and a wait long enough for runner cleanup.
 4. Resolve converted-car global-material rejection (`RPMLIGHT1`/`WHEEL_STYLE1`)
    via instancing include-lib/template context (`0x5f……`/`0x616109` trace);
    compare stock vs converted load trace.
@@ -11978,12 +11989,9 @@ native-Windows acceptance.
 Preregistration, 854-member input manifest, PE-validating GDB script, and
 one-shot wrapper are archived at
 `../gtr2-project-archive/runtime-evidence/pit-assignment-gothenburg-breakpoint-20261228/`.
-The current preflight is Wine environment 24/24; exact track and car hashes
-match; no GTR2 process is active. This registration is **REGISTERED, NOT
-LAUNCHED**. The specific open question is whether Gothenburg's player lookup
-returns null at the registered call and what filter/waypoint evidence explains
-it. If this diagnostic is blocked or misses, do not repeat it; resume the next
-unblocked §13.4 breadth item with its own verified prerequisites.
+The current preflight was Wine environment 24/24; exact track and car hashes
+matched; no GTR2 process was active. This first registration is **FAILED /
+SPENT**. Its result and the fresh-registration gate are recorded below.
 
 #### Worker prelaunch audit — pit diagnostic wrapper correction (2026-12-28)
 
@@ -11996,3 +12004,65 @@ corrected preregistration SHA-256 is
 `92301e4320be21882bbabf746eda9a3428e171cd65e61ace9fef3dc77891b7a5`.
 Scope, acceptance criteria, and one-attempt budget are unchanged; status remains
 **REGISTERED, NOT LAUNCHED**.
+
+#### Worker result — N18 Gothenburg pit-assignment diagnostic registration 1 (2026-12-28 22:22 -0500)
+
+The diagnostic ran once and **failed acceptance before either breakpoint**.
+GDB 17.2 attached to the exact stock executable and checked its file SHA, then
+read mapped PE32 fields machine `0x14c`, magic `0x10b`, timestamp `0x509e2615`,
+ImageBase `0xb20000`, and SizeOfImage `0xba9000`. The script incorrectly
+compared the live ImageBase with the disk preferred base `0x400000`; it failed
+before site-byte validation or breakpoint installation. This is an observed
+live header value, not independent proof of the loaded mapping base or `.text`
+mapping. The GTR2 trace SHA-256 is
+`5d7ec7a544294b1c7116b9df4b9026471cc85f6925ef62a886208b4d3b965f26` (15,437 B):
+one `Entered Game::Init()`, one `PlayerFile::Restart`, one pit warning, zero
+CUBE errors and zero minidumps. A fresh 266,985 B HAT has SHA
+`ec3b500a2e20eb0ea27f02f8564420d9042da6cff60206098bcd29602390c456`. No
+screenshots or telemetry were retained because the outer wrapper waited 20 s
+after GDB, then SIGTERM'd its runner before the runner's own 90 s cleanup.
+The remaining GTR2 process was ownership-verified by exact sandbox cwd, prefix,
+and mapped executable and its owned process group was stopped. The scratch PLR
+was restored from the read-only source copy (SHA `b8d21009...`); the exact
+pre-run sandbox PLR hash was not captured. Full trace/GDB/runner/post-abort PLR
+evidence is under
+`../gtr2-project-archive/runtime-evidence/pit-assignment-gothenburg-breakpoint-20261228/`.
+
+Registration 1 is **spent; no retry under that registration**. Its failure's
+recorded reconsideration condition permits a fresh one-shot registration that
+resolves the loaded base from the exact file-offset-zero mapping, requires the
+live ImageBase field to equal that base (rather than the preferred disk base),
+checks `.text` is executable and verifies exact live and disk call-site bytes,
+then allows the runner its full cleanup bound. This result does not resolve the
+lookup or establish pit-in, playability, conversion correctness, or
+native-Windows acceptance.
+
+#### Worker preregistration — N18 Gothenburg pit-assignment diagnostic v2 (2026-12-28 22:22 -0500)
+
+The first registration supplied the stated reconsideration evidence. A new
+one-attempt diagnostic registration was prepared with unchanged inputs: stock
+Ferrari #03052, the same exact 854-file Gothenburg package and unpatched stock
+GTR2 executable. Its GDB script checks the on-disk preferred base as part of
+the exact binary identity, resolves the live base from the file-offset-zero
+mapping, requires live ImageBase to equal that mapping, requires `.text` to be
+inside one executable exact-path mapping, and compares disk and live bytes at
+both call sites before installing breakpoints. Its wrapper waits 120 seconds
+after GDB and does not signal the runner at the previous 20-second cutoff.
+
+Acceptance remains a validated image and capture of both the TeamIndex 51
+lookup entry and caller return. One runtime at a time; runner cap 400,
+`nice 5`/`ionice 2:6`; 90-second runner bound, 150-second GDB watchdog,
+120-second post-GDB wait; stop before launch if the display or runtime is
+occupied, hashes drift, or `/tmp` free space is below 8 GiB. Any miss, crash,
+timeout, or validation failure spends this registration; no automatic retry.
+A capture does not establish pit-in/playability or native-Windows acceptance.
+The preregistration, wrapper, debugger, and copied input manifest are archived
+at `../gtr2-project-archive/runtime-evidence/pit-assignment-gothenburg-breakpoint-v2-20261228/`.
+Archive manifest synchronized. Registration hashes and the 854-member manifest
+were checked; `tools/gtr2_wine_env.py --check` passed 24/24, with only its
+expected absent `:79` display warning. The runner prerequisite check found no
+GTR2 process and 11 GiB free in `/tmp` (8 GiB floor); private `:82` was stopped
+and must be started before launch. Repository quick tier passed **636 tests,
+zero failures/errors, one optional skip in 178.9 s** (118.9 s over the 60 s
+budget); the docs-consistency gate passed 8/8 before the latest protocol
+measurement update. **Status: FRESH REGISTERED / NOT LAUNCHED.**
