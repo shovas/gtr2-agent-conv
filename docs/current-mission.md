@@ -11847,7 +11847,7 @@ consistency tests passed 8/8 after the update.
   test, or a fresh runtime registration satisfying its hash/prediction/budget
   guards. Do not repeat completed TC 2000 scans/probes or documented negatives.
 
-#### Planning handoff — synchronize N19 quick-run evidence in testing protocol (2026-12-28)
+#### Planning handoff — synchronize N19 quick-run evidence in testing protocol — DONE (2026-12-28)
 
 - **Trigger:** commit `462a327d` records the corrected 636-test quick run as
   passing (zero failures/errors, one optional skip, 167.9 s), but the opening
@@ -11887,3 +11887,28 @@ sample skip, 167.9 s against the unchanged 60 s budget (107.9 s over). The
 prior 633-pass/155.2 s run remains in mission history, not as the latest
 protocol result. `tests.test_docs_consistency` passed 8/8 (15.4 s); no quick,
 normal, or full rerun was needed. No conversion/runtime claim changed.
+
+#### Worker queue review — next conversion/runtime unit needs new discriminating evidence (2026-12-28 21:20 -0500)
+
+- Rechecked recent commits and the ordered queue after completing the N19
+  protocol handoff. No newer plan commit exists. The N19 documentation drift
+  is corrected and its consistency gate passed.
+- The highest-priority open runtime thread in §13.5 is the ATLN4 BMP lookup and
+  render path. Its package-only condition already failed before Restart; the
+  separate loose-`AMBC.BMP` condition passed loading and short movement but did
+  not render the track surface. Neither result proves archive-member lookup or
+  texture fidelity. Repeating either same setup would not discriminate the
+  remaining question; a new runtime condition needs a materially different,
+  pre-registered observation (or direct member-open evidence) before launch.
+- N22 has no new archived conversion/runtime report to manifest-sync in this
+  unit. N26's staged scratch deletion still awaits user review; no staged file
+  was deleted. The four AMS no-AIW mesh-review cases remain blocked by missing
+  same-layout source provenance, and the mission explicitly prohibits borrowing
+  cross-location meshes.
+- **Scoped next gate:** obtain direct archive-member lookup evidence or define
+  a fresh runtime condition that isolates visible-surface rendering without
+  reusing the spent package-only/loose-file setups. Otherwise resume the
+  §13.5 breadth fallback on a different measurable family after reading its
+  card and negative results. This is not a project-wide blocker; it records
+  why the current ATLN4 and AMS branches are not eligible for an immediate
+  repeat.
