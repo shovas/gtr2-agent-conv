@@ -737,3 +737,16 @@ V2 first encountered an unrelated active GTR2 process at the shared one-instance
 **2026-12-29 SCE/AMS four-case full-material pilot source gaps and shape no-go:** SCE Ortona1 and SalvadorStockCar and AMS Velopark1 and Caruaru all rebuilt with nonempty scenes, zero converter/structural problems and all 653/883/997/653 referenced GMTs parsed, but resolved only 6,166/6,208, 8,018/8,108, 8,089/8,191 and 6,031/6,079 active texture slots respectively. Ortona's 42, Salvador's 90 and Caruaru's 48 unresolved slots name textures absent from their location's source archives; same-name siblings have ambiguous or no provenance. Velopark1's 102 `CEMENT_NATURAL.DDS` slots repeat the already classified Velopark2 102-slot gap and 21-payload-hash ambiguity. Do not copy a convenient same-name asset across locations or repeat Velopark source scans without new attribution. Ortona `TERRAINV2EUD` has the same nine-texture `[[1,1],[2,7],[0,0]]` shape as documented no-go `TERRAINV2E`; no exact target mapping is proven, so do not rename it to an eight-slot shader. Stage-sequence warnings have no bounds/capacity overflow and do not justify heuristic reordering. Reconsider with attributable source assets or a validated exact-shape shader model. Evidence: `../gtr2-project-archive/conversion-reports/tracks/{sce_ortona1,sce_salvadorstockcar,ams_velopark1,ams_caruaru}_full_material_closure_20261229.json`.
 
 **2026-12-29 ATLN4 SCGT group unwrapping did not reveal road:** A private TRK-only variant removed exactly ten source `Group=~atlndb*` name/open/close wrappers; all 432 ordered mesh refs, instances, mounts and other TRK lines were preserved. In one preregistered full-copy Wine run, Restart/HAT/Ferrari telemetry and three changed cameras reproduced with no minidump/material error, but the nose views still had 100% near-black lower-center ground. Do not add group stripping/unwrapping to the SCGT converter on this evidence or repeat this variant. Reopen only with a different discriminating render-state/lookup control. Evidence: `../gtr2-project-archive/runtime-evidence/atln4-group-unwrapped-20261229/`.
+**2026-12-29 Volvo reflective scaffold and Chayka fence shader residuals:**
+The prior Gothenburg `L0SKYMAPT0` and `L2BUMPCMAPSPECMAPT0` warnings were
+false catalog negatives: both names exist in stock `gfx.gtr`, and the audit
+now recognizes them. The remaining `L2DIFFUSET0REFLECT` on two scaffold
+materials has no stock definition; a one-texture `L2DIFFUSET0` replacement
+has compatible slot count but unproven reflection behavior. Chayka's
+`grdr_fence_01.gmt` DX9 stage sequence conflicts with stock `L2SPECULART0`
+roles in the original decrypted source and converted bytes; swapping records
+would disturb an L1 specular-power slot. Do not apply a guessed remap or
+reorder. Reconsider with an exact shader-equivalence proof or a targeted
+controlled render that discriminates the affected material. Details:
+`knowledge/topics/volvo-track-materials.md`; re-audit:
+`../gtr2-project-archive/conversion-reports/tracks/volvo_stock_gfx_catalog_reaudit_20261229.json`.

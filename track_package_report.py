@@ -141,7 +141,6 @@ def _full_material_closure(package: Path, content_dir: Path | None,
     shared_refs = sorted(r for r in refs
                          if r not in gmts and r in mounted_shared)
     scanned = [r for r in refs if r in gmts]
-    proven = {n.upper() for n in gsc_stage_compat.PROVEN_STAGE_NAMES}
     stage_inventory: dict[str, int] = {}
     stage2_inventory: dict[str, int] = {}
     unproven: dict[str, dict] = {}
@@ -154,6 +153,13 @@ def _full_material_closure(package: Path, content_dir: Path | None,
         gfx_shaders = ssa.parse_gfx_shaders()
     except FileNotFoundError:
         gfx_shaders = None
+    # The static catalog includes stock GMT observations and selected GFX
+    # definitions, but can omit names defined in the reference stock GTR2
+    # gfx.gtr. Its already-loaded active definitions establish availability
+    # for that reference, independently of content_dir.
+    proven = {n.upper() for n in gsc_stage_compat.PROVEN_STAGE_NAMES}
+    if gfx_shaders is not None:
+        proven.update(name.upper() for name in gfx_shaders)
     shader_over_dx9 = 0
     shader_over_lower = 0
     shader_bounds_overflow = 0
@@ -232,7 +238,8 @@ def _full_material_closure(package: Path, content_dir: Path | None,
         'material_closure': {
             'mode': 'full',
             'proven_stage_catalog_version': (
-                gsc_stage_compat.PROVEN_STAGE_CATALOG_VERSION),
+                gsc_stage_compat.PROVEN_STAGE_CATALOG_VERSION
+                + ('+stock-gfx-gtr' if gfx_shaders is not None else '')),
             'trk_mesh_refs': len(refs),
             'referenced_gmt_files': len(scanned),
             'referenced_gmt_files_parsed': len(scanned) - len(parse_errors),

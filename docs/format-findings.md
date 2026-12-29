@@ -2747,3 +2747,25 @@ V3 independently resolved the base from the exact-path file-offset-zero mapping 
 ### 2026-12-28 current-package recheck — converted BMW global-material error not reproduced
 
 The 2026-12-16 accepted converted Race07 BMW 320si #2008 + stock Anderstorp run loaded the converted CAS, reached `PlayerFile::Restart`, rendered and moved 22.77 m with zero minidumps. Its retained trace contains no global-material or `vehgen.scn` rejection, and no `.cas` bypass was used. This supersedes the 2026-12-06 `RPMLIGHT1` / `BMW_320SI_WHEEL_STYLE1` failure as a current blocker for that output. The underlying instancing/include-lib mechanism (`0x616109` / `0x5e7f60`) remains unverified for other packages or a specifically reproduced generated-vehgen load. Preserve the old pilot negatives; do not rerun them without a new exact reproducer. Evidence: `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/cell2_summary.json` and `cell2_trace.txt`.
+
+## 2026-12-29 Volvo stock shader catalog and source material residuals
+
+The full track-material audit had used a static list of names observed in
+stock GTR2 GMTs plus selected stock definitions, even though it separately
+parsed the reference `gfx.gtr` for stage capacity. The reference `gfx.gtr`
+(SHA-256 `4a13d5f44113fce59171fdb4eabc9349c14ade6f8c63780bf42f4a708ea43010`)
+defines `L0SkyMapT0` in `DIFFUSE.GFX` (one diffuse stage) and
+`L2BumpCmapSpecMapT0` in `BUMPMAP.GFX` (six diffuse/specular/bump/cube/math/math
+stages). The Gothenburg source JCA-decrypted skybox and water GMTs match the
+retained converted GMT bytes and material slot shapes. Unioning parsed stock
+shader definitions into the audit's proven-name set removes these two false
+warnings; a fresh two-layout audit retains 1,498/1,498 referenced GMTs and
+13,687/13,687 active texture refs, with no structural/metric drift.
+
+Gothenburg still has two scaffold materials using `L2DiffuseT0Reflect`, absent
+from stock `gfx.gtr`. Chayka's `grdr_fence_01.gmt` source-authored DX9
+`L2SpecularT0` slot order differs from stock SPECULAR.GFX's expected
+diffuse/math/math role order. No exact fidelity-preserving remap or reorder is
+established. Detailed GMT/GFX member offsets and source context:
+`knowledge/topics/volvo-track-materials.md`; refreshed report:
+`../gtr2-project-archive/conversion-reports/tracks/volvo_stock_gfx_catalog_reaudit_20261229.json`.

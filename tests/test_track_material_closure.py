@@ -264,6 +264,39 @@ class Stage2CompatTest(unittest.TestCase):
 
 
 class FullClosureAuditTest(unittest.TestCase):
+    def test_full_closure_recognizes_stock_gfx_names_missing_from_static_catalog(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = _package(Path(td), {"m.gmt": _gmt([
+                ("SKY", ("L0SKYMAPT0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                 ("PRESENT.DDS",), b""),
+                ("WATER", ("L0DIFFUSET0", "L1DIFFUSET0",
+                           "L2BUMPCMAPSPECMAPT0"), ("PRESENT.DDS",), b""),
+                ("BANNER", ("L0DIFFUSET0", "L1DIFFUSET0",
+                            "L2DIFFUSET0REFLECT"), ("PRESENT.DDS",), b""),
+            ])}, {"PRESENT.DDS": b"present"})
+            empty_stage_audit = {
+                "over_capacity_dx9": [], "over_capacity_lower": [],
+                "bounds_overflow": [], "sequence_mismatches": [],
+            }
+            with mock.patch("shader_stage_audit.parse_gfx_shaders",
+                            return_value={"L0SkyMapT0": {},
+                                          "L2BumpCmapSpecMapT0": {}}), \
+                 mock.patch("shader_stage_audit.audit_gmt_shader_stages",
+                            return_value=empty_stage_audit), \
+                 mock.patch.object(tmc, "_mounted_stock_shared_members",
+                                   return_value={"day.gmt"}):
+                full = reporter.audit_package(
+                    pkg, sample_gmt=0, full_material_closure=True)
+            mc = full["material_closure"]
+            self.assertEqual(mc["referenced_gmt_files_parsed"], 1)
+            self.assertEqual(mc["resolved_active_texture_refs"], 3)
+            self.assertEqual(mc["unproven_stage_names"].keys(),
+                             {"L2DIFFUSET0REFLECT"})
+            self.assertEqual(mc["unproven_stage_count"], 1)
+            self.assertTrue(mc["proven_stage_catalog_version"].endswith(
+                "+stock-gfx-gtr"))
+
     def test_full_closure_catches_missing_texture_past_first_five_gmts(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
