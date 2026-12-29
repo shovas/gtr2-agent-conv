@@ -12186,3 +12186,33 @@ default alias/fallback behavior, conflicting-source rejection, and exact-only
 no-remap behavior. The interrupted Brasilia probe remains non-evidence and
 must be freshly registered; the process limit must be enforced outside the
 converter process because the attempted in-process alarm was ineffective.
+
+#### Worker preregistration — Copa exact-source-only material probes v2 (2026-12-28 22:59 -0500)
+
+- **Basis:** the previous Brasilia attempt reached the resolver's redundant
+  full-GMT post-write rescan at its 300-second cap. The exact-only optimization
+  is committed and its 18-test module passed; it retains the post-write
+  archive-member index verification. This is new evidence for a fresh bounded
+  registration, not continuation or acceptance of the interrupted attempt.
+- **Scope and cases:** repeat the same three independently guarded cases only:
+  Brasilia/Brasilia, Curitiba/Curitiba1, and Goiania/Goiania. Rebuild from the
+  exact N28 source/layout pairs, match each full baseline unresolved-name map
+  before any resolver action, apply exact-only against the complete Copa
+  Locations source root, then perform full material closure and structural
+  audit.
+- **Acceptance:** only the unique exact payload candidates
+  `GRASSBLADE.DDS`, `STARTLIGHT_GANTRY.DDS`, and
+  `C_PITBUILDING_CEMENT.DDS` may be added, with matching inventory SHA-256;
+  the expected 148/2/4 slots clear, no fields are remapped, ambiguous
+  `FLOODLIGHT_GLOW.DDS` stays unresolved, and parsed-GMT/TRK/structural
+  invariants remain unchanged. No family promotion or runtime/fidelity claim.
+- **Stop:** per-case baseline mismatch, unexpected addition/remap, corrupt or
+  unreadable archive, failed full audit, or TMPDIR below 8 GiB. A timed-out or
+  failed case is recorded without acceptance; proceed only to the next
+  independently registered case. Private scratch must be removed or reviewed
+  after each case.
+- **Resources:** three serial child processes, each bounded by an **outer**
+  `timeout --signal=INT --kill-after=10s 600s`; this replaces the ineffective
+  in-process alarm. Use `nice 5`/`ionice 2:6`, private random TMPDIR scratch,
+  and write one compact checkpoint per case under the project archive. No
+  runtime launch or tests during conversion.
