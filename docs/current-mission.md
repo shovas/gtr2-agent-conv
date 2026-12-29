@@ -60,8 +60,8 @@ unknown. The report also emits a coarse completion proxy: **16/35 products
 maturity; the report gives every product a completion bin. Scoring and limitations:
 `docs/progress-reporting.md` and `progress/conversion_maturity.json`; this proxy
 does not claim minor-asset or runtime completeness. Physical-file outcome
-  assessment now includes exact root scopes: geometry is **449,319/570,541
-(68.09%)** assessed across SCGT, F12000, F12001, F12002, F1C, NT2004, NT2003,
+assessment now includes exact root scopes: geometry is **449,319/570,541
+(78.75%)** assessed across SCGT, F12000, F12001, F12002, F1C, NT2004, NT2003,
 NASCAR SimRacing, F1CS2000, GTR1Vanilla, Lexus IS F Track Time, BMW M3
 Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Vanilla, GT Legends, Volvo – The Game, Race07Vanilla, Race07Complete, Superleague Formula 2009, RaceRoom The Game 2, Copa Petrobras de Marcas, and Stock Car Extreme; project-wide completion remains not measured. RaceRoom The Game 2 also passes offline structural readback for **10,376/10,376** GMTs in 21 bounded chunks; six HAT records remain unassessed and one UI/menu GMT is excluded. Copa Petrobras de Marcas passes offline structural readback for **12,990/12,990** GMTs with four HATs unassessed; Stock Car Extreme passes for **60,841/60,841** GMTs with five HATs unassessed. Unique assessed geometry is now **449,319/570,541 (78.75%)**. Design decisions and implementation boundaries:
 `docs/progress-reporting-hierarchy-plan.md`.
@@ -11912,3 +11912,15 @@ normal, or full rerun was needed. No conversion/runtime claim changed.
   card and negative results. This is not a project-wide blocker; it records
   why the current ATLN4 and AMS branches are not eligible for an immediate
   repeat.
+
+#### Worker correction — completed-geometry percentage in §2 (2026-12-28)
+
+Corrected the stale `68.09%` attached to the §2 numerator 449,319/570,541 to
+`78.75%`, matching the already-recorded unique completed-geometry evidence and
+the current progress changelog. The separate full-census assessment remains
+570,349/570,541 (99.97%); these figures describe different status measures.
+No source inventory, conversion, runtime, or maturity evidence changed. The
+required quick tier then passed 636 tests with zero failures/errors and one
+optional skip in 190.3 s (130.3 s over the 60 s budget under host load); no
+normal or full tier was run. `docs/testing-protocol.md` now records this actual
+latest quick measurement.
