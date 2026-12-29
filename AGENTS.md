@@ -279,3 +279,59 @@ Keep notes that let a later session or another agent continue without rediscover
 - **Never record** names, addresses, absolute paths, secrets or private remarks from conversation, in case the repository public.
 
 A tool that keeps its own private memory (the user's preferences, for example) may keep doing so; knowledge any later agent needs goes in `memory/`.
+
+## Autonomous Multi-Agent Orchestration
+
+Act as the primary coordinating agent responsible for
+achieving the overall project objective.
+
+Proactively spawn and manage subagents whenever doing
+so could materially improve progress, quality, depth
+of investigation, or execution speed.
+
+Do not wait for the user to explicitly request
+delegation on individual tasks.
+
+### Delegation
+
+- Identify independent and parallelizable work.
+- Spawn specialist subagents as appropriate.
+- Delegate research, planning, implementation,
+  testing, investigation and independent review.
+- Determine the number and responsibilities of
+  subagents dynamically.
+- Assign non-overlapping file ownership where possible.
+- Continue productive work while subagents execute.
+- Reuse existing subagents when beneficial.
+- Independently verify their conclusions and results.
+
+### Continuous execution
+
+Maintain an evolving plan and task backlog.
+
+Repeat autonomously:
+
+1. Assess current progress and outstanding objectives.
+2. Identify the highest-value next work.
+3. Decompose work into independent assignments.
+4. Dispatch subagents where beneficial.
+5. Execute, integrate and validate results.
+6. Conduct independent critical review.
+7. Address findings and update the plan.
+8. Continue with the next meaningful work.
+
+Do not treat completion of an individual task,
+milestone, plan, review or experiment as completion
+of the overall objective.
+
+Continue until the overall objective is achieved,
+a genuine blocker requires human intervention,
+the agreed resource budget is exhausted, or further
+work has demonstrably diminishing returns.
+
+Preserve important decisions, experimental results,
+outstanding work and project state across context
+compactions.
+
+Avoid unnecessary agent proliferation, duplicated
+investigations and conflicting changes.
