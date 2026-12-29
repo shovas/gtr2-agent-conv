@@ -1092,3 +1092,13 @@ Wine-tested archive SHA-256 `13512bd09c9a45fee257f37d3e9d0ba41565db64d144d95b6a8
 Registered inputs, full package hashes, trace, Wine file log, images, raw and
 reviewed verdicts are in
 `../gtr2-project-archive/runtime-evidence/atln4-ambc-compressed-member-20261229/`.
+
+A fresh ordinary `scgt_track_to_gtr2.py --scn ATLN4.SCN --generate-aiw auto`
+run then emitted six files with zero converter errors. Five files exactly
+match the earlier Wine package, and generated `ATLNMAP.gtr` exactly matches
+the successful compressed-member variant. Independent closure found 422/422
+local GMT names, ten additional stock `Skies_North.gtr` sky names, and
+1,604/1,604 active local texture refs resolved. This establishes converter
+integration with the tested archive bytes; it is not a new runtime or surface
+appearance test. Detailed report:
+`../gtr2-project-archive/conversion-reports/tracks/scgt_atln4_type0_integration_20261229.json`.

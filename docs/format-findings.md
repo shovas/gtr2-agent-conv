@@ -2711,6 +2711,11 @@ Normal regression passed 863 tests, and rewriting the original 129 decoded
 members through the production writer yielded a byte-identical archive to the
 Wine-tested variant (SHA-256 `13512bd0...6189`). Full evidence:
 `../gtr2-project-archive/runtime-evidence/atln4-ambc-compressed-member-20261229/`.
+A fresh ordinary SCGT ATLN4 conversion subsequently generated all six files
+with zero errors. Its map archive had the same SHA-256 and 129/129 member
+readback; 422/422 package-local GMTs, ten stock shared sky GMTs, and
+1,604/1,604 active local texture refs resolved. Integration report:
+`../gtr2-project-archive/conversion-reports/tracks/scgt_atln4_type0_integration_20261229.json`.
 
 ## 2026-12-28 Gothenburg pit-assignment breakpoint registration blocked before launch
 

@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-29 16:20:38 -0500
+
+- A fresh ATLN4 conversion through the normal SCGT track entry point reproduced the exact map archive used in the successful Wine load. All six package files were generated, 422 referenced local GMTs and ten stock sky meshes resolve, and all 1,604 active local texture references resolve. Surface appearance and sustained driving remain unverified.
+
 ## 2026-12-29 16:14:36 -0500
 
 - Type-0 archive writing now tries a smaller zlib encoding when default compression would store a BMP member raw. The exact ATLN4 map archive produced by this writer matched the compressed-member variant that loaded in a controlled Wine session without the prior AMBC material error. This supports the ATLN4 load path; texture appearance, sustained driving and native-Windows behavior remain unverified.

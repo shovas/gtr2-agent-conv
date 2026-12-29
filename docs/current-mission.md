@@ -13376,6 +13376,7 @@ load path. It does not close texture appearance, native-Windows validation,
 GTR2 internal lookup tracing, the synthetic AIW, or sustained driving. Resume
 the earliest eligible independent §13.4.3 item; a new runtime condition must
 be registered separately. No repeat of either closed AMBC condition.
+
 The archive MANIFEST/README was synchronized after retaining the variant,
 registration, runner and Wine evidence: **7,354 files / 5,676,331,804 bytes**.
 The final focused documentation, PII and count guards passed **15/15 in
@@ -13384,3 +13385,42 @@ The final focused documentation, PII and count guards passed **15/15 in
 AIW residuals with their existing no-go evidence, or a separately registered
 N18 runtime question if it has a discriminating control. This finished AMBC
 condition does not authorize another runtime attempt by itself.
+
+#### Next registered work — fresh ATLN4 converter-path integration (2026-12-29)
+
+The exact writer rewrite above does not by itself prove the ordinary
+`scgt_track_to_gtr2.py` entry point emits the same package. A read-only queue
+review selected this bounded integration check before new runtime work.
+Primary agent owns one serial, private-scratch conversion of `ATLN4.SCN`
+with `--generate-aiw auto`, the same source Scene.mas and SCGT root, a 300 s
+timeout, process cap 400, nice 5/I/O class 2, and no changes to source or the
+retained Wine package. The shared-writer normal gate has already passed
+863/863, so no additional test tier is needed before this conversion.
+
+Compare the generated six-file package to the prior archive-only control:
+require 0 converter errors, all expected files, `ATLNMAP.gtr` SHA-256 exactly
+`13512bd0...6189`, and 129/129 member readback with AMBC `822/798` decoded/
+stored bytes. Independently check all TRK-referenced GMT names and active
+texture slots against the fresh output; target previous ATLN4 counts of
+422/422 GMTs and 1,604/1,604 texture refs. Stop and classify any output hash,
+closure or source hash drift; do not transfer runtime acceptance to a
+different package. Archive a compact report, update this queue, and make no
+new Wine launch under this card. Then pivot to the next unblocked breadth or
+fidelity question using fresh evidence.
+
+The fresh `scgt_track_to_gtr2.py` ATLN4 command completed with `status=converted`
+and **zero errors**. It emitted the expected six files. Five files are
+byte-identical to the prior Wine package; the new `ATLNMAP.gtr` is
+byte-identical to the successful compressed-member Wine variant (SHA-256
+`13512bd0...6189`), with **129/129** map members reading back and AMBC
+`size=822, zsize=798`. An independent closure check found **432** distinct
+TRK mesh names: **422/422** package-local GMTs plus ten sky GMTs all present
+in stock `Skies_North.gtr`. Across the 422 local GMTs, **1,604/1,604** active
+texture refs resolve to package names. No new Wine run was made. The compact
+integration result and detailed converter report are archived as
+`conversion-reports/tracks/scgt_atln4_type0_integration_20261229.json` and
+`scgt_atln4_type0_integration_converter_20261229.json`; archive
+MANIFEST/README now match **7,356 files / 5,676,480,526 bytes**. The ATLN4
+converter-path integration card is closed. Continue the next eligible queue
+item, preserving the separate surface-fidelity, synthetic-AIW, sustained-drive
+and native-Windows unknowns.
