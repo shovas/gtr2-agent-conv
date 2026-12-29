@@ -177,6 +177,17 @@
       "techniques": ["case-insensitive exact-basename inventory", "payload SHA-256 comparison across loose source and stock archive members"],
       "reconsider_when": ["one of four conflicting source names gains authoritative payload provenance", "a stock shared-archive lookup rule is proven by track/package or runtime evidence"],
       "source": {"file": "negative-results-index.md", "heading": "2026-12-29 RaceRoom 2 residual textures have no safe exact-source addition"}
+    },
+    {
+      "id": "NEG-GTR2-TALENT-TRACK-VISIBILITY",
+      "simulators": ["GTR2", "RaceRoom The Game 2"],
+      "formats": ["TRK", "CAS", "GMT", "GTR archive"],
+      "subsystems": ["shared archive lookup", "track material dependencies"],
+      "symptoms": ["stock-only driver_arms textures occur in unresolved converted-track material slots"],
+      "hypotheses": ["stock TALENT.GTR is directly mounted by stock tracks", "stock track GMT materials reference the three driver_arms texture names"],
+      "techniques": ["enumerated stock TRK/CAS archive references", "parsed 13,528 stock track GMT members for exact texture references"],
+      "reconsider_when": ["a track-specific mount/use example or runtime evidence establishes lookup behavior"],
+      "source": {"file": "negative-results-index.md", "heading": "2026-12-29 Stock TALENT archive references do not establish track visibility"}
     }
   ]
 }

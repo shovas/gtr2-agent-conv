@@ -12709,3 +12709,49 @@ source provenance. The related negative result is indexed in
 slots against GTR2's mounted shared-archive rules using stock TRK/GDB and
 archive evidence; if no safe and reusable mount rule is established, pivot to
 the next independent breadth item in §13.4.3. No runtime launch is registered.
+
+#### Worker preregistration — stock shared archive visibility for RaceRoom texture residuals (2026-12-29 00:26 -0500)
+
+- **Basis:** the complete exact-name inventory found the three
+  `driver_arms*.dds` payloads in stock `Teams/TALENT.GTR`; they account for 831
+  active unresolved refs across RR2 Laguna Seca and Nurburgring. Exact presence
+  does not prove that track GMT materials can see a car-shared archive.
+- **Scope:** read-only inspect all stock GTR2 TRK configs for direct or
+  indirect `TALENT.GTR` mounts; inspect stock car CAS configs for TALENT
+  archive refs; and scan stock track GMT materials for the three exact texture
+  names, recording each GMT/archive/TRK dependency when resolvable. Use the
+  `corpus_paths.CORPUS_ROOT/GTR2Steam/GameData` tree, not an assumed sibling
+  path. Do not alter converted packages, add `MASFile` entries, change texture
+  fields, or launch GTR2.
+- **Alternatives:** if stock tracks directly mount TALENT, a reusable track
+  dependency rule may be testable offline; if only CAS refs exist or the stock
+  track set has no equivalent, runtime/debug evidence is needed before any
+  packaging change. Merely finding a matching payload is not acceptance.
+- **Acceptance:** enumerate the stock TRK/CAS denominator, all exact matching
+  track GMT references, their containing archive and mount path, and parse
+  errors. Distinguish direct TRK mount, car/CAS dependency, and unproven global
+  visibility. No runtime, family closure, or Level 4 claim.
+- **Resources / stop:** serial read-only scan, process cap 400, `nice 5`/
+  `ionice 2:6`, 300-second timeout, no scratch extraction. Stop on corpus
+  identity drift or archive parse failure; preserve the exact error.
+- **Done when:** the stock dependency pattern is classified and the next
+  action is either a justified isolated package test or a pivot to the next
+  independent breadth item.
+
+#### Worker result — stock shared archive visibility for RaceRoom texture residuals (2026-12-29 00:42 -0500)
+
+The read-only inventory covered **34/34** stock GTR2 TRKs and **57/57** stock
+car CAS files. No TRK directly mounts `Teams/TALENT.GTR`; all 57 CAS files
+mount it. All **84/84** stock location archives were read (29,697 members),
+and **13,528** contained GMT members parsed. No parsed stock track GMT
+references `driver_arms.dds`, `driver_arms_bump2.dds`, or
+`driver_arms_mask.dds`; there were zero archive or GMT parse errors. Evidence:
+`rr2_stock_shared_archive_visibility_20261229.json` in the project archive.
+
+This distinguishes car-package mounting from track-package mounting in the
+examined stock corpus. It does not prove the engine's global lookup behavior,
+so the 831 RaceRoom 2 references remain unresolved and no `MASFile` mount,
+texture alias, closure, or runtime claim is justified. This closes the
+registered offline branch without a converter change. The next step is the
+§13.5 breadth pivot, selected from current category evidence; no GTR2 runtime
+was launched.
