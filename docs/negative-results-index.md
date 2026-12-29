@@ -196,7 +196,7 @@ it before designing new experiments in those areas.
 Only explicit stage synthesis could still fix this label, and it would drop or
 repurpose three road-detail textures; it is not a conservative conversion.
 
-## 9. Converted-car vehgen global-material rejection (RPMLIGHT1 / WHEEL_STYLE1) — unresolved (2026-12-06)
+## 9. Converted-car vehgen global-material rejection (RPMLIGHT1 / WHEEL_STYLE1) — historical; current BMW sample passes (2026-12-28)
 
 Full logs in `docs/format-findings.md` §15 Addenda 10–11, 13. The
 converted BMW 320si fails vehgen/tmpvehicle with
@@ -213,10 +213,19 @@ unless those `.cas` instances are bypassed in the sandbox.
 | Material/stage names (rename to a passing name, stage renames to stock) | Tested in earlier pilots (see §15 blocked hypotheses); `WC_TEAM_BODY` rename still rejected | — |
 | Stock GMT bytes under BMW member names | Tested earlier: still rejected — registration is archive/scene-context dependent | — |
 
-**Still standing:** the instancing template fetch (`[ebx]` vtable
-`+0x278` → `[esi+0x58]`, abort at `0x616109` when `0x5fa040` returns
-null) and the `0x5e7f60` GMT include-lib mechanism as the untested
-context. Next: compare a stock vehgen scene/load trace against converted.
+**2026-12-28 consumer recheck:** the accepted Race07 BMW 320si #2008 + stock
+Anderstorp runtime cell-2 trace loaded the converted CAS, reached
+`PlayerFile::Restart`, rendered and moved 22.77 m with zero minidumps; it has no
+global-material/`vehgen.scn` error and used no `.cas` bypass. This supersedes
+the old failure as a current blocker for that converter output. It does not
+prove the 2026-12-06 generated-vehgen path or other car families are clear.
+
+**Still unproven:** the instancing template fetch (`[ebx]` vtable `+0x278` →
+`[esi+0x58]`, abort at `0x616109` when `0x5fa040` returns null) and the
+`0x5e7f60` GMT include-lib mechanism. Do not repeat the rejected pilot variants
+above. Reconsider only if a current exact package reproduces the error and a
+stock-versus-converted trace can distinguish this context. Current BMW runtime
+evidence: `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/cell2_summary.json` and `cell2_trace.txt`.
 
 ## 10. GSC-family track mesh rejects: `encrypted_no_submeshes` (2026-12-15; superseded 2026-12-16 by 0x20004031 magic fix)
 
@@ -691,6 +700,8 @@ rebuilt `UserData/Log/HAT`).
 
 **2026-12-28 Copa full-family material closure remains partial:** all six layouts parse 6,809/6,809 referenced GMTs, but 376/56,717 active texture slots remain unresolved across seven basenames, and all six have unproven shader stages including 13 stage-2 occurrences. Five layouts have texture residuals; Velopark has shader-only residuals. The eight `flagbi.dds` slots in Goiania and Taruma match a prior source/stock exact-name absence scan; other names are not classified absent. Do not fabricate textures or infer semantic aliases. Evidence: `../gtr2-project-archive/conversion-reports/tracks/copa_family_full_material_closure_20261228.json`.
 
+**2026-12-28 Copa exact-name inventory and selected exact-source-only probes:** all 35 Copa Locations MAS archives / 13,810 member records and 623 stock GTR2 archives / 36,174 records parsed. The unique source payloads `GRASSBLADE.DDS`, `STARTLIGHT_GANTRY.DDS`, and `C_PITBUILDING_CEMENT.DDS` cleared 148/2/4 slots in the three selected packages with zero field remaps; 3,545/3,545 referenced GMTs parsed with zero structural/material audit problems. `FLOODLIGHT_GLOW.DDS` is not safe for exact-only selection because three Copa members have different payload hashes; it remains unresolved. `FENCEPOLE_S.DDS` and `RMBLA_S.DDS` have no Copa source match; the stock corpus has multiple non-identical `RMBLA_S.DDS` payloads, so no cross-track choice was made. `flagbi.dds` remains covered by the prior absence result. The six-layout full closure was not rerun; 56,495/56,717 is arithmetic only, assuming the other three packages are unchanged. Shader residuals and runtime remain separate. Evidence: `../gtr2-project-archive/conversion-reports/tracks/copa_texture_exact_name_inventory_20261228.json` and `copa_exact_only_material_probes_v2_20261228.json`.
+
 
 **2026-12-27 AMS Velopark2 `CEMENT_NATURAL.DDS` is not a safe cross-layout carryover:** 102 active refs are unresolved in Velopark2. Exact-name scan found 32 copies in 258 AMS Locations MAS archives, but they span 21 SHA-256 payloads and none is in Velopark; the stock GTR2 corpus has no exact name across 3,985 files/630 `.gtr` archives. Do not copy a convenient same-name variant without material provenance or semantic evidence. Evidence: `../gtr2-project-archive/conversion-reports/tracks/ams_velopark2_texture_gap_inventory_20261227.json`; closure: `../gtr2-project-archive/conversion-reports/tracks/ams_velopark2_full_closure_20261227.json`.
 
@@ -708,3 +719,7 @@ the exact registered input, Wine, display, free-space, and process checks pass.
 The first registration's separate base-validation failure also remains a
 negative diagnostic result; do not repeat it. See `docs/current-mission.md`,
 `docs/format-findings.md`, and `knowledge/topics/gtr2-runtime-re.md`.
+
+## 13. Gothenburg pit-assignment debugger v2/v3/v4 outcomes (2026-12-28)
+
+V2 first encountered an unrelated active GTR2 process at the shared one-instance guard. After the slot was idle, the same registered wrapper reached its runner, which failed before starting GTR2 while writing the task-owned sandbox `Shovas.PLR` (owner mode `0444`). No GDB or breakpoint ran. V3 used a guarded temporary owner-write permission and restored the original bytes/hash and mode exactly. Its GTR2 session reached `PlayerFile::Restart` and rendered, but GDB stopped before site-byte checks because PE `.text` RVA `0x1000` was absent from the exact-path map list. V4 searched all parsed process maps and got the same empty result. Both v3/v4 sessions repeated `No pit-spot assigned`, had zero minidumps/CUBE errors, and reported speed/gear zero; this is not movement or pit-in evidence. Neither breakpoint was installed and no lookup result was captured. The mapping cause remains unknown. Do not repeat these registrations or infer that the source GDB/PitGroup is the cause. Reopen with a fresh registration that captures and independently reconciles the full live PE mapping before call-site validation. Evidence: `../gtr2-project-archive/runtime-evidence/pit-assignment-gothenburg-breakpoint-v2-20261228/`, `...breakpoint-v3-20261228/`, and `...breakpoint-v4-20261228/`.

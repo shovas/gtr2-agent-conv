@@ -2703,3 +2703,14 @@ lookup evidence was collected. V2 remains registered, not launched, with zero
 attempts consumed. Evidence and reconsideration conditions are in
 `docs/current-mission.md` and the indexed
 `knowledge/topics/gtr2-runtime-re.md` entry for 2026-12-28.
+
+## 2026-12-28 Gothenburg v3/v4 debugger validation did not reach call sites
+
+On the unchanged stock GTR2.exe PE32 (`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`), GDB 17.2 attached during two fresh Wine sessions using the stock Ferrari #03052 and the exact 854-file Gothenburg package. Both sessions reached `PlayerFile::Restart`, rendered, reported Ferrari telemetry, and had zero minidumps/CUBE errors; each trace repeated `No pit-spot assigned`. Telemetry speed and gear were zero, so neither run demonstrates movement or pit-in.
+
+V3 independently resolved the base from the exact-path file-offset-zero mapping and passed live PE identity/ImageBase agreement, then failed because `.text` RVA `0x1000` was absent from the exact-path mapping list. V4 kept that base rule and searched all parsed process maps; the same RVA was absent from every returned mapping. Neither reached the registered site signatures at PE VA `0x403620` (RVA `0x3620`, file offset `0x2a20`) and `0x42a1ea` (RVA `0x2a1ea`, file offset `0x295ea`); no breakpoint/query evidence exists. Do not infer a lookup return or pit assignment cause from these runs. A fresh registration must capture the full live map and resolve the PE section address independently before trying the call sites. Full binary identity and exact logs are in `knowledge/topics/gtr2-runtime-re.md` and the v3/v4 evidence directories under `../gtr2-project-archive/runtime-evidence/`.
+
+
+### 2026-12-28 current-package recheck — converted BMW global-material error not reproduced
+
+The 2026-12-16 accepted converted Race07 BMW 320si #2008 + stock Anderstorp run loaded the converted CAS, reached `PlayerFile::Restart`, rendered and moved 22.77 m with zero minidumps. Its retained trace contains no global-material or `vehgen.scn` rejection, and no `.cas` bypass was used. This supersedes the 2026-12-06 `RPMLIGHT1` / `BMW_320SI_WHEEL_STYLE1` failure as a current blocker for that output. The underlying instancing/include-lib mechanism (`0x616109` / `0x5e7f60`) remains unverified for other packages or a specifically reproduced generated-vehgen load. Preserve the old pilot negatives; do not rerun them without a new exact reproducer. Evidence: `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/cell2_summary.json` and `cell2_trace.txt`.

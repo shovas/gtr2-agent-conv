@@ -945,3 +945,45 @@ breadth queue while this runtime branch awaits a sound rebase method.
 - **Confidence / limits:** high confidence that v2 did not launch from the
   wrapper/preflight record; no conclusion about lookup success, TeamIndex 51,
   pit-box behavior, playability, or native Windows follows from this block.
+
+## 2026-12-28 Gothenburg diagnostic registrations v3/v4 — live `.text` mapping remains unresolved
+
+- **Target:** the unchanged stock GTR2.exe PE32, 3,541,504 bytes, timestamp
+  `0x509e2615`, preferred ImageBase `0x400000`, SizeOfImage `0xba9000`, SHA-256
+  `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`.
+  Registered sites remain PE VA `0x403620` / RVA `0x3620` / file offset
+  `0x2a20` and caller return PE VA `0x42a1ea` / RVA `0x2a1ea` / file offset
+  `0x295ea`; `.text` header says RVA `0x1000`, raw offset `0x400`.
+- **Method:** GDB 17.2 attached to the task's Wine process. V3 selected the
+  exact-path, file-offset-zero mapping as candidate image base, checked MZ/PE32
+  identity and required live ImageBase agreement. It then required `.text` at
+  `base + 0x1000` to be in one executable exact-path mapping. V4 kept that base
+  method but searched all parsed `/proc/<pid>/maps` rows for the live `.text`
+  address, still requiring one executable mapping. Both failed at that lookup
+  with an empty mapping list before site bytes or breakpoints. No live base or
+  mapping rows were saved, so the discrepancy is not explained.
+- **Runtime control:** both one-shot registrations used stock Ferrari #03052
+  and the unchanged 854-member Gothenburg package. Both reached
+  `PlayerFile::Restart`, rendered a 97.0% nonblack drive frame, emitted Ferrari
+  telemetry, had zero minidumps/CUBE errors, and repeated `No pit-spot
+  assigned`. Both samples reported speed 0 and gear 0. This is Level 5
+  load/render evidence only, not movement, pit-in, full-lap, or lookup evidence.
+- **Negative result:** neither GDB run printed `VALIDATED_IMAGE` or installed
+  the registered breakpoints. V3 and v4 are spent. The sandbox PLR was briefly
+  made owner-writable for each runner and restored to the captured baseline
+  bytes/hash `b8d210090f4d79251df32c6baaf440553224e168359ad1c3a3f784ea058a7215`
+  and mode `0444`; source and stock game files were not changed. V2 separately
+  failed before GTR2 because the PLR was read-only after its shared-slot guard
+  cleared.
+- **Evidence:**
+  `../gtr2-project-archive/runtime-evidence/pit-assignment-gothenburg-breakpoint-v3-20261228/`
+  and `.../pit-assignment-gothenburg-breakpoint-v4-20261228/`; each includes
+  preregistration, GDB/orchestrator logs, smoke summary and PLR restoration
+  guard. The target's preferred-base/ASLR caveat still applies.
+- **Confidence/open question:** high confidence that the registered GDB validator
+  failed before call-site validation, based on its explicit error and wrapper
+  summary. Unknown whether Wine's live PE section mapping uses a different
+  address/layout or GDB's process-map view lacks the mapped code. Reopen only
+  with a fresh registration that captures the complete live mapping and
+  independently reconciles the section's runtime address before site checks;
+  do not repeat either exact-path or all-maps RVA lookup unchanged.

@@ -891,3 +891,27 @@ registered identity, environment, display and space checks pass. This Wine
 guard result makes no native-Windows claim. Exact PE site coordinates and
 prior-registration analysis are in `knowledge/topics/gtr2-runtime-re.md` and
 `docs/format-findings.md`.
+
+## 2026-12-28 Gothenburg diagnostic follow-up — v2 runner guard, v3/v4 Level 5 only
+
+After v2's unrelated shared-runtime preflight block cleared, its single runner
+invocation failed before creating GTR2: writing the task-owned sandbox
+`Shovas.PLR` raised `PermissionError` because its mode was `0444`. The wrapper
+attempt directory remained empty. No debugger attached. V3 preregistered one
+fresh launch with only temporary owner-write permission; v4 was separately
+registered after v3 exposed a `.text` mapping validation issue. Both sessions
+reached `PlayerFile::Restart`, rendered 97.0% nonblack drive frames, produced
+Ferrari telemetry, and had zero minidumps/CUBE errors. Both traces repeated
+`No pit-spot assigned`; telemetry speed/gear were zero. These are Level 5
+load/render observations, not movement, pit-in, playability, or native-Windows
+acceptance.
+
+GDB 17.2 attached in v3 and v4 but did not reach call-site byte checks. V3's
+exact-path map filter returned no `.text` mapping at RVA `0x1000`; v4 searched
+all parsed process mappings and still returned none. Neither installed a
+breakpoint or captured a lookup result. The mapping cause is unresolved; no
+unchanged retry is eligible. The PLR's exact original bytes/hash and mode
+`0444` were restored after both runs. Full identity, criteria, logs, and
+reconsideration requirements are in `knowledge/topics/gtr2-runtime-re.md` and
+`docs/current-mission.md` §13.5; evidence is archived under the corresponding
+v2/v3/v4 pit-assignment runtime directories. No native-Windows claim follows.

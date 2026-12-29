@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-28 23:23:11 -0500
+
+- Verified the opt-in exact-source-only track texture resolver on three Copa packages: three byte-identical source textures clear 154 active slots without field remaps. This is offline package evidence; the remaining texture/shader gaps and runtime acceptance are unchanged.
+
 ## 2026-12-28 12:27:58 -0500
 
 - The tracked progress-evidence size policy now permits only 23 explicitly named artifacts (32 MiB per file, 256 MiB combined); the 2 MiB limit remains for all other files. Quick validation passed 634 tests with one optional skip, and the refreshed progress snapshot records 570,349/570,541 physical GMT records assessed. This remains offline geometry evidence, separate from package, material, runtime and playability acceptance.

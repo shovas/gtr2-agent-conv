@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-28.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 regular cars plus separately validated Options/Earnhardt3 (70 loose `.veh` total)**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 2026-12-27 parser correction for `VEGA.MAS::FNCE02.VRL` was followed by a fresh 40/40 SCN4 selector-material rerun (27,063 VRLs, 5,113 copied-member placements, 21,361 TRK instances, 0 failed members, 0 omitted OBJ instances, 0 structural audit problems). A subsequent full material-closure audit parsed all **21,338/21,338 unique TRK-referenced GMTs**. After a guarded shared-texture addition, **73,081/73,097 active refs resolve** across all 40 layouts; **32/40** have full material closure. The remaining 16 refs are `FLGB.BMP` (2 each) in OCTA/OCTN/OCTV/OCTW and SEBA/SEBN/SEBV/SEBW; `FLGB.BMP` is absent from all 61 SCGT MAS member tables. The 52 `FLGA.BMP` refs now resolve: the same 1,552-byte source payload (SHA-256 `bcc184452a6e9c0c93630fa6ef6860106d90da2df0d0cdbd03e9c17931916cbe`) was present in eight SCGT map archives, and the writer adds the verified BMP only to OCT/SEB map outputs. The five prior sampled `cloudb.bmp` misses all resolve in full context, so those sample warnings are superseded. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. Offline structure is verified, while full 40-layout texture closure is partial. A 2026-12-27 Wine diagnostic with only `ATLNMAP.gtr` fails on global AMBC; adding the exact loose `AMBC.BMP` reaches `PlayerFile::Restart` with no minidump and a nonblack drive view, and a registered input probe measures 0.602 m of short movement. Archive-internal BMP resolution, visible track-surface fidelity, sustained driving, and native-Windows acceptance remain unproven; this diagnostic loose-file package is not a production acceptance promotion. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **2,786/2,786 across 18 comparable `.veh` report products**, excluding seven native `.car` schemas including GTR1 (see the current §13.5 correction); source-schema field totals remain separately labeled. The separate completion proxy is **16/35 (45.71%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. N28 now supports an opt-in full-material-closure audit; all six Superleague layouts parsed 3,449/3,449 referenced GMTs and resolved 46,409/48,017 active texture slots. Every layout has texture or shader-stage residuals, so all six are `review` and the family remains Level 3. All 30 unique unresolved texture basenames were absent from both the 59-file/14-MAS source Locations inventory and all 3,985 files / 630 `.gtr` archives in the GTR2 target corpus; semantic aliases/runtime lookup remain untested. Archive evidence: `superleague_full_material_closure_20261227.json`. F1C MTS geometry now passes offline structural readback for **14,834/14,834** records across 116 MAS archives; the single `.MAX` census record remains not assessed. NT2004 MTS geometry now passes offline structural readback for **14,250/14,250** records across 40 MAS archives. NT2003 MTS geometry now passes offline structural readback for **10,397/10,397** records across 83 MAS archives. NASCAR SimRacing MTS now passes for **26,540 records** (26,472 archive members plus 68 loose files); its 31 `.x`/`.ply` records remain not assessed. F1CS2000 VRL geometry now passes offline structural readback for **25,392/25,392** records across 53 MAS archives. GTR1Vanilla geometry now passes offline structural readback for **36,128/36,128** records across 125 archives. Lexus IS F Track Time geometry now passes offline structural readback for **1,712/1,712** records across eight MAS archives. BMW M3 Challenge GMT geometry now passes offline structural readback for **976/976** records (950 archived and 26 loose); two HAT records remain not assessed. RaceRoom The Game loose GMT geometry now passes offline structural readback for **4,225/4,225** files; its three HAT records remain not assessed. Game Stock Car's 16,904 GMTs now pass offline structural readback across 32 MAS archives. TC 2000's 18,888 GMTs now pass offline structural readback across 27 MAS archives. The complete 24-layout N28 family closure parses **30,659/30,659** referenced GMTs and resolves **111,092/123,822** active texture slots; 12,730 slots remain unresolved across 25 basenames, and 23/24 layouts have unresolved textures, 23/24 have unproven shader stages, and 22/24 have both. This is offline closure, not family/runtime promotion. Top Race 2009 full-family closure parses **27,488/27,488** referenced GMTs across all 24 layouts; **117,545/133,733** active texture slots resolve, and 23/24 layouts have unproven shader stages (10 stage-2 occurrences). Exact-name inventory also found none of the three unresolved texture basenames in 185 source files/15 MAS archives or 3,868 target files/623 GTR archives (zero archive read errors); the existing ROAD_v2 Level 5 behavior is unchanged. Copa Petrobras de Marcas full-family closure parses **6,809/6,809** referenced GMTs across all six layouts and resolves **56,341/56,717** active texture slots; all six have unproven shader stages, so Copa also remains Level 3. The refreshed aggregate is **570,349/570,541 (99.97%)** exact physical-GMT assessment after importing the newly validated Formula Truck scope. Project-wide conversion maturity remains open.
+Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-28.** Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 regular cars plus separately validated Options/Earnhardt3 (70 loose `.veh` total)**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 2026-12-27 parser correction for `VEGA.MAS::FNCE02.VRL` was followed by a fresh 40/40 SCN4 selector-material rerun (27,063 VRLs, 5,113 copied-member placements, 21,361 TRK instances, 0 failed members, 0 omitted OBJ instances, 0 structural audit problems). A subsequent full material-closure audit parsed all **21,338/21,338 unique TRK-referenced GMTs**. After a guarded shared-texture addition, **73,081/73,097 active refs resolve** across all 40 layouts; **32/40** have full material closure. The remaining 16 refs are `FLGB.BMP` (2 each) in OCTA/OCTN/OCTV/OCTW and SEBA/SEBN/SEBV/SEBW; `FLGB.BMP` is absent from all 61 SCGT MAS member tables. The 52 `FLGA.BMP` refs now resolve: the same 1,552-byte source payload (SHA-256 `bcc184452a6e9c0c93630fa6ef6860106d90da2df0d0cdbd03e9c17931916cbe`) was present in eight SCGT map archives, and the writer adds the verified BMP only to OCT/SEB map outputs. The five prior sampled `cloudb.bmp` misses all resolve in full context, so those sample warnings are superseded. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. Offline structure is verified, while full 40-layout texture closure is partial. A 2026-12-27 Wine diagnostic with only `ATLNMAP.gtr` fails on global AMBC; adding the exact loose `AMBC.BMP` reaches `PlayerFile::Restart` with no minidump and a nonblack drive view, and a registered input probe measures 0.602 m of short movement. Archive-internal BMP resolution, visible track-surface fidelity, sustained driving, and native-Windows acceptance remain unproven; this diagnostic loose-file package is not a production acceptance promotion. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. Two fresh Ferrari/Gothenburg diagnostic sessions on 2026-12-28 repeated Level 5 load/render (`PlayerFile::Restart`, 97.0% nonblack drive frame, Ferrari telemetry, zero minidumps/CUBE errors) and the `No pit-spot assigned` warning; both telemetry samples had zero speed/gear and neither proves movement, pit-in, or playability. GDB attached in both but could not validate the live `.text` mapping at RVA `0x1000`, so no breakpoint/query capture occurred. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **2,786/2,786 across 18 comparable `.veh` report products**, excluding seven native `.car` schemas including GTR1 (see the current §13.5 correction); source-schema field totals remain separately labeled. The separate completion proxy is **16/35 (45.71%)**. Volvo's two track packages have full closure reports; unproven shader stages keep that category at Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. N28 now supports an opt-in full-material-closure audit; all six Superleague layouts parsed 3,449/3,449 referenced GMTs and resolved 46,409/48,017 active texture slots. Every layout has texture or shader-stage residuals, so all six are `review` and the family remains Level 3. All 30 unique unresolved texture basenames were absent from both the 59-file/14-MAS source Locations inventory and all 3,985 files / 630 `.gtr` archives in the GTR2 target corpus; semantic aliases/runtime lookup remain untested. Archive evidence: `superleague_full_material_closure_20261227.json`. F1C MTS geometry now passes offline structural readback for **14,834/14,834** records across 116 MAS archives; the single `.MAX` census record remains not assessed. NT2004 MTS geometry now passes offline structural readback for **14,250/14,250** records across 40 MAS archives. NT2003 MTS geometry now passes offline structural readback for **10,397/10,397** records across 83 MAS archives. NASCAR SimRacing MTS now passes for **26,540 records** (26,472 archive members plus 68 loose files); its 31 `.x`/`.ply` records remain not assessed. F1CS2000 VRL geometry now passes offline structural readback for **25,392/25,392** records across 53 MAS archives. GTR1Vanilla geometry now passes offline structural readback for **36,128/36,128** records across 125 archives. Lexus IS F Track Time geometry now passes offline structural readback for **1,712/1,712** records across eight MAS archives. BMW M3 Challenge GMT geometry now passes offline structural readback for **976/976** records (950 archived and 26 loose); two HAT records remain not assessed. RaceRoom The Game loose GMT geometry now passes offline structural readback for **4,225/4,225** files; its three HAT records remain not assessed. Game Stock Car's 16,904 GMTs now pass offline structural readback across 32 MAS archives. TC 2000's 18,888 GMTs now pass offline structural readback across 27 MAS archives. The complete 24-layout N28 family closure parses **30,659/30,659** referenced GMTs and resolves **111,092/123,822** active texture slots; 12,730 slots remain unresolved across 25 basenames, and 23/24 layouts have unresolved textures, 23/24 have unproven shader stages, and 22/24 have both. This is offline closure, not family/runtime promotion. Top Race 2009 full-family closure parses **27,488/27,488** referenced GMTs across all 24 layouts; **117,545/133,733** active texture slots resolve, and 23/24 layouts have unproven shader stages (10 stage-2 occurrences). Exact-name inventory also found none of the three unresolved texture basenames in 185 source files/15 MAS archives or 3,868 target files/623 GTR archives (zero archive read errors); the existing ROAD_v2 Level 5 behavior is unchanged. Copa Petrobras de Marcas full-family closure parses **6,809/6,809** referenced GMTs across all six layouts and resolves **56,341/56,717** active texture slots. Three exact-source-only probes then cleared 154 slots in Brasilia, Curitiba, and Goiania; the arithmetic is **56,495/56,717** only if the other layout packages remain unchanged (not a fresh family audit). All six have unproven shader stages, so Copa remains Level 3. The refreshed aggregate is **570,349/570,541 (99.97%)** exact physical-GMT assessment after importing the newly validated Formula Truck scope. Project-wide conversion maturity remains open.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -3979,9 +3979,36 @@ Converted car/track matrix and substeps 1–5 below remain to execute.
    evidence. Registration 1 is spent. A new registration is eligible only
    with independent loaded-base validation, executable `.text` and exact site
    byte checks, and a wait long enough for runner cleanup.
-4. Resolve converted-car global-material rejection (`RPMLIGHT1`/`WHEEL_STYLE1`)
-   via instancing include-lib/template context (`0x5f……`/`0x616109` trace);
-   compare stock vs converted load trace.
+   **Follow-up registrations 2–4 (2026-12-28):** v2 first stopped at the
+   shared-runtime guard, then on a fresh idle-slot check its runner exited
+   before GTR2 because the owned sandbox `Shovas.PLR` was mode `0444`; no
+   breakpoint ran. V3 added an owner-write-only PLR guard and exact restoration;
+   its session reached `PlayerFile::Restart`, rendered 97.0% nonblack drive,
+   reported Ferrari telemetry, and had zero minidumps/CUBE errors, but GDB
+   stopped before site-byte validation because `.text` RVA `0x1000` was not in
+   the exact-path mapping list. V4 retained the exact-path file-offset-zero
+   base and searched all process mappings for executable `.text`; it returned
+   the same empty mapping result. Neither set a breakpoint or captured a
+   lookup. Both runtime sessions repeated the `No pit-spot assigned` warning;
+   both smoke summaries had speed/gear zero, so no driving or pit-in is proven.
+   V3/V4 each restored the sandbox PLR to its exact baseline SHA-256
+   `b8d210090f4d79251df32c6baaf440553224e168359ad1c3a3f784ea058a7215` and
+   mode `0444`. These registrations are spent. Reopen only with a new mapping
+   discriminator that captures/validates the loaded image sections, a fresh
+   registration, and the unchanged one-instance/hash/resource gates.
+4. **Reassessed 2026-12-28 — closed as a current Race07 BMW runtime blocker;
+   cross-family rule remains unproven.** The accepted converted BMW 320si
+   #2008 + stock Anderstorp cell-2 run (2026-12-16) loaded the converted CAS,
+   reached `PlayerFile::Restart`, rendered the cockpit and moved 22.77 m with
+   zero minidumps. Its trace has no `Error loading global material` or
+   `vehgen.scn` failure; no sandbox `.cas` bypass was used in that accepted
+   run. This is newer consumer evidence than the 2026-12-06 `RPMLIGHT1` /
+   `BMW_320SI_WHEEL_STYLE1` pilots, so do not repeat those rejected material,
+   texture, gate, flag or stock-byte variants. It closes the observed failure
+   for this current BMW output only, not the old generated-vehgen path in all
+   families. Reopen only with a fresh exact package whose current runtime
+   reproduces the error and a trace that discriminates include-lib/template
+   context (`0x5e7f60` / `0x616109`).
 5. **Converted-track HAT/render check RESOLVED 2026-12-16 (cell 3/N35):**
    skybox hierarchy normalization (`track_to_gtr2._normalize_track_skybox`)
    fixed the black 3D frame; converted BMW + Velopark rendered 97.4% non-black
@@ -12216,3 +12243,162 @@ converter process because the attempted in-process alarm was ineffective.
   in-process alarm. Use `nice 5`/`ionice 2:6`, private random TMPDIR scratch,
   and write one compact checkpoint per case under the project archive. No
   runtime launch or tests during conversion.
+
+#### Worker result — Copa exact-source-only material probes v2 (2026-12-28 23:23 -0500)
+
+All three fresh baselines matched the archived full-closure unresolved-name
+maps. Exact-only added only the measured byte-identical source members and
+made zero field remaps: `GRASSBLADE.DDS` cleared 148 slots in Brasilia,
+`STARTLIGHT_GANTRY.DDS` cleared 2 in Curitiba, and
+`C_PITBUILDING_CEMENT.DDS` cleared 4 in Goiania. After each addition, full
+material closure parsed **1,417/1,417**, **1,264/1,264**, and **864/864**
+referenced GMTs, respectively. Each audit had zero missing TRK meshes, missing
+MAS files, parse errors, and material warnings. Curitiba conversion recorded
+1,945 converted + 404 copied members, 0 failures, 8 archives; Goiania recorded
+917 converted + 399 copied, 0 failures, 6 archives. The Brasilia probe's
+ad-hoc conversion summary fields were not surfaced, so that fresh failure
+counter remains uncaptured; its full package audit nevertheless parsed all
+1,417 referenced GMTs and found no structural/material problems.
+
+The three selected packages go from 340 unresolved texture slots to 186.
+Adding the 154 measured reductions to the earlier six-layout baseline gives
+**56,495/56,717** only if the other three layouts remain unchanged; no new
+six-layout build/closure was run. Exact `FLOODLIGHT_GLOW.DDS` stays unresolved
+because the source inventory contains three different payload hashes.
+`FENCEPOLE_S.DDS` and `RMBLA_S.DDS` are source-absent; stock GTR2 contains five
+`RMBLA_S.DDS` occurrences with four distinct payloads, so no cross-track
+payload was selected. `flagbi.dds` retains its earlier exact-name absence
+result. No semantic alias, shader mapping, runtime, fidelity, or maturity claim
+follows. Scratch packages were removed; archive manifest synchronized to
+7,301 files / 5,612,801,512 bytes; docs consistency passed 8/8.
+
+Evidence: `copa_exact_only_material_probes_v2_20261228.json` and
+`copa_texture_exact_name_inventory_20261228.json` under
+`../gtr2-project-archive/conversion-reports/tracks/`. The v1 timeout is
+preserved in `copa_exact_only_material_probes_20261228.json`.
+
+#### Worker result — N18 Gothenburg v2 runner blocked by read-only sandbox PLR (2026-12-28 23:31 -0500)
+
+After the shared GTR2 slot became idle, all registered EXE/car/854-track
+hashes matched, Wine environment checks passed 24/24, private display `:82`
+started, and `/tmp` had 8.87 GiB free. The v2 wrapper invoked its single
+registered runner, which exited before creating a GTR2 process while trying to
+write `UserData/Shovas/Shovas.PLR`. The sandbox PLR is owned by this task but
+mode `0444`; its current SHA-256 is
+`b8d210090f4d79251df32c6baaf440553224e168359ad1c3a3f784ea058a7215`. No GDB
+attach/breakpoint occurred, no GTR2 launch occurred, and no diagnostic capture
+was made. The wrapper's `attempt1` directory is empty. The private display was
+stopped. Treat v2 as failed/prelaunch-blocked and do not retry it.
+
+#### Worker preregistration — N18 Gothenburg pit-assignment diagnostic v3 (2026-12-28 23:31 -0500)
+
+- **Basis:** v2's runner failure is now precisely attributed to its registered
+  sandbox PLR being owner-read-only. No game process started. The same exact
+  script/track/car hashes and consumer question remain applicable, but the
+  next attempt is a fresh registration with an explicit PLR permission and
+  restoration guard; this is not an automatic retry of v2.
+- **Scope:** one diagnostic-only run using the same stock Ferrari #03052,
+  unchanged 854-file converted Gothenburg package, stock GTR2 executable, and
+  two prevalidated TeamIndex-51 call sites. Before launch, retain the PLR's
+  exact bytes in process memory and record its hash/mode. Temporarily add only
+  owner-write permission to the existing sandbox copy, run the registered v3
+  wrapper once, then restore the exact original PLR bytes and mode in a
+  `finally` path and verify the original hash. No source/game data is edited.
+- **Acceptance:** the prior v2 pass criteria remain: exact binary identity,
+  independently resolved live mapping base, executable `.text` mapping, exact
+  disk/live bytes at both sites, and captured TeamIndex 51 entry plus caller
+  return. A run that fails to create GTR2 is prelaunch-blocked; a launched
+  diagnostic miss/crash/timeout spends this registration and is preserved.
+  Capture remains diagnostic only, not pit-in/playability/native acceptance.
+- **Stop:** runtime slot occupied, hash drift, PLR mismatch or inability to
+  make the owner copy writable, unavailable display, TMPDIR below 8 GiB,
+  invalid PE/mapping/bytes, attach failure, or an incomplete PLR restoration.
+  No automatic retry; any reconsideration requires fresh evidence and a new
+  registration. Do not signal any GTR2 process whose ownership is not this
+  task's.
+- **Resources:** one launch only, one runtime at a time, runner process cap
+  400, `nice 5`/`ionice 2:6`, 90-second runner, 150-second GDB watchdog,
+  120-second post-debugger wait without wrapper signaling, and 8 GiB TMPDIR
+  floor. Use the already-present full-copy sandbox; no second sandbox copy.
+
+
+#### Worker result — Copa exact-source-only material probes v2 (2026-12-28 23:23 -0500)
+
+The complete exact-name inventory parsed all **35/35** Copa Locations MAS
+archives (**13,810** member records) and all **623/623** stock GTR2 archives
+(**36,174** member records), with zero archive read errors. Exact source
+payloads were found for `GRASSBLADE.DDS` (one 349,712-byte payload),
+`STARTLIGHT_GANTRY.DDS` (two members, one 1,398,256-byte payload/hash), and
+`C_PITBUILDING_CEMENT.DDS` (one 1,398,256-byte payload). `FLOODLIGHT_GLOW.DDS`
+has three different payload hashes and was left unresolved; `FENCEPOLE_S.DDS`
+and `RMBLA_S.DDS` are absent from Copa source. Stock GTR2 has five
+`RMBLA_S.DDS` member occurrences with four payload hashes, so no target texture
+was selected. `flagbi.dds` remains absent from the prior exact-name scopes.
+
+Fresh full-closure probes matched the archived per-layout baseline for all
+three registered cases. Exact-only mode added only the expected source members,
+made zero field remaps, and cleared **148** `GRASSBLADE.DDS` slots in Brasilia,
+**2** `STARTLIGHT_GANTRY.DDS` slots in Curitiba, and **4**
+`C_PITBUILDING_CEMENT.DDS` slots in Goiania. All **3,545/3,545** referenced GMTs
+across these packages parsed; all had zero missing TRK meshes, missing MAS
+references, parse errors, and material warnings. Fresh conversion summaries
+for Curitiba and Goiania recorded zero failed members; the Brasilia ad-hoc
+summary omitted that counter, so no fresh failure-count claim is made for that
+case. The three package probes leave **186** texture slots across those
+selected packages (floodlight and `flagbi`); the other layout packages were not
+regenerated. Summing the 154 measured reductions into the earlier six-layout
+closure implies 56,495/56,717 only while other packages remain unchanged; this
+is not a new six-layout closure report. Shader residuals and runtime acceptance
+remain separate, with no maturity promotion.
+
+Evidence: `copa_texture_exact_name_inventory_20261228.json` and
+`copa_exact_only_material_probes_v2_20261228.json` under
+`../gtr2-project-archive/conversion-reports/tracks/`; the earlier v1 timeout
+record is preserved separately in `copa_exact_only_material_probes_20261228.json`.
+
+
+#### Worker result — N18 Gothenburg pit-assignment diagnostic v3 (2026-12-28 23:37 -0500)
+
+The one registered launch passed the harness's Level 5 session/render gate:
+`PlayerFile::Restart`, 97.0% nonblack drive frame, Ferrari 360 Modena telemetry,
+zero minidumps and zero CUBE errors. Trace again contains one `No pit-spot
+assigned`. Telemetry speed and gear were both zero; no movement, pit-in, lap,
+or playability claim follows. GDB attached, validated the PE identity and
+live ImageBase against the exact-path file-offset-zero mapping, but stopped
+before instruction-byte checks because `.text` RVA `0x1000` was absent from
+the exact-path mapping list. There are no `VALIDATED_IMAGE` or breakpoint
+records. The wrapper returned 1 (`FAIL_DIAGNOSTIC_CAPTURE`); runner returned 0.
+The temporary owner-write permission was restored, and the sandbox PLR matched
+its exact pre-run bytes/hash and mode `0444`. Evidence is archived under
+`runtime-evidence/pit-assignment-gothenburg-breakpoint-v3-20261228/`.
+
+#### Worker preregistration — N18 Gothenburg pit-assignment diagnostic v4 (2026-12-28 23:39 -0500)
+
+- **Basis:** v3's live header/base checks passed, but its exact-path-only
+  `.text` lookup was empty. This registration keeps the independently resolved
+  base from the exact-path file-offset-zero row and locates `.text` at
+  `base + RVA` across all process mappings, requiring exactly one executable
+  mapping. It is a fresh discriminator, not a retry of v3.
+- **Scope and acceptance:** one stock Ferrari #03052/Gothenburg session with
+  the same exact 854-file package, unpatched stock EXE and call sites. Require
+  PE identity, base/header agreement, exactly one executable `.text` mapping,
+  exact disk/live bytes at both sites, then TeamIndex 51 assignment entry and
+  caller-return captures. Session/render is diagnostic only.
+- **Stop/resources:** same no-game-process, exact-input, display, PLR
+  owner/hash/mode, and 8 GiB free-space gates as v3; one launch; process cap
+  400, `nice 5`/`ionice 2:6`; no signal to a runner after its registered
+  cleanup. No automatic retry. Any subsequent run requires fresh registration.
+
+#### Worker result — N18 Gothenburg pit-assignment diagnostic v4 (2026-12-28 23:41 -0500)
+
+V4 passed the same Level 5 session/render gate (`PlayerFile::Restart`, 97.0%
+nonblack drive frame, Ferrari telemetry, zero minidumps/CUBE errors) and again
+logged `No pit-spot assigned`; telemetry speed/gear remained zero. GDB attached
+but reported no process mapping containing `.text` RVA `0x1000`, even after
+searching all parsed process mappings; it therefore did not reach disk/live
+instruction-byte checks or install breakpoints. `debugger_summary.json` records
+`FAIL_DIAGNOSTIC_CAPTURE`; wrapper returned 1 and runner returned 0. PLR bytes,
+SHA-256 and mode `0444` were restored exactly; no GTR2 process remained. This
+does not identify the live PE section mapping or pit lookup result. V4 is
+spent; do not repeat with only the same pathname-filter adjustment. Evidence:
+`runtime-evidence/pit-assignment-gothenburg-breakpoint-v4-20261228/`.
