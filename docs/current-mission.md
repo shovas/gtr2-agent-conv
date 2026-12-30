@@ -15571,3 +15571,49 @@ current queue; no GTR1 track runtime, material fidelity, or level promotion
 follows from this survey. Sibling archive MANIFEST/README were synchronized
 after the Ferrari, SCE and GTR1 evidence: **7,673 files / 5,957,994,076
 bytes**.
+
+#### Registered next work — SCGT opt-in auto-AIW package coverage (2026-12-30 02:01 -0500)
+
+**Why now and scope.** The 40 SCN4 layouts already have independently measured
+geometry/material closure, but the opt-in synthetic AIW package path has only
+representative ATLN1/ATLW1/ATLN4 end-to-end evidence. N32's source mapping
+resolved 160/160 SCNs, while its old-schema semantic blocker remains: generated
+AIWs fabricate GTR2-required fields and must remain experimental. A bounded
+40-layout batch tests whether the existing packager emits and structurally
+validates an explicitly labeled AIW for every layout. This is a package-coverage
+measurement, not source-AIW fidelity or runtime raceability. It is preferable
+to another single-layout texture inventory; direct AIW semantic repair lacks
+evidence for `wp_opt`, `wp_depth`, and `wp_ins`.
+
+**Execution and ownership.** Run focused SCGT track/AIW mapping and package
+auditor quick tests first. Check `ulimit -a`, disk space and source `Scene.mas`
+identity; use secure task-owned sibling scratch on `/home` because `/tmp` is
+near its soft limit. A delegate owns only isolated scratch and archived raw
+evidence; the primary agent owns mission/matrix/negative-result decisions and
+independent review. Run `scgt_track_to_gtr2.py --all-layouts --detail-level 4
+--generate-aiw auto` serially with the existing package audit, one process,
+nice 5/ionice 2:6, 1,800 s total outer cap and 4 GiB new scratch cap. If the
+batch cannot remain bounded, stop with partial evidence; do not parallelize
+40 archive conversions or touch source data. No Wine launch or production-code
+edit is authorized by this card. A deterministic converter defect requires a
+separate focused fix plan and appropriate test tier.
+
+**Acceptance and stops.** Reconcile exactly 40 unique selected SCNs to 40
+source AIW names, 40 emitted output AIW files and 40 independent generated-AIW
+validator results. Preserve each fabricated-field disclosure, exact hashes,
+full batch summary, per-layout AIW and package audit problems, and source
+before/after identity. Compare geometry/member/instance denominators with the
+selector sweep; explain drift before claiming coverage. A missing or ambiguous
+mapping, AIW validation failure, source drift, unexpected package error,
+resource cap, or time cap is a case-level failure/stop, never silently counted
+clean. Record 40/40 only if all gates pass. Keep N32's semantic blocker,
+runtime, HAT, and fidelity gates explicit. Update the rolling queue and
+conversion matrix after independent review; sync the archive manifest and run
+scoped docs consistency checks before commit.
+
+**Next after this card.** If all 40 pass, choose the next unblocked conversion
+or install gain from §13.4.3, preferably a source-backed cross-family repair
+over another negative inventory. If a case fails, isolate one discriminator,
+record the exact blocker and pivot to the next eligible item. Continue through
+ordered steps autonomously as far as prerequisites, authorization, resource
+limits and evidence allow; do not wait for another planning run.
