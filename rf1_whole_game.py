@@ -65,14 +65,18 @@ def _rf1_texture_extension_postpass(source: Path, out: Path,
     # the output tree. A missing or unreadable mount still blocks a remap.
     stock_shared_names: dict[str, set[str]] = {}
     stock_dir = CORPUS_ROOT / 'GTR2Steam' / 'GameData' / 'Locations' / 'shared'
-    stock_files = ({p.name.lower(): p for p in stock_dir.iterdir() if p.is_file()}
-                   if stock_dir.is_dir() else {})
+    stock_files: dict[str, list[Path]] = {}
+    if stock_dir.is_dir():
+        for path in stock_dir.iterdir():
+            if path.is_file():
+                stock_files.setdefault(path.name.lower(), []).append(path)
     stock_allowed = ('misc.gtr', 'skies_central.gtr', 'skies_north.gtr',
-                     'skies_south.gtr')
+                     'skies_south.gtr', 'teammaps2.gtr')
     for stock_name in stock_allowed:
-        path = stock_files.get(stock_name)
-        if path is None:
+        candidates = stock_files.get(stock_name, [])
+        if len(candidates) != 1:
             continue
+        path = candidates[0]
         try:
             _mt, stock_entries = mas_tool.read_archive(path, read_data=False)
         except Exception:

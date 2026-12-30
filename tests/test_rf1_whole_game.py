@@ -172,6 +172,52 @@ class Rf1WholeGameTest(unittest.TestCase):
             self.assertTrue(any(row['reason'] == 'co_mounted_archive_unattributed_or_unreadable'
                                 for row in refused['skipped']))
 
+    def test_stock_teammaps2_mount_is_required_and_vetoes_exact_name(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            base = Path(td)
+            source = base / 'source'
+            source.mkdir()
+            _archive(source / 'Geo.mas', {'Road.GMT': _material_gmt('ROAD.TGA')})
+            _archive(source / 'Map.mas', {'ROAD.DDS': b'source-road-dds'})
+            stock = base / 'stock'
+            _stock_misc(stock)
+            team = stock / 'GTR2Steam/GameData/Locations/shared/TeamMaps2.GTR'
+
+            def make_output(name: str) -> Path:
+                out = base / name
+                out.mkdir()
+                (out / 'One.trk').write_text(
+                    'MASFile=Geo.gtr\nMASFile=Map.gtr\n'
+                    'MASFile=teammaps2.gtr\n', encoding='latin-1')
+                _archive(out / 'Geo.gtr', {'Road.GMT': _material_gmt('ROAD.TGA')})
+                _archive(out / 'Map.gtr', {'ROAD.DDS': b'source-road-dds'})
+                return out
+
+            _archive(team, {'OTHER.DDS': b'stock'})
+            positive = make_output('positive')
+            with mock.patch.object(driver, 'CORPUS_ROOT', stock):
+                allowed = driver._rf1_texture_extension_postpass(source, positive, ())
+            self.assertEqual(_gmt_textures(positive / 'Geo.gtr'), ['ROAD.DDS'])
+            self.assertEqual(allowed['fields_remapped'], 1)
+            self.assertEqual(allowed['aliases'][0]['source_sha256'],
+                             allowed['aliases'][0]['target_sha256'])
+
+            _archive(team, {'ROAD.TGA': b'exact-stock-road'})
+            vetoed = make_output('vetoed')
+            with mock.patch.object(driver, 'CORPUS_ROOT', stock):
+                blocked = driver._rf1_texture_extension_postpass(source, vetoed, ())
+            self.assertEqual(_gmt_textures(vetoed / 'Geo.gtr'), ['ROAD.TGA'])
+            self.assertEqual(blocked['fields_remapped'], 0)
+
+            team.unlink()
+            absent = make_output('absent')
+            with mock.patch.object(driver, 'CORPUS_ROOT', stock):
+                refused = driver._rf1_texture_extension_postpass(source, absent, ())
+            self.assertEqual(_gmt_textures(absent / 'Geo.gtr'), ['ROAD.TGA'])
+            self.assertEqual(refused['fields_remapped'], 0)
+            self.assertTrue(any(row['reason'] == 'co_mounted_archive_unattributed_or_unreadable'
+                                for row in refused['skipped']))
+
     def test_unreadable_co_mounted_archive_blocks_alias(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
             source = Path(td) / 'source' / 'Locations' / 'One'

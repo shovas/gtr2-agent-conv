@@ -376,8 +376,8 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 658 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
-| Normal | 883 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest run passed 883 tests, 0 failures/errors, 3 optional skips in 626.1 s. The previous 882-test run had two documentation count failures, repaired and targeted-rerun before this pass. |
-| Full | 1,596 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Normal | 885 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest run passed 885 tests, 0 failures/errors, 3 optional skips in 630.7 s after repairing documentation and archive-manifest drift. |
+| Full | 1,598 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -16761,3 +16761,50 @@ source payload or field is ambiguous, or if tests fail. Archive compact
 evidence, update matrix/queue/negative results with exact denominators, and
 commit each verified coherent change. Continue through the ordered steps
 autonomously; pivot when a precise prerequisite blocks a branch.
+
+**Verified GTL family result (2026-12-30):** focused quick checks passed
+after the shared postpass change, and the normal tier passed **885 tests,
+0 failures/errors, 3 optional skips in 630.7 s** (over its 300 s target).
+Anderstorp rebuilt with 1/1 converted roots and zero invalid/error results;
+its full broad active texture closure rose from **1,899/2,919 to
+2,919/2,919**, with 503/503 referenced GMTs parsed and zero selected
+scene/mesh/MAS/AIW/GDB regressions. Source and output DDS hashes matched
+for every reported field alias. The subsequent serial ten-root sweep passed
+the same structural gate for every root. Across all **11 roots/25 layouts**,
+the full package-wide audits parse **6,879/6,879** referenced GMTs and
+resolve **60,368/60,540** active texture slots; all roots have zero
+unproven shader stages, and **172 slots/20 names** remain unresolved. The
+strict selected-mount audits resolve **118,677/119,090** active slots among
+the GMTs they could select, but withhold **297 ambiguous GMT-name
+occurrences across layouts** (Anderstorp 243, Hockenheim 13, Imola 2,
+Magny-Cours 32, Zolder 7). Strict completeness is therefore **not**
+established. Root-level counts, source hashes, stop criteria and reports:
+`../gtr2-project-archive/conversion-reports/tracks/
+gtl-full-closure-20261230.l8rjfzl3/family_summary.json`. These are offline
+coverage results, not a new Wine load, driving, visual-fidelity or native
+Windows claim.
+
+**Next GTL residual card:** 162/172 remaining broad slots use 15
+`OBJ_TRUCK*.TGA` names. The stock `TeamMaps2.GTR` member table contains the
+same-stem DDS for all 15 and no exact TGA names. This is a promising target
+mount alias, not proof that every affected TRK mounts it or that pixels are
+visually equivalent. Before editing, inventory each affected TRK's selected
+mounts and exact-name veto across all selected local/shared archives, and
+verify each stock DDS is unique, readable and valid. Compare two approaches:
+a narrowly gated stock-mounted same-stem field alias in the existing
+postpass versus copying stock DDS into every track; prefer the field alias
+only when mount visibility, unique candidate and exact-name veto are
+proven. Preserve source files and stock bytes; never fabricate an image or
+rename a field on basename alone. Scope is these 15 stock names only, with
+focused synthetic positive/veto/absent/duplicate tests, quick then normal
+before rebuilding affected roots. Stop a candidate on ambiguous archive
+membership, unreadable mount, source/output mismatch, parse failure or
+regression. Reaudit the 11-root family and require no loss of parsed GMTs,
+selected structure or previously resolved slots; measure the residual
+against 172 without promising zero. Independently classify the other ten
+slots (`road1_b/s`, `obj_building01_03_b`, `standstructure_b`, `night`) by
+exact selected source/target provenance, and leave unsupported names as
+explicit residuals. Keep the collision-withheld strict denominator
+separate. Continue through these steps autonomously as evidence permits;
+if the stock-alias branch blocks, record the precise prerequisite and move
+to the next unblocked mission package.

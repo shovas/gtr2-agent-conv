@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 06:06:35 -0500
+
+- GT Legends whole-game track conversion now applies uniquely source-backed DDS material aliases when selected mounts prove the image and no exact legacy name exists. Fresh audits of all 11 location roots and 25 layouts parse 6,879/6,879 referenced GMTs and resolve 60,368/60,540 broad active texture slots; 172 slots remain. Selected GMT-name collisions still prevent a full strict closure claim. No new runtime acceptance is claimed.
+
 ## 2026-12-30 05:08:13 -0500
 
 - `track_to_gtr2.py` now offers an opt-in, exact-source-only DDS field alias for selected rFactor-family tracks. One-command Orchard Lake output matches all eight files of the package that passed Wine Level 5. Fresh Lexus Orchard Lake, Essington Long and Toban Short builds converted 1,603/1,603 GMTs with zero failures; strict full-material audits parse 1,351/1,351 referenced GMTs and resolve 29,903/29,903 active texture slots across the three layouts. Movement, laps and visual fidelity remain unverified.

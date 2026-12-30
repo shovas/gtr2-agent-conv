@@ -23,11 +23,11 @@ import gtl_to_gtr2 as gtl
 
 from rf1_whole_game import (_atomic_write_json, _known_archives, _run_deltas,
                             _postpass_cross_track_masfiles, _corpus_root,
-                            _source_stamp)
+                            _source_stamp, _rf1_texture_extension_postpass)
 
 _MANIFEST = "gtl-manifest.json"
 _REPORT = "gtl-conversion-report.json"
-_MODULES = ("gtl_whole_game", "gtl_to_gtr2", "gmt_format", "gmt_layout",
+_MODULES = ("gtl_whole_game", "rf1_whole_game", "gtl_to_gtr2", "gmt_format", "gmt_layout",
             "gmt_semantic", "text_convert")
 # Source config suffixes that gtl_to_gtr2 can adapt from a GTR2 template.
 _TEMPLATE_SUFFIXES = (".gdb", ".aiw", ".ani", ".car", ".rcd", ".hdc", ".aud")
@@ -89,6 +89,8 @@ def convert_one(source: Path, out: Path, templates: dict[str, Path],
                 known: set[str]) -> tuple[dict, dict]:
     report = gtl.convert_tree(source, out, include_others=False,
                               templates=templates)
+    report['source_backed_texture_extension_postpass'] = (
+        _rf1_texture_extension_postpass(source, out, ()))
     local = {p.name.lower() for p in out.rglob("*")
              if p.is_file() and p.suffix.lower() == ".gtr"}
     problems = gtl.validate_gtr2_tree(out, known | local)
