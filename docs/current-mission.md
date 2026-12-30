@@ -16005,7 +16005,9 @@ Primary agent owns preregistration, package integration and Wine go/no-go;
 read-only delegates may independently inspect car and track preparation.
 After focused quick converter tests pass, regenerate only the selected car
 package and Hungary track in secure task-owned scratch, serially, one worker
-per conversion. Check `df -h`/`ulimit -a` and keep new scratch below 4 GiB;
+per conversion. Check `df -h`/`ulimit -a`; keep generated package scratch
+below 4 GiB and allow a separate ≤7 GiB private full-copy runtime sandbox
+(≤11 GiB combined new storage on `/home`, which has >300 GiB free);
 stop a conversion at 600 s and preserve its report if it cannot finish.
 Audit each package, selected CAS/HDC/ENG/AIW/GDB/TRK and all selected mesh
 refs, active material texture refs, Table A, source comparison and exact
@@ -16031,3 +16033,36 @@ cleanup and source unchanged checks. Update mission, matrix, coverage and
 negative results only to the measured level; never infer playability or
 native-Windows acceptance. Commit coherent verified changes, then continue
 to the next eligible case.
+
+**Offline package gate (2026-12-30, before installation/runtime).** Focused
+vehicle/track quick tests passed 122/122 in 11.0 s. Fresh Ferrari model
+conversion in secure sibling scratch passed 1/1 root, **2/2 cars**, 370 GMTs,
+589 archive members, zero errors/failed meshes/unresolved refs/audit problems
+and zero source-comparison differences (`car_batch.json`). Two existing
+nonblocking warnings concern missing target AUD inside/tranny keys and SP
+`fuel_tank`/`driver_head`; do not call physics fidelity verified. Fresh
+Hungary conversion yielded **665 converted/0 failed**, four archives, one
+AIW/GDB/TRK. Independent full closure parsed **425/425 TRK-referenced GMTs**,
+resolved **1,565/1,565 active image refs** in the strict mounted index,
+zero missing meshes/MAS/AIW/GDB/material problems, zero unmounted-only refs.
+Fresh Hungary GDB is byte-identical to the stock-car runtime-proven one
+(`56d91911…`), while TRK differs only by current converter `Clear=True`
+and removal of five non-rendered X-marker instances (`xfinish`, `xpitout`,
+`xpitin`, `xsector1`, `xsector2`); the latter is an intentional shared
+converter behavior, but **timing/pit functionality is not verified by this
+Level 5 gate**. Complete diff and hashes should be retained in the pair
+report. This qualifies a Level 5 load/render smoke, not a lap or fidelity
+claim. Reports: `../gtr2-project-archive/conversion-reports/install/
+f12002_pair_20261230/` (`car_batch.json`, `track_build.json`,
+`track_audit.json`).
+The independent Table A pass checked all **665/665** emitted track GMTs with
+zero count/bounds/triangle-index/mesh-ordinal problems. The private full-copy
+sandbox install placed **29 files** with zero installer conflicts: 27 installed
+files equal the generated packages byte-for-byte; only the two new `.car`
+files gained the intended `FULL` class tag. The installer also rewrote the
+copied stock SafetyCar `.car` while scanning the tree, so that private copy
+was restored and its SHA-256 matches the pre-install sandbox. There are zero
+sandbox symlinks. This is an offline package/install gate only. Additional
+reports in the same archive folder: `offline_gate.json`, `table_a_check.json`,
+`install.json`, `installed_gate.json` (the latter SHA-256
+`78e31d865d004027ebbfdf6f6a55f4aca096a53d5b9736f3242ac6bcb7fd70eb`).
