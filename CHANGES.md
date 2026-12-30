@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 12:32:29 -0500
+
+- Full offline material audits now cover nine of 67 F1 Challenge 99–02 track layouts. All nine pass package-wide GMT and image-reference closure; eight newly sampled layouts resolve 16,174/16,174 active refs. Every strict selected-mount audit still withholds differing same-name GMT candidates, so mounted closure and runtime fidelity remain unproven.
+
 ## 2026-12-30 12:24:45 -0500
 
 - A fresh F1 Challenge 99–02 Albert Park track package resolves all 2,570 active image refs across 745 parsed referenced GMTs in a package-wide offline audit. A stricter selected-mount check resolves 2,370/2,370 refs on its unambiguous subset but withholds 25 duplicate-GMT names, so complete mounted closure and runtime fidelity remain unverified.

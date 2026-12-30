@@ -18551,3 +18551,54 @@ register a 58-layout completion sweep with a fresh aggregate budget;
 otherwise classify the gap and choose a new converter/coverage item.
 Do not promote F1C family closure or runtime from this sample.
 Continue through eligible ordered work autonomously.
+
+**F1C eight-layout stratified chunk result (2026-12-30).** The
+registered indices 8,16,24,32,40,48,56,64 cover Belgium/Spa,
+Canada/Montreal, France/Magny-Cours, Great Britain/Silverstone,
+Italy/Monza, Malaysia/Sepang, San Marino/Imola and US/Indianapolis.
+All eight source/config manifests were unchanged. Serial conversions
+were structurally clean, seven archives each with zero failed members.
+Full *package-wide* audits parsed 5,044/5,044 referenced GMTs and
+resolved 16,174/16,174 active refs, with zero missing images or
+unproven shader stages. The separate strict mounted subset parsed
+4,834/4,834 GMTs and resolved 14,895/14,895 active refs, but all
+eight withheld same-basename GMT candidates: 210 ambiguity
+occurrences total (per layout 7, 35, 18, 36, 65, 12, 26, 11).
+Each current output has +2 TRK mesh refs, +1 MAS ref and +1 AIW
+waypoint relative to its December baseline, consistent with the
+Albert Park sky/sentinel transform classification; no historical
+output byte comparison was made. Maximum measured scratch before
+per-layout cleanup was 118,857,321 B (<1 GiB). A first Spa harness
+and strict audit completed before the evidence script hit a field-name
+error; a corrected serial resume took 126.6 s, so no exact
+all-attempt aggregate timer is claimed. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/
+f1c-eight-full-material-20261230.D1GBE4cE/`. Together with
+Albert, **9/67** F1C layouts have full package-wide material closure
+measured, while none has proven strict mounted closure. No runtime or
+fidelity promotion follows.
+
+**Next F1C 58-layout completion sweep (registered 2026-12-30).**
+Enumerate the 67 baseline keys and subtract the exact Albert and eight
+chunk keys; require 58 unique remainder keys before work. Run the
+same full-material harness and separate strict selected-TRK audit
+serially, one layout at a time, with source/config hash checks and
+immediate per-layout output readback/manifest. Delete only the
+task-owned generated package after reports/hashes are durable;
+retain compact reports and an incremental aggregate so interruption
+does not lose earlier evidence. Code is unchanged after the passing
+55/55 scoped quick gate; recheck that identity and resource limits
+before starting. One worker, no Wine/concurrent heavy job. Cap each
+layout at 90 s, the entire sweep at 1,800 s, and new scratch at
+1 GiB peak with several GiB `/tmp` headroom. Stop on source drift,
+unreadable archive, structural regression or global budget; a
+partial material/strict result should be recorded and work should
+continue to other independent layouts inside the cap. Preserve each
+layout's package-wide and strict GMT/image denominators, shader and
+missing-name classes, exact collision names, current versus baseline
+TRK/MAS/AIW counts, and source/output hashes. After completion,
+aggregate all 67 layouts without treating layout-repeat refs as
+distinct physical files. Claim family-wide package availability
+only if all 67 reports are clean; keep strict mounted ambiguity,
+Wine/runtime and fidelity separate. Update mission/matrix/negative
+results and archive index, then continue the next unblocked work item.

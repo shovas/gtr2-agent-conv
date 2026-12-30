@@ -260,6 +260,18 @@ documented skybox/sentinel transforms; no historical output byte
 comparison was made. Evidence: `../gtr2-project-archive/conversion-reports/
 tracks/f1c-albert-full-material-20261230.HkOIJ0/`.
 
+Eight further geographically stratified F1C layouts are also clean on
+the package-wide gate: 5,044/5,044 referenced GMTs parsed and
+16,174/16,174 active refs resolved, with zero unproven stages.
+Their separate strict mounted audits parse 4,834/4,834 GMTs and
+resolve 14,895/14,895 active refs in the unambiguous subset, but
+withhold 210 duplicate-GMT name occurrences across all eight layouts.
+Together with Albert Park, **9/67 layouts** have measured package-wide
+material closure; none has proven complete strict mounted closure.
+Per-layout and aggregate reports:
+`../gtr2-project-archive/conversion-reports/tracks/
+f1c-eight-full-material-20261230.D1GBE4cE/`.
+
 ## RaceRoom The Game selected-car material census (2026-12-30, offline)
 
 A fresh serial build of all three RaceRoom1 car roots matches the 38-car,
