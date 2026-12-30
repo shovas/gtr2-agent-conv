@@ -115,14 +115,14 @@ For complete GTR1 track folders, the converter keeps stock procedural `MATH` mat
 
 ## Convert a whole GT Legends game tree (partial)
 
-**What it does**: Converts every GTL location tree into a GTR2 tree in one resumable run. Layouts are rewritten, archives repacked as GTR2 `.gtr`, and GDB/AIW/ANI/CAR/RCD/HDC/AUD configs adapted from same-name GTR2 counterparts or 3Anderstorp substitutes. Where selected mounts prove a unique source DDS for a legacy texture name, the converter updates the material reference. Each result is structurally validated and a manifest skips unchanged locations. A fresh 11-root offline audit resolves 60,368/60,540 broad active texture slots; runtime and visual fidelity remain open.
+**What it does**: Converts every GTL location tree into a GTR2 tree in one resumable run. Layouts are rewritten, archives repacked as GTR2 `.gtr`, and GDB/AIW/ANI/CAR/RCD/HDC/AUD configs adapted from same-name GTR2 counterparts or 3Anderstorp substitutes. Where selected mounts prove a unique source DDS for a legacy texture name, the converter updates the material reference. An explicit stock TeamMaps2 option resolves truck image filenames using GTR2 stock DDS; those images differ from GTL source bytes. Each result is structurally validated and a manifest skips unchanged locations. A fresh 11-root offline audit resolves 60,368/60,540 broad active texture slots by default, or 60,530/60,540 with the option; runtime and visual fidelity remain open.
 
 **How to ask**:
 - "Convert all GT Legends tracks to `/tmp/gtl_gtr2` and report validation problems."
 - "Resume the GTL conversion but only refresh Monza."
 
 **Commands**:
-- `python3 gtl_whole_game.py <GTLGameData> <output> [--only NAME] [--limit N] [--dry-run] [--no-resume]`
+- `python3 gtl_whole_game.py <GTLGameData> <output> [--only NAME] [--limit N] [--dry-run] [--no-resume] [--stock-teammaps2-truck-aliases]`
 
 ## Convert a Race07 / rFactor-style car tree to GTR2 (partial)
 

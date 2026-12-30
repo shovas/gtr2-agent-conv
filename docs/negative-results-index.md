@@ -962,3 +962,17 @@ monitor-slot work requires a distinct evidence-backed discriminator.
 Evidence: `runtime-evidence/
 f12002-sp-target-bodies-diagnostic-20261230.qnqgde6h/` in the sibling
 archive.
+
+**2026-12-30 GTL stock truck source-fidelity limit:** all 15 source
+`teammaps.gtl` `OBJ_TRUCKA/B*.DDS` payloads differ bytewise from the
+same-named stock GTR2 `TeamMaps2.GTR` members. The opt-in stock alias closes
+162 filename lookup slots offline, but cannot prove source-image fidelity.
+The nine Donington/Hockenheim non-truck residual slots have no exact or
+same-stem image member in their selected location/shared source or target
+archive tables; do not fabricate a substitute. Spa's one `NIGHT.TGA` has a
+separately identified identical source/stock `NIGHT.DDS` under its mounted
+stock sky archive. Reconsider the nine only with new source provenance or
+verified semantic mapping; reconsider Spa with a bounded stock-sky alias
+that preserves the exact-name and mount guards. Evidence: GTL family
+reports under `conversion-reports/tracks/gtl-full-closure-20261230.l8rjfzl3/`
+in the sibling archive.

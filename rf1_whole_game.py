@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import re
+import struct
 import sys
 import time
 from datetime import datetime, timezone
@@ -35,16 +36,40 @@ _PIPELINE_ROOTS = ("rf1_whole_game", "text_convert", "rf1_to_gtr2",
                    "gtl_to_gtr2", "gmt_format", "gmt_layout", "gmt_semantic")
 _TEMPLATE_LAYOUT = "Anderstorp"
 _MAS_LINE = re.compile(r"^\s*MASFile\s*=\s*(.*?)\s*(?://.*)?$", re.I)
+_GTL_STOCK_TRUCK_STEMS = frozenset({
+    'obj_trucka', 'obj_trucka_black', 'obj_trucka_blue', 'obj_trucka_bms',
+    'obj_trucka_freisinger', 'obj_trucka_grey', 'obj_trucka_jmb',
+    'obj_trucka_red', 'obj_trucka_roos', 'obj_trucka_white',
+    'obj_trucka_yellow', 'obj_truckb_red', 'obj_truckb_redwhite',
+    'obj_truckb_white', 'obj_truckb_yellow',
+})
+
+
+def _readable_dds(data: bytes | None) -> bool:
+    """Require the complete first DXT1 image used by GTL/GTR2 truck media."""
+    if not data or len(data) < 128 or data[:4] != b'DDS ':
+        return False
+    height, width = struct.unpack_from('<II', data, 12)
+    if (struct.unpack_from('<I', data, 4)[0] != 124
+            or struct.unpack_from('<I', data, 76)[0] != 32
+            or data[84:88] != b'DXT1' or not (0 < width <= 16384)
+            or not (0 < height <= 16384)):
+        return False
+    level_zero_size = ((width + 3) // 4) * ((height + 3) // 4) * 8
+    return len(data) >= 128 + level_zero_size
 
 
 def _rf1_texture_extension_postpass(source: Path, out: Path,
-                                    shared: tuple[Path, ...]) -> dict:
+                                    shared: tuple[Path, ...], *,
+                                    stock_teammaps2_truck_aliases: bool = False) -> dict:
     """Replace only active TGA/BMP fields backed by co-mounted source DDS.
 
     The whole-game driver writes archives in a location tree, sometimes under
     nested layout directories.  The single-layout resolver cannot infer those
     mount contexts, so this pass checks every TRK that mounts each GMT archive.
     It never copies media or borrows a same-stem texture from another location.
+    GTL may separately opt in to stock TeamMaps2 truck-name compatibility;
+    those aliases remain distinct from exact-source-byte aliases in the report.
     """
     source_archives: dict[Path, Path | None] = {}
     for src in sorted(source.rglob('*')):
@@ -64,6 +89,7 @@ def _rf1_texture_extension_postpass(source: Path, out: Path,
     # Only exact, readable stock GTR2 mounts may stand in for archives outside
     # the output tree. A missing or unreadable mount still blocks a remap.
     stock_shared_names: dict[str, set[str]] = {}
+    stock_truck_images: dict[str, list[dict]] = {}
     stock_dir = CORPUS_ROOT / 'GTR2Steam' / 'GameData' / 'Locations' / 'shared'
     stock_files: dict[str, list[Path]] = {}
     if stock_dir.is_dir():
@@ -78,11 +104,46 @@ def _rf1_texture_extension_postpass(source: Path, out: Path,
             continue
         path = candidates[0]
         try:
-            _mt, stock_entries = mas_tool.read_archive(path, read_data=False)
+            _mt, stock_entries = mas_tool.read_archive(
+                path, read_data=stock_teammaps2_truck_aliases
+                and stock_name == 'teammaps2.gtr')
         except Exception:
             continue
         stock_shared_names[stock_name] = {
             Path(e.name.replace('\\', '/')).name.lower() for e in stock_entries}
+        if stock_teammaps2_truck_aliases and stock_name == 'teammaps2.gtr':
+            for entry in stock_entries:
+                name = Path(entry.name.replace('\\', '/')).name
+                stem = Path(name).stem.lower()
+                if (stem in _GTL_STOCK_TRUCK_STEMS and name.lower() == stem + '.dds'
+                        and _readable_dds(entry.data)):
+                    stock_truck_images.setdefault(stem, []).append({
+                        'name': name, 'archive': str(path), 'member': entry.name,
+                        'sha256': hashlib.sha256(entry.data).hexdigest(),
+                    })
+    source_shared_truck_images: dict[str, list[dict]] = {}
+    source_shared_names: set[str] = set()
+    if stock_teammaps2_truck_aliases:
+        shared_dir = source.parent / 'shared'
+        shared_matches = ([p for p in shared_dir.iterdir()
+                           if p.is_file() and p.name.lower() == 'teammaps.gtl']
+                          if shared_dir.is_dir() else [])
+        if len(shared_matches) == 1:
+            try:
+                _mt, shared_entries = mas_tool.read_archive(shared_matches[0])
+            except Exception:
+                shared_entries = []
+            for entry in shared_entries:
+                name = Path(entry.name.replace('\\', '/')).name
+                source_shared_names.add(name.lower())
+                stem = Path(name).stem.lower()
+                if (stem in _GTL_STOCK_TRUCK_STEMS and name.lower() == stem + '.dds'
+                        and _readable_dds(entry.data)):
+                    source_shared_truck_images.setdefault(stem, []).append({
+                        'name': name, 'archive': str(shared_matches[0]),
+                        'member': entry.name,
+                        'sha256': hashlib.sha256(entry.data).hexdigest(),
+                    })
     mounts: list[set[str]] = []
     for trk in sorted(p for p in out.rglob('*') if p.is_file()
                       and p.suffix.lower() == '.trk'):
@@ -99,10 +160,15 @@ def _rf1_texture_extension_postpass(source: Path, out: Path,
     report = {'archives_checked': 0, 'archives_changed': 0,
               'fields_remapped': 0, 'aliases': [], 'changed_members': [], 'skipped': [],
               'source_backed': True}
+    if stock_teammaps2_truck_aliases:
+        report.update({'stock_teammaps2_truck_aliases_enabled': True,
+                       'stock_fields_remapped': 0, 'stock_aliases': []})
     if not mounts:
         return report
     loaded: dict[Path, tuple[int, list]] = {}
     image_index: dict[Path, dict[str, list[dict]]] = {}
+    local_dds_stems: set[str] = set()
+    local_source_names: set[str] = set()
     for path in paths:
         src = source_archives.get(path)
         if src is None or not src.is_file() or len(by_basename[path.name.lower()]) != 1:
@@ -120,8 +186,13 @@ def _rf1_texture_extension_postpass(source: Path, out: Path,
         source_names: dict[str, list] = {}
         for source_entry in source_entries:
             source_names.setdefault(source_entry.name.lower(), []).append(source_entry)
+            local_source_names.add(Path(source_entry.name.replace('\\', '/')).name.lower())
+            if source_entry.name.lower().endswith('.dds'):
+                local_dds_stems.add(Path(source_entry.name.replace('\\', '/')).stem.lower())
         images: dict[str, list[dict]] = {}
         for entry in entries:
+            if entry.name.lower().endswith('.dds'):
+                local_dds_stems.add(Path(entry.name.replace('\\', '/')).stem.lower())
             if not entry.name.lower().endswith('.dds') or not entry.data:
                 continue
             originals = source_names.get(entry.name.lower(), [])
@@ -166,6 +237,7 @@ def _rf1_texture_extension_postpass(source: Path, out: Path,
                                               'reason': 'gmt_parse'})
         remaps: dict[str, dict] = {}
         eligible_aliases: dict[str, dict] = {}
+        eligible_stock_aliases: dict[str, dict] = {}
         for name in sorted(refs):
             stem = Path(name).stem.lower()
             chosen = None
@@ -192,6 +264,41 @@ def _rf1_texture_extension_postpass(source: Path, out: Path,
                     break
                 chosen = candidates[0]
             if chosen is None:
+                if (stock_teammaps2_truck_aliases
+                        and name == stem + '.tga'
+                        and stem in _GTL_STOCK_TRUCK_STEMS
+                        and stem not in local_dds_stems
+                        and name not in local_source_names
+                        and name not in source_shared_names
+                        and len(stock_truck_images.get(stem, [])) == 1
+                        and len(source_shared_truck_images.get(stem, [])) == 1
+                        and all('teammaps2.gtr' in names for names in contexts)
+                        and all(not any(
+                            name in stock_shared_names.get(mounted, set()) or
+                            any(Path(entry.name.replace('\\', '/')).name.lower() == name
+                                for archive in by_basename.get(mounted, [])
+                                for entry in loaded.get(archive, (None, []))[1])
+                            for mounted in names) for names in contexts)):
+                    stock_image = stock_truck_images[stem][0]
+                    source_image = source_shared_truck_images[stem][0]
+                    remaps[name] = {
+                        'target': stock_image['name'],
+                        'rationale': 'same-stem DDS in explicitly mounted stock TeamMaps2',
+                        'fidelity_caveat': 'GTR2 stock image differs from GTL source; visual fidelity unverified',
+                    }
+                    eligible_stock_aliases[name] = {
+                        'archive': str(path.relative_to(out)), 'from': name,
+                        'to': stock_image['name'],
+                        'stock_archive': stock_image['archive'],
+                        'stock_member': stock_image['member'],
+                        'stock_sha256': stock_image['sha256'],
+                        'source_archive': source_image['archive'],
+                        'source_member': source_image['member'],
+                        'source_sha256': source_image['sha256'],
+                        'source_equals_stock': source_image['sha256'] == stock_image['sha256'],
+                        'fidelity_caveat': 'target filename compatibility only; source-image fidelity unverified',
+                    }
+                    continue
                 report['skipped'].append({'archive': str(path.relative_to(out)),
                                           'texture': name,
                                           'reason': 'missing_or_ambiguous_mounted_dds'})
@@ -241,9 +348,19 @@ def _rf1_texture_extension_postpass(source: Path, out: Path,
             report['fields_remapped'] += len(field_report['remapped_fields'])
             applied_names = {str(field['from']).replace('\\', '/').split('/')[-1].lower()
                              for field in field_report['remapped_fields']}
+            if stock_teammaps2_truck_aliases:
+                report['stock_fields_remapped'] += sum(
+                    str(field['from']).replace('\\', '/').split('/')[-1].lower()
+                    in eligible_stock_aliases for field in field_report['remapped_fields'])
+                if report['stock_fields_remapped']:
+                    report['source_backed'] = False
             report['aliases'].extend(eligible_aliases[name]
                                      for name in sorted(applied_names)
                                      if name in eligible_aliases)
+            if stock_teammaps2_truck_aliases:
+                report['stock_aliases'].extend(eligible_stock_aliases[name]
+                                               for name in sorted(applied_names)
+                                               if name in eligible_stock_aliases)
     return report
 
 

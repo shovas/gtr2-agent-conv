@@ -86,11 +86,16 @@ def _templates(source_root: Path) -> dict[str, Path]:
 
 
 def convert_one(source: Path, out: Path, templates: dict[str, Path],
-                known: set[str]) -> tuple[dict, dict]:
+                known: set[str], *,
+                stock_teammaps2_truck_aliases: bool = False) -> tuple[dict, dict]:
     report = gtl.convert_tree(source, out, include_others=False,
                               templates=templates)
-    report['source_backed_texture_extension_postpass'] = (
-        _rf1_texture_extension_postpass(source, out, ()))
+    postpass = _rf1_texture_extension_postpass(
+        source, out, (),
+        stock_teammaps2_truck_aliases=stock_teammaps2_truck_aliases)
+    key = ('texture_extension_postpass' if stock_teammaps2_truck_aliases
+           else 'source_backed_texture_extension_postpass')
+    report[key] = postpass
     local = {p.name.lower() for p in out.rglob("*")
              if p.is_file() and p.suffix.lower() == ".gtr"}
     problems = gtl.validate_gtr2_tree(out, known | local)
@@ -107,6 +112,8 @@ def main(argv=None) -> int:
                     help="only convert names containing this text (repeatable)")
     ap.add_argument("--no-resume", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--stock-teammaps2-truck-aliases", action="store_true",
+                    help="opt in to stock TeamMaps2 DDS names for GTL truck textures")
     args = ap.parse_args(argv)
 
     try:
@@ -126,6 +133,10 @@ def main(argv=None) -> int:
             except json.JSONDecodeError:
                 prior = {}
         version, modules = _fingerprint()
+        # The opt-in changes output bytes; a successful default-mode manifest
+        # must not skip the new conversion (or vice versa).
+        if args.stock_teammaps2_truck_aliases:
+            version = hashlib.sha256((version + ':stock-teammaps2-truck-aliases').encode()).hexdigest()
         items = discover(source_root)
         if args.only:
             wanted = tuple(word.lower() for word in args.only)
@@ -154,7 +165,9 @@ def main(argv=None) -> int:
                 results.append({"key": key, "status": "planned"})
                 continue
             try:
-                report, validation = convert_one(source, out, templates, known)
+                report, validation = convert_one(
+                    source, out, templates, known,
+                    stock_teammaps2_truck_aliases=args.stock_teammaps2_truck_aliases)
                 ok = validation["ok"] and "error" not in report
                 manifest[key] = {"stamp": stamp, "version": version, "ok": ok,
                                  "converted_at": datetime.now(timezone.utc).isoformat(),

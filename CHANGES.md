@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 06:30:15 -0500
+
+- Added an explicit GT Legends stock TeamMaps2 truck texture alias option with mount, readability, exact-name and competing-image guards. Six affected roots gained 162 resolved active slots; the 11-root offline result is 60,530/60,540 with the option, with 6,879/6,879 referenced GMTs parsed. Stock images differ from GTL source bytes, ten slots remain, and strict GMT-name collisions and runtime acceptance remain open.
+
 ## 2026-12-30 06:06:35 -0500
 
 - GT Legends whole-game track conversion now applies uniquely source-backed DDS material aliases when selected mounts prove the image and no exact legacy name exists. Fresh audits of all 11 location roots and 25 layouts parse 6,879/6,879 referenced GMTs and resolve 60,368/60,540 broad active texture slots; 172 slots remain. Selected GMT-name collisions still prevent a full strict closure claim. No new runtime acceptance is claimed.

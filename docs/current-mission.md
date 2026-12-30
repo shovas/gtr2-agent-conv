@@ -376,8 +376,8 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 658 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
-| Normal | 885 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest run passed 885 tests, 0 failures/errors, 3 optional skips in 630.7 s after repairing documentation and archive-manifest drift. |
-| Full | 1,598 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Normal | 887 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest run passed 887 tests, 0 failures/errors, 3 optional skips in 566.9 s after two GTL stock-alias cases were added. |
+| Full | 1,600 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -16819,3 +16819,41 @@ explicit residuals. Keep the collision-withheld strict denominator
 separate. Continue through these steps autonomously as evidence permits;
 if the stock-alias branch blocks, record the precise prerequisite and move
 to the next unblocked mission package.
+
+**Stock TeamMaps2 opt-in result (2026-12-30):** `gtl_whole_game.py
+--stock-teammaps2-truck-aliases` is explicitly opt-in and changes the
+resume fingerprint. Its 15-name gate uses an explicitly selected, uniquely
+readable stock TeamMaps2 DXT1 member plus the distinct GTL source shared DDS
+hash; it refuses exact-name and competing image candidates. The default
+exact-source-byte postpass remains unchanged. Focused quick checks passed
+4/4; the normal tier passed **887 tests, 0 failures/errors, 3 optional
+skips in 566.9 s** (above its 300 s target). A registered serial rebuild of
+the six affected roots passed all structural/source-identity guards and
+remapped exactly **162 active fields**. With the opt-in, the 11-root/25-layout
+broad audit still parses **6,879/6,879** referenced GMTs and resolves
+**60,530/60,540** active refs, leaving ten slots in five names. The strict
+selected-mount subset resolves **119,077/119,090** active refs, while **297
+ambiguous GMT-name occurrences** across layouts remain withheld. This is
+target filename compatibility only; all 15 GTL source truck DDS payloads
+differ from stock GTR2 DDS, so source visual fidelity is not established.
+Default-mode coverage remains 60,368/60,540. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/
+gtl-full-closure-20261230.l8rjfzl3/family_stock_opt_in_summary.json`.
+
+**Residual disposition and breadth pivot:** Donington has three slots over
+`OBJ_BUILDING01_03_B.TGA` and `STANDSTRUCTURE_B.TGA`; Hockenheim has six
+over `ROAD1_B.TGA` and `ROAD1_S.TGA`. A targeted archive-member search of
+their selected location/shared source and target archives found no exact or
+same-stem image member. Spa's one `NIGHT.TGA` slot has a same-stem
+`NIGHT.DDS` in the explicitly mounted `Skies_Central.gtr`; its GTL source
+shared and stock GTR2 payload SHA-256 both equal
+`70d068f982aab2245261c88d7d4249d459c4183f876d3eb992880bf66bd99a10`.
+That one-slot stock-sky alias is a bounded future opportunity, but it does
+not justify another shared-driver/normal-tier cycle before an unblocked
+project-wide breadth package. Do not guess replacements for the nine
+unbacked slots or infer winner semantics for the 297 collisions. Next:
+resume the earliest unblocked multi-title coverage item from the live
+matrix and §13.4, prioritizing unsupported content or install completeness;
+register source denominator, competing approaches and bounded validation
+before execution. Continue autonomously through ordered steps, pivot on a
+precise local blocker, and do not wait for another planning run.

@@ -1,5 +1,6 @@
 """Whole-game rFactor -> GTR2 driver (normal tier)."""
 import contextlib
+import hashlib
 import io
 import json
 import struct
@@ -64,7 +65,101 @@ def _stock_misc(root: Path, members=None) -> Path:
     return misc
 
 
+def _dds_bytes(marker: bytes) -> bytes:
+    header = bytearray(128)
+    header[:4] = b'DDS '
+    struct.pack_into('<I', header, 4, 124)
+    struct.pack_into('<II', header, 12, 4, 4)
+    struct.pack_into('<I', header, 76, 32)
+    header[84:88] = b'DXT1'
+    return bytes(header) + marker.ljust(8, b'\0')[:8]
+
+
 class Rf1WholeGameTest(unittest.TestCase):
+    def test_opt_in_stock_teammaps2_truck_alias_is_separate_and_fail_closed(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            base = Path(td)
+            source = base / 'source' / 'Locations' / 'One'
+            source.mkdir(parents=True)
+            shared = source.parent / 'shared'
+            shared.mkdir()
+            source_dds = _dds_bytes(b'gtl-source')
+            stock_dds = _dds_bytes(b'gtr2-stock')
+            _archive(source / 'Geo.mas', {'Road.GMT': _material_gmt(
+                'OBJ_TRUCKA.TGA', 'NOTTRUCK.TGA')})
+            _archive(shared / 'teammaps.gtl', {'OBJ_TRUCKA.DDS': source_dds})
+            stock = base / 'stock'
+            team = stock / 'GTR2Steam/GameData/Locations/shared/TeamMaps2.GTR'
+            team.parent.mkdir(parents=True)
+            _archive(team, {'OBJ_TRUCKA.DDS': stock_dds,
+                            'NOTTRUCK.DDS': _dds_bytes(b'nontruck')})
+
+            def make_output(name: str, *, competing: bool = False) -> Path:
+                out = base / name
+                out.mkdir()
+                (out / 'One.trk').write_text(
+                    'MASFile=Geo.gtr\nMASFile=teammaps2.gtr\n'
+                    + ('MASFile=Map.gtr\n' if competing else ''), encoding='latin-1')
+                _archive(out / 'Geo.gtr', {'Road.GMT': _material_gmt(
+                    'OBJ_TRUCKA.TGA', 'NOTTRUCK.TGA')})
+                if competing:
+                    _archive(source / 'Map.mas', {'OBJ_TRUCKA.DDS': _dds_bytes(b'local-source')})
+                    _archive(out / 'Map.gtr', {'OBJ_TRUCKA.DDS': _dds_bytes(b'changed-output')})
+                return out
+
+            def apply(out: Path) -> dict:
+                with mock.patch.object(driver, 'CORPUS_ROOT', stock):
+                    return driver._rf1_texture_extension_postpass(
+                        source, out, (), stock_teammaps2_truck_aliases=True)
+
+            off = make_output('off')
+            with mock.patch.object(driver, 'CORPUS_ROOT', stock):
+                default = driver._rf1_texture_extension_postpass(source, off, ())
+            self.assertEqual(_gmt_textures(off / 'Geo.gtr'),
+                             ['OBJ_TRUCKA.TGA', 'NOTTRUCK.TGA'])
+            self.assertNotIn('stock_aliases', default)
+
+            positive = make_output('positive')
+            report = apply(positive)
+            self.assertEqual(_gmt_textures(positive / 'Geo.gtr'),
+                             ['OBJ_TRUCKA.DDS', 'NOTTRUCK.TGA'])
+            self.assertEqual((report['stock_fields_remapped'], len(report['stock_aliases'])),
+                             (1, 1))
+            self.assertFalse(report['source_backed'])
+            self.assertEqual(report['aliases'], [])
+            alias = report['stock_aliases'][0]
+            self.assertEqual(alias['stock_sha256'], hashlib.sha256(stock_dds).hexdigest())
+            self.assertEqual(alias['source_sha256'], hashlib.sha256(source_dds).hexdigest())
+            self.assertNotEqual(alias['stock_sha256'], alias['source_sha256'])
+            self.assertFalse(alias['source_equals_stock'])
+            self.assertIn('fidelity', alias['fidelity_caveat'])
+
+            for label, members in (
+                    ('exact', {'OBJ_TRUCKA.DDS': stock_dds,
+                               'OBJ_TRUCKA.TGA': b'exact-stock'}),
+                    ('unreadable', None), ('absent', None),
+                    ('duplicate', {'OBJ_TRUCKA.DDS': stock_dds})):
+                if label == 'unreadable':
+                    team.write_bytes(b'broken archive')
+                elif label == 'absent':
+                    team.unlink(missing_ok=True)
+                else:
+                    _archive(team, members)
+                duplicate = team.with_name('teammaps2.gtr')
+                if label == 'duplicate':
+                    _archive(duplicate, {'OBJ_TRUCKA.DDS': stock_dds})
+                out = make_output(label)
+                result = apply(out)
+                self.assertEqual(_gmt_textures(out / 'Geo.gtr')[0], 'OBJ_TRUCKA.TGA', label)
+                self.assertEqual(result['stock_fields_remapped'], 0, label)
+                duplicate.unlink(missing_ok=True)
+
+            _archive(team, {'OBJ_TRUCKA.DDS': stock_dds})
+            competing = make_output('competing', competing=True)
+            result = apply(competing)
+            self.assertEqual(_gmt_textures(competing / 'Geo.gtr')[0], 'OBJ_TRUCKA.TGA')
+            self.assertEqual(result['stock_fields_remapped'], 0)
+            self.assertEqual(result['aliases'], [])
     def test_source_backed_texture_aliases_preserve_nested_layout(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
             source = Path(td) / 'source' / 'Locations' / 'One'

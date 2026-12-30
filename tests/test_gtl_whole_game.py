@@ -47,7 +47,63 @@ def _material_gmt(texture: str) -> bytes:
     return bytes(header) + tail + bytes(rec)
 
 
+def _dds_bytes(marker: bytes) -> bytes:
+    header = bytearray(128)
+    header[:4] = b'DDS '
+    struct.pack_into('<I', header, 4, 124)
+    struct.pack_into('<II', header, 12, 4, 4)
+    struct.pack_into('<I', header, 76, 32)
+    header[84:88] = b'DXT1'
+    return bytes(header) + marker.ljust(8, b'\0')[:8]
+
+
 class GtlWholeGameTest(unittest.TestCase):
+    def test_opt_in_gtl_stock_truck_alias_reports_distinct_provenance(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            base = Path(td)
+            source = base / 'source' / 'Locations' / 'One'
+            source.mkdir(parents=True)
+            (source / 'One.trk').write_text(
+                'MASFile=Geo.gtl\nMASFile=teammaps.gtl\n'
+                'Instance=Road\n{\n  MeshFile=Road.GMT\n  HATTarget=True\n}\n',
+                encoding='latin-1')
+            _archive(source / 'Geo.gtl', {
+                'Road.GMT': _material_gmt('OBJ_TRUCKA.TGA')})
+            shared = source.parent / 'shared'
+            shared.mkdir()
+            source_dds = _dds_bytes(b'gtl-source')
+            _archive(shared / 'teammaps.gtl', {'OBJ_TRUCKA.DDS': source_dds})
+            originals = {p: p.read_bytes() for p in (source / 'Geo.gtl',
+                                                       shared / 'teammaps.gtl')}
+            stock = base / 'stock' / 'GTR2Steam/GameData/Locations/shared'
+            stock.mkdir(parents=True)
+            stock_dds = _dds_bytes(b'gtr2-stock')
+            _archive(stock / 'TeamMaps2.GTR', {'OBJ_TRUCKA.DDS': stock_dds})
+            _archive(stock / 'Misc.GTR', {'MISC.DDS': b'stock'})
+            out = base / 'out'
+            with mock.patch.object(rf1_whole_game, 'CORPUS_ROOT', base / 'stock'):
+                report, validation = driver.convert_one(
+                    source, out, {}, {'teammaps2.gtr', 'misc.gtr'},
+                    stock_teammaps2_truck_aliases=True)
+            self.assertTrue(validation['ok'], validation)
+            post = report['texture_extension_postpass']
+            self.assertFalse(post['source_backed'])
+            self.assertEqual((post['fields_remapped'], post['stock_fields_remapped']),
+                             (1, 1))
+            self.assertEqual(post['aliases'], [])
+            self.assertEqual(len(post['stock_aliases']), 1)
+            alias = post['stock_aliases'][0]
+            self.assertEqual(alias['stock_sha256'], hashlib.sha256(stock_dds).hexdigest())
+            self.assertEqual(alias['source_sha256'], hashlib.sha256(source_dds).hexdigest())
+            self.assertNotEqual(alias['stock_sha256'], alias['source_sha256'])
+            _mt, entries = mas_tool.read_archive(out / 'Geo.gtr')
+            parsed = gmt_format.parse_gmt('Road.GMT', entries[0].data)
+            self.assertEqual([r['name'] for mat in parsed.materials
+                              for r in gmt_format.material_texture_records(mat)],
+                             ['OBJ_TRUCKA.DDS'])
+            for path, data in originals.items():
+                self.assertEqual(path.read_bytes(), data)
+
     def test_discovery_excludes_shared(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "Locations"
