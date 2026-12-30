@@ -933,3 +933,18 @@ fix or the pair a Level 5 PASS. A target-standard two-body SP diagnostic
 with all other inputs fixed is the reconsideration condition. Evidence:
 `runtime-evidence/f12002-arms-cas-diagnostic-20261230.t0gcj29c/` in the
 sibling archive.
+
+**2026-12-30 F1 2002 target-body diagnostic advances but pair still
+fails:** Holding the private `F1_ARMS` CAS diagnostic fixed and adding only
+the two stock-standard `fuel_tank`/`driver_head` body records to the copied
+SP advanced past `DynMan::Restart` and reached `PlayerFile::Restart` with
+selected CAS, fresh Hungary HAT and 98.92% nonblack monitor. It then
+minidumped at the already known `0x51d61f` monitor-slot null read before a
+drive view/telemetry. The one-shot is spent; original CAS/SP/PLR restored.
+Do not repeat this exact pair merely to rediscover `0x51d61f`, and do not
+claim Level 5 from reaching Restart. The body gap is a separable target
+compatibility issue; a reusable PM→SP fix can be tested offline, while
+monitor-slot work requires a distinct evidence-backed discriminator.
+Evidence: `runtime-evidence/
+f12002-sp-target-bodies-diagnostic-20261230.qnqgde6h/` in the sibling
+archive.

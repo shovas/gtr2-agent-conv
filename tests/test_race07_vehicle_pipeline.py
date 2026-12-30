@@ -14,6 +14,94 @@ import race07_vehicle_to_gtr2 as pipeline  # noqa: E402
 
 
 class Race07VehiclePipelineTest(unittest.TestCase):
+    def test_pm_target_bodies_preserve_real_f12002_model(self):
+        import simbin_text_tool as physics
+
+        source = (CORPUS_ROOT / "F12002" / "Season02" / "Vehicles"
+                  / "f1susp.pm")
+        if not source.is_file():
+            self.skipTest("F1 2002 reference corpus unavailable")
+        original = source.read_bytes()
+        converted, added = pipeline._add_gtr2_sp_bodies_from_pm(original)
+        self.assertEqual(added, ["fuel_tank", "driver_head"])
+        self.assertEqual(converted.count(b"name=fuel_tank "), 1)
+        self.assertEqual(converted.count(b"name=driver_head "), 1)
+        self.assertEqual(converted.replace(b"\r\n", b"").count(b"\n"), 0)
+        self.assertEqual(pipeline._add_gtr2_sp_bodies_from_pm(converted),
+                         (converted, []))
+
+        # The output is one insertion: all authored body/constraint bytes
+        # remain in order, and only the target helper bodies are new.
+        mismatch = next(i for i, (a, b) in enumerate(zip(original, converted))
+                        if a != b)
+        inserted = len(converted) - len(original)
+        self.assertTrue(any(
+            converted[:i] + converted[i + inserted:] == original
+            for i in range(max(0, mismatch - 2), mismatch + 1)))
+        source_info = physics.parse_sp(original)
+        target_info = physics.parse_sp(converted)
+        self.assertEqual(source_info.bodies, target_info.bodies[:-2])
+        self.assertEqual(source_info.bars, target_info.bars)
+        self.assertEqual(source_info.joints, target_info.joints)
+        self.assertNotIn("missing universal body fuel_tank",
+                         physics.validate_sp(target_info))
+        self.assertNotIn("missing universal body driver_head",
+                         physics.validate_sp(target_info))
+
+    def test_pm_target_bodies_existing_values_and_ambiguity(self):
+        source = (b"[BODY]\nname=body mass=(602) inertia=(1,1,1)\n"
+                  b"[BODY]\nname=fuel_tank mass=(2.0) inertia=(3,3,3)\n"
+                  b"[JOINT]\nposbody=body negbody=fuel_tank\n")
+        converted, added = pipeline._add_gtr2_sp_bodies_from_pm(source)
+        self.assertEqual(added, ["driver_head"])
+        self.assertIn(b"name=fuel_tank mass=(2.0) inertia=(3,3,3)",
+                      converted)
+        self.assertEqual(pipeline._add_gtr2_sp_bodies_from_pm(converted),
+                         (converted, []))
+        complete = source.replace(
+            b"[JOINT]", b"[BODY]\nname=driver_head mass=(9.0) inertia=(8,8,8)\n[JOINT]")
+        self.assertEqual(pipeline._add_gtr2_sp_bodies_from_pm(complete),
+                         (complete, []))
+        # Legacy copies of partial or interleaved PM layouts stay byte-exact
+        # when no target helper can safely be inserted.
+        no_body = b"[HEADER]\n// authored alternate PM layout\n"
+        self.assertEqual(pipeline._add_gtr2_sp_bodies_from_pm(no_body),
+                         (no_body, []))
+        interleaved_complete = complete.replace(
+            b"[BODY]\nname=driver_head",
+            b"[JOINT]\nname=irrelevant\n[BODY]\nname=driver_head")
+        self.assertEqual(
+            pipeline._add_gtr2_sp_bodies_from_pm(interleaved_complete),
+            (interleaved_complete, []))
+        with self.assertRaisesRegex(ValueError, "interleaved"):
+            pipeline._add_gtr2_sp_bodies_from_pm(
+                source.replace(b"[JOINT]", b"[JOINT]\n[BODY]\nname=other\n"))
+        with self.assertRaisesRegex(ValueError, "duplicate.*body"):
+            pipeline._add_gtr2_sp_bodies_from_pm(
+                source.replace(b"[JOINT]", b"[BODY]\nname=body\n[JOINT]"))
+        with self.assertRaisesRegex(ValueError, "expected one name"):
+            pipeline._add_gtr2_sp_bodies_from_pm(
+                b"[BODY]\nname=body mass=(1) name=fuel_tank\n")
+
+    def test_pm_target_body_failure_is_scoped_and_native_sp_is_unchanged(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            source = Path(td) / "source"
+            source.mkdir()
+            native = (b"[BODY]\r\nname=body mass=(1) inertia=(1,1,1)\r\n"
+                      b"pos=(0,0,0) ori=(0,0,0)\r\n")
+            (source / "Native.sp").write_bytes(native)
+            (source / "Ambiguous.pm").write_bytes(
+                b"[BODY]\r\nname=body mass=(1)\r\n"
+                b"[BODY]\r\nname=body mass=(2)\r\n")
+            target = Path(td) / "target"
+            report = pipeline.convert_car(source, target, auto_embedded=False)
+            self.assertEqual((target / "Native.sp").read_bytes(), native)
+            self.assertFalse((target / "Ambiguous.sp").exists())
+            self.assertEqual(len(report["failed_configs"]), 1)
+            self.assertIn("duplicate [BODY] name body",
+                          report["failed_configs"][0]["reason"])
+
     def test_flatten_nested_category_layout(self):
         import tempfile
         with tempfile.TemporaryDirectory(

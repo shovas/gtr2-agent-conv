@@ -3137,11 +3137,27 @@ def convert_car(source: str | Path, target: str | Path,
             norm = _normalize_tbc_compounds_for_gtr2(text)
             if norm != text:
                 data = norm.encode("latin-1", errors="replace")
+        sp_bodies_added: list[str] = []
+        if suffix == ".pm" and role == ".sp":
+            try:
+                data, sp_bodies_added = _add_gtr2_sp_bodies_from_pm(data)
+            except ValueError as exc:
+                report["failed_configs"].append({
+                    "file": rel.as_posix(), "target": target_rel.as_posix(),
+                    "reason": f"pm->sp target body adaptation refused: {exc}"})
+                continue
         try:
             out, change = _adapt_config(
                 target_rel.name, data, templates.get(target_rel.suffix.lower()))
         except Exception as exc:
             out, change = data, {"error": str(exc)}
+        if suffix == ".pm" and role == ".sp":
+            change = dict(change)
+            change["target_standard_bodies_added"] = sp_bodies_added
+            report.setdefault("sp_target_bodies", []).append({
+                "source": rel.as_posix(), "target": target_rel.as_posix(),
+                "added": sp_bodies_added,
+                "provenance": "stock GTR2 .sp target defaults; not source physics"})
         report["adapted"][target_rel.suffix.lower()] = change
         if role in (".eng", ".grb") and suffix != target_rel.suffix.lower() \
                 and not change.get("phys_values_transferred", True):
@@ -3953,6 +3969,69 @@ def _relocate_centered_wheel_gmt(dst: Path) -> dict:
     report["offsets"] = {name: list(shift) for name, shift in sorted(updates.items())
                          if translated_entries or translated_loose}
     return report
+
+
+_SP_SECTION_RE = re.compile(
+    rb"(?im)^[ \t]*\[([A-Z][A-Z0-9_&]*)\][ \t]*(?://[^\r\n]*)?(?:\r?\n|$)")
+_SP_BODY_NAME_RE = re.compile(
+    rb"(?i)(?<![A-Z0-9_])name[ \t]*=[ \t]*\"?([A-Z_][A-Z0-9_]*)\"?")
+_GTR2_SP_BODY_DEFAULTS = {
+    "fuel_tank": ("1.0", "1.0,1.0,1.0"),
+    "driver_head": ("5.0", "0.02,0.02,0.02"),
+}
+
+
+def _add_gtr2_sp_bodies_from_pm(data: bytes) -> tuple[bytes, list[str]]:
+    """Add only missing GTR2 helper bodies to a source .pm physical model.
+
+    These target-standard bodies are present with identical values in the
+    sampled stock GTR2 .sp corpus. All source bytes remain in order. Reject
+    ambiguous source body names rather than guessing which body to bind.
+    """
+    sections = list(_SP_SECTION_RE.finditer(data))
+    body_indices = [i for i, section in enumerate(sections)
+                    if section.group(1).lower() == b"body"]
+    if not body_indices:
+        return data, []
+    names: set[str] = set()
+    for i in body_indices:
+        start = sections[i].end()
+        end = sections[i + 1].start() if i + 1 < len(sections) else len(data)
+        found: list[str] = []
+        for line in data[start:end].splitlines():
+            code = line.split(b"//", 1)[0]
+            found.extend(match.group(1).decode("ascii").lower()
+                         for match in _SP_BODY_NAME_RE.finditer(code))
+        if len(found) != 1:
+            raise ValueError(f"[BODY] section {i}: expected one name, found {len(found)}")
+        if found[0] in names:
+            raise ValueError(f"duplicate [BODY] name {found[0]}")
+        names.add(found[0])
+    missing = [name for name in _GTR2_SP_BODY_DEFAULTS if name not in names]
+    if not missing:
+        return data, []
+    if body_indices != list(range(body_indices[0], body_indices[-1] + 1)):
+        raise ValueError("[BODY] sections are interleaved with other sections")
+    if b"\r\n" in data:
+        if b"\n" in data.replace(b"\r\n", b""):
+            raise ValueError("mixed source .pm line endings")
+        newline = b"\r\n"
+    elif b"\n" in data:
+        newline = b"\n"
+    else:
+        raise ValueError("source .pm has no line endings")
+    insertion = (sections[body_indices[-1] + 1].start()
+                 if body_indices[-1] + 1 < len(sections) else len(data))
+    prefix = data[:insertion]
+    added = bytearray(newline if not prefix.endswith(newline) else b"")
+    for name in missing:
+        mass, inertia = _GTR2_SP_BODY_DEFAULTS[name]
+        added.extend(newline.join((
+            b"[BODY]",
+            f"name={name} mass=({mass}) inertia=({inertia})".encode("ascii"),
+            b"pos=(0.0,0.0,0.0) ori=(0.0,0.0,0.0)",
+            b"", b"")))
+    return prefix + added + data[insertion:], missing
 
 
 def _adapt_config(name: str, data: bytes, template: bytes | None) -> tuple[bytes, dict]:

@@ -375,16 +375,16 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 655 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
-| Normal | 879 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run: 879 tests, 0 failures/errors, 3 optional skips in 567.3 s. |
-| Full | 1,588 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 658 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
+| Normal | 882 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run before the three added cases: 879 tests, 0 failures/errors, 3 optional skips in 567.3 s. The subsequent 882-test run took 688.2 s with two documentation/manifest count failures and three optional skips; focused repairs are tracked in the latest §13.5 card. |
+| Full | 1,591 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
 explicit unresolved bucket. ASAR names are indexed; `.pak`, `.gpk`, and
 InstallShield packages keep three roots partial. The report snapshot passes
 `--check`. Per-file conversion outcome measurement is separate follow-on work.
-The latest complete quick run passed 636 tests with one optional skip in 178.9 s; the latest normal run passed 879 tests with three optional skips in 567.3 s. Both exceeded their wall budgets under shared host load.
+The latest complete passing quick run passed 636 tests with one optional skip in 178.9 s; the latest passing normal baseline passed 879 tests with three optional skips in 567.3 s. Both exceeded their wall budgets under shared host load. A later 882-test normal run completed with two documentation count failures (not converter failures) before focused remediation.
 
 **N19 follow-up (2026-12-28):** a fresh quick run discovered one stale-count
 guard failure because this table still listed normal 853 and full 1,551. The
@@ -16261,3 +16261,114 @@ nice 5/ionice 2:6, ≤200 s outer cap, no-op debugger, no driving, owned
 cleanup and no-retry rule apply. This test isolates whether the missing
 target body records explain the **second** fault; it does not isolate the
 production ARMS fix or prove source physics fidelity.
+
+**SP discriminator result and converter work card (2026-12-30).** The
+registered two-body SP condition passed `DynMan::Restart`, reached
+`PlayerFile::Restart` at 31.1 s, loaded the selected Ferrari CAS, built
+366,245-byte Hungary HAT and rendered a 98.92% nonblack monitor. It then
+minidumped at static `0x51d61f` (runtime base `0xd40000`, EIP `0xe5d61f`,
+RVA `0x11d61f`, read of `0x54` through a null pointer) before drive view or
+telemetry. This is the already documented monitor-slot failure class, not
+an SP-body failure or Level 5 PASS. The one-shot is spent; normal CAS/SP
+and PLR are restored, the generated HAT is preserved only in the private
+evidence folder, selected source/sandbox hashes are unchanged, zero
+symlinks/minidumps or game/Wine/private Xvfb processes remain. Evidence:
+`../gtr2-project-archive/runtime-evidence/
+f12002-sp-target-bodies-diagnostic-20261230.qnqgde6h/` (`run1/summary.json`,
+trace, compact crash report, monitor image, `outcome_review.json`).
+
+**Highest-value eligible converter step:** implement a narrowly gated
+source `.pm`→target `.sp` compatibility append for absent target-standard
+`fuel_tank` and `driver_head` bodies. The two controlled F1 2002 conditions
+show the missing-body null and advancement beyond it; 26/26 stock GTR2
+SPs agree on the exact target default records. Preserve every source PM
+body/constraint byte and HDC physics value, insert only missing body records
+before Constraints, preserve line endings, do nothing for already complete
+or target-native `.sp`, and fail closed on duplicate/ambiguous body names.
+Report inserted names/provenance; label values as target defaults, not
+source Ferrari measurements. The unresolved template-derived HDC
+`FuelTankPos` versus source HDV `FuelTank` remains a separate fidelity
+work item. Do not encode the private `ARMS→F1_ARMS` rename as production
+without target-supported steering/material semantics.
+
+Implementation owner may edit only `race07_vehicle_to_gtr2.py` and focused
+tests; primary agent owns documentation, corpus reports, integration and
+commit. First use fixture/real-PM tests for source preservation,
+idempotence, existing-body/no-change, missing-one/two and ambiguous-name
+guards. Run focused quick tier first, then normal tier for the shared
+vehicle converter (soft 600 s; record overruns/failures, never jump to full).
+Only after tests pass, regenerate F1 2001 and F1 2002 family vehicle batches
+serially (`--no-resume --jobs 1 --source-compare`, each ≤600 s; bounded
+scratch ≤4 GiB total), audit package problems, selected SP body closure,
+source body retention and warning taxonomy. If a batch fails, preserve the
+report, fix or narrow the claim, and avoid a runtime promotion. Successful
+offline acceptance is target-body closure with unchanged source physics
+values and no new package failures; Level 5 remains blocked by production
+ARMS semantics and the post-Restart `0x51d61f` interaction. Update the
+matrix/capabilities/format findings/negative results and queue to the
+measured level, then pivot to the earliest independent breadth item rather
+than spend another ungrounded Wine run. Continue through these ordered
+steps autonomously within prerequisites and resource limits.
+
+#### Worker result — F1 target-standard SP body closure (2026-12-30)
+
+**Done offline; runtime pair still open.** The PM-to-SP converter inserts only
+missing stock GTR2 `fuel_tank`/`driver_head` `[BODY]` records and reports their
+target-default provenance. It refuses ambiguous source BODY names, leaves
+already complete PMs and target-native SPs unchanged, and preserves source
+bytes and line endings. Three focused tests passed. The shared-converter
+normal run completed 882 tests in 688.2 s with three optional skips and two
+documentation-count failures (new archive census file and added test counts);
+after syncing the manifest and tier tables, the two affected documentation
+modules passed 9/9 targeted tests in 14.17 s. The full normal suite was not
+rerun after those documentation-only corrections; no converter test failed.
+
+Serial `--no-resume --jobs 1 --source-compare` family batches finished in
+50.78 s (F1 2001) and 49.87 s (F1 2002), below their 600 s caps and within
+369 MiB scratch. Each converted 14/14 roots and 29 cars, with 0 errors,
+invalid archives, package problems, missing refs or source-comparison
+differences. F1 2001 produced 5,567 meshes/7,476 members; F1 2002 produced
+5,168/8,274. Independently read back all 14 SP files in each output: every
+one is byte-exact to its single shared source PM plus the two expected
+body records, and `validate_sp()` returned no warning. Each package audit
+retains one source AUD-key advisory (14 per family); the former missing-SP
+body advisories cleared. Reports:
+`../gtr2-project-archive/conversion-reports/vehicles/
+f1_sp_target_bodies_20261230/{f12001,f12002}.json`. This does not prove
+runtime playability: the diagnostic required a separate private CAS rename
+and subsequently failed at `0x51d61f`. Preserve that distinction. Do not
+repeat the same F1 pair without a new discriminating condition.
+
+#### Next ordered breadth work — Lexus LISF_01 + Orchard Lake Oval (2026-12-30)
+
+**Eligible after F1 offline closure.** Test a source-title car and track as
+one converted pair. The independent half-controls already passed Level 5:
+converted Lexus LISF_01 on stock Anderstorp rendered a 98.15% nonblack
+drive frame with telemetry and zero dumps; converted Orchard Lake Oval with
+stock Ferrari rendered 94.48% nonblack and built a 1,064,813-byte HAT.
+Evidence: `../gtr2-project-archive/runtime-evidence/l5-breadth-20261224/
+{w1_lexus_car,w1_lexus_track}/summary.json`. Those two successes do **not**
+establish the pair. Project benefit is a same-title Level 5 check for the
+Lexus IS F Track Time branch (11 cars, three track layouts), independent of
+the F1 ARMS and monitor-slot branch.
+
+First inspect the exact retained packages and source scope, and reject any
+stale converter output. Rebuild only the selected car/oval if needed. Run
+package validation, source comparison, selected CAR/CAS and TRK dependency
+audits, full referenced-GMT/material closure (not a five-GMT sample), and
+track AIW/HAT spawn checks. Accept the offline gate only with zero blocking
+selected refs, parse failures, and unexplained material gaps. If it fails,
+preserve the exact missing names and pivot to a bounded repair or the next
+breadth candidate. If it passes, make one full-copy private sandbox and
+pre-register exact input hashes, class/track selection, success and failure
+criteria, wall/process/disk caps, and cleanup before one serial Wine pair
+attempt. Use the canonical Wine quickstart, no-op debugger, `ulimit -u 400`,
+nice 5/ionice 2:6, one private Xvfb and ≤200 s outer launch. Level 5 requires
+selected CAR/CAS and TRK initialization, a drive view and matching telemetry,
+zero blocking CUBE/unresolved events and zero minidumps; distinguish a
+monitor-only or HAT-only result. No same-condition retry. Keep source trees
+read-only and archived evidence outside git. Update the matrix and queue with
+the exact result, then continue to the next eligible §13.4 breadth item.
+Continue through the ordered steps autonomously as far as evidence, resource
+limits and prerequisites permit; if one item blocks, document its condition
+and move to the next eligible item without waiting for another planning run.

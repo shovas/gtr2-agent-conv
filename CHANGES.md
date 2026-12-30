@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 04:21:57 -0500
+
+- Legacy F1 2001/2002 PM-to-SP conversion now adds missing GTR2-standard `fuel_tank` and `driver_head` helper bodies while retaining every source PM byte. Fresh 14-root family batches for each title produced 28/28 exact expected SP files, zero SP validation warnings, and zero package problems; 14 AUD advisories per family remain. A controlled F1 2002 runtime diagnostic advanced past the missing-body crash but hit a separate monitor-slot crash, so the converted pair has no Level 5 pass.
+
 ## 2026-12-30 01:11:27 -0500
 
 - The selected-track material audit now accepts repeated GMT names when all mounted converted copies are byte-identical, including checks against empty competing members. Across 14 GTR1 locations this safely added 1,351 per-layout GMT occurrences and 6,897 resolved active texture refs; the expanded safe subset resolves 211,767/220,926 with zero unmounted-only refs. Another 1,442 divergent GMT occurrences remain withheld pending client lookup evidence.

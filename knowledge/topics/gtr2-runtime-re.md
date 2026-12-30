@@ -1068,3 +1068,25 @@ breadth queue while this runtime branch awaits a sound rebase method.
   review. The original CAS and PLR were restored, the generated sandbox HAT
   removed, and selected source/sandbox hashes rechecked. Loaded-base caveat
   applies to future debugger addresses.
+
+### Controlled target-body SP insertion (2026-12-30)
+
+The third, separately preregistered private condition held the diagnostic
+`F1_ARMS` CAS and all selected car/track/HDC/tyre inputs fixed. It inserted
+only two exact stock GTR2 `[BODY]` records into a copy of `f1susp.sp`
+(5,412→5,609 bytes; source bytes preserved as prefix/suffix; target SP
+SHA-256 `6105f27ce3cefb244fc466f5f13f01071372a1b2f3aba66e9751166ad8d9e96c`).
+The run cleared `0x44b748`, initialized the selected Ferrari CAS, built
+Hungary HAT (366,245 bytes), reached `PlayerFile::Restart` at 31.1 s and
+rendered a 98.92% nonblack monitor. It then minidumped before a drive view
+at the separate monitor-slot reader static PE VA `0x51d61f`: loaded base
+`0xd40000`, EIP `0xe5d61f`, RVA `0x11d61f`, `0xc0000005` read of `0x54`
+through EDX=0. This is the known `0x51d61f` class, not evidence that body
+insertion caused it. The one-variable advancement strongly supports the
+missing `fuel_tank` body as the immediately preceding crash cause, but does
+not prove full pair compatibility or justify the unrelated diagnostic CAS
+rename as a production fix. Original CAS/SP/PLR were restored, generated
+sandbox HAT removed after archiving, selected source/sandbox hashes and
+zero-symlink/process cleanup rechecked. Evidence:
+`../gtr2-project-archive/runtime-evidence/
+f12002-sp-target-bodies-diagnostic-20261230.qnqgde6h/`.

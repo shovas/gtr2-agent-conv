@@ -382,8 +382,10 @@ resource lookup before editing physics. In the 2026-12-30 F1 2002 case,
 a one-line CAS diagnostic moved the first failure from `0x4bfa20` to
 `0x44b748`; static disassembly then traced the second null to the
 `fuel_tank` body lookup and matched it against source `.pm`, emitted `.sp`,
-and 26 stock target `.sp` controls. The next experiment changes only the
-missing target body records while holding the diagnostic CAS and other
-inputs fixed. Keep runtime base/RVA/section raw-offset checks and restore
+and 26 stock target `.sp` controls. The separately registered experiment
+changed only those target body records while holding diagnostic CAS and
+other inputs fixed; it advanced through Restart before the distinct
+`0x51d61f` monitor-slot failure. Keep runtime base/RVA/section raw-offset
+checks and restore
 each private diagnostic artifact after its one-shot result. Details and
 limits: `knowledge/topics/gtr2-runtime-re.md`.

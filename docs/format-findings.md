@@ -2847,6 +2847,9 @@ a null `fuel_tank` body pointer. Stock PE lookup and all 26 sampled stock
 GTR2 `.sp` files establish those two names as target requirements/defaults;
 the target body values are not source Ferrari measurements. This is a
 source-to-target schema gap, not a PM decode/copy failure. A private
-two-body discriminator is registered in `docs/current-mission.md`; no
-converter repair or Level 5 acceptance is established yet. Address chain,
+two-body private discriminator cleared `0x44b748` and reached Restart, then
+failed at the separate `0x51d61f` monitor-slot reader before drive view.
+The production PM-to-SP path now inserts only missing target-standard bodies;
+both F1 family batches pass exact SP byte/readback checks. This is offline
+target compatibility, not a Level 5 pair acceptance. Address chain,
 loaded-base caveat and evidence are in `knowledge/topics/gtr2-runtime-re.md`.
