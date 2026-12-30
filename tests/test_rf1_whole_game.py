@@ -132,6 +132,46 @@ class Rf1WholeGameTest(unittest.TestCase):
             self.assertEqual(_gmt_textures(out / 'Geo.gtr'), ['ROAD.TGA'])
             self.assertEqual(report['rf1_texture_extension_postpass']['fields_remapped'], 0)
 
+    def test_readable_stock_sky_mount_allows_alias_but_exact_stock_name_blocks(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            source = Path(td) / 'source' / 'Locations' / 'One'
+            layout = source / 'A'
+            layout.mkdir(parents=True)
+            (layout / 'A.SCN').write_text(
+                'MASFile=Geo.mas\nMASFile=Map.mas\n'
+                'MASFile=Skies_North.gtr\nMeshFile=Road.GMT\n',
+                encoding='latin-1')
+            _archive(source / 'Geo.mas', {'Road.GMT': _material_gmt('ROAD.TGA')})
+            _archive(source / 'Map.mas', {'ROAD.DDS': b'road-dds'})
+            stock = Path(td) / 'stock'
+            _stock_misc(stock)
+            sky = stock / 'GTR2Steam/GameData/Locations/shared/Skies_North.gtr'
+            _archive(sky, {'DAY.GMT': b'stock-day'})
+            out = Path(td) / 'out'
+            text_convert.convert_tree(source, out)
+            with mock.patch.object(driver, 'CORPUS_ROOT', stock):
+                positive = driver._rf1_texture_extension_postpass(source, out, ())
+            self.assertEqual(_gmt_textures(out / 'Geo.gtr'), ['ROAD.DDS'])
+            self.assertEqual(positive['fields_remapped'], 1)
+            self.assertEqual(positive['aliases'][0]['source_member'], 'ROAD.DDS')
+
+            _archive(sky, {'ROAD.TGA': b'stock-road'})
+            blocked = Path(td) / 'blocked'
+            text_convert.convert_tree(source, blocked)
+            with mock.patch.object(driver, 'CORPUS_ROOT', stock):
+                negative = driver._rf1_texture_extension_postpass(source, blocked, ())
+            self.assertEqual(_gmt_textures(blocked / 'Geo.gtr'), ['ROAD.TGA'])
+            self.assertEqual(negative['fields_remapped'], 0)
+
+            sky.unlink()
+            unreadable = Path(td) / 'unreadable'
+            text_convert.convert_tree(source, unreadable)
+            with mock.patch.object(driver, 'CORPUS_ROOT', stock):
+                refused = driver._rf1_texture_extension_postpass(source, unreadable, ())
+            self.assertEqual(_gmt_textures(unreadable / 'Geo.gtr'), ['ROAD.TGA'])
+            self.assertTrue(any(row['reason'] == 'co_mounted_archive_unattributed_or_unreadable'
+                                for row in refused['skipped']))
+
     def test_unreadable_co_mounted_archive_blocks_alias(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
             source = Path(td) / 'source' / 'Locations' / 'One'

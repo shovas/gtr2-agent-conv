@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 04:42:37 -0500
+
+- The source-backed rFactor-family texture field bridge now handles verified stock GTR2 sky mounts while retaining the exact-name and unreadable-mount guards. A fresh Lexus Orchard Lake Oval package resolves 5,980/5,980 active texture refs across 269/269 referenced GMTs under strict mounted audit, up from 942/5,980. The 11-car Lexus package remains audit-clean; the converted car/track pair is registered for a Wine Level 5 test.
+
 ## 2026-12-30 04:21:57 -0500
 
 - Legacy F1 2001/2002 PM-to-SP conversion now adds missing GTR2-standard `fuel_tank` and `driver_head` helper bodies while retaining every source PM byte. Fresh 14-root family batches for each title produced 28/28 exact expected SP files, zero SP validation warnings, and zero package problems; 14 AUD advisories per family remain. A controlled F1 2002 runtime diagnostic advanced past the missing-body crash but hit a separate monitor-slot crash, so the converted pair has no Level 5 pass.

@@ -61,20 +61,24 @@ def _rf1_texture_extension_postpass(source: Path, out: Path,
     by_basename: dict[str, list[Path]] = {}
     for path in paths:
         by_basename.setdefault(path.name.lower(), []).append(path)
-    # text_convert.scn_to_trk adds the stock Misc.gtr mount.  Its exact
-    # reference archive is outside the output tree; only this known mount is
-    # eligible for the exception.  Unknown external mounts stay blocking.
-    stock_misc_names: set[str] | None = None
-    if any('misc.gtr' in trk.read_text(encoding='latin-1', errors='replace').lower()
-           for trk in out.rglob('*.trk') if trk.is_file()):
-        misc = CORPUS_ROOT / 'GTR2Steam' / 'GameData' / 'Locations' / 'shared' / 'Misc.GTR'
-        if misc.is_file():
-            try:
-                _mt, stock_entries = mas_tool.read_archive(misc, read_data=False)
-                stock_misc_names = {
-                    Path(e.name.replace('\\', '/')).name.lower() for e in stock_entries}
-            except Exception:
-                stock_misc_names = None
+    # Only exact, readable stock GTR2 mounts may stand in for archives outside
+    # the output tree. A missing or unreadable mount still blocks a remap.
+    stock_shared_names: dict[str, set[str]] = {}
+    stock_dir = CORPUS_ROOT / 'GTR2Steam' / 'GameData' / 'Locations' / 'shared'
+    stock_files = ({p.name.lower(): p for p in stock_dir.iterdir() if p.is_file()}
+                   if stock_dir.is_dir() else {})
+    stock_allowed = ('misc.gtr', 'skies_central.gtr', 'skies_north.gtr',
+                     'skies_south.gtr')
+    for stock_name in stock_allowed:
+        path = stock_files.get(stock_name)
+        if path is None:
+            continue
+        try:
+            _mt, stock_entries = mas_tool.read_archive(path, read_data=False)
+        except Exception:
+            continue
+        stock_shared_names[stock_name] = {
+            Path(e.name.replace('\\', '/')).name.lower() for e in stock_entries}
     mounts: list[set[str]] = []
     for trk in sorted(p for p in out.rglob('*') if p.is_file()
                       and p.suffix.lower() == '.trk'):
@@ -139,7 +143,7 @@ def _rf1_texture_extension_postpass(source: Path, out: Path,
             continue
         report['archives_checked'] += 1
         if any((not by_basename.get(mounted)
-                and not (mounted == 'misc.gtr' and stock_misc_names is not None)) or
+                and mounted not in stock_shared_names) or
                any(archive not in loaded for archive in by_basename.get(mounted, []))
                for names in contexts for mounted in names):
             report['skipped'].append({'archive': str(path.relative_to(out)),
@@ -162,8 +166,8 @@ def _rf1_texture_extension_postpass(source: Path, out: Path,
             stem = Path(name).stem.lower()
             chosen = None
             for names in contexts:
-                if ('misc.gtr' in names and stock_misc_names is not None
-                        and name in stock_misc_names) or any(
+                if any(name in stock_shared_names.get(mounted, set())
+                       for mounted in names) or any(
                         Path(entry.name.replace('\\', '/')).name.lower() == name
                        for mounted in names
                        for archive in by_basename.get(mounted, [])

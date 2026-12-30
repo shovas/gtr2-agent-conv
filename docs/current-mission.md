@@ -376,8 +376,8 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 658 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
-| Normal | 882 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run before the three added cases: 879 tests, 0 failures/errors, 3 optional skips in 567.3 s. The subsequent 882-test run took 688.2 s with two documentation/manifest count failures and three optional skips; focused repairs are tracked in the latest §13.5 card. |
-| Full | 1,591 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Normal | 883 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest run passed 883 tests, 0 failures/errors, 3 optional skips in 626.1 s. The previous 882-test run had two documentation count failures, repaired and targeted-rerun before this pass. |
+| Full | 1,592 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -16372,3 +16372,67 @@ the exact result, then continue to the next eligible §13.4 breadth item.
 Continue through the ordered steps autonomously as far as evidence, resource
 limits and prerequisites permit; if one item blocks, document its condition
 and move to the next eligible item without waiting for another planning run.
+
+**Offline gate finding and bounded repair registration (2026-12-30).** A fresh
+Lexus vehicle batch converted 1 root/11 cars/94 meshes with 0 package
+problems or source-physics differences (one selected-gear-order advisory).
+The fresh Orchard Lake Oval converted 333/333 GMTs, 234 copied members,
+0 failed, and has 279 TRK mesh refs with 269/269 referenced GMTs parsed,
+no missing MAS/mesh, AIW, GDB or scene errors. Full mounted material
+closure is **942/5,980** active refs, with 132 missing TGA/BMP basenames
+representing 5,038 slots. All 132 have a unique same-stem DDS in the
+selected output, but the exact-source postpass declined all three local
+archives because the TRK also mounts stock `Skies_North.gtr`; that postpass
+currently recognizes only stock `Misc.gtr`. No Wine pair is eligible yet.
+Reports: `vehicles/lexus_pair_car_20261230.json` and
+`tracks/lexus_orchard_pair_{20261230,full_closure_20261230,
+source_dds_postpass_20261230}.json` under the sibling archive.
+
+Repair the existing source-backed postpass narrowly: accept a co-mounted
+stock sky archive only after reading the corresponding stock GTR2 member
+table, and retain the fail-closed rule for absent/unreadable/unknown mounts.
+Do not substitute a DDS if an original TGA/BMP name exists in any mounted
+archive. Add a positive and a negative fixture for stock-sky mount handling;
+run targeted quick tests, then normal tier because this changes a shared
+conversion driver. Only after passing tests, rerun the selected exact-source
+postpass (or its whole-game path) and full mounted closure on Lexus. Success
+means 5,980/5,980 active refs resolved, zero parse/selected-mount errors,
+source DDS hashes matched, and no shader-stage regression. If any of these
+fails, preserve exact residuals and pivot; do not use a visually rendered
+half-control as proof of pair quality. The code edit belongs to
+`rf1_whole_game.py` and its focused tests; no other converter file is needed.
+
+**Repair result and registered pair condition (2026-12-30).** The postpass
+now reads exact stock `Misc` and central/north/south sky archive member
+tables, treating an absent or unreadable mount as blocking. A focused test
+proved the positive stock-sky case, exact stock-name veto, and absent-sky
+veto; the normal tier passed **883 tests, 0 failures/errors, 3 optional skips
+in 626.1 s** (above the 300 s soft budget). On the fresh Lexus output,
+the exact-source postpass changed one geometry archive and 6,553 image
+fields, documenting 144 source-backed aliases; three skipped names were
+unneeded for the selected active closure. The selected Oval now parses
+**269/269** referenced GMTs and resolves **5,980/5,980** active texture
+slots under both full and strict mounted audits, with 0 unproven shaders,
+parse/missing refs, or unmounted-only slots. The 11-car Lexus package audit
+remains 0-problem. Reports: sibling archive
+`conversion-reports/tracks/lexus_orchard_pair_{source_dds_postpass,
+full_closure}_20261230.json` and
+`conversion-reports/vehicles/lexus_pair_car_20261230.json`. This is an
+offline pair gate only; a same-stem source DDS may still differ visually
+from an absent original TGA/BMP.
+
+The **single** Wine 11.22 Level 5 pair condition is preregistered at
+`../gtr2-project-archive/runtime-evidence/
+lexus-orchard-pair-20261230.eijMDra4/preregistration.json`: 25 exact
+launcher/Wine/prefix/source/selected-output hashes, selected `LISF_01.car`
+and `OrchardLake.trk`/`Orchard_Lake_Oval.AIW`, `LISF_upgrades.cas`,
+fresh `OrchardLake.hat`, matching `LISF #1` telemetry, nonblack drive view,
+Restart and no minidump or blocking loader event. The privately full-copied
+6.1 GiB sandbox has zero symlinks; the canonical Wine environment checker
+and exact-hash launcher `--preflight-only` both passed. Launch only that
+registration once with process cap 400, nice 5/ionice 2:6, private Xvfb,
+≤200 s outer limit and no driver input. Compact crashes before deleting
+dumps, restore PLR, archive the generated HAT then remove it from the
+sandbox, check no owned processes or symlinks remain, and record the result
+without promoting Wine evidence to native-Windows or fidelity proof. No
+same-condition retry; pivot after the measured outcome.
