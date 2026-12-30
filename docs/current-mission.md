@@ -17696,3 +17696,26 @@ filesystem as permitted by `docs/tmpdir-policy.md`, monitor it, and delete
 only task-owned disposable copies after preserving small evidence in the
 archive. Do not change production resolver precedence until the result is
 independently reviewed; mesh precedence still needs a separate cell.
+
+**Independent offline fallback — NT2004 Aarons99 selected-CAS census
+(registered 2026-12-30).** The latest NT2004 family batch reports 68/68
+structurally clean car packages, but audits only five GMTs per car; the
+Chevy/Aarons99 representative has 141 GMTs and eight mounted GTRs in that
+baseline. One representative reached Wine Level 5, and an older 45/45
+texture-name check is narrower than full active-slot closure. Verify
+`../isimotor/NT2004/Season04/Vehicles/Chevy/Aarons99` and the required
+`../isimotor/NT2004/main.dmp` config overlay (registered SHA-256
+`f4d143872683f20268d1e40a3f95b3ce3939fa57ddd0132e43a334b97cfd2752`)
+against `../gtr2-project-archive/conversion-reports/vehicles/
+nt2004_post_hdc_fix_20261227.json`. Do not trust older `/tmp` outputs as
+current. After the required quick test gate, rebuild only Aarons99 into a
+secure task-owned scratch folder, then run the opt-in full selected-CAS and
+distinct mounted-inventory audit. Cap combined conversion/audit at 300 s
+and new scratch at 1 GiB; keep it serial and do not run Wine. Register input
+and output hashes, exact selected denominator, unresolved/ambiguous names,
+source provenance and post-run integrity. Stop on overlay/hash drift,
+structural regression, budget, or unsupported selector semantics. If the
+pilot exposes a reusable source-backed fix, plan only affected roots before
+broader refresh; otherwise preserve the measured coverage and pivot. This
+work is independent of the BMW lookup probe and must not infer runtime
+fidelity from offline closure.
