@@ -16,9 +16,9 @@ structural validation and all 39 layouts active texture closure:
 309,852/309,852 layout-instance refs and 18,885/18,885 referenced GMT parses.
 Twelve layouts meet the stricter full-material clean rule; 27 retain shader
 diagnostics. These totals repeat shared assets across layouts. No Wine or
-fidelity status is promoted. The next bounded discriminator is Jacksonville's
-three two-slot `WIRES` materials mapped to a one-slot stock shader; see the
-latest §13.5 card.
+fidelity status is promoted. Jacksonville's three two-slot `WIRES` materials
+now retain their source shader name after the shape gate; stock shader
+equivalence and runtime fidelity remain unproven (latest §13.5 card).
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -28,6 +28,15 @@ plan for ISIMotor→GTR2 conversion across all 35 known isiMotor-lineage
 simulators. `AGENTS.md` points here. Pushes require an explicit fresh prompt;
 commits may be automatic.
 Superseded historical note: `docs/next-plan.md` (2026-12-15; the live comprehensive next-steps plan is §13 below).
+
+**Current GTR1 track update (2026-12-29):** The stock `MATH` material sentinels
+are preserved and selected-TRK unique DDS members repair legacy image names.
+A fresh 14-root full audit converted 33,130/33,130 source location GMTs,
+parsed 31,403/31,403 referenced GMTs, and resolved 140,619/147,075 active
+image refs against a package-wide index (upper bound pending strict mount
+audit). All 14 packages remain `review` (at least 6,456 unresolved slots and 13
+metadata reviews), so GTR1 track maturity is Level 3 partial. Source shader
+fidelity and Wine acceptance remain unproven; see the latest §13.5 card.
 
 This document is the single authoritative source for: what is verified, what is
 open, what is blocked, what is a problem, what can be improved, new ideas, and
@@ -368,7 +377,7 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 |---|---|---|---|
 | Quick | 646 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-29; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 167.9 s. |
 | Normal | 866 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-29; latest passing run was 866 tests, 0 failures/errors, 5 skips in 639.5 s. |
-| Full | 1,578 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,580 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -15090,3 +15099,112 @@ rewrite only when exact source bytes, a unique compatible selected-mount
 asset, or controlled visual/semantic evidence identifies the intended image.
 The next work unit should come from another unblocked queue card; do not
 repeat name-based replacement experiments on these four fields.
+
+**Next ordered breadth work — GTR1 Estoril full-material pilot (registered
+2026-12-29).** The 2026-12-27 GTR1 N28 sweep converted 33,130 meshes across
+14 location folders and 18 GDB/TRK pairs with no conversion failures, but
+its material audit sampled only five GMTs per location. Estoril's five-GMT
+sample already contains 11 unresolved TGA/BMP names; the mounted source
+`EstorilMap.gtr` has a same-stem DDS for each. This is a concrete, source-backed
+coverage question, while the remaining RaceRoom1 names have no such source.
+Compare two explanations: the existing resolver may already carry the DDS
+bytes but leave legacy GMT names unchanged, or an exact mounted source member
+may be missed during packaging. Do not infer visual equivalence from a stem.
+
+1. Run the focused harness/GTR1/closure quick gate, then one serial Estoril
+   conversion plus `full_material_closure=True` in secure scratch. Bound the
+   pilot to 300 seconds, one worker, 4 GiB of new scratch, and 12 GiB virtual
+   memory; check free space and limits first. Preserve the JSON report and
+   temporary package long enough to inspect every unresolved name, the TRK
+   mounts, source and emitted DDS hashes, and GMT field/active-ref context.
+2. If the result identifies a deterministic, mount-compatible converter gap,
+   design a source-backed field-scoped repair with ambiguity, length, and
+   byte-identity guards; test synthetic success/refusal and the real Estoril
+   consumer. Escalate to normal tier only for shared converter output changes.
+   Stop the repair if source meaning, selected mount, or target shader slot is
+   ambiguous; preserve explicit review rather than guessing.
+3. If Estoril gains verified offline closure with no structural/metadata
+   regressions, extend serially through the 14 GTR1 location roots/18 variants
+   under 300 seconds per root and 1,800 seconds total, with a fresh per-layout
+   active-ref denominator and provenance report. Stop a case on conversion
+   errors, parse failure, unexplained metadata loss, or scratch pressure;
+   classify that case and continue other eligible roots. Update the matrix,
+   coverage, mission and archive manifest with exact measured results. This
+   audit does not establish runtime playability or source visual fidelity.
+
+Continue through these steps autonomously as evidence and resources allow;
+if this card blocks, record the exact reason and take the next eligible
+breadth or runtime card without waiting for another planning run.
+
+**GTR1 Estoril pilot result (2026-12-29).** The prechange full audit parsed
+866/866 TRK-referenced GMTs, resolved 725/11,078 active image-looking fields,
+and found 2,215 shader sequence mismatches. The old `M-FPDriver2` material
+cloned the source primary image into two stock `MATH` sentinel fields; these
+were false image dependencies and role mismatches. An exact-source-only copy
+control changed zero fields and added zero members. Preserving the stock
+`MATH` fields reduced the true active image denominator to 6,648 and removed
+all sequence mismatches. The selected-TRK, unique same-stem DDS bridge then
+resolved **6,201/6,648** active refs; **447 slots/67 distinct names remain**,
+so Estoril is still `review`. All 866 referenced GMTs parse, metadata delta
+is clean, and the structural audit has zero problems. The independent
+before/after field control checked all 880 changed generated GMTs: 4,498
+fields restored the stock `MATH` sentinel, 5,838 fields changed to exact
+selected-mount DDS member names, and no bytes outside parsed 64-byte texture
+fields changed. Recorded source/output SHA-256 matches for 386 unique DDS
+payloads; duplicate or differing-hash source stems remain ineligible. The
+selected source TRK, DDS/member spellings/hashes and 306 field-pair counts are
+in `gtr1_estoril_mounted_dds_provenance_20261229.json`; audit and byte-control
+reports are alongside it in the sibling track archive. All three pilot
+packages (baseline, exact-source copy control, revised) are retained in
+`conversion-artifacts/tracks/gtr1_estoril_material_20261229/` outside the
+repository so the byte control can be rerun. Quick focused gate:
+55/55 pass; normal gate: 874 tests, zero failures/errors, three optional
+skips in 511.2 seconds after the archive manifest and full-tier count claims
+were brought current. This proves partial offline name/role closure, not
+source image equivalence, source shader fidelity, or runtime acceptance. A
+separate retained-package mount check found zero Estoril resolved slots that
+rely only on unmounted `Estoril_LowTex.gtr`.
+**GTR1 family full-material sweep (2026-12-29).** After the passing normal
+gate, all 14 source location roots were regenerated serially in 405.92
+seconds. The independently inventoried source denominator is 69 location
+archives with **33,130/33,130 GMT members converted** and 18 GDB/TRK pairs.
+The full audit parsed **31,403/31,403 TRK-referenced GMTs**, scanned 49,025
+materials, and resolved **140,619/147,075 active image refs (95.61%)** against
+the package-wide texture index. This family figure is an **upper bound** for
+strict selected-TRK-mounted closure: the current auditor indexes local
+archives even if a TRK does not mount them. Estoril's retained package was
+checked separately and has zero such overcounts; the other roots were not
+all checked at the active-ref level.
+All 14 packages have zero conversion failures, structural audit problems,
+or shader sequence mismatches; all 14 remain `review` because **6,456 active
+slots are unresolved** (and 13 have metadata reviews). The previous five-GMT
+sampling supported neither full material closure nor Level 4 complete
+dependency coverage. Emitted TRK mount stems were observed for nine roots
+(including the retained Estoril pilot), with no unexpected source stem drops;
+the five packages deleted before observation are labeled `not_observed`,
+not silently assumed mounted. Evidence: `gtr1_mounted_dds_sweep_20261229/`
+aggregate and 14 per-root reports in the sibling archive. Track maturity is
+**Level 3 partial** pending source-backed residual resolution, selected
+mount verification where unobserved, and semantic/runtime validation.
+The maturity snapshot now marks GTR1 tracks Level 3 partial; the project's
+100% product numerator remains unchanged because GTR1 cars were already
+partial.
+
+**Next ordered audit discriminator — strict mounted closure.** Add a bounded,
+read-only selected-TRK-mounted texture index to the full-material auditor,
+keeping loose images and only actually mounted stock/shared archives. Test a
+package with an unmounted archive that is the sole source of an image and a
+package with a mounted local archive; preserve existing source/content search
+semantics. Compare all 14 GTR1 package reports against the strict result in
+one serial sweep without changing converter output. Treat any lower count
+as a newly exposed dependency gap and classify before raising maturity.
+
+**Next GTR1 source reconsideration.** Do not guess replacements for the 6,456
+remaining slots or call the stock driver shader chain source-equivalent.
+Classify residual names by exact mounted source member, ambiguous duplicate,
+absent source, shared stock, and source material texture count before any
+further rewrite. The Estoril source table has 133 three-texture materials
+whose secondary texture record structure is not yet decoded by the current
+primary-only reader. A future repair needs a bounded source record grammar,
+field/role evidence, synthetic refusals, and a full consumer re-audit. In the
+meantime continue another unblocked breadth or runtime card autonomously.

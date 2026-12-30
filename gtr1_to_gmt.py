@@ -88,9 +88,10 @@ def read_gtr1_materials(data: bytes) -> list[dict] | None:
 
 
 def _normalize_gtr1_texture(name: str,
-                             available_textures: set[str] | None = None) -> str:
+                             available_textures: set[str] | dict[str, str] | None = None) -> str:
     """Return a GTR2-resolvable texture filename for a GTR1 material ref.
 
+    With an exact mounted DDS-name map, preserve that member's spelling.
     With source texture stems available, prefer an exact same-stem texture,
     then the animated ``<stem>00.DDS`` first frame (GTR1 stores animation
     bases as ``<base>.TGA`` or extensionless ``<base>`` plus numbered
@@ -103,6 +104,13 @@ def _normalize_gtr1_texture(name: str,
     stem = name.rsplit(".", 1)[0] if "." in name else name
     if available_textures is not None:
         available = available_textures
+        # Track callers can pass actual mounted member names, in addition to
+        # the older vehicle caller's extensionless stems. An exact DDS member
+        # is evidence to change a legacy TGA/BMP field to that copied image.
+        dds_key = (stem + ".dds").lower()
+        if dds_key in available:
+            return (available[dds_key] if isinstance(available, dict)
+                    else stem + ".DDS")
         if stem.lower() in available:
             return name if "." in name else stem + ".DDS"
         if (stem + "00").lower() in available:
@@ -123,9 +131,13 @@ def _template_material_info(template: bytes) -> dict | None:
         base = gmt_format.parse_gmt("template.gmt", data=template)
         if base.materials and len(base.tail) >= 8:
             material = base.materials[0]
+            # MATH is a stock shader sentinel, not an image dependency.
+            # Replacing it with the source diffuse name creates invalid
+            # non-Math fields in the template's Math stages.
             slots = tuple(r["field_offset"]
                           for r in gmt_format.material_texture_records(
-                              material))
+                              material)
+                          if r["name"].strip().upper() != "MATH")
             if slots:
                 info = {
                     "header": bytes(base.tail[:8]),
@@ -139,15 +151,16 @@ def _template_material_info(template: bytes) -> dict | None:
 
 
 def build_gtr1_material_tail(data: bytes, template: bytes,
-                             available_textures: set[str] | None = None
+                             available_textures: set[str] | dict[str, str] | None = None
                              ) -> bytes | None:
     """Build a GTR2 material tail from GTR1 source materials using a template.
 
     The GTR2 material record structure/shader layout is taken from the stock
     runtime template; material names and primary texture references are
-    converted from the GTR1 material table.  Every template texture slot is
-    pointed at the source primary texture so no template-only texture (e.g.
-    ``DRIVER_ARMS_MASK.DDS``) leaks into converted packages.
+    converted from the GTR1 material table.  Template image slots are
+    pointed at the source primary texture so template-only images (e.g.
+    ``DRIVER_ARMS_MASK.DDS``) do not leak into converted packages.  The
+    template's procedural ``MATH`` sentinel fields retain their stock value.
     """
     materials = read_gtr1_materials(data)
     if not materials:
@@ -253,7 +266,7 @@ def uvs_from_gtr1(data: bytes) -> list[tuple[float, float]] | None:
 
 
 def gtr1_to_gmt(data: bytes, template: bytes,
-                available_textures: set[str] | None = None) -> bytes:
+                available_textures: set[str] | dict[str, str] | None = None) -> bytes:
     """Build a one-submesh GTR2 GMT from GTR1 third-magic GMT bytes."""
     geometry = geometry_from_gtr1(data)
     if geometry is None:

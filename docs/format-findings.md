@@ -2446,11 +2446,15 @@ Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed c
   lists), so material starts are found by the `90 68` signature and validated
   against the declared count (281/281 Ferrari_550 GMTs, 269/269 sampled GTR1
   GMTs). `build_gtr1_material_tail()` builds GTR2 material records from the
-  stock `M-FPDriver2` template with the source material name and every template
-  texture slot pointed at the primary source texture: extensionless bases
+  stock `M-FPDriver2` template with the source material name and its three
+  image fields pointed at the primary source texture; the two stock `MATH`
+  sentinel fields remain procedural rather than being overwritten with image
+  names. Extensionless bases
   resolve to the `<base>00.DDS` first frame (e.g. `COCKPIT_BEAM` ->
-  `COCKPIT_BEAM00.DDS`), existing extended names (`.TGA`/`.BMP`) stay for
-  GTR2's extension-insensitive lookup, and unknown names fall back to
+  `COCKPIT_BEAM00.DDS`). Vehicle callers with only image-stem inventory retain
+  existing extended names (`.TGA`/`.BMP`); track callers with one exact DDS
+  member in the selected source TRK's mounted archives emit that member's
+  spelling. Unknown names fall back to
   `BLACK.DDS`; the vehicle converter pre-scans car and ancestor
   `Teams`/`Vehicles` archive image stems so `RAIN_ANIM.TGA` resolves to
   `RAIN_ANIM00.DDS`. The earlier assumption that the template's empty 4th
@@ -2460,6 +2464,19 @@ Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed c
   GTR1 `TALENT.GTR` archive because the stock driver material had been reused.
   GTR1 `TALENT.GTR` does carry generic `DRIVER_ARMS.DDS`, `DRIVER_BODY.DDS`
   and `DRIVER_HELMET.DDS`, so source-material conversion resolves them.
+  The 2026-12-29 Estoril full-material pilots distinguish the two defects:
+  the old five-image-field template yielded 2,215 shader-role sequence
+  mismatches and 725/11,078 active image refs resolved across 866/866 parsed
+  TRK-referenced GMTs; preserving `MATH` fields removes the sequence warnings
+  and reduces the true image denominator to 6,648. A selected-mount,
+  case-preserving same-stem DDS bridge then resolves 6,201/6,648 active image
+  refs. In a before/after comparison of all generated GMTs, 4,498 fields
+  became the template's literal `MATH` and 5,838 fields changed to an exact
+  mounted source DDS member name; all other bytes were unchanged, with 386
+  source/output DDS payloads matching by SHA-256. The 447 remaining active
+  refs and GTR1 source shader/slot semantics remain review items; 133 of
+  2,203 decoded source materials in `Estoril.gtr` declare three textures,
+  whereas the current reader exposes only the primary texture.
 - **CAS MASFile over-injection corrupted GTR2 archive handles (`0x63cfec`):**
   the converter inserted every converted source archive (including sibling
   team/livery `.gtr` files under the same model folder) into each source

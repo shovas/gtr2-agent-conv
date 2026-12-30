@@ -345,7 +345,8 @@ class VrlToGmtTest(unittest.TestCase):
         for material, texture in zip(parsed, expected):
             records = vrl_to_gmt.gmt_format.material_texture_records(material)
             self.assertTrue(records)
-            self.assertTrue(all(r["name"] == texture for r in records))
+            self.assertEqual([r["name"] for r in records],
+                             [texture, texture, texture, "MATH", "MATH"])
 
     def test_cli_missing_file_returns_clear_error(self):
         result = subprocess.run(

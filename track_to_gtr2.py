@@ -1625,13 +1625,13 @@ def _synthesize_minimal_gdb(track_name: str) -> bytes:
 
 def _convert_member_bytes(name: str, data: bytes,
                           vrl_template: bytes | None = None,
-                          image_stems: set[str] | None = None) -> bytes | None:
+                          image_stems: set[str] | dict[str, str] | None = None) -> bytes | None:
     """Convert one mesh member: GTR2 -> plain old -> ISI skip=4 -> MTS -> GTR1.
 
     ``vrl_template`` overrides the structural template used for VRL members
     (track callers pass :func:`_gtr2_track_template`).  ``image_stems`` is the
-    lower-case set of available image stems used to resolve GTR1 animated
-    texture bases.
+    lower-case set of available image stems or a unique mounted DDS-name map
+    used to resolve GTR1 material references.
     """
     try:
         decrypted = _decrypt_isi_member(name, data)
@@ -1730,15 +1730,14 @@ def _extract_member(package_dir: Path, name: str, data: bytes) -> bool:
 
 def convert_mas(source: Path, target: Path, limit: int = 0,
                 jobs: int = 1, vrl_template: bytes | None = None,
-                image_stems: set[str] | None = None,
+                image_stems: set[str] | dict[str, str] | None = None,
                 source_root_id: str | None = None,
                 source_archive_relative: str | None = None) -> dict:
     """Convert one AMS MAS archive into a GTR2 MAS archive.
 
     ``vrl_template`` is forwarded to VRL mesh conversion (track callers pass
-    :func:`_gtr2_track_template`).  ``image_stems`` (lower-case image stems
-    known to the vehicle/package) lets GTR1 material conversion resolve
-    animated texture bases to their ``<base>00.DDS`` frame.
+    :func:`_gtr2_track_template`).  ``image_stems`` can be lower-case vehicle
+    image stems or an exact mounted DDS-name map for GTR1 track materials.
     """
     _mtype, entries = mas_tool.read_archive(source)
     out_entries = []
@@ -2317,6 +2316,41 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 display.replace("\\", "/")).name
             tmp_path.write_bytes(data)
             archives.append(tmp_path)
+    # GTR1 material tables can name a TGA/BMP while the selected source TRK
+    # mounts only a same-stem DDS. Supply exact, uniquely selected DDS member
+    # names to the GTR1 converter; unmounted LowTex archives are excluded.
+    mounted_dds: dict[str, list[tuple[str, str]]] = {}
+    # Multiple sibling TRKs contribute to the archive conversion set, but
+    # their MASFile lists do not prove a member is mounted by this layout.
+    selected_archive_text = (
+        _config_bytes(source_trk).decode("latin-1") if source_trk is not None
+        else scn_text or "")
+    selected_archives: set[str] = set()
+    for line in selected_archive_text.splitlines():
+        match = re.match(r"^\s*MASFile\s*=\s*(.+?)\s*$", line, re.I)
+        if match:
+            value = match.group(1).split("//", 1)[0].strip().strip('"')
+            selected_archives.add(Path(value.replace("\\", "/")).stem.lower())
+    if selected_archives:
+        for source in archives:
+            if source.stem.lower() not in selected_archives:
+                continue
+            try:
+                _kind, members = mas_tool.read_archive(source, read_data=False)
+            except Exception:
+                continue
+            for member in members:
+                member_name = Path(member.name.replace("\\", "/")).name
+                if Path(member_name).suffix.lower() == ".dds":
+                    mounted_dds.setdefault(Path(member_name).stem.lower(), []).append(
+                        (source.name, member_name))
+    unique_dds = {
+        stem + ".dds": matches[0][1]
+        for stem, matches in mounted_dds.items() if len(matches) == 1
+    }
+    report["mounted_unique_source_dds"] = len(unique_dds)
+    report["mounted_ambiguous_source_dds"] = sum(
+        len(matches) != 1 for matches in mounted_dds.values())
     try:
         for source in archives:
             archive_key = source.name.lower()
@@ -2383,7 +2417,8 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                     source, source_root_id, source_root_path)
                 report["mas"][source.name] = convert_mas(
                     source, destination, limit=limit, jobs=jobs,
-                    vrl_template=_gtr2_track_template(), **identity)
+                    vrl_template=_gtr2_track_template(),
+                    image_stems=unique_dds, **identity)
             gtr_names.append(destination.name)
             gtr_paths.append(destination)
     finally:

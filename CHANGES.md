@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-29 23:58:12 -0500
+
+- GTR1 track conversion now preserves the stock material template's procedural `MATH` fields and selects exact mounted DDS member names for legacy TGA/BMP references. A fresh 14-location offline sweep converted 33,130/33,130 source GMTs, parsed 31,403/31,403 referenced GMTs, and resolved 140,619/147,075 active image refs against the package-wide index (an upper bound pending strict mount audit), with zero shader sequence mismatches. All locations remain in review because 6,456 active refs and metadata residuals remain; runtime and visual fidelity are unverified.
+
 ## 2026-12-29 22:56:27 -0500
 
 - RaceRoom The Game track conversion has a separate opt-in `--same-stem-dds` bridge that changes TGA material fields only when a unique source DDS decodes to the byte-identical mounted output image. All three Hockenheim layouts gained 663 resolved active texture-reference instances, reaching 41,892/41,968 across 9,157 parsed referenced GMT instances. The 76 remaining refs, one source-absent mesh per layout and shader diagnostics keep the family in offline review; rendering fidelity and runtime acceptance remain unverified.

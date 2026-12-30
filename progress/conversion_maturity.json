@@ -21,7 +21,7 @@
     "nt2003": {"tracks": {"level": 4}, "cars": {"level": 4, "partial": true}},
     "nt2004": {"tracks": {"level": 4}, "cars": {"level": 4, "partial": true}},
     "nsr": {"tracks": {"level": 4}, "cars": {"level": 4}},
-    "gtr1": {"tracks": {"level": 4}, "cars": {"level": 3, "partial": true}},
+    "gtr1": {"tracks": {"level": 3, "partial": true}, "cars": {"level": 3, "partial": true}},
     "gtl": {"tracks": {"level": 4}, "cars": {"level": 4}},
     "race07": {"tracks": {"level": 4}, "cars": {"level": 4}},
     "race_wtcc": {"inherits": "race07"},

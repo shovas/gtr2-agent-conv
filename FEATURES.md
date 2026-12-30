@@ -66,6 +66,8 @@ Generic VRL conversion and SCGT selector-specific conversion use real GTR2 struc
 
 Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; descriptor-less meshes have no UV source and are left unchanged.
 
+For complete GTR1 track folders, the converter keeps stock procedural `MATH` material fields and uses uniquely mounted, same-stem source DDS images for legacy TGA/BMP names. A full offline sweep converted 33,130 source GMTs; at least 6,456 active image references across 14 locations still need source-backed resolution, pending a strict mount audit.
+
 ## Transfer engine and gearbox physics values (partial)
 
 **What it does**: Copies a car's engine and gearbox settings from a `.eng` or `.grb` file into a GTR2 template. Torque curves and per-section gear-ratio tables are replaced in full, single settings are value-transferred, and GTR2-only settings stay intact. JCA-encrypted source files are handled automatically.
