@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -13,6 +14,7 @@ import gmt_format  # noqa: E402
 import gmt_layout  # noqa: E402
 import isi_crypt  # noqa: E402
 import mas_tool  # noqa: E402
+import mts_format  # noqa: E402
 import track_to_gtr2  # noqa: E402
 
 AIW = (
@@ -23,6 +25,53 @@ SCN = "SearchPath=Locations\\Shared\r\nSearchPath=Locations\\Test\r\n"
 
 
 class TrackToGtr2FallbackTest(unittest.TestCase):
+    def test_stock_track_template_rmbla_matches_shipped_dds_only_field_changes(self):
+        from corpus_paths import CORPUS_ROOT
+        archive = (CORPUS_ROOT / 'GTR2Steam/GameData/Locations/Anderstorp'
+                   / 'Anderstorp.gtr')
+        if not archive.is_file():
+            self.skipTest('stock Anderstorp archive not present')
+        raw = next(e.data for e in mas_tool.read_archive(archive)[1]
+                   if e.name.upper() == 'XCORNERL1S.GMT')
+        corrected = track_to_gtr2._correct_track_template_rmbla(raw)
+        old = gmt_format.parse_gmt('XCORNERL1S.GMT', data=raw)
+        new = gmt_format.parse_gmt('XCORNERL1S.GMT', data=corrected)
+        old_record = gmt_format.material_texture_records(old.materials[0])[0]
+        new_record = gmt_format.material_texture_records(new.materials[0])[0]
+        self.assertEqual(old_record['name'], 'RMBLA.TGA')
+        self.assertEqual(new_record['name'], 'RMBLA.DDS')
+        field = old.obj_list_offset + 8 + old_record['field_offset']
+        self.assertEqual(raw[:field], corrected[:field])
+        self.assertEqual(raw[field + 64:], corrected[field + 64:])
+        self.assertEqual(old.materials[0].name, new.materials[0].name)
+        self.assertEqual([s.raw for s in old.materials[0].stages],
+                         [s.raw for s in new.materials[0].stages])
+        self.assertEqual(track_to_gtr2._gtr2_track_template(), corrected)
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            names = track_to_gtr2._ship_track_template_textures(Path(td))
+            self.assertIn('RMBLA.DDS', names)
+            self.assertEqual((Path(td) / 'RMBLA.DDS').read_bytes()[:4], b'DDS ')
+
+        # Explicit source MTS image names take precedence over the fallback.
+        tail = mts_format.build_material_tail(
+            new, [{'name': 'SOURCE', 'textures': ['RMBLA.BMP']}])
+        self.assertIsNotNone(tail)
+        source_material = gmt_format._parse_materials(tail)[0]
+        self.assertEqual(gmt_format.material_texture_records(
+            source_material)[0]['name'], 'RMBLA.BMP')
+        with self.assertRaisesRegex(ValueError, 'texture layout'):
+            track_to_gtr2._correct_track_template_rmbla(
+                raw.replace(b'RMBLA.TGA', b'RMBLA.BMP', 1))
+        with mock.patch.object(track_to_gtr2, '_TRACK_TEMPLATE', None), \
+                mock.patch.object(track_to_gtr2, '_TRACK_TEMPLATE_TEXTURES',
+                                  [('RMBLA.TGA', b'readable source TGA'),
+                                   ('RMBLA.DDS', b'DDS ')]):
+            self.assertEqual(track_to_gtr2._gtr2_track_template(), raw)
+        with mock.patch.object(track_to_gtr2, '_TRACK_TEMPLATE', None), \
+                mock.patch.object(track_to_gtr2, '_TRACK_TEMPLATE_TEXTURES', []):
+            with self.assertRaisesRegex(ValueError, 'RMBLA texture missing'):
+                track_to_gtr2._gtr2_track_template()
+
     def test_parent_aiw_cam_fallback(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

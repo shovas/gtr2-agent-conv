@@ -375,9 +375,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 660 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
-| Normal | 889 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 889 tests, 0 failures/errors, 3 optional skips in 467.9 s. |
-| Full | 1,602 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 661 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
+| Normal | 890 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 890 tests, 0 failures/errors, 3 optional skips in 501.8 s. |
+| Full | 1,603 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -17153,3 +17153,234 @@ pivot to the earliest independent §13.4.3 work item. Update mission,
 matrix and negative-results index as warranted, sync archive manifest,
 and commit verified findings. Continue through ordered steps autonomously
 while prerequisites and evidence allow; do not wait for another plan.
+
+**F1 first-cell result and next cell (2026-12-30).** The exact 28-root
+`install_tree.py --dry-run` completed in 3.0 s with **12** duplicate planned
+destinations (`Teams/Arrows`, `BAR`, `FIA`, `Ferrari`, `Jaguar`, `Jordan`,
+`McLaren`, `Minardi`, `Sauber`, `School_Arrows`, `School_Minardi`, `Williams`),
+16 planned roots, zero other errors and zero writes. A selected Prost (2001)
++ Toyota (2002) + Hungary (2002) isolated install placed **3 packages,
+45 files, 42,019,552 bytes**; independent byte hashes matched every source
+file, with zero symlinks, conflicts, package or track audit problems. The
+auditor saw 4 cars, 1 TRK, 435 TRK mesh references and 32/32 resolved texture
+refs in only **5 sampled GMTs**. The combined audit also reports no root
+global GDB/stock shared metadata and unmatched 2001/2002 class tags; these
+are metadata gaps despite its `ok` structural status. This proves a selected
+offline cross-title install, not all 58 cars or 35 layouts, full material
+closure, runtime loading, or fidelity. Exact registration, dry-run stdout,
+install manifest, audit and byte review:
+`../gtr2-project-archive/conversion-reports/install/f1-cross-title-20261230.couga4xi/`.
+
+**Next bounded cell — title-qualified full car co-install (planned).**
+Hypothesis: flat team directory identity alone causes the 12 observed
+collisions; title-qualified destination folders can retain package bytes and
+local `<TEAMDIR>` references while avoiding overwrites. A direct
+`--replace` is rejected because it silently loses one title. Before staging,
+scan every car/CAS/HDC reference for hard-coded `Teams/<old-name>` or
+cross-team lookup, and reject any case needing an unproven rewrite. Start
+with the colliding Arrows/Arrows pair; verify local-only references before
+scaling. A read-only census also found duplicate casefold descriptor
+basenames across titles (15 `.car`, 15 `.cas`), which a folder-collision
+check cannot detect; preserve a complete basename-collision census and
+do not infer GTR2 UI/global lookup disambiguation from offline success. Make
+private full-copy staging folders named `F12001_<team>` and
+`F12002_<team>` (no symlinks or source edits), retaining file bytes; cap
+new scratch to 1 GiB and each serial command to 300 s. Run the same quick
+install-tree tests first. Dry-run all 28 staged roots plus the retained
+Hungary track, then install into a fresh isolated GameData and audit the
+combined tree. Verify 28 source-to-staged-to-installed file hash sets,
+58 expected cars, zero folder collision/package problems, and track audit
+counts; require local-only selected package reference resolution, and
+classify metadata/global GDB gaps separately. Stop on source identity
+ambiguity, unexpected external references, any content change, timeout,
+capacity pressure or audit problem. If clean, record this as a staging
+demonstration and plan a reusable namespace option only after a second
+consumer proof. Do not promote Wine, 35-layout completeness or fidelity.
+After closing this cell, inspect a fresh F1 2001 track package and other
+independent §13.4.3 breadth work. Continue autonomously while evidence and
+resources allow.
+
+**Title-qualified full car cell result (2026-12-30).** A private
+Arrows/Arrows pilot copied 41 files unchanged, passed local-only car audits
+with zero blocking problems (one known physics advisory per source), and
+installed six cars into two qualified folders with zero structural conflicts.
+Scaling the same byte-preserving method to all **28** source roots staged
+**502/502** car files (384,888,463 bytes), 58/58 cars, and zero local-only
+package problems or external sibling references. The dry run then planned
+28 qualified car roots plus Hungary with zero folder conflicts; the isolated
+install placed **29 packages, 512 files, 399,234,936 bytes**. Independent
+source→stage→installed SHA-256 inventories match for every car file and
+the Hungary track, with zero symlinks. Combined audit: `ok`, 58 cars,
+1 TRK, 435 TRK mesh refs, 5 sampled GMTs with 32/32 sampled active texture
+refs resolved, zero reported package/track problems or folder collisions.
+The 15 shared casefold `.car` and 15 `.cas` basenames (and other basename
+groups) remain a **global lookup/UI ambiguity**, even in distinct folders;
+the `ok` status does not settle it. The scratch install also lacks stock
+global metadata and has 15 class labels unmatched by any present GDB.
+Claim only offline title-qualified folder coexistence, not complete
+metadata, runtime selection, 35 layouts, full material closure or fidelity.
+Evidence: `../gtr2-project-archive/conversion-reports/install/f1-cross-title-20261230.couga4xi/`
+(`colliding_pair_*`, `all28_stage_review.json`, `all28_namespaced_*`,
+`all28_independent_review.json`). Source/game installs stayed read-only;
+no converter or installer code changed.
+
+**Next ordered cell — fresh F1 2001 Austria track in the two-title offline
+tree (planned).** Benefit: extend the 58-car coexistence proof to a track
+from each F1 title, using a current converter output instead of the missing
+historical `/tmp/opencode/f12001_tracks_v6...` package. The 2026-12-16
+Austria v6 report showed a clean 18-layout F1 2001 family, but its output
+path is absent now; the read-only source
+`../isimotor/F12001/Season01/Tracks/Austria` has loose SCN/AIW/CAM and
+MAS assets. Run scoped quick track/package tests first. Register source
+hashes, expected `Austria.trk`, exact source MAS selection, zero failed
+members/unresolved MAS/semantic package problems, and a ≤300 s serial,
+≤200 MiB added-scratch budget. Use `track_to_gtr2.py` with the Austria
+location/layout, `--jobs 1`, then `track_package_report.py` and exact
+source hash postcheck. Stop on unexpected missing archive, partial output,
+timeout, budget or audit failure. If clean, install this one package into
+the existing private qualified 58-car/Hungary tree, audit two TRKs and
+58 cars, verify all previous installed file hashes unchanged and no
+collision; otherwise preserve the bounded failure and pivot to a distinct
+§13.4.3 item. This is offline breadth only. The next separate question is
+whether GTR2 distinguishes duplicate car/CAS basenames and class labels
+at runtime; no Wine launch is registered by this cell. Continue as far as
+evidence and resource limits allow.
+
+**Fresh Austria and two-track join result (2026-12-30).** Scoped quick track
+and package tests passed **32/32 in 126.0 s** (over the quick target). A
+fresh serial conversion of the read-only Austria source completed in 4.6 s:
+**531 converted, 266 copied, 0 failed, 797 written** archive members,
+`Austria.trk`, no unresolved MAS, 12,630,504 package bytes, and unchanged
+hashes for all eight registered source SCN/AIW/CAM/MAS inputs. The package
+audit reports 339 TRK mesh refs, five sampled GMTs, 17/17 sampled texture
+refs resolved and zero semantic problems. Adding it to the qualified
+58-car/Hungary private tree preserved hashes for all **512** prior files,
+installed ten new Austria files, and yielded 58 cars, **two** TRKs,
+774 TRK mesh refs, ten sampled GMTs, 49/49 sampled texture refs resolved,
+zero package/track problems and zero folder collisions. This is structural
+and sampled image evidence only. Registration, build, audits and independent
+hash review are in the F1 cross-title report folder cited above. Global
+metadata gaps and duplicate car/CAS basenames still prevent a full
+co-install/runtime claim.
+
+**Next ordered F1 evidence cell — strict material closure for both selected
+tracks (planned).** The install auditor samples five GMTs per package; it
+cannot justify complete texture coverage. Use the already-passing scoped
+quick track auditor gate, freeze current Austria/Hungary package hashes,
+then run `track_package_report.audit_package(...,
+full_material_closure=True)` separately for both isolated track packages
+with a ≤120 s serial limit per track and no package mutation. Preserve all
+referenced-GMT counts, active slot totals, unresolved texture names,
+unproven shader stages, parse errors, and exact package hashes. Classify
+source-absent names against the source inventory before proposing any
+alias; do not fabricate assets. Stop on parser failure or unexpectedly
+missing referenced GMTs; otherwise record clean or residual outcome in
+mission and matrix. After that, choose a distinct breadth queue item or a
+source-backed repair only if the new evidence makes it actionable. No Wine
+or fidelity promotion; continue autonomously.
+
+**Strict two-track result and target-stock-backed fallback repair card
+(2026-12-30).** Full audits parse **329/329** Austria TRK-referenced GMTs
+and **425/425** Hungary GMTs. Hungary resolves **1,565/1,565** active
+texture slots, zero missing or unproven stages. Austria resolves
+**944/966**; all 22 unresolved slots have one basename `RMBLA.TGA`, zero
+unproven stages, no parser or referenced-GMT failures. The writer's stock
+Anderstorp track template names `RMBLA.TGA`, but
+`track_to_gtr2._ship_track_template_textures()` ships the exact stock
+`RMBLA.DDS` payload. Source Austria `Austriamap.mas` also contains
+`RMBLA.BMP` and exact BMPs for extensionless material tokens such as
+`LOGOA`/`PTRGLOW`; the BIK billboard mapping remains unknown. Thus the
+22-slot fallback mismatch is a measured converter dependency defect, not
+proof that source RMBLA.BMP should replace a video or extensionless
+texture. Full audit evidence is the per-track `*_full_material_audit.json`
+in the F1 cross-title report folder above.
+
+**Recommended narrow repair.** Correct only the exact stock track
+template's `RMBLA.TGA` fallback texture name to `RMBLA.DDS` in
+`_gtr2_track_template()` before MTS/VRL conversion, retaining the template
+stage/layout and the byte-proven stock DDS that is already shipped. Compare
+with (a) copying a DDS payload under a TGA filename, which makes the name
+lie about the format, and (b) source token/BIK remapping, which requires
+separate semantic evidence and must not be guessed. First inspect template
+bytes and active texture record to ensure a unique exact field; do not
+rewrite arbitrary substrings. Add a focused regression for converted MTS
+fallback names matching the shipped texture and an explicit-source BMP
+case remaining untouched. Run scoped quick first, then normal because the
+shared track template can affect multiple titles. Rebuild only Austria
+with a ≤300 s serial / ≤200 MiB scratch budget, compare source and
+output file hashes: expect only GMT archive bytes affected, no TRK/AIW/
+config change, 0 failed members, 329/329 GMT parses, 966/966 active slots
+resolved, zero new stage/semantic problems. Stop on changed source bytes,
+unexpected output fields, or any regression; keep the measured residual if
+the narrow repair cannot be proven. Update mission, matrix, technical
+findings, tests docs and changelog as needed; archive exact before/after
+and commit one verified change. Runtime, source-image fidelity and all
+layouts remain separate. Continue autonomously through the queue.
+
+**Stock-template fallback repair result (2026-12-30).** The stock
+`XCORNERL1S.GMT` has exactly one RMBL8 material/active texture record
+requesting `RMBLA.TGA`; the stock Anderstorp map has one readable
+87,528-byte `RMBLA.DDS` (SHA-256
+`4d9a28c97ee9784290809d2a8c1340f9725f168d6487341a31052e137479e52f`)
+and no TGA. The converter now validates that exact template material,
+flag, shader, record and zero-padded field before changing just that
+64-byte texture-name field to `RMBLA.DDS`. It preserves the source field
+if a readable exact TGA is present; ambiguous/missing stock assets fail
+closed. An explicit source `RMBLA.BMP` texture remains unchanged by the
+material-tail writer. Focused tests passed **30/30**. The first normal run
+had 890 tests and one documentation-count failure only; current tier
+counts were corrected in mission/testing protocol, the focused count
+check passed, and the restarted normal tier passed **890 tests, zero
+failures/errors, three optional skips in 501.8 s** (above 300 s target).
+
+A fresh Austria rebuild converted 531 members, copied 266, failed 0 and
+left all eight registered source hashes unchanged. Full strict audit now
+parses **329/329** referenced GMTs and resolves **966/966** active texture
+slots, with zero missing/unproven stages or package problems; Hungary
+remains **425/425** and **1,565/1,565** clean. Exact before/after archive
+readback shows only 159 GMT members changed, with **294** fallback field
+occurrences replaced byte-for-byte (`RMBLA.TGA`→`RMBLA.DDS`); all non-GMT
+archive members and the other seven package files are byte-identical.
+Only 22 of those fields were unresolved **active TRK-referenced** Austria
+slots; 148 changed GMT members are in the copied CDB archive and were not
+counted in that 329-GMT track denominator. The private 58-car/two-track
+install was updated with the corrected Austria package: all 512 other
+installed files retained hashes, all ten Austria files match the corrected
+package, and combined audit remains 58 cars/two TRKs/774 mesh refs/zero
+reported problems or folder collisions. F1 2001 source corpus inventory
+scanned 39 MAS/8,322 members: eight `RMBLA.BMP`, zero `RMBLA.TGA`;
+the source BMP is a distinct payload and no equivalence or fidelity is
+claimed. Evidence: `../gtr2-project-archive/conversion-reports/install/f1-cross-title-20261230.couga4xi/`
+(`rmbla_*`, `austria_fixed_*`, `hungary_full_material_audit.json`). No
+Wine or full-family runtime/metadata acceptance is added.
+
+**Next ordered breadth card — full CAS-mounted car image closure (planned).**
+The shared `vehicle_package_report.audit_vehicle_package()` samples five
+GMTs by default and resolves image names against broad local archive
+sets; a structural `clean` result can miss unmounted active image slots.
+The earlier SCGT Cmaps repair exposed this gap, while its 56-car
+336-GMT/3,417-slot independent census provides a known-good control. Add
+an opt-in, mount-aware full-material audit retaining the current default
+sampling behavior. For each selected CAR/CAS, resolve only declared
+local archives and explicitly identified shared mounts; report selected
+and alternate CAS separately, all referenced GMTs/materials/active slots,
+local/shared/unresolved image counts, missing/ambiguous archive names,
+duplicate basenames, parser failures, and source provenance. Do not let
+unselected CAS advisories or source-unlisted template fields silently
+invalidate selected-car outcomes. Competing shortcuts—scanning every
+local archive name without mount context or promoting sampled audits to
+full closure—would reproduce the SCGT false confidence. First use
+synthetic fixtures distinguishing mounted versus unmounted images and
+active versus stale strings, then the retained SCGT control (verify
+paths before use), then one non-SCGT pilot such as Race07 Amazon or AMS
+Opala. Quick first; normal for this shared auditor change. Cap the pilot
+to one package, ≤300 s and ≤1 GiB scratch; do not run Wine or rewrite
+corpora. Success is an auditable denominator and reproducible mount
+classification with no regression in existing structural gates, and
+SCGT's measured 3,417/3,417 control only if its CAS mount graph proves
+that same count. Stop at unresolved precedence, ambiguous selected CAS,
+parser shortfall or budget. Archive exact report/source hashes, update
+mission/matrix claims proportionally, and choose family-wide expansion
+only if the pilot finds a reusable issue. Continue through the steps
+autonomously; pivot on a precise blocker rather than waiting for another
+planning run.

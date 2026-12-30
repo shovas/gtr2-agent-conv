@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 08:22:25 -0500
+
+- F1 2001 Austria conversion now points its stock track-template fallback at the packaged `RMBLA.DDS` image. A fresh package resolves 966/966 active track texture references across 329/329 parsed GMTs, up from 944/966; the correction changes only exact fallback fields in GMT members. A private title-qualified F1 2001/2002 install structurally audits 58 cars and two tracks with zero folder collisions, while shared car filenames, metadata, runtime selection, and fidelity remain open.
+
 ## 2026-12-30 07:36:00 -0500
 
 - Sports Car GT car physics packages now point `TireBrand`, `Normal`, and `RestrictorPlate` at their emitted `.tyr` and `.eng` files. A fresh 56-car rebuild changed only those HDC fields, kept all 560 other package files byte identical, and retained 3,417/3,417 offline image-reference closure. An initial Wine load had exposed the missing names and crashed before Restart; the corrected Wine check cleared those warnings but crashed at the same pre-Restart address, so runtime loading remains unverified.

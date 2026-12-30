@@ -968,10 +968,29 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   with 3 failed members (`${TMPDIR:-/tmp}/opencode/f12001_tracks_v3/`); F1 2002
   `cdb.mas` 232/232 wheels convert, and 17/17 layouts package with 0 failures
   (`${TMPDIR:-/tmp}/opencode/f12002_tracks_v3/`); `batch_convert --family mts`
-  now includes prefixed members. Residual: the 2 F1 2001 members whose submesh
-  table fails validation remain unconverted. Full-tier test:
+  now includes prefixed members. This historical two-member residual was
+  superseded by the later versioned-header fix; current F1 2001 scan is
+  11,365/11,365. Full-tier test:
   `test_mts_converts_to_gtr2_gmt`, plus the prefixed-member regression in
   `tests/test_track_to_gtr2.py`.
+
+- **Stock track-template image fallback (2026-12-30):** The Anderstorp
+  `XCORNERL1S.GMT` template has one RMBL8 material with one active 172-byte
+  texture record asking for `RMBLA.TGA`; its selected stock map instead
+  contains uniquely readable `RMBLA.DDS` (87,528 bytes, SHA-256
+  `4d9a28c97ee9784290809d2a8c1340f9725f168d6487341a31052e137479e52f`).
+  The track converter ships that DDS. A guarded exact-field substitution
+  aligns the template fallback name with the shipped file only when no
+  readable exact TGA is present; shader/geometry bytes stay identical.
+  Fresh F1 2001 Austria archive comparison found 159 changed GMT members
+  and 294 exact fallback fields, with all non-GMT members unchanged. Only
+  22 fields were unresolved active references in TRK-referenced GMTs:
+  strict closure rose 944/966→966/966 across 329/329 parsed GMTs. A full
+  F1 2001 source inventory (39 MAS/8,322 members) found eight
+  `RMBLA.BMP` members and no TGA; the source BMP and stock DDS have distinct
+  bytes and no demonstrated visual equivalence. The substitution is target
+  lookup compatibility, not source-image fidelity. Evidence:
+  `../gtr2-project-archive/conversion-reports/install/f1-cross-title-20261230.couga4xi/`.
 
 - **Material validator uses canonical `specialfx.tec` tokens**: the 29
   `Materials=` tokens in GTR2's own `specialfx.tec` were adopted as the valid

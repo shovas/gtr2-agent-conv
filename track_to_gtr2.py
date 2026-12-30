@@ -120,10 +120,10 @@ def _gtr2_track_template() -> bytes | None:
     The car-driver template carries a cockpit driver-arms material
     (WC_DRIVER_ARMS + DRIVER_ARMS textures); GTR2's track loader throws
     std::bad_alloc on it at session load (runtime-verified 2026-12-21).
-    A plain track mesh (Anderstorp rumble strip: material RMBL8,
-    L0NOLIGHTING/L1USEVERTEXONLY/L2DIFFUSET0, texture RMBLA.TGA) yields a
-    track-shaped material chain; the matching texture is shipped into
-    converted packages by the SCGT track converter.
+    A plain Anderstorp rumble-strip mesh yields a track-shaped material
+    chain. Its one stock texture field says RMBLA.TGA, while the only
+    available stock image has the name RMBLA.DDS; correct that field before
+    the template is copied into converted meshes.
     """
     global _TRACK_TEMPLATE
     if _TRACK_TEMPLATE is None:
@@ -133,12 +133,53 @@ def _gtr2_track_template() -> bytes | None:
         _TRACK_TEMPLATE = b""
         if archive.is_file():
             _mtype, entries = mas_tool.read_archive(archive)
-            for entry in entries:
-                if (entry.name.upper().endswith("XCORNERL1S.GMT")
-                        and entry.data is not None):
-                    _TRACK_TEMPLATE = entry.data
-                    break
+            selected = [entry for entry in entries
+                        if entry.name.upper() == "XCORNERL1S.GMT"]
+            if len(selected) != 1 or selected[0].data is None:
+                raise ValueError("stock Anderstorp XCORN template missing or ambiguous")
+            textures = _stock_track_template_textures()
+            has_tga = any(name == "RMBLA.TGA" for name, _data in textures)
+            if not has_tga and not any(name == "RMBLA.DDS"
+                                   for name, _data in textures):
+                raise ValueError("stock Anderstorp RMBLA texture missing")
+            _TRACK_TEMPLATE = _correct_track_template_rmbla(
+                selected[0].data, retarget=not has_tga)
     return _TRACK_TEMPLATE or None
+
+
+def _correct_track_template_rmbla(data: bytes, *, retarget: bool = True) -> bytes:
+    """Validate RMBL8 and change its one texture field only when needed."""
+    parsed = gmt_format.parse_gmt("XCORNERL1S.GMT", data=data)
+    if len(parsed.materials) != 1:
+        raise ValueError("unexpected Anderstorp template material count")
+    material = parsed.materials[0]
+    if (material.name != "RMBL8" or
+            len(material.raw) < gmt_format.MATERIAL_FLAGS_OFF + 4 or
+            struct.unpack_from("<I", material.raw,
+                               gmt_format.MATERIAL_FLAGS_OFF)[0] != 0x68900003 or
+            [stage.name for stage in material.stages] !=
+            ["L0NOLIGHTING", "L1USEVERTEXONLY", "L2DIFFUSET0"]):
+        raise ValueError("unexpected Anderstorp template material/shader")
+    records = gmt_format.material_texture_records(material)
+    if (len(records) != 1 or records[0]["name"] != "RMBLA.TGA" or
+            records[0]["gate"] != 1 or
+            records[0]["record_length"] != 172 or
+            records[0]["field_bytes"] != b"RMBLA.TGA" + bytes(55)):
+        raise ValueError("unexpected Anderstorp template texture layout")
+    field_start = parsed.obj_list_offset + 8 + records[0]["field_offset"]
+    field_end = field_start + 64
+    if data[field_start:field_end] != records[0]["field_bytes"]:
+        raise ValueError("Anderstorp template texture offset mismatch")
+    if not retarget:
+        return data
+    corrected = (data[:field_start] + b"RMBLA.DDS" + bytes(55) +
+                 data[field_end:])
+    check = gmt_format.parse_gmt("XCORNERL1S.GMT", data=corrected)
+    if (len(check.materials) != 1 or
+            [r["name"] for r in gmt_format.material_texture_records(
+                check.materials[0])] != ["RMBLA.DDS"]):
+        raise ValueError("Anderstorp template correction failed readback")
+    return corrected
 
 
 _SCGT_VRL_MATERIAL_TEMPLATE = None
@@ -198,13 +239,8 @@ def _strip_scn_groups(trk_text: str) -> tuple[str, dict]:
     return "".join(out), {"groups": groups_removed, "links": links_removed}
 
 
-def _ship_track_template_textures(target: Path) -> list[str]:
-    """Copy textures referenced by the stock track template loose into target.
-
-    The track template material (RMBL8) references RMBLA.TGA; GTR2 resolves
-    textures by searching the track folder, so a loose copy of the stock
-    Anderstorp RMBLA.DDS keeps fallback-template MTS/VRL/GTR1 meshes loadable.
-    """
+def _stock_track_template_textures() -> list[tuple[str, bytes]]:
+    """Return readable stock Anderstorp RMBLA texture members once."""
     global _TRACK_TEMPLATE_TEXTURES
     if _TRACK_TEMPLATE_TEXTURES is None:
         from corpus_paths import CORPUS_ROOT
@@ -213,13 +249,28 @@ def _ship_track_template_textures(target: Path) -> list[str]:
                    / "Anderstorp" / "Anderstorpmap.gtr")
         if archive.is_file():
             _mtype, entries = mas_tool.read_archive(archive)
+            dds_entries = [entry for entry in entries
+                           if entry.name.upper() == "RMBLA.DDS"]
+            tga_entries = [entry for entry in entries
+                           if entry.name.upper() == "RMBLA.TGA"]
+            if (len(dds_entries) > 1 or len(tga_entries) > 1 or
+                    (dds_entries and (dds_entries[0].data is None or
+                                      not dds_entries[0].data.startswith(b"DDS "))) or
+                    (tga_entries and not tga_entries[0].data) or
+                    (not dds_entries and not tga_entries)):
+                raise ValueError("stock Anderstorp RMBLA image missing or ambiguous")
             for entry in entries:
                 if (entry.name.upper() in ("RMBLA.DDS", "RMBLA.TGA")
                         and entry.data is not None):
                     shipped.append((entry.name.upper(), entry.data))
         _TRACK_TEMPLATE_TEXTURES = shipped
+    return _TRACK_TEMPLATE_TEXTURES
+
+
+def _ship_track_template_textures(target: Path) -> list[str]:
+    """Copy stock Anderstorp RMBLA images loose into the converted track."""
     names: list[str] = []
-    for name, data in _TRACK_TEMPLATE_TEXTURES:
+    for name, data in _stock_track_template_textures():
         target.mkdir(parents=True, exist_ok=True)
         (target / name).write_bytes(data)
         names.append(name)

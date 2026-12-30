@@ -480,3 +480,9 @@ records; HAT output remains structural, not in-game validated. `--jobs N` (1 def
   5,484 copied/0 failed/19,381 written; 18 TRKs/10,245 mesh refs/17,822 AIW waypoints;
   `f12001_track_packages_v6_20261216.json`). Embedded
   material tables are emitted as GTR2 material records with template fallback.
+  The stock Anderstorp track template's `RMBLA.TGA` fallback field now
+  changes to `RMBLA.DDS` only when that exact TGA is absent and the stock
+  DDS is uniquely readable; the parsed RMBL8 material/field layout is
+  checked before the change. A fresh F1 2001 Austria package resolves
+  966/966 active track texture refs across 329/329 referenced GMTs.
+  This target-stock fallback does not establish source-image fidelity.
