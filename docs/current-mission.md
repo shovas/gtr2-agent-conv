@@ -8590,12 +8590,14 @@ residual list now contains 16 unresolved bitmap names beyond the `TALENT.GTR`
 set (`bwhdlens.bmp`, `01b1.bmp`, `01b2.bmp`, `01b3.bmp`, `01bwnd.bmp`,
 `bwbtllt.bmp`, `01bf.bmp`, `window.bmp`, `wndsign.bmp`, `01bt.bmp`, `under.bmp`,
 `reflec.bmp`, `bwbhdlt.bmp`, `bwbylhdl.bmp`, `10bwt.bmp`, `01bl.bmp`). A
-read-only scan found none of these names in SportsCarGT loose files or MAS
-member names, none in the ASCII payloads of `VEHICLE.MAS` or `CDB.MAS`, and
-none in stock GTR2 `TALENT.GTR`. `simbin_text_tool.read_vrl()` resolves their
+then-bounded read-only scan reported none of these names in the sources it
+inspected, including `VEHICLE.MAS` and `CDB.MAS`, or in stock GTR2
+`TALENT.GTR`. This source-absence claim was superseded by the 2026-12-30
+complete car material census: all 16 names exist in `Mas/Cmaps.mas` (latest
+SCGT card). `simbin_text_tool.read_vrl()` resolves their
 origin: 15 names occur in G01BVA/B/C/D selector tables and `01BL` occurs in
 G01BVE. The converter emits each named selector as `<name>.BMP`, so these are
-source-named refs whose payloads are absent, not stale template slots. Current
+source-named refs rather than stale template slots. Current
 GTR2 archive audit resolves the driver-arm refs; the old assertion that
 `driver_arms.dds` remains unresolved was stale. The representative test now
 pins the exact 16 missing refs and expects no unresolved stock-shared refs.
@@ -16882,8 +16884,10 @@ scratch directory under `${TMPDIR:-/tmp}` and run one serial
 56 converted, 56 clean structural/package audits, 336 VRLs converted,
 zero failed VRLs. Then enumerate **every actual selected GMT** in each
 package archive, parse active material texture records, and resolve exact
-basenames only against that package's local files/archive members plus the
-explicit stock `TALENT.GTR` shared mount. Record active/resolved/missing
+basenames against that package's local files/archive members. Separately
+classify exact stock `TALENT.GTR` member matches: the emitted SCGT CAS does
+**not** explicitly mount TALENT, so a stock match is a candidate dependency,
+not verified runtime resolution. Record active/local/stock-candidate/missing
 slot counts by car, GMT, material, selector/slot, and name; separate
 package-local from stock-shared resolution. Compare missing names against
 the read-only 61-MAS/loose SCGT source member inventory for exact or unique
@@ -16904,3 +16908,58 @@ source provenance. Offline material lookup does not prove runtime loading,
 road rendering, vehicle physics or source-image fidelity. Continue through
 the steps autonomously; if this branch blocks, move to the next unblocked
 breadth package without waiting for another planning run.
+
+**Census result and correction (2026-12-30):** focused quick passed 25/25
+tests in 13.320 s. A fresh serial batch converted 56/56 cars and 336/336
+CDB VRLs, with 56/56 converter package audits clean and no failures. The
+complete emitted-GMT audit parsed all **336/336** GMTs and all **3,417**
+active image records (56 primary `VA` GMTs account for **779** slots).
+None of the emitted image names is present in its local geometry-only GTR,
+and the generated CAS declares only `<code>.gtr`, not `TALENT.GTR`.
+Crucially, **all 364 unique active BMP names have exactly one matching
+member in source `SportsCarGtUsa/Mas/Cmaps.mas`**; the earlier claim that
+the 16 G01BMWA names were absent from Sports Car GT MAS members was wrong.
+That archive has 575 members, and all 364 selected raw members decode to
+Windows `BM` bytes through the existing bounded SCGT decoder. This is a
+source-backed, project-wide car package opportunity rather than a
+source-absent blocker. Evidence: `../gtr2-project-archive/conversion-reports/
+vehicles/scgt-car-material-20261230.imkgft7e/` (`registration.json`,
+`car_batch.json`, `selected_material_census.json`, exact audit method).
+The 336-GMT denominator covers all emitted VRL variants; only the `VA`
+mesh is selected by the current CAS. This is offline dependency evidence,
+not client loading or image-fidelity evidence.
+
+**Next converter package — source Cmaps media closure.** Add the exact
+source `Cmaps.mas` members required by each car's six emitted GMTs to a
+package-local image-only GTR, and explicitly mount it from that car's CAS.
+Keep the geometry GTR byte-identical to the current converter output and
+leave material names/slots unchanged. Prefer this to a single global shared
+archive because the present installer copies self-contained car packages;
+a global mount would require new shared placement and cross-directory
+lookup assumptions. An in-place geometry-GTR expansion is simpler but
+obscures geometry-byte comparison and media provenance. Resolve source
+members by exact casefolded basename only, require unique payload, decode
+with `track_to_gtr2._decode_archive_bmp_member`, validate BM dimensions and
+size, write/read back a package-unique `<code>_cmaps.gtr`, and report source
+archive/member/payload and output SHA-256. Discover an exact sibling
+`Cmaps.mas` of `CDB.MAS` or accept an explicit CLI path; do not silently
+invent names or borrow an unrelated archive. Cache the source index and
+decoded selected payloads once per 56-car batch. If source media is absent,
+retain the currently partial package with a clear residual, rather than
+claiming source absence from a sample.
+
+**Validation and limits.** Primary agent owns docs, corpus registration,
+independent audit and commit; a delegate may own only the converter and
+focused tests. Add synthetic exact-member positive, absent/duplicate/raw
+decode/readback and CAS-mount tests, plus a real G01BMWA control. Run
+focused quick then normal before regeneration. Register `VEHICLE.MAS`,
+`CDB.MAS`, `Cmaps.mas` and stock-template hashes; one serial full batch
+≤300 s, full emitted-GMT audit ≤300 s, ≤1 GiB new scratch. Require 56/56
+clean packages, 336/336 GMTs parsed, **3,417/3,417** active image slots
+resolved through CAS-declared local archives, **779/779** primary VA slots,
+zero duplicate-name ambiguities, stable source hashes, and a collision-free
+56-car install dry-run. Stop on missing/duplicate exact source member,
+decode/readback failure, mount ambiguity, size cap, or structural regression;
+record partial evidence and pivot. Do not infer Wine load, driving or
+pixel-perfect fidelity from offline closure. Continue all ordered steps
+autonomously as prerequisites allow; do not wait for another planning run.
