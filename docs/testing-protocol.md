@@ -7,16 +7,16 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (661 tests in 66 modules, loader-authoritative on 2026-12-30; latest complete run 2026-12-28 passed all 636 tests with zero failures/errors and one optional skip in 178.9 s, exceeding the 60 s budget by 118.9 s):** Small, seeded random sample
+- **Quick (671 tests in 66 modules, loader-authoritative on 2026-12-30; latest complete run 2026-12-28 passed all 636 tests with zero failures/errors and one optional skip in 178.9 s, exceeding the 60 s budget by 118.9 s):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (890 tests in 89 modules, loader-authoritative `--list --count` on 2026-12-30; latest passing 2026-12-30 run had 890 tests in 501.8 s with zero failures/errors and three optional skips):** Broader but still sampled validation — larger seeded
+- **Normal (900 tests in 89 modules, loader-authoritative `--list --count` on 2026-12-30; latest passing 2026-12-30 run had 900 tests in 449.4 s with zero failures/errors and three optional skips):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (1,603 tests in 124 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-30. Full rerun explicit-only).**
+- **Full (1,613 tests in 124 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-30. Full rerun explicit-only).**
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.

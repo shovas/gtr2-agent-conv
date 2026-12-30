@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 09:00:36 -0500
+
+- Car package audits can now check every active image reference reached by selected CAR/CAS mounts. A corrected 56-car Sports Car GT batch resolves 779/779 selected body image slots and 3,417/3,417 mounted archive slots; a Race 07 BMW 320si pilot resolves 358/358 image slots across 76 selected GMTs, with six stock `MATH` fields classified separately. Exact byte-identical loose/archive duplicates are accepted as equivalent content, while conflicting or malformed dependencies remain visible. These are offline dependency results, not new runtime or fidelity acceptance.
+
 ## 2026-12-30 08:22:25 -0500
 
 - F1 2001 Austria conversion now points its stock track-template fallback at the packaged `RMBLA.DDS` image. A fresh package resolves 966/966 active track texture references across 329/329 parsed GMTs, up from 944/966; the correction changes only exact fallback fields in GMT members. A private title-qualified F1 2001/2002 install structurally audits 58 cars and two tracks with zero folder collisions, while shared car filenames, metadata, runtime selection, and fidelity remain open.

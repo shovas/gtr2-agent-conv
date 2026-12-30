@@ -1,5 +1,6 @@
 """Quick-tier tests for the semantic/dependency car-package auditor."""
 import os
+import struct
 import sys
 import tempfile
 import unittest
@@ -9,10 +10,270 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import mas_tool  # noqa: E402
+import gmt_format  # noqa: E402
+import track_to_gtr2  # noqa: E402
 import vehicle_package_report as report  # noqa: E402
 
 
 class VehiclePackageReportTest(unittest.TestCase):
+    def _make_active_image_package(
+            self, root: Path, *, field: bytes = b"VISIBLE.BMP\x00STALE.BMP") -> Path:
+        template = track_to_gtr2._gtr2_track_template()
+        if template is None:
+            self.skipTest("stock GTR2 track GMT template not present")
+        parsed = gmt_format.parse_gmt("body.gmt", data=template)
+        record = gmt_format.material_texture_records(parsed.materials[0])[0]
+        offset = parsed.obj_list_offset + 8 + record["field_offset"]
+        gmt = template[:offset] + field.ljust(64, b"\x00") + template[offset + 64:]
+        pkg = self._make_package(root)
+        mas_tool.write_archive(pkg / "Car.gtr", [mas_tool.Entry(
+            name="body.gmt", offset=0, size=len(gmt), zsize=0, data=gmt)],
+            mas_type=0)
+        mas_tool.write_archive(pkg / "unmounted.gtr", [mas_tool.Entry(
+            name="VISIBLE.BMP", offset=0, size=3, zsize=0, data=b"BMP")],
+            mas_type=0)
+        (pkg / "Alt.cas").write_text(
+            "MASFile=unmounted.gtr\r\nMeshFile=absent.gmt\r\n",
+            encoding="latin-1")
+        return pkg
+
+    def test_full_cas_image_audit_requires_selected_mount_not_broad_archive(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_active_image_package(Path(td))
+            result = report.audit_vehicle_package(
+                pkg, sample_gmt=1, full_material_closure=True)
+            full = result["material_closure"]
+            self.assertEqual(full["selected_cas"], ["Car.cas"])
+            self.assertEqual(full["referenced_gmt_files_parsed"], 1)
+            self.assertEqual(full["materials_scanned"], 1)
+            self.assertEqual(full["active_texture_refs"], 1)
+            self.assertEqual(full["resolved_active_texture_refs"], 0)
+            self.assertEqual(full["unresolved_active_texture_slots"], 1)
+            self.assertIn("visible.bmp", full["unresolved_active_texture_names"])
+            self.assertNotIn("stale.bmp", full["unresolved_active_texture_names"])
+            self.assertFalse(full["complete"])
+            # The old sampled path sees the unmounted archive; its fields stay
+            # unchanged and are not promoted to full closure.
+            self.assertIn("stale.bmp", result["unresolved_texture_names"])
+            self.assertEqual(result["gmt_sampled"], 1)
+
+            cas = pkg / "Car.cas"
+            cas.write_text(cas.read_text("latin-1") +
+                           "MASFile=unmounted.gtr\r\n", encoding="latin-1")
+            full = report.audit_vehicle_package(
+                pkg, full_material_closure=True)["material_closure"]
+            self.assertEqual(full["resolved_local_texture_refs"], 1)
+            self.assertEqual(full["unresolved_active_texture_slots"], 0)
+            self.assertTrue(full["complete"], full)
+
+    def test_full_cas_image_audit_reports_duplicate_selected_basename(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_active_image_package(Path(td))
+            for name in ("one.gtr", "two.gtr"):
+                mas_tool.write_archive(pkg / name, [mas_tool.Entry(
+                    name="VISIBLE.BMP", offset=0, size=3, zsize=0,
+                    data=name[:3].encode())], mas_type=0)
+            cas = pkg / "Car.cas"
+            cas.write_text(cas.read_text("latin-1") +
+                           "MASFile=one.gtr\r\nMASFile=two.gtr\r\n",
+                           encoding="latin-1")
+            full = report.audit_vehicle_package(
+                pkg, full_material_closure=True)["material_closure"]
+            self.assertEqual(full["active_texture_refs"], 1)
+            self.assertEqual(full["ambiguous_active_texture_slots"], 1)
+            self.assertEqual(full["resolved_active_texture_refs"], 0)
+            self.assertIn("visible.bmp", full["ambiguous_active_texture_names"])
+            self.assertFalse(full["complete"])
+
+    def test_full_cas_audit_collapses_only_byte_identical_loose_copies(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_active_image_package(Path(td))
+            gmt = next(e.data for e in mas_tool.read_archive(pkg / "Car.gtr")[1]
+                       if e.name == "body.gmt")
+            (pkg / "body.gmt").write_bytes(gmt)
+            (pkg / "VISIBLE.BMP").write_bytes(b"BMP")
+            (pkg / "Car.cas").write_text(
+                "SearchPath=<TEAMDIR>\r\nMASFile=Car.gtr\r\n"
+                "MASFile=unmounted.gtr\r\nMeshFile=body.gmt\r\n",
+                encoding="latin-1")
+            full = report.audit_vehicle_package(
+                pkg, full_material_closure=True)["material_closure"]
+            self.assertEqual(full["equivalent_duplicate_referenced_gmt_count"], 1)
+            self.assertEqual(full["equivalent_duplicate_image_slots"], 1)
+            self.assertEqual(full["ambiguous_active_texture_slots"], 0)
+            self.assertEqual(full["resolved_local_texture_refs"], 1)
+            self.assertTrue(full["complete"], full)
+            (pkg / "body.gmt").write_bytes(gmt + b"different")
+            (pkg / "VISIBLE.BMP").write_bytes(b"DIFFERENT")
+            full = report.audit_vehicle_package(
+                pkg, full_material_closure=True)["material_closure"]
+            self.assertEqual(full["equivalent_duplicate_referenced_gmt_count"], 0)
+            self.assertIn("Car.cas: body.gmt", full["ambiguous_referenced_gmts"])
+            self.assertFalse(full["complete"])
+            (pkg / "body.gmt").write_bytes(gmt)
+            full = report.audit_vehicle_package(
+                pkg, full_material_closure=True)["material_closure"]
+            self.assertEqual(full["ambiguous_active_texture_slots"], 1)
+            self.assertEqual(full["equivalent_duplicate_image_slots"], 0)
+            self.assertFalse(full["complete"])
+
+    def test_full_cas_image_audit_does_not_share_mounts_between_selected_cars(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_active_image_package(Path(td))
+            (pkg / "Second.car").write_text(
+                (pkg / "Car.car").read_text("latin-1").replace(
+                    "Graphics=Car.cas", "Graphics=Second.cas"),
+                encoding="latin-1")
+            (pkg / "Second.cas").write_text(
+                "SearchPath=<TEAMDIR>\r\nMASFile=Car.gtr\r\n"
+                "MASFile=unmounted.gtr\r\nMeshFile=body.gmt\r\n",
+                encoding="latin-1")
+            full = report.audit_vehicle_package(
+                pkg, full_material_closure=True)["material_closure"]
+            self.assertEqual(full["selected_cas"], ["Car.cas", "Second.cas"])
+            self.assertEqual(full["referenced_gmt_files"], 2)
+            self.assertEqual(full["unique_referenced_gmt_files"], 1)
+            self.assertEqual(full["active_texture_refs"], 2)
+            self.assertEqual(full["resolved_local_texture_refs"], 1)
+            self.assertEqual(full["unresolved_active_texture_slots"], 1)
+            inventory = full["mounted_archive_inventory"]
+            self.assertEqual(inventory["count_basis"],
+                             "selected CAS x mounted archive GMT")
+            self.assertEqual(inventory["gmt_files"], 2)
+            self.assertEqual(inventory["active_texture_refs"], 2)
+            self.assertEqual(inventory["resolved_local_texture_refs"], 1)
+            self.assertEqual(inventory["unresolved_active_texture_slots"], 1)
+            self.assertFalse(full["complete"])
+
+    def test_full_inventory_keeps_two_selected_cas_image_mounts_separate(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_active_image_package(Path(td))
+            mas_tool.write_archive(pkg / "first.gtr", [mas_tool.Entry(
+                name="VISIBLE.BMP", offset=0, size=3, zsize=0, data=b"ONE")],
+                mas_type=0)
+            (pkg / "Car.cas").write_text(
+                "SearchPath=<TEAMDIR>\r\nMASFile=Car.gtr\r\n"
+                "MASFile=first.gtr\r\nMeshFile=body.gmt\r\n",
+                encoding="latin-1")
+            (pkg / "Second.car").write_text(
+                (pkg / "Car.car").read_text("latin-1").replace(
+                    "Graphics=Car.cas", "Graphics=Second.cas"),
+                encoding="latin-1")
+            (pkg / "Second.cas").write_text(
+                "SearchPath=<TEAMDIR>\r\nMASFile=Car.gtr\r\n"
+                "MASFile=unmounted.gtr\r\nMeshFile=body.gmt\r\n",
+                encoding="latin-1")
+            full = report.audit_vehicle_package(
+                pkg, full_material_closure=True)["material_closure"]
+            self.assertEqual(full["referenced_gmt_files"], 2)
+            self.assertEqual(full["resolved_local_texture_refs"], 2)
+            self.assertEqual(full["ambiguous_active_texture_slots"], 0)
+            self.assertTrue(full["complete"], full)
+            inventory = full["mounted_archive_inventory"]
+            self.assertEqual(inventory["gmt_files"], 2)
+            self.assertEqual(inventory["active_texture_refs"], 2)
+            self.assertEqual(inventory["resolved_local_texture_refs"], 2)
+            self.assertEqual(inventory["ambiguous_active_texture_slots"], 0)
+            self.assertTrue(inventory["complete"], inventory)
+
+    def test_full_inventory_incomplete_when_selected_cas_mount_missing(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_active_image_package(Path(td))
+            (pkg / "Car.cas").write_text(
+                "SearchPath=<TEAMDIR>\r\nMASFile=Car.gtr\r\n"
+                "MASFile=unmounted.gtr\r\nMASFile=missing.gtr\r\n"
+                "MeshFile=body.gmt\r\n", encoding="latin-1")
+            full = report.audit_vehicle_package(
+                pkg, full_material_closure=True)["material_closure"]
+            inventory = full["mounted_archive_inventory"]
+            self.assertEqual(inventory["gmt_files_parsed"], 1)
+            self.assertEqual(inventory["resolved_local_texture_refs"], 1)
+            self.assertEqual(inventory["unresolved_active_texture_slots"], 0)
+            self.assertEqual(full["missing_archives"], ["Car.cas: missing.gtr"])
+            self.assertFalse(inventory["complete"])
+            self.assertFalse(full["complete"])
+
+    def test_full_cas_audit_rejects_truncated_material_record_table(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_active_image_package(Path(td))
+            gmt = bytearray(next(
+                e.data for e in mas_tool.read_archive(pkg / "Car.gtr")[1]
+                if e.name == "body.gmt"))
+            parsed = gmt_format.parse_gmt("body.gmt", data=bytes(gmt))
+            count_offset = (parsed.obj_list_offset + 8 +
+                            gmt_format.MATERIAL_TEXCOUNT_OFF)
+            struct.pack_into("<I", gmt, count_offset, 2)
+            malformed = gmt_format.parse_gmt("body.gmt", data=bytes(gmt))
+            self.assertEqual(len(malformed.materials), 1)
+            self.assertEqual(len(gmt_format.material_texture_records(
+                malformed.materials[0])), 1)
+            mas_tool.write_archive(pkg / "Car.gtr", [mas_tool.Entry(
+                name="body.gmt", offset=0, size=len(gmt), zsize=0,
+                data=bytes(gmt))], mas_type=0)
+            full = report.audit_vehicle_package(
+                pkg, full_material_closure=True)["material_closure"]
+            self.assertTrue(any("parsed 1/2 texture records" in item
+                                for item in full["material_record_errors"]))
+            self.assertTrue(any("parsed 1/2 texture records" in item
+                                for item in full["mounted_archive_inventory"][
+                                    "material_record_errors"]))
+            self.assertFalse(full["complete"])
+            self.assertFalse(full["mounted_archive_inventory"]["complete"])
+
+    def test_full_cas_audit_reports_extensionless_active_slot(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_active_image_package(
+                Path(td), field=b"EXTLESS\x00STALE.BMP")
+            full = report.audit_vehicle_package(
+                pkg, full_material_closure=True)["material_closure"]
+            self.assertEqual(full["active_texture_refs"], 0)
+            self.assertEqual(full["active_slot_refs"], 1)
+            self.assertEqual(full["unsupported_active_slots"], 1)
+            self.assertIn("extless", full["unsupported_active_slot_names"])
+            inventory = full["mounted_archive_inventory"]
+            self.assertEqual(inventory["active_slot_refs"], 1)
+            self.assertEqual(inventory["unsupported_active_slots"], 1)
+            self.assertFalse(inventory["complete"])
+            self.assertFalse(full["complete"])
+
+    def test_full_cas_audit_classifies_exact_math_sentinel(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_active_image_package(
+                Path(td), field=b"mAtH\x00STALE.BMP")
+            full = report.audit_vehicle_package(
+                pkg, full_material_closure=True)["material_closure"]
+            self.assertEqual(full["active_texture_refs"], 0)
+            self.assertEqual(full["active_slot_refs"], 1)
+            self.assertEqual(full["known_nonimage_sentinel_slots"], 1)
+            self.assertEqual(full["known_nonimage_sentinel_names"], {"MATH": 1})
+            self.assertEqual(full["unsupported_active_slots"], 0)
+            self.assertTrue(full["complete"], full)
+            inventory = full["mounted_archive_inventory"]
+            self.assertEqual(inventory["known_nonimage_sentinel_slots"], 1)
+            self.assertEqual(inventory["unsupported_active_slots"], 0)
+            self.assertTrue(inventory["complete"], inventory)
+
+    def test_full_cas_audit_ignores_unrelated_loose_gmt_and_image(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_active_image_package(Path(td))
+            elsewhere = pkg / "Elsewhere"
+            elsewhere.mkdir()
+            (elsewhere / "VISIBLE.BMP").write_bytes(b"BMP")
+            full = report.audit_vehicle_package(
+                pkg, full_material_closure=True)["material_closure"]
+            self.assertEqual(full["unresolved_active_texture_slots"], 1)
+            self.assertFalse(full["complete"])
+            (elsewhere / "other.gmt").write_bytes(
+                next(e.data for e in mas_tool.read_archive(pkg / "Car.gtr")[1]
+                     if e.name == "body.gmt"))
+            (pkg / "Car.cas").write_text(
+                "SearchPath=<TEAMDIR>\r\nMASFile=Car.gtr\r\n"
+                "MeshFile=other.gmt\r\n", encoding="latin-1")
+            full = report.audit_vehicle_package(
+                pkg, full_material_closure=True)["material_closure"]
+            self.assertIn("Car.cas: other.gmt", full["missing_referenced_gmts"])
+            self.assertFalse(full["complete"])
+
     def _make_package(self, td: Path, *, missing_mesh: bool = False) -> Path:
         from race07_to_gtr2 import _find_gtr2_gmt_template
         template = _find_gtr2_gmt_template()

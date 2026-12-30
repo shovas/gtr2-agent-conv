@@ -2,7 +2,7 @@
 """Semantic/dependency audit for converted GTR2 car packages.
 
 Unlike ``race07_vehicle_to_gtr2.validate_output()`` (which checks archive/GMT
-structure and required car keys), this auditor checks the full package closure:
+structure and required car keys), this auditor checks package dependencies:
 - every `.car` reference resolves locally or is a known stock shared file;
 - `.cas` MAS references and active `MeshFile=` entries resolve to local
   archive members (or are explicitly classified as external/shared);
@@ -10,15 +10,19 @@ structure and required car keys), this auditor checks the full package closure:
   separate from parse errors);
 - optional `--source` comparison checks that source torque curves, gear pools
   and mass values survive conversion (including embedded EXE overlays).
+- optional `--full-material-closure` checks every active image slot in GMTs
+  referenced by selected CAR/CAS mounts; the default GMT check is sampled.
 
 Usage:
-    vehicle_package_report.py <package-or-root> [--source DIR] [--json]
+    vehicle_package_report.py <package-or-root> [--source DIR]
+        [--full-material-closure] [--content-root DIR] [--json]
 """
 from __future__ import annotations
 
 import argparse
 import json
 import re
+import struct
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -38,6 +42,26 @@ _SHARED_CAR_FILES = frozenset({
 })
 _SHARED_ARCHIVES = frozenset({"stex.gtr", "talent.gtr"})
 _PHYSICS_SUFFIXES = (".eng", ".grb", ".hdc", ".tyr", ".dmg", ".hed", ".sp", ".aud")
+_IMAGE_SUFFIXES = frozenset({".dds", ".tga", ".bmp", ".jpg", ".jpeg", ".png"})
+
+
+def _checked_material_texture_records(material, label: str,
+                                      errors: list[str]) -> list[dict] | None:
+    """Reject a truncated or unsupported active-record table explicitly."""
+    raw = material.raw
+    offset = gmt_format.MATERIAL_TEXCOUNT_OFF
+    if len(raw) < offset + 4:
+        errors.append(f"{label}: {material.name}: missing texture count")
+        return None
+    declared = struct.unpack_from("<I", raw, offset)[0]
+    if declared > 128:
+        errors.append(f"{label}: {material.name}: unsupported texture count {declared}")
+        return None
+    records = gmt_format.material_texture_records(material)
+    if len(records) != declared:
+        errors.append(f"{label}: {material.name}: parsed {len(records)}/{declared} texture records")
+        return None
+    return records
 
 
 def _plain(data: bytes) -> bytes:
@@ -133,6 +157,382 @@ def _archive_members(path: Path, cache: dict[str, set[str]]) -> set[str]:
         names = set()
     cache[key] = names
     return names
+
+
+def _full_cas_material_closure(package: Path, car_paths: list[Path],
+                               basename_index: dict[str, list[Path]]) -> dict:
+    """Audit active image slots in GMTs reached from selected CAR/CAS mounts.
+
+    This deliberately does not use the package-wide archive-name index or
+    unselected alternate CAS files. A shared archive is eligible only when a
+    selected CAS explicitly names it and the caller supplied its content root.
+    """
+    package_root = package.resolve()
+    selected: dict[Path, set[str]] = defaultdict(set)
+    missing_cas: list[str] = []
+    for car in sorted(car_paths):
+        rel = car.relative_to(package).as_posix()
+        values = gtl.gdb_key_values(_plain(car.read_bytes()))
+        graphics = values.get("graphics")
+        if not graphics:
+            missing_cas.append(f"{rel}: Graphics absent")
+            continue
+        cas = _resolve_file(package, car.parent, graphics, basename_index)
+        if (cas is None or cas.suffix.lower() != ".cas" or
+                not cas.resolve().is_relative_to(package_root)):
+            missing_cas.append(f"{rel}: Graphics={_clean_ref(graphics)}")
+            continue
+        selected[cas].add(_clean_ref(values.get("genstring", "")))
+
+    mounted: dict[Path, dict] = {}
+    missing_archives: list[str] = []
+    ambiguous_archives: list[str] = []
+    missing_meshes: list[str] = []
+    ambiguous_meshes: list[str] = []
+    equivalent_meshes: list[dict] = []
+    selected_meshes: dict[tuple[Path, Path, str], dict] = {}
+    cas_mounts: dict[Path, list[Path]] = {}
+    cas_teamdir_search: dict[Path, bool] = {}
+    archive_errors: list[str] = []
+    for cas, genstrings in sorted(selected.items()):
+        cas_rel = cas.relative_to(package).as_posix()
+        text = _plain(cas.read_bytes()).decode("latin-1", errors="replace")
+        cas_teamdir_search[cas] = bool(re.search(
+            r"(?im)^\s*SearchPath\s*=\s*<TEAMDIR>\s*$", text))
+        mounts: list[Path] = []
+        for raw in re.findall(r"(?im)^\s*MASFile\s*=\s*([^\r\n]+)", text):
+            name = _clean_ref(raw)
+            if not name.lower().endswith(".gtr"):
+                missing_archives.append(f"{cas_rel}: {name}")
+                continue
+            archive = _resolve_file(package, cas.parent, name, basename_index)
+            if archive is None:
+                base = name.rsplit("/", 1)[-1].lower()
+                matches = basename_index.get(base, [])
+                item = f"{cas_rel}: {name}"
+                (ambiguous_archives if len(matches) > 1 else missing_archives).append(item)
+                continue
+            if archive.suffix.lower() != ".gtr":
+                missing_archives.append(f"{cas_rel}: {name}")
+                continue
+            if archive not in mounts:
+                mounts.append(archive)
+            if archive not in mounted:
+                try:
+                    _type, entries = mas_tool.read_archive(archive)
+                    mounted[archive] = {
+                        "scope": ("local" if archive.resolve().is_relative_to(package_root)
+                                  else "shared"),
+                        "entries": entries,
+                    }
+                except Exception as exc:
+                    archive_errors.append(
+                        f"{archive}: {type(exc).__name__}: {exc}")
+        cas_mounts[cas] = mounts
+        mesh_index: dict[str, list[dict]] = defaultdict(list)
+        for archive in mounts:
+            source = mounted.get(archive)
+            if source is None:
+                continue
+            for entry in source["entries"]:
+                if entry.name.lower().endswith(".gmt"):
+                    key = Path(entry.name.replace("\\", "/")).name.lower()
+                    mesh_index[key].append({"archive": archive, "entry": entry,
+                                            "scope": source["scope"]})
+        if cas_teamdir_search[cas]:
+            for path in sorted(cas.parent.iterdir()):
+                if path.is_file() and path.suffix.lower() == ".gmt":
+                    mesh_index[path.name.lower()].append({
+                        "archive": path, "entry": None, "scope": "local"})
+        for raw in _active_meshes(text):
+            ref = _clean_ref(raw)
+            if "<" in ref or ">" in ref:
+                candidates = _genstring_mesh_candidates(
+                    ref, {g for g in genstrings if g})
+            else:
+                candidates = {ref.lower()}
+            if not candidates:
+                missing_meshes.append(f"{cas_rel}: {ref} (unresolved selector)")
+                continue
+            for candidate in sorted(candidates):
+                name = candidate.rsplit("/", 1)[-1]
+                matches = mesh_index.get(name, [])
+                identity = f"{cas_rel}: {candidate}"
+                if not matches:
+                    missing_meshes.append(identity)
+                elif len(matches) > 1:
+                    try:
+                        payloads = [(m["entry"].data if m["entry"] is not None
+                                     else m["archive"].read_bytes()) for m in matches]
+                    except OSError:
+                        payloads = []
+                    if payloads and payloads[0] is not None and all(
+                            data == payloads[0] for data in payloads[1:]):
+                        equivalent_meshes.append({
+                            "cas": cas_rel, "name": candidate,
+                            "sources": [str(m["archive"]) + (
+                                "::" + m["entry"].name if m["entry"] else "")
+                                for m in matches]})
+                        match = matches[0]
+                        selected_meshes[(cas, match["archive"], name)] = match
+                    else:
+                        ambiguous_meshes.append(identity)
+                else:
+                    match = matches[0]
+                    selected_meshes[(cas, match["archive"], name)] = match
+
+    image_indexes: dict[Path, dict[str, list[dict]]] = {}
+    for cas in sorted(selected):
+        image_index: dict[str, list[dict]] = defaultdict(list)
+        for archive in cas_mounts[cas]:
+            source = mounted.get(archive)
+            if source is None:
+                continue
+            for member_index, entry in enumerate(source["entries"]):
+                name = Path(entry.name.replace("\\", "/")).name.lower()
+                if Path(name).suffix in _IMAGE_SUFFIXES:
+                    image_index[name].append({
+                        "scope": source["scope"], "archive": str(archive),
+                        "member": entry.name, "member_index": member_index,
+                        "readable": entry.data is not None})
+        # A direct TEAMDIR file is reachable only when this CAS declares that
+        # search path. Other loose search rules are not assumed here.
+        if cas_teamdir_search[cas]:
+            for path in sorted(cas.parent.iterdir()):
+                if path.is_file() and path.suffix.lower() in _IMAGE_SUFFIXES:
+                    image_index[path.name.lower()].append({
+                        "scope": "local", "file": str(path), "readable": True})
+        image_indexes[cas] = image_index
+
+    def image_payload(candidate: dict) -> bytes | None:
+        try:
+            if "file" in candidate:
+                return Path(candidate["file"]).read_bytes()
+            return mounted[Path(candidate["archive"])]["entries"][
+                candidate["member_index"]].data
+        except (OSError, KeyError, IndexError):
+            return None
+
+    def equivalent_images(candidates: list[dict]) -> bool:
+        if len(candidates) < 2:
+            return False
+        payloads = [image_payload(item) for item in candidates]
+        return payloads[0] is not None and all(
+            data == payloads[0] for data in payloads[1:])
+
+    materials = active = local = shared = unresolved = ambiguous = unsupported = sentinel = equivalent_images_count = 0
+    missing_images: dict[str, dict] = {}
+    ambiguous_images: dict[str, dict] = {}
+    unsupported_names: dict[str, dict] = {}
+    image_sources: dict[str, list[dict]] = {}
+    parse_errors: list[str] = []
+    material_record_errors: list[str] = []
+    for (cas, archive, name), match in sorted(selected_meshes.items()):
+        entry = match["entry"]
+        label = (f"{cas.relative_to(package)}: {archive}::{entry.name}"
+                 if entry is not None else f"{cas.relative_to(package)}: {archive}")
+        try:
+            data = entry.data if entry is not None else archive.read_bytes()
+            if data is None:
+                raise ValueError("unreadable GMT member")
+            parsed = gmt_format.parse_gmt(name, data=data)
+            if not parsed.meshes:
+                raise ValueError("no meshes")
+        except Exception as exc:
+            parse_errors.append(f"{label}: {type(exc).__name__}: {exc}")
+            continue
+        for material in parsed.materials:
+            materials += 1
+            records = _checked_material_texture_records(
+                material, label, material_record_errors)
+            if records is None:
+                continue
+            for rec in records:
+                token = rec["name"].replace("\\", "/")
+                key = token.rsplit("/", 1)[-1].lower()
+                if token.casefold() == "math":
+                    sentinel += 1
+                    continue
+                if Path(key).suffix not in _IMAGE_SUFFIXES:
+                    unsupported += 1
+                    row = unsupported_names.setdefault(
+                        key or "<empty>", {"count": 0, "samples": []})
+                    row["count"] += 1
+                    if len(row["samples"]) < 5:
+                        row["samples"].append(label)
+                    continue
+                active += 1
+                candidates = image_indexes[cas].get(key, [])
+                readable = [item for item in candidates if item["readable"]]
+                if len(candidates) > 1 and equivalent_images(candidates):
+                    equivalent_images_count += 1
+                    if any(item["scope"] == "local" for item in candidates):
+                        local += 1
+                    else:
+                        shared += 1
+                    image_sources.setdefault(
+                        f"{cas.relative_to(package).as_posix()}::{key}", candidates)
+                elif len(candidates) > 1:
+                    ambiguous += 1
+                    row = ambiguous_images.setdefault(key, {"count": 0, "samples": []})
+                    row["count"] += 1
+                    if len(row["samples"]) < 5:
+                        row["samples"].append(label)
+                elif len(readable) == 1:
+                    scope = readable[0]["scope"]
+                    if scope == "local":
+                        local += 1
+                    else:
+                        shared += 1
+                    image_sources.setdefault(
+                        f"{cas.relative_to(package).as_posix()}::{key}", readable)
+                else:
+                    unresolved += 1
+                    row = missing_images.setdefault(key, {"count": 0, "samples": []})
+                    row["count"] += 1
+                    if len(row["samples"]) < 5:
+                        row["samples"].append(label)
+    # Inventory every GMT in each selected CAS's mounts. Keep its image
+    # lookup scoped to that same CAS; a cross-CAS union invents ambiguity.
+    inventory_gmts = inventory_parsed = inventory_materials = 0
+    inventory_active = inventory_local = inventory_shared = 0
+    inventory_unresolved = inventory_ambiguous = inventory_unsupported = inventory_sentinel = inventory_equivalent = 0
+    inventory_unsupported_names: dict[str, int] = {}
+    inventory_errors: list[str] = []
+    inventory_material_record_errors: list[str] = []
+    for cas in sorted(selected):
+        for archive in cas_mounts[cas]:
+            source = mounted.get(archive)
+            if source is None:
+                continue
+            for entry in source["entries"]:
+                if not entry.name.lower().endswith(".gmt"):
+                    continue
+                inventory_gmts += 1
+                label = f"{cas.relative_to(package)}: {archive}::{entry.name}"
+                try:
+                    if entry.data is None:
+                        raise ValueError("unreadable GMT member")
+                    parsed = gmt_format.parse_gmt(entry.name, data=entry.data)
+                    if not parsed.meshes:
+                        raise ValueError("no meshes")
+                except Exception as exc:
+                    inventory_errors.append(f"{label}: {type(exc).__name__}: {exc}")
+                    continue
+                inventory_parsed += 1
+                for material in parsed.materials:
+                    inventory_materials += 1
+                    records = _checked_material_texture_records(
+                        material, label, inventory_material_record_errors)
+                    if records is None:
+                        continue
+                    for rec in records:
+                        token = rec["name"].replace("\\", "/")
+                        key = token.rsplit("/", 1)[-1].lower()
+                        if token.casefold() == "math":
+                            inventory_sentinel += 1
+                            continue
+                        if Path(key).suffix not in _IMAGE_SUFFIXES:
+                            inventory_unsupported += 1
+                            token_name = key or "<empty>"
+                            inventory_unsupported_names[token_name] = (
+                                inventory_unsupported_names.get(token_name, 0) + 1)
+                            continue
+                        inventory_active += 1
+                        candidates = image_indexes[cas].get(key, [])
+                        if len(candidates) > 1 and equivalent_images(candidates):
+                            inventory_equivalent += 1
+                            if any(item["scope"] == "local" for item in candidates):
+                                inventory_local += 1
+                            else:
+                                inventory_shared += 1
+                        elif len(candidates) > 1:
+                            inventory_ambiguous += 1
+                        elif not candidates or not candidates[0]["readable"]:
+                            inventory_unresolved += 1
+                        elif candidates[0]["scope"] == "local":
+                            inventory_local += 1
+                        else:
+                            inventory_shared += 1
+    alternate_cas = sorted(
+        path.relative_to(package).as_posix()
+        for path in package.rglob("*")
+        if path.is_file() and path.suffix.lower() == ".cas"
+        and path not in selected)
+    return {
+        "mode": "full_cas_mounted", "selected_cars": len(car_paths),
+        "selected_cas": sorted(c.relative_to(package).as_posix() for c in selected),
+        "unselected_alternate_cas": alternate_cas,
+        "mounted_archives": [{"path": str(path), "scope": row["scope"]}
+                             for path, row in sorted(mounted.items())],
+        "missing_selected_cas": missing_cas,
+        "missing_archives": missing_archives,
+        "ambiguous_archives": ambiguous_archives,
+        "missing_referenced_gmts": missing_meshes,
+        "ambiguous_referenced_gmts": ambiguous_meshes,
+        "equivalent_duplicate_referenced_gmts": equivalent_meshes,
+        "equivalent_duplicate_referenced_gmt_count": len(equivalent_meshes),
+        "count_basis": "selected CAS x referenced GMT",
+        "referenced_gmt_files": len(selected_meshes),
+        "unique_referenced_gmt_files": len({(archive, name)
+                                            for _cas, archive, name in selected_meshes}),
+        "referenced_gmt_files_parsed": len(selected_meshes) - len(parse_errors),
+        "referenced_gmt_sources": [
+            {"cas": cas.relative_to(package).as_posix(),
+             "archive_or_file": str(archive),
+             "member": (match["entry"].name if match["entry"] else None),
+             "scope": match["scope"]}
+            for (cas, archive, _name), match in sorted(selected_meshes.items())],
+        "materials_scanned": materials, "active_texture_refs": active,
+        "active_slot_refs": active + unsupported + sentinel,
+        "known_nonimage_sentinel_slots": sentinel,
+        "known_nonimage_sentinel_names": {"MATH": sentinel} if sentinel else {},
+        "unsupported_active_slots": unsupported,
+        "unsupported_active_slot_names": dict(sorted(unsupported_names.items())),
+        "resolved_local_texture_refs": local,
+        "resolved_shared_texture_refs": shared,
+        "resolved_active_texture_refs": local + shared,
+        "unresolved_active_texture_slots": unresolved,
+        "ambiguous_active_texture_slots": ambiguous,
+        "equivalent_duplicate_image_slots": equivalent_images_count,
+        "unresolved_active_texture_names": dict(sorted(missing_images.items())),
+        "ambiguous_active_texture_names": dict(sorted(ambiguous_images.items())),
+        "image_sources": dict(sorted(image_sources.items())),
+        "loose_lookup_policy": "direct CAS directory only with SearchPath=<TEAMDIR>",
+        "archive_errors": archive_errors, "parse_errors": parse_errors,
+        "material_record_errors": material_record_errors,
+        "mounted_archive_inventory": {
+            "count_basis": "selected CAS x mounted archive GMT",
+            "gmt_files": inventory_gmts,
+            "gmt_files_parsed": inventory_parsed,
+            "materials_scanned": inventory_materials,
+            "active_texture_refs": inventory_active,
+            "active_slot_refs": inventory_active + inventory_unsupported + inventory_sentinel,
+            "known_nonimage_sentinel_slots": inventory_sentinel,
+            "known_nonimage_sentinel_names": (
+                {"MATH": inventory_sentinel} if inventory_sentinel else {}),
+            "unsupported_active_slots": inventory_unsupported,
+            "unsupported_active_slot_names": dict(sorted(
+                inventory_unsupported_names.items())),
+            "resolved_local_texture_refs": inventory_local,
+            "resolved_shared_texture_refs": inventory_shared,
+            "unresolved_active_texture_slots": inventory_unresolved,
+            "ambiguous_active_texture_slots": inventory_ambiguous,
+            "equivalent_duplicate_image_slots": inventory_equivalent,
+            "parse_errors": inventory_errors,
+            "material_record_errors": inventory_material_record_errors,
+            "complete": bool(inventory_gmts) and not any((
+                inventory_errors, inventory_material_record_errors,
+                inventory_unresolved, inventory_ambiguous,
+                inventory_unsupported, missing_cas, missing_archives,
+                ambiguous_archives, archive_errors)),
+        },
+        "complete": bool(car_paths and selected and selected_meshes) and not any((
+            missing_cas, missing_archives, ambiguous_archives, missing_meshes,
+            ambiguous_meshes, archive_errors, parse_errors,
+            material_record_errors, unresolved,
+            ambiguous, unsupported)),
+    }
 
 
 def _resolve_file(package: Path, base: Path, ref: str,
@@ -516,8 +916,9 @@ def summarize_audits(results: list[dict]) -> dict:
 def audit_vehicle_package(package: str | Path, *,
                           source: str | Path | None = None,
                           sample_gmt: int = 5,
-                          content_roots: tuple[str | Path, ...] = ()) -> dict:
-    """Audit one converted car tree; optionally resolve unique sibling refs."""
+                          content_roots: tuple[str | Path, ...] = (),
+                          full_material_closure: bool = False) -> dict:
+    """Audit one car tree; optionally scan selected CAS-mounted image slots."""
     package = Path(package)
     result = {
         "package": str(package), "cars": 0, "cas_files": 0,
@@ -750,6 +1151,9 @@ def audit_vehicle_package(package: str | Path, *,
         if sampled >= sample_gmt:
             break
 
+    if full_material_closure:
+        result["material_closure"] = _full_cas_material_closure(
+            package, car_paths, basename_index)
     result["physics"] = _physics_audit(package)
     if source is not None:
         result["source_compare"] = _source_compare(
@@ -789,6 +1193,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", action="store_true", help="emit JSON report")
     ap.add_argument("--sample-gmt", type=int, default=5,
                     help="number of GMT members to material-check per package")
+    ap.add_argument("--full-material-closure", action="store_true",
+                    help="audit every selected CAR/CAS-mounted active image slot")
+    ap.add_argument("--content-root", action="append", default=[],
+                    help="explicit shared archive root for selected CAS mounts")
     args = ap.parse_args(argv)
     root = Path(args.package)
     packages = _discover_packages(root)
@@ -799,9 +1207,13 @@ def main(argv: list[str] | None = None) -> int:
     for pkg in packages:
         res = audit_vehicle_package(
             pkg, source=Path(args.source) if args.source else None,
-            sample_gmt=args.sample_gmt)
+            sample_gmt=args.sample_gmt,
+            content_roots=tuple(args.content_root),
+            full_material_closure=args.full_material_closure)
         reports.append(res)
-        if _problem_count(res):
+        if (_problem_count(res) or
+                (args.full_material_closure and not res.get(
+                    "material_closure", {}).get("complete", False))):
             bad += 1
     if args.json:
         print(json.dumps(reports if len(reports) > 1 else reports[0],

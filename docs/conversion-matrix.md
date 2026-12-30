@@ -120,6 +120,21 @@ global-material class beyond the Top Race X-marker strip above.
 | NASCAR Thunder 2004 | 4 - **37/37 RAR-overlay event layouts (24 locations)**: 172 archives, 19,079 converted/10,146 copied/29,225 written, 37 TRK/AIW/GDB/CAM/CIN, 34,322 AIW waypoints, 17,701 TRK mesh refs, 37/37 audit-clean/0 problems; 2 advisory material warnings (`nt2004_track_config_overlay_20261216.json`) | 4 partial - latest full batch: **68 roots/68 cars, 9,540 meshes, 18,279 members, 1,058 textures**, 0 errors/invalid/audit problems/failed/unresolved refs, 68/68 source comparisons (0 differences); 68 physics warnings (`nt2004_post_hdc_fix_20261227.json`) | 81 `.skn` skins parse; source `.veh/.hdv/.ini/.gen/.tbc` and event SCN/GDB/CIN + location AIW/CAM live in `NT2004/main.dmp` RAR. |
 | NASCAR SimRacing | 4 - 125/125 layouts v3: 120,939 converted, 0 failed, 167,295 written; `.mts`→`.gmt`; audit 0 missing; MTS batch 90,419/90,419 | 4 - **4 roots/181 cars, 740 meshes, 4,439 members, 1,529 textures**, 0 conversion errors/failed meshes/stale MAS/unresolved meshes. Three roots passed package preflight; the 2004 NNS PaceCar's two CTS HDC/AUD refs resolve uniquely in the verified combined CTS+NNS install (85 cars/502 files/217,760,467 bytes; zero install problems). Full GMT audit found 0 driver-arm bump/mask refs across 588 parsed GMTs. | Fixed multi-token/no-space CAS `.mts` rewrite, loose `.mts` conversion, cross-dir `Graphics=` path; MTS 4.20 skinned vertex/bone decoding added 2026-12-13. |
 
+## Selected-car material closure pilots (2026-12-30, offline)
+
+An opt-in, per-CAR/CAS mounted audit now separates selected GMTs from all GMTs
+in selected mounts. The corrected Sports Car GT 56-car control parses 56/56
+selected GMTs and resolves 779/779 selected active image slots; its distinct
+mounted-archive inventory parses 336/336 GMTs and resolves 3,417/3,417 slots.
+The retained Race 07 BMW 320si 2008 package has 14 selected cars sharing one
+CAS: 76/76 selected GMTs and 358/358 active image slots resolve. Six stock
+`MATH` non-image fields are reported separately. All 42 same-name loose and
+archived assets are byte-identical; that supports content equivalence, while
+client lookup precedence and source fidelity remain unverified. The default
+five-GMT sampled report is unchanged. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/full-car-material-20261230.ynl4jdtf/`.
+These pilots do not promote either family or add runtime acceptance.
+
 ## F1 2002 Ferrari + Hungary pair attempt (2026-12-30)
 
 Fresh offline Ferrari package: 2/2 cars, 370 converted GMTs, 0 audit problems;

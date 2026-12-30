@@ -136,6 +136,7 @@ For complete GTR1 track folders, the converter keeps stock procedural `MATH` mat
 - `python3 vehicle_to_gtr2.py <source-car-dir> <output-dir>`
 - `python3 vehicle_batch.py --family <name> [--limit N] [--report out.json]` (resumable batch)
 - `python3 vehicle_package_report.py <converted-car-tree> --source <source-dir> --json`
+- `python3 vehicle_package_report.py <converted-car-tree> --full-material-closure --json` (all selected car image references, offline)
 - `python3 install_tree.py <target-GameData> --car <car-pkg> --track <track-pkg> [--talent-source <source-Talent>] [--dry-run]`
 - `python3 vehicle_metadata_report.py <converted-car-or-talent-tree> [--kind car|talent] --json`
 - `python3 install_tree.py <GameData> --audit-existing [--sample-gmt 0]`

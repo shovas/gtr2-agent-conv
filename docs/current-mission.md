@@ -375,9 +375,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 661 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
-| Normal | 890 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 890 tests, 0 failures/errors, 3 optional skips in 501.8 s. |
-| Full | 1,603 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 671 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
+| Normal | 900 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 900 tests, 0 failures/errors, 3 optional skips in 449.4 s. |
+| Full | 1,613 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -17359,7 +17359,11 @@ The shared `vehicle_package_report.audit_vehicle_package()` samples five
 GMTs by default and resolves image names against broad local archive
 sets; a structural `clean` result can miss unmounted active image slots.
 The earlier SCGT Cmaps repair exposed this gap, while its 56-car
-336-GMT/3,417-slot independent census provides a known-good control. Add
+336-GMT/3,417-slot independent **mounted-archive inventory** provides an
+upper-scope control. A new read-only CAS check finds exactly one `VA` MeshFile
+per SCGT car, 56 selected CAS mesh refs total; the prior 779 primary-VA
+slots are the more relevant selected-CAS benchmark. Keep the archive-wide
+and selected-CAS denominators separate. Add
 an opt-in, mount-aware full-material audit retaining the current default
 sampling behavior. For each selected CAR/CAS, resolve only declared
 local archives and explicitly identified shared mounts; report selected
@@ -17377,10 +17381,64 @@ Opala. Quick first; normal for this shared auditor change. Cap the pilot
 to one package, ≤300 s and ≤1 GiB scratch; do not run Wine or rewrite
 corpora. Success is an auditable denominator and reproducible mount
 classification with no regression in existing structural gates, and
-SCGT's measured 3,417/3,417 control only if its CAS mount graph proves
-that same count. Stop at unresolved precedence, ambiguous selected CAS,
+SCGT's measured archive-wide 3,417/3,417 separate from the expected
+selected-VA 779/779 control; require exact selected-case count from the new
+auditor rather than assuming it. Stop at unresolved precedence, ambiguous selected CAS,
 parser shortfall or budget. Archive exact report/source hashes, update
 mission/matrix claims proportionally, and choose family-wide expansion
 only if the pilot finds a reusable issue. Continue through the steps
 autonomously; pivot on a precise blocker rather than waiting for another
 planning run.
+
+**Full selected-CAS car image audit result (2026-12-30).** The auditor's
+opt-in `--full-material-closure` follows each selected CAR `Graphics=` CAS,
+that CAS's declared `.gtr` mounts and its active `MeshFile=` selectors. It
+reports selected-CAS refs separately from all GMTs in those same mounts;
+the old five-GMT sample remains the default. Different cars cannot borrow
+each other's image mounts. Direct loose GMT/image files are eligible only
+under an exact `SearchPath=<TEAMDIR>` in that CAS; other search paths are
+not inferred. Exact byte-identical duplicates are content-equivalent but
+the report retains both sources and does not infer client lookup order.
+Differing duplicates, unsupported active tokens, truncated material-record
+tables, missing/ambiguous mounts and unreadable assets withhold `complete`.
+Exact stock `MATH` fields are reported as non-image sentinels, not missing
+textures. An independent review found and prompted the per-CAS inventory,
+loose-scope, extensionless-slot and record-count guards before acceptance.
+
+The retained corrected SCGT 56-car control has **56/56 selected GMTs parsed
+and 779/779 active image slots resolved locally**; its distinct per-CAS
+mounted-archive inventory has **336/336 GMTs parsed and 3,417/3,417 active
+image slots resolved**, with zero missing, ambiguous, unsupported or record
+errors. The retained Race 07 BMW 320si 2008 pilot has **14 selected cars,
+one CAS, 76/76 selected GMTs parsed and 358/358 active image slots
+resolved**; its 76-GMT mounted inventory agrees. Six exact `MATH` sentinels
+are counted separately (364 total active fields). All **42/42** same-name
+loose/archive asset overlaps have identical bytes; 26 selected GMT names
+and 221 image-slot occurrences are accepted as content-equivalent while
+their loader precedence remains unknown. Both reports are offline-only and
+do not establish source fidelity, image decode/render, new Wine acceptance,
+or broad family closure. Focused tests passed **25/25**; normal tier passed
+**900 tests, zero failures/errors, three optional skips in 449.4 s**;
+full tier was not run. Exact reports, registration/hashes, overlap census,
+and normal log: `../gtr2-project-archive/conversion-reports/vehicles/full-car-material-20261230.ynl4jdtf/`.
+
+**Next ordered breadth card — F1 2001/2002 selected-car material census
+(planned).** These two retained 14-root vehicle batches already pass sampled
+package audits for 58 cars, but their active image fields are not fully
+measured. Use the verified opt-in auditor on
+`../f1-sp-bodies.7SCKHysZ/f12001` and `f12002`, starting with one Arrows
+root from each title, then all 28 roots if selectors and mounts are
+unambiguous. Register exact input hashes and a ≤300 s / ≤1 GiB new-scratch
+limit per title before each serial sweep; do not reconvert or launch Wine.
+For every root, save selected-CAS and mounted-inventory GMT/active-slot
+counts, local/shared/missing/ambiguous/unsupported counts, material-record
+errors, and equivalent duplicate provenance. Compare the aggregate to the
+existing 14-root/29-car structural baselines, but do not equate their 5,567
+and 5,168 mesh-reference counts to unique GMT files. Stop a title on a
+corrupt or drifting input, unresolved selector semantics, or the registered
+limit; preserve the exact failing report and pivot to the other title.
+Success is a denominator-backed full selected-car image coverage result or
+a precise, reproducible residual taxonomy that identifies the next
+converter fix. Keep offline image closure separate from runtime and fidelity;
+update the mission/matrix, retain reports and hashes, and continue through
+the remaining queue autonomously.
