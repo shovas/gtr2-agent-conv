@@ -2486,6 +2486,21 @@ Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed c
   refs and GTR1 source shader/slot semantics remain review items; 133 of
   2,203 decoded source materials in `Estoril.gtr` declare three textures,
   whereas the current reader exposes only the primary texture.
+- **GTR1 multi-texture record gate (2026-12-30):** independently read back
+  exact source archive/member hashes and material offsets for Estoril
+  `PITLANE01.GMT`/`A10HOUSE.GMT`, Anderstorp `BLENDS1.GMT`, and Barcelona
+  `GARAGEWINDOWS.GMT`. The sampled two- and three-texture records have names
+  at material `+0x70`, `+0xc4`, and `+0x118` (84-byte stride), with spans
+  `112 + 84 × ntex` up to the next material signature. Estoril `ROADPIT`
+  at file `0x2502` has names `ROADPIT.TGA`, `ROADBMPA.TGA`, `ROADBMPB.TGA`
+  and a 364-byte span. Some single-texture records have extra trailing data;
+  the stride is not proof of a universal fixed-size record. More importantly,
+  source texture ordinal is **not** a proven GTR2 shader-role mapping. The
+  stock target template's three image roles are diffuse/specular/bump, but
+  no source shader identifier or controlled runtime evidence links records
+  1/2 to specular/bump. No converter stage mapping was changed. Exact samples,
+  offsets and hashes: `../gtr2-project-archive/conversion-reports/tracks/
+  gtr1_multitexture_grammar_20261230/report.json`.
 - **CAS MASFile over-injection corrupted GTR2 archive handles (`0x63cfec`):**
   the converter inserted every converted source archive (including sibling
   team/livery `.gtr` files under the same model folder) into each source

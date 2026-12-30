@@ -15863,3 +15863,24 @@ actual outcomes, then commit each verified coherent change.
 far as evidence, prerequisites and resources allow. If the grammar or mapping
 blocks, record the exact missing evidence and move to the next eligible queue
 item; do not wait for another planning run.
+
+**Grammar gate result (2026-12-30).** Exact-hash source samples from Estoril,
+Anderstorp and Barcelona confirmed two/three-texture name starts at material
+`+0x70`, `+0xc4`, `+0x118`, with 84-byte strides and 280/364-byte spans up to
+the next material. Estoril `PITLANE01.GMT` material `ROADPIT` starts at file
+`0x2502` and names `ROADPIT.TGA`, `ROADBMPA.TGA`, `ROADBMPB.TGA`. The one-name
+`A10HOUSE.GMT` control has a 196-byte span; other one-texture records can
+have trailing data. Independent role review found the target template has
+`DiffuseMap`, `SpecularMap`, `BumpMap`, `Math`, `Math`, but source ordinal-to-
+target role correspondence remains unproved. Therefore the **record/name
+grammar passed for these samples, the role gate failed**, and no material
+stage converter edit or Estoril rerun is warranted. The 447 Estoril and 6,456
+family unresolved slots are opportunity ceilings, not causal impact claims.
+Compact exact hashes/offsets: `../gtr2-project-archive/conversion-reports/
+tracks/gtr1_multitexture_grammar_20261230/report.json`; source payloads
+remain read-only. Reconsider the role mapping only with a source shader/slot
+identifier or controlled GTR1-to-GTR2 material consumer evidence. Pivot to
+the next eligible runtime controller discriminator; do not repeat the grammar
+scan merely to accumulate more examples.
+The sibling archive manifest and README now match **7,727 files /
+5,961,324,083 bytes**.

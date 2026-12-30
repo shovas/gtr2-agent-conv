@@ -468,9 +468,10 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   starts are scanned via the signature and checked against the header count
   (`read_gtr1_materials`: 281/281 Ferrari_550, 269/269 sampled GTR1).
 - `gtr1_to_gmt.build_gtr1_material_tail()` maps source names/primary textures
-  onto stock GTR2 material records (all template texture slots set to the
+  onto stock GTR2 material records (the three image slots are set to the
   normalized primary ref; extensionless animated bases -> `<base>00.DDS`;
-  unknown -> `BLACK.DDS`). `track_to_gtr2._convert_member_bytes` passes vehicle
+  the two procedural `MATH` slots remain stock; unknown -> `BLACK.DDS`).
+  `track_to_gtr2._convert_member_bytes` passes vehicle
   image stems (`convert_car` pre-scan of car + Teams/Vehicles ancestor archives)
   so `RAIN_ANIM.TGA` resolves to `RAIN_ANIM00.DDS`.
 - GTR1 `TALENT.GTR` carries generic `DRIVER_ARMS.DDS`/`DRIVER_BODY.DDS`/
@@ -481,3 +482,27 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   corruption). Clean GT/Ferrari_550 smoke PASS (`PlayerFile::Restart` 8 s, 0
   minidumps, telemetry; drive view dark/opaque windows residual). Evidence
   `../gtr2-project-archive/runtime-evidence/gtr1-ferrari-550-runtime-load-20261223/`.
+
+### GTR1 multi-texture record gate (2026-12-30)
+
+- **Observed, source bytes:** `Estoril.gtr` (`a918fe8a…`) member
+  `PITLANE01.GMT` (`e0facd87…`) has `ROADPIT` at file `0x2502`, `ntex=3`,
+  next material at `0x266e` (364-byte span = 112 + 3×84). Its names begin at
+  material `+0x70`, `+0xc4`, `+0x118`: `ROADPIT.TGA`, `ROADBMPA.TGA`,
+  `ROADBMPB.TGA`. `Anderstorp.gtr::BLENDS1.GMT` independently has the same
+  three-name/364-byte shape; `Barcelona.gtr::GARAGEWINDOWS.GMT` has two
+  names/280-byte span. `Estoril.gtr::A10HOUSE.GMT` is a one-name/196-byte
+  control. Exact hashes and offsets: `../gtr2-project-archive/conversion-reports/
+  tracks/gtr1_multitexture_grammar_20261230/report.json`.
+- **Inferred boundary, limited scope:** the sampled two/three-texture records
+  follow 84-byte per-texture strides. Some single-texture records have extra
+  trailing data, and a material's final span need not end at the final texture
+  record. Do not apply a universal fixed-length parser without a boundary and
+  count check.
+- **Unknown role:** source ordinal positions do not prove correspondence to
+  GTR2 `DiffuseMap`, `SpecularMap`, and `BumpMap` slots. The current stock
+  `M-FPDriver2.gmt` template has those three image roles plus two `Math`
+  sentinels, but no source shader identifier or controlled visual result maps
+  source records 1/2 to the latter two image roles. Hold material-stage
+  conversion until such evidence exists; preserve the primary-only output and
+  label its fidelity limitation.

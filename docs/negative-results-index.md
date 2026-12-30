@@ -833,6 +833,17 @@ four-name discriminator and the archived Hockenheim material reports.
 
 **2026-12-30 GTR1 duplicate-GMT archive-order assumption rejected:** Six of 14 selected location roots mount archives with repeated referenced GMT basenames. The 37 Anderstorp source pairs all differ; exact converted-byte comparison across 18 TRKs admitted 1,351 per-TRK identical occurrences, while 1,442 divergent occurrences remain withheld. The HAT extractor's first-TRK-order rule is not a verified GTR2 loader rule. Do not use archive order or the package-wide auditor's first match to claim full strict material closure for divergent names. Exact converted-payload equality is now used for safe deduplication; reconsider the remaining divergent names only with controlled loader-precedence evidence. See `gtr1_strict_mounted_closure_20261230/aggregate.json` and per-root collision hashes in the sibling archive.
 
+**2026-12-30 GTR1 multi-texture ordinal mapping not established:** Estoril,
+Anderstorp and Barcelona source GMT samples support 84-byte texture records
+for two/three-texture material spans, but neither count nor ordinal index
+identifies source shader roles. The stock GTR2 target template's image stages
+are diffuse/specular/bump. Do not route GTR1 record 1/2 to specular/bump
+solely by position or claim that Estoril's 447 and the family's 6,456
+unresolved active slots are caused by the omitted source records. Reconsider
+only with source shader/slot evidence or a controlled consumer comparison.
+Evidence: `conversion-reports/tracks/gtr1_multitexture_grammar_20261230/
+report.json` in the sibling archive.
+
 **2026-12-30 GTR1 Ferrari_550 short probe did not test loaded-clutch motion:**
 The selected converted Ferrari passed the Wine Level 5 gate and held first
 gear, but its first eight-second guarded clutch-release phase ended after
