@@ -205,6 +205,10 @@ carries media, decrypts the TRK/GDB/CAM/AIW/GRD/HAT/CIN configs and keeps the TR
 SearchPath structure. The opt-in `--exact-source-only` flag adds only
 unambiguous, byte-verified exact-name textures from the same RaceRoom product's
 Locations tree; it does not guess aliases or rewrite material fields.
+For `track_to_gtr2.py`, `--exact-source-only --source-backed-dds` also lets a
+selected rFactor-family layout use a uniquely mounted, byte-verified source
+DDS when its material names a same-stem TGA/BMP that is absent by exact name.
+The three Lexus IS F layouts pass full offline material closure with this option.
 
 **How to ask**:
 - "Build a GTR2 track package for Top Race's Interlagos layout."
@@ -212,7 +216,7 @@ Locations tree; it does not guess aliases or rewrite material fields.
 
 **Commands**:
 ```bash
-python3 track_to_gtr2.py <location-dir> <layout-dir> <output-dir> [--limit N] [--report report.json]
+python3 track_to_gtr2.py <location-dir> <layout-dir> <output-dir> [--limit N] [--exact-source-only --source-backed-dds] [--report report.json]
 python3 raceroom_track_to_gtr2.py <location-dir> <layout-dir> <output-dir> [--limit N] [--exact-source-only] [--report report.json]
 ```
 A runner for whole titles lives in scratch: `run_track_packages.sh <CorpusName> <output-name>`.

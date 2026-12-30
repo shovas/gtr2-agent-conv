@@ -377,7 +377,7 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 |---|---|---|---|
 | Quick | 658 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
 | Normal | 883 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest run passed 883 tests, 0 failures/errors, 3 optional skips in 626.1 s. The previous 882-test run had two documentation count failures, repaired and targeted-rerun before this pass. |
-| Full | 1,592 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,596 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -16512,3 +16512,40 @@ claiming runtime reproducibility. Update capability/matrix/mission queue
 after measurement. Continue through these ordered steps autonomously while
 prerequisites and resources allow; if blocked, preserve exact evidence and
 move to the next eligible breadth item.
+
+**CLI integration result (2026-12-30).** `track_to_gtr2.py` now offers
+opt-in `--source-backed-dds` only with `--exact-source-only` and without
+shared `--content-dir`. It invokes the source-byte-proven postpass after
+exact-name resolution, maps only attributable selected external archives,
+rejects distinct same-basename source collisions, and reports both the
+pre-alias and final exact-name resolver states. Four focused cases passed;
+normal tier passed **883 tests, 0 failures/errors, 3 optional skips in
+617.9 s** (above 300 s soft budget). Full tier was not run.
+
+A fresh **one-command** Orchard Lake build converted 333 GMTs/234 copied
+members with zero failures. It made 144 source-backed aliases/6,553 field
+rewrites and every one of its **eight output files is byte-identical** to
+the exact track package used by the Wine Level 5 pair PASS, including
+`ORCHARDLAKE.gtr` SHA-256
+`d9fd4a834092301413ad41c2cf847c05b0d9e97fc9ce1d192a8a5f5aa66ebe63`.
+An independent full and strict mounted audit passes **269/269** referenced
+GMTs, **5,980/5,980** active texture refs, zero missing meshes/MAS/config
+errors, unproven shader stages or unmounted-only slots. The selected
+material package is thus reproducible without another Wine launch.
+
+The serial other-root sweep converted **Essington Long 593 GMTs/410 copied
+members** and **Toban Short 677/247**, zero failed members in each. Their
+independent full and strict mounted audits parse **586/586** and
+**496/496** referenced GMTs and resolve **11,513/11,513** and
+**12,410/12,410** active texture refs, respectively; all selected scene,
+AIW/GDB, MAS/mesh, shader and mount checks are clean. Combined three-layout
+figures are **1,603/1,603** GMTs converted and **1,351/1,351** referenced
+GMTs parsed with **29,903/29,903** active refs resolved. Essington's
+literal exact-name resolver still lists `essflag.tga` and `flagbrit.tga`;
+they are gate-9 animation bases backed by four `*00`–`*03` DDS frames each,
+so the full mounted audit correctly counts their selected refs resolved.
+Do not flatten that difference into a fabricated file alias. Reports:
+`../gtr2-project-archive/conversion-reports/tracks/
+lexus_cli_{orchard,essington,toban}{,_closure}_20261230.json`.
+Only Orchard Lake among these three was runtime-tested with LISF #1;
+offline closure is not a Level 5 pass for Essington or Toban.

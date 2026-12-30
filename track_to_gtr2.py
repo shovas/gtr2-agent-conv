@@ -2167,6 +2167,7 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
           referenced_only: bool = False,
           resolve_textures: bool = False,
           exact_source_only: bool = False,
+          source_backed_dds: bool = False,
           texture_source_roots: list[str | Path] | None = None,
           source_root_id: str | None = None,
           source_root: str | Path | None = None) -> dict:
@@ -2181,6 +2182,10 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     """
     if (source_root_id is None) != (source_root is None):
         raise ValueError("source_root_id and source_root must be supplied together")
+    if source_backed_dds and not exact_source_only:
+        raise ValueError("source-backed DDS aliases require --exact-source-only")
+    if source_backed_dds and content_dir is not None:
+        raise ValueError("source-backed DDS aliases do not support --content-dir")
     location = Path(location)
     source_root_path = Path(source_root).resolve() if source_root is not None else None
     layout = Path(layout)
@@ -2356,6 +2361,11 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             archive_key = source.name.lower()
             if archive_key in seen:
                 prior_source = seen[archive_key]
+                if (source_backed_dds
+                        and source.resolve() != prior_source.resolve()):
+                    raise ValueError(
+                        "source-backed DDS aliases cannot attribute duplicate "
+                        f"archive name {source.name}: {prior_source} and {source}")
                 if (source_root_id is not None
                         and source.resolve() != prior_source.resolve()):
                     identity = _census_archive_identity(
@@ -2426,6 +2436,8 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             embedded_tmp.cleanup()
     if content is not None:
         report["archives_reused"] = reused
+    if source_backed_dds and embedded_pending:
+        raise ValueError("source-backed DDS aliases require on-disk source archives")
 
     # Per-layout config files; some titles (NASCAR SimRacing, NT2003/2004)
     # keep one shared AIW/CAM at the location root while layout subdirs carry
@@ -2576,6 +2588,33 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             tmc.resolve_package_active_textures(
                 Path(target), roots, exact_source_only=exact_source_only))
         report["stage2_compat"] = gsc_stage_compat.compatibility_report()
+    if source_backed_dds:
+        # Exact-name source resolution runs first, preserving its precedence.
+        # The whole-location postpass then proves exact source/output DDS bytes
+        # and intersects every selected TRK mount. The single-layout builder
+        # flattens selected archives into target, so supply only external and
+        # flattened source archives as explicit mappings: repeating a location
+        # root archive would wrongly mark its destination ambiguous.
+        import rf1_whole_game
+        external_sources = tuple(
+            source for source in seen.values()
+            if source.parent.resolve() != location.resolve())
+        report["texture_resolution_pre_alias"] = report.pop("texture_resolution")
+        report["source_backed_dds"] = (
+            rf1_whole_game._rf1_texture_extension_postpass(
+                location, target, external_sources))
+        # Recheck after the field patch. A pre-alias unresolved count is not a
+        # final package result; no source search is needed because the pass
+        # uses DDS members already present in the selected output archives.
+        report["texture_resolution"] = (
+            tmc.resolve_package_active_textures(
+                Path(target), [], exact_source_only=True))
+        # The resolver's no-missing fast path omits its usual closure fields.
+        final_resolution = report["texture_resolution"]
+        final_resolution.setdefault("active_texture_names_after",
+                                    final_resolution["active_texture_names"])
+        final_resolution.setdefault("complete",
+                                    not final_resolution["unresolved"])
     return report
 
 
@@ -2617,6 +2656,10 @@ def main(argv=None) -> int:
     ap.add_argument("--exact-source-only", action="store_true",
                     help="resolve only exact source members (implies "
                          "--resolve-textures; never alias or remap fields)")
+    ap.add_argument("--source-backed-dds", action="store_true",
+                    help="opt-in same-stem TGA/BMP field aliases to exact "
+                         "co-mounted source DDS; requires --exact-source-only "
+                         "and no --content-dir")
     ap.add_argument("--texture-source-root", action="append", dest="texture_source_roots",
                     default=None,
                     help="read-only root searched by --resolve-textures "
@@ -2640,6 +2683,7 @@ def main(argv=None) -> int:
             referenced_only=args.referenced_only,
             resolve_textures=args.resolve_textures,
             exact_source_only=args.exact_source_only,
+            source_backed_dds=args.source_backed_dds,
             texture_source_roots=args.texture_source_roots,
             source_root_id=args.source_root_id, source_root=args.source_root)
     except (OSError, ValueError) as exc:

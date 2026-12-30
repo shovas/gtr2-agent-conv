@@ -5,6 +5,9 @@ verifies the synthesized TRK, the SimBin AIW and the converted archives.
 Skips when the corpus is absent.
 """
 import os
+import hashlib
+import json
+import struct
 import sys
 import tempfile
 import unittest
@@ -19,12 +22,163 @@ import track_to_gtr2  # noqa: E402
 import scgt_track_to_gtr2  # noqa: E402
 import mas_tool  # noqa: E402
 import gmt_format  # noqa: E402
+import gmt_layout  # noqa: E402
 import simbin_text_tool as stt  # noqa: E402
 
 AMS = CORPUS_ROOT / "Automobilista" / "GameData" / "Locations" / "Ibarra"
 
 
+def _alias_fixture_gmt(texture: str) -> bytes:
+    """Minimal parseable GMT whose one active field can be extension aliased."""
+    header = bytearray(0x174)
+    struct.pack_into('<I', header, 0, 0x174)
+    header[gmt_layout.MAGIC_OFF_NEW:gmt_layout.MAGIC_OFF_NEW + 16] = gmt_format.GMT_MAGIC
+    struct.pack_into('<II', header, 0x16C, 0, 0x174)
+    record = bytearray(gmt_format.MATERIAL_TEXCOUNT_OFF + 4 + 172)
+    record[:4] = b'ROAD'
+    struct.pack_into('<I', record, gmt_format.MATERIAL_FLAGS_OFF, 0x68900003)
+    for level, name in enumerate(('L0NOLIGHTING', 'L1USEVERTEXONLY', 'L2DIFFUSET0')):
+        offset = gmt_format.MATERIAL_SHADER_OFF + level * gmt_format.MATERIAL_SHADER_STRIDE
+        record[offset:offset + len(name)] = name.encode('ascii')
+    struct.pack_into('<I', record, gmt_format.MATERIAL_TEXCOUNT_OFF, 1)
+    offset = gmt_format.MATERIAL_TEXCOUNT_OFF + 4
+    record[offset:offset + len(texture)] = texture.encode('ascii')
+    struct.pack_into('<III', record, offset + 64, 0x18, 0xFFFFFFFF, 1)
+    return bytes(header) + struct.pack('<HHI', 0, 0, 1) + bytes(record)
+
+
+def _alias_fixture_archive(path: Path, members: dict[str, bytes]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    mas_tool.write_archive(path, [
+        mas_tool.Entry(name=name, offset=0, size=len(data), zsize=0,
+                       type=0, flags=0, data=data)
+        for name, data in members.items()], mas_type=0)
+
+
+def _alias_fixture_convert(source: Path, destination: Path, **_kwargs) -> dict:
+    destination.write_bytes(source.read_bytes())
+    return {'converted': 0, 'copied': 1, 'failed': 0, 'written': 1,
+            'skipped_by_limit': 0}
+
+
 class AmsTrackPackageTest(unittest.TestCase):
+    def test_source_backed_dds_cli_requires_exact_only_and_flat_output(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            location = root / 'Locations' / 'One'
+            layout = location / 'A'
+            layout.mkdir(parents=True)
+            target = root / 'out'
+            with mock.patch('sys.stderr'):
+                self.assertEqual(track_to_gtr2.main([
+                    str(location), str(layout), str(target),
+                    '--source-backed-dds']), 2)
+                self.assertEqual(track_to_gtr2.main([
+                    str(location), str(layout), str(target),
+                    '--source-backed-dds', '--exact-source-only',
+                    '--content-dir', str(root / 'shared')]), 2)
+            self.assertFalse(target.exists())
+
+    def test_source_backed_dds_cli_uses_location_and_external_archive_provenance(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            location = root / 'Locations' / 'One'
+            layout = location / 'A'
+            layout.mkdir(parents=True)
+            (layout / 'A.scn').write_text(
+                'CUBEASF\nMASFile=Geo.mas\nMASFile=Map.mas\n'
+                'MeshFile=Road.GMT\n', encoding='latin-1')
+            _alias_fixture_archive(location / 'Geo.mas', {
+                'Road.GMT': _alias_fixture_gmt('ROAD.TGA')})
+            _alias_fixture_archive(location.parent / 'Map.mas', {
+                'ROAD.DDS': b'road-dds'})
+            stock = root / 'stock'
+            _alias_fixture_archive(
+                stock / 'GTR2Steam/GameData/Locations/shared/Misc.GTR',
+                {'STOCK.DDS': b'stock'})
+            out = root / 'out'
+            report_path = root / 'report.json'
+            with (mock.patch('track_to_gtr2.convert_mas',
+                             side_effect=_alias_fixture_convert),
+                  mock.patch('track_to_gtr2._gtr2_track_template', return_value=None),
+                  mock.patch('track_to_gtr2._ship_track_template_textures', return_value=[]),
+                  mock.patch('rf1_whole_game.CORPUS_ROOT', stock),
+                  mock.patch('sys.stdout')):
+                self.assertEqual(track_to_gtr2.main([
+                    str(location), str(layout), str(out),
+                    '--exact-source-only', '--source-backed-dds',
+                    '--report', str(report_path)]), 0)
+            report = json.loads(report_path.read_text())
+            self.assertEqual(report['source_backed_dds']['fields_remapped'], 1,
+                             report['source_backed_dds'])
+            alias = report['source_backed_dds']['aliases'][0]
+            self.assertEqual(alias['to'].lower(), 'road.dds')
+            self.assertEqual(Path(alias['source_archive']), location.parent / 'Map.mas')
+            self.assertEqual(alias['source_sha256'], hashlib.sha256(b'road-dds').hexdigest())
+            self.assertEqual(alias['target_sha256'], alias['source_sha256'])
+            _mt, entries = mas_tool.read_archive(out / 'Geo.gtr')
+            gmt = next(entry for entry in entries if entry.name == 'Road.GMT')
+            parsed = gmt_format.parse_gmt(gmt.name, gmt.data)
+            self.assertEqual(
+                [r['name'] for material in parsed.materials
+                 for r in gmt_format.material_texture_records(material)],
+                ['ROAD.DDS'])
+            self.assertIn('complete', report['texture_resolution'],
+                          report['texture_resolution'])
+            self.assertTrue(report['texture_resolution']['complete'])
+
+    def test_source_backed_dds_respects_exact_name_in_stock_sky_mount(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            location = root / 'Locations' / 'One'
+            layout = location / 'A'
+            layout.mkdir(parents=True)
+            (layout / 'A.scn').write_text(
+                'CUBEASF\nMASFile=Geo.mas\nMASFile=Map.mas\n'
+                'MASFile=Skies_central.gtr\nMeshFile=Road.GMT\n',
+                encoding='latin-1')
+            _alias_fixture_archive(location / 'Geo.mas', {
+                'Road.GMT': _alias_fixture_gmt('ROAD.TGA')})
+            _alias_fixture_archive(location.parent / 'Map.mas', {
+                'ROAD.DDS': b'road-dds'})
+            stock = root / 'stock'
+            _alias_fixture_archive(
+                stock / 'GTR2Steam/GameData/Locations/shared/Skies_central.gtr',
+                {'ROAD.TGA': b'stock-road'})
+            out = root / 'out'
+            with (mock.patch('track_to_gtr2.convert_mas',
+                             side_effect=_alias_fixture_convert),
+                  mock.patch('track_to_gtr2._gtr2_track_template', return_value=None),
+                  mock.patch('track_to_gtr2._ship_track_template_textures', return_value=[]),
+                  mock.patch('rf1_whole_game.CORPUS_ROOT', stock)):
+                report = track_to_gtr2.build(
+                    location, layout, out, exact_source_only=True,
+                    source_backed_dds=True)
+            self.assertEqual(report['source_backed_dds']['fields_remapped'], 0)
+            _mt, entries = mas_tool.read_archive(out / 'Geo.gtr')
+            gmt = next(entry for entry in entries if entry.name == 'Road.GMT')
+            parsed = gmt_format.parse_gmt(gmt.name, gmt.data)
+            self.assertEqual(
+                [r['name'] for material in parsed.materials
+                 for r in gmt_format.material_texture_records(material)],
+                ['ROAD.TGA'])
+
+    def test_source_backed_dds_duplicate_archive_name_fails_closed(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            location = root / 'Locations' / 'One'
+            layout = location / 'A'
+            layout.mkdir(parents=True)
+            (layout / 'A.trk').write_text('CUBEASF\n', encoding='latin-1')
+            _alias_fixture_archive(location / 'Geo.mas', {'ONE.DDS': b'one'})
+            _alias_fixture_archive(layout / 'Geo.mas', {'TWO.DDS': b'two'})
+            with mock.patch('track_to_gtr2.convert_mas',
+                            side_effect=_alias_fixture_convert):
+                with self.assertRaisesRegex(ValueError, 'duplicate archive name'):
+                    track_to_gtr2.build(
+                        location, layout, root / 'out',
+                        exact_source_only=True, source_backed_dds=True)
+
     def test_exact_source_only_build_option_forwards_and_enables_resolution(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td).resolve()

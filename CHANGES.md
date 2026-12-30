@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 05:08:13 -0500
+
+- `track_to_gtr2.py` now offers an opt-in, exact-source-only DDS field alias for selected rFactor-family tracks. One-command Orchard Lake output matches all eight files of the package that passed Wine Level 5. Fresh Lexus Orchard Lake, Essington Long and Toban Short builds converted 1,603/1,603 GMTs with zero failures; strict full-material audits parse 1,351/1,351 referenced GMTs and resolve 29,903/29,903 active texture slots across the three layouts. Movement, laps and visual fidelity remain unverified.
+
 ## 2026-12-30 04:47:31 -0500
 
 - A fresh converted Lexus LISF #1 and Orchard Lake Oval pair passed Wine Level 5: selected CAS/track, Restart, a fresh 1,064,813-byte HAT, 97.41% nonblack drive view, matching idle telemetry, and zero new client minidumps or blocking CUBE errors. This confirms one same-title pair at idle; movement, laps, visual fidelity, broader Lexus coverage, and native-Windows acceptance remain untested.

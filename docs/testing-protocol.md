@@ -16,7 +16,7 @@ Maintain three testing tiers with strict execution policies:
 - **Normal (883 tests in 89 modules, loader-authoritative `--list --count` on 2026-12-30; latest passing 2026-12-30 run had 879 tests in 567.3 s with zero failures/errors and three optional skips; the subsequent 882-test run took 688.2 s and found two documentation/manifest count failures, with three optional skips):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (1,592 tests in 124 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-30. Full rerun explicit-only).**
+- **Full (1,596 tests in 124 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-30. Full rerun explicit-only).**
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.
