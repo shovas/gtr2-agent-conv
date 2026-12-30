@@ -9,6 +9,15 @@ selected same-name GMT occurrences remain ambiguous, so strict
 selected-CAS closure and runtime/source fidelity are not promoted.
 See the latest §13.5 result and archived full-family evidence.
 
+**Current F1C car material update (2026-12-30):** A fresh
+44-root/88-car batch retains 5,154 meshes and 18,174 archive
+members. Full selected-CAS audits parse 6,600/6,600 GMT
+occurrences but resolve only 7,814/12,172 active image refs; all
+4,358 misses request `RMBLA.DDS`. No selected mesh ambiguity was
+found. This is an offline material gap, not a runtime result. The
+latest §13.5 card distinguishes template-only fields from source
+materials with extensionless texture tokens.
+
 **Current NT2003 car material update (2026-12-30):** A fresh
 five-root batch for 69 regular cars retains the prior structure and
 resolves 357/357 active image refs across 189 unambiguous selected
@@ -19375,3 +19384,117 @@ promotion. Update mission/matrix/negative results, sync the archive,
 run targeted docs checks and commit the verified result. If a local
 case blocks, record exact evidence and pivot to the next eligible
 breadth item. Continue autonomously within resources and prerequisites.
+
+**F1C full selected-car census result and source-token split
+(2026-12-30).** A fresh serial 44/44-root batch covers 88/88 cars,
+5,154 meshes, 18,174 archive members and 352 textures, exactly
+matching every prior per-root structural count. It had zero errors,
+invalid packages, package problems or source-physics comparison
+differences in 94.73 s. The 44 opt-in selected-CAS audits took 24.70 s,
+parsed **6,600/6,600 referenced GMT occurrences** and resolved
+**7,814/12,172 active image refs**. All **4,358** missing slots are
+`RMBLA.DDS`; none has a missing or ambiguous selected GMT, ambiguous
+image, parse error, material-record error or unsupported slot. The
+registered `main.dmp`, `cdb.mas`, `cmaps.mas` and `drivers.mas` hashes
+match pre/post. Private retained output used 356 MB; the 300 s/1 GiB
+bounds were met. No Wine/fidelity conclusion follows. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/
+f1c-selected-material.V0lWfb/` (`registration.json`,
+`aggregate.json`, `audit-summary.json`, 44 raw selected-CAS audits).
+
+An independent source-to-output census, reproduced by the archived
+`provenance-census.py`, matches every selected RMBLA GMT to its source
+MTS and partitions the 4,358 slots: **2,526** have no parsed source
+material table and use the stock template; **1,832** sit in parsed
+source-material records whose extensionless source texture token
+leaves the template image field in place. The latter token counts are
+`CLEARGLOW` 1,296, `BRIDGESTONE` 352, `LCD` 118,
+`ARRGLOW` 42 and `FERGLOW` 24. Exact-stem inventory of the F1C vehicle
+root's loose files and readable MAS tables found one
+`BRIDGESTONE.BMP` and one `LCD.BMP`, both in shared `cmaps.mas`, with
+SHA-256 `fa8695c23b549e181a76011d30ca8ebbd5c305f292badd771b745e7c48cbf5d7`
+and `287ddb1cb0d2fccd4ee322e380b87f6223a6c0e283aa19b81d0ee2606ea227da`.
+Both are byte-identical in converted `cmaps.gtr` and explicitly
+selected-CAS mounted in a checked Arrows case. No exact-stem image
+was found for the three GLOW names. A blanket stock `RMBLA.DDS`
+copy is unsafe because it would hide these source-material cases;
+the NT2004 all-member provenance guard correctly declines here.
+The two unique mounted source images offer a bounded 470-slot
+potential gain, subject to per-root mount/field proof.
+
+**Next ordered discriminator — F1C source-backed stem A/B.** Use only
+one private copy of the accepted `Arrows/1999_A20` package; do not
+change source or production converter code. Its two selected CAS parse
+150 GMT occurrences and resolve 160/252 image refs; 92 RMBLA slots
+are missing. Source MTS tables prove one `LCD` material in
+`LOWWHEEL.MTS` and one `BRIDGESTONE` material in each of
+`TLFS/TLRS/TRFS/TRRS.MTS`; the selected CAS mount the unique exact
+BMP members in `cmaps.gtr`. Patch only those five output GMT material
+image fields to the exact BMP names in an isolated copied `cdb.gtr`,
+with source token, material index, field offset and output hash checks.
+Reparse changed GMTs and assert all other archive members and package
+files retain exact hashes. Budget ≤90 s, ≤100 MB added scratch,
+no Wine/full suite. Accept the offline alias hypothesis only if the
+selected audit gains exactly ten refs (170/252 resolved, 82 misses)
+with unchanged 150 GMT parses, zero new errors or ambiguity. This
+single-case experiment does not authorize a broad image rewrite.
+If accepted, design a production postpass gated by exact source
+material token and a unique selected-mounted source image, plus
+post-rewrite proof/readback; run quick then shared normal tests before
+a fresh full-family re-audit. Never map GLOW tokens or bypass the
+all-member stock-template guard. If ambiguous or negative, preserve
+the result and pivot to the next breadth card. Continue through
+ordered steps autonomously within prerequisites and resources.
+
+**F1C source-stem A/B accepted; registered production alias card
+(2026-12-30).** A private copy of `Arrows/1999_A20` changed only five
+`cdb.gtr` GMT material image fields, each with exact source MTS
+material-index/token proof and unique, byte-matched selected-mounted
+`cmaps.gtr` BMP. Every other archive-member payload and package file
+retained its hash; changed GMTs reparsed. The opt-in selected audit
+remained 150/150 parsed GMT occurrences and 252 active refs, while
+resolved refs rose **160→170** and `RMBLA.DDS` misses fell **92→82**,
+with zero new image ambiguity, parse or material-record errors. This
+supports an offline alias hypothesis for these five source tokens;
+it does not establish runtime lookup/fidelity or justify GLOW aliases.
+Evidence: `f1c-selected-material.V0lWfb/alias-ab.py`,
+`alias-ab-result.json`, and raw A/B selected audits in the archive.
+
+Implement a general *post-conversion*, exact-source-material alias
+pass after selected CAS mounts and wheel geometry are final, before
+final template-proof revalidation and image resolution. The caller's
+existing `available_image_stems` set is insufficient: it lacks image
+extension, unique payload and selected mount scope. Preserve source
+archive→target archive/member identity from both local and external
+MAS conversions. For each output material with inherited `RMBLA.DDS`,
+require an exact source archive path, unique matched source MTS and
+stable target member index/name, matching material index/name,
+exactly one extensionless source texture token, no authored RMBLA
+token, and a unique readable same-stem image payload reachable
+through each applicable selected CAS mount. Verify final material
+layout/field against the source-derived template record; replace
+only the image field with that exact source image filename, reparse
+and reject on any ambiguity, absent mount, malformed table, material
+mismatch or multiple source textures. Decline VFS/embedded or
+same-name member cases lacking one-to-one provenance. Do not alter
+explicit source-authored image fields, GLOW tokens without exact
+source image, or the NT2004 whole-member stock-template fallback
+guard. Compare a no-map control and malformed/ambiguous/unmounted
+vetoes in tests. Coordinator owns mission/docs/integration;
+implementation agent owns `race07_vehicle_to_gtr2.py` and scoped
+tests only. Scope one source family at acceptance; no Wine. Run
+targeted quick first, then a serial shared normal tier with ≤900 s
+cap and stable archive manifest; do not launch generation before the
+gate passes. After the gate, rerun Arrows/1999_A20 in private scratch:
+expect only five CDB GMT member payloads changed, 170/252 selected
+refs resolved and 82 RMBLA misses. Then a fresh bounded 44-root/88-car
+rerun, ≤300 s and ≤1 GiB added scratch, should gain 470 source-backed
+refs family-wide (7,814→8,284/12,172) if each root's selected mounts
+prove the same unique source images. Treat this as a hypothesis, not
+a required outcome; classify declines. Stop on source/hash drift,
+unsafe precedence, structural difference beyond intended fields,
+failed quick/normal gate, resource cap, or unexpected image
+regression. Update mission/matrix/negative results and commit only
+verified improvements. If blocked, preserve the exact failing proof
+and move to the next eligible work card. Continue autonomously
+through ordered steps within prerequisites and resources.

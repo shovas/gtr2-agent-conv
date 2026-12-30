@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 16:16:31 -0500
+
+- Full selected-CAS audits now cover all 44 F1 Challenge car roots (88 cars). Every one of 6,600 selected GMT occurrences parses, but 4,358 of 12,172 active image refs still request unresolved `RMBLA.DDS`; the batch remains structurally clean. A source check separates target-template fields from extensionless source texture tokens, so no unverified stock image was copied. Runtime and fidelity remain unverified.
+
 ## 2026-12-30 16:06:14 -0500
 
 - Full selected-CAS audits now cover the five NASCAR Thunder 2003 regular car roots: 189/189 unambiguous GMT occurrences parse and 357/357 active image refs resolve across packages for 69 cars. The separate archived Earnhardt3 option has one unresolved direct-CAS-directory image lookup, despite a matching file in the parent package. Six same-name mesh occurrences across four regular roots remain ambiguous; runtime behavior is unverified.
