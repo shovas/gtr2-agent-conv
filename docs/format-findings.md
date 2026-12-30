@@ -2835,3 +2835,18 @@ declared material counts 6, 6, 7 and fallback-parsed binaryish names. The
 output audit's binaryish unproven names cannot yet be classified as real
 authored shader strings; resolve this source record variant first. Evidence:
 `../gtr2-project-archive/conversion-reports/tracks/rf1_jacksonville_shader_shape_gate_20261229.json`.
+
+### F1 2002 `.pm` body compatibility at GTR2 runtime (2026-12-30)
+
+The source F1 2002 `f1susp.pm` and emitted `f1susp.sp` are byte-identical
+(SHA-256 `4242ab4a09a3c90092b51eae0ae0a233e48f4d4de6f60768af10e8cde0fa0be0`):
+nine source bodies, no `fuel_tank` or `driver_head`. A controlled private
+CAS rename advanced the converted Ferrari/Hungary Wine run past menu init,
+then `DynMan::Restart` faulted at static GTR2 PE VA `0x44b748`, writing via
+a null `fuel_tank` body pointer. Stock PE lookup and all 26 sampled stock
+GTR2 `.sp` files establish those two names as target requirements/defaults;
+the target body values are not source Ferrari measurements. This is a
+source-to-target schema gap, not a PM decode/copy failure. A private
+two-body discriminator is registered in `docs/current-mission.md`; no
+converter repair or Level 5 acceptance is established yet. Address chain,
+loaded-base caveat and evidence are in `knowledge/topics/gtr2-runtime-re.md`.

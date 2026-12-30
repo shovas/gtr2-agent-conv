@@ -376,3 +376,14 @@ registration 1 failed before site checks by comparing a live header value
 `0xb20000` to preferred disk base `0x400000`; v2 corrected this check but was
 blocked before launch by the shared runtime-slot guard. See
 `knowledge/topics/gtr2-runtime-re.md` for exact identity, addresses and status.
+
+For converted-car null faults, connect the faulting pointer to its named
+resource lookup before editing physics. In the 2026-12-30 F1 2002 case,
+a one-line CAS diagnostic moved the first failure from `0x4bfa20` to
+`0x44b748`; static disassembly then traced the second null to the
+`fuel_tank` body lookup and matched it against source `.pm`, emitted `.sp`,
+and 26 stock target `.sp` controls. The next experiment changes only the
+missing target body records while holding the diagnostic CAS and other
+inputs fixed. Keep runtime base/RVA/section raw-offset checks and restore
+each private diagnostic artifact after its one-shot result. Details and
+limits: `knowledge/topics/gtr2-runtime-re.md`.

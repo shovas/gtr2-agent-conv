@@ -16174,3 +16174,90 @@ one-run command: `python3 ../f12002-pair.zB48CISy/private_smoke/launch_once.py
 Level 5 gate, one-launch cap, process/disc limits and no-retry rule. This is
 an isolated *diagnostic* of the first crash location, not a shipped converter
 output or a fidelity claim.
+
+**CAS diagnostic result (2026-12-30).** The separately registered, exact
+one-line private CAS change passed the earlier `0x4bfa20` menu boundary,
+entered `Game::Init`, initialized the selected
+`F1CAR__BG01GPXA.CAS`, and built fresh `Hungary.hat` (366,245 bytes; SHA-256
+`85caee39c756322957a98855fd0b46f87dd14881639c5fe4fa2d7e6c6cf5506c`).
+It then failed **before** `PlayerFile::Restart` in `DynMan::Restart` at static
+PE VA `0x44b748` (runtime base `0x290000`, EIP `0x2db748`, RVA `0x4b748`,
+`.text` raw offset `0x4ab48`, write fault to `0xb0`, EAX=0); one compacted
+minidump, zero blocking CUBE/loader errors, no drive view or telemetry.
+This is the same progression previously seen with F1 2001 Arrows, strongly
+supporting the first ARMS/CATSTEER failure class across both F1 families.
+It is still not a production CAS repair or pair PASS. The one-shot condition
+is spent. The original CAS SHA `9ee5585e…` was restored, the diagnostic HAT
+was copied to the private evidence folder then removed from the sandbox,
+PLR restored, other selected source/sandbox hashes match preregistration,
+zero sandbox symlinks/minidumps, and no game/Wine/private Xvfb processes
+remained. Evidence: `../gtr2-project-archive/runtime-evidence/
+f12002-arms-cas-diagnostic-20261230.t0gcj29c/` (`run1/summary.json`, trace,
+compact crash report, `outcome_review.json`, exact CAS diff/inventory).
+
+**Next scoped physics discriminator.** Independent stock-PE disassembly
+shows GTR2 pushes string VA `0x66f960` (`fuel_tank`, `.rdata` raw offset
+`0x26ed60`) at `0x442ac7`, calls body lookup `0x62e550` at `0x442ad8`,
+stores its result in `[ESI+0x200]` at `0x442ae8`, then loads that pointer
+at `0x44b73f` and faults writing `[EAX+0xb0]` at `0x44b748` when null.
+The adjacent `driver_head` lookup is also explicit. The source
+`f1susp.pm` and converted `f1susp.sp` are byte-identical (SHA-256
+`4242ab4a09a3c90092b51eae0ae0a233e48f4d4de6f60768af10e8cde0fa0be0`),
+with nine bodies and no `fuel_tank` or `driver_head`. All 26 sampled stock
+GTR2 `.sp` files have identical target-standard records for these two
+bodies; stock comments state the head does not affect vehicle physics and
+the fuel/head behavior comes from HDC/CAR/HED. The existing package audit
+already flagged both absences but called them nonblocking warnings. This
+is a source-to-target compatibility gap, not a failed PM copy.
+Separately, the converted Ferrari HDC currently has target-template
+`FuelTankPos=(0,.200,-.500)` while source HDV has
+`FuelTank=(0,.01,-.02)`; this is a distinct fidelity question and must not
+be bundled into the missing-body discriminator.
+
+Prepare a *private* one-variable SP test on the CAS-diagnostic condition:
+reapply the exact archived CAS rename, then add only the two stock-standard
+`fuel_tank`/`driver_head` body records to the copied sandbox SP. Preserve
+source/source-output hashes and prove all other selected inputs unchanged;
+compare against the prior diagnostic, register exact bytes/criteria in a new
+one-shot condition and preflight before Wine. One private Xvfb/one game,
+≤200 s, nproc 400, nice 5/ionice 2:6, no-op debugger, no driving and owned
+cleanup. If the first crash advances, document the next stage; if it stays
+at `0x44b748`, reject the simple target-body hypothesis. Restore the
+normal CAS/SP afterward. Only after that result, consider a reusable
+PM→SP compatibility transform gated by missing target bodies, with fixture
+tests, a representative cross-family batch, original-source body preservation
+and explicit fidelity caveat. Do not infer Level 5 from a crash advancement;
+do not add arbitrary source-physics values or a family-wide ARMS rename.
+Then pivot to the next breadth item rather than chaining ungrounded private
+physics edits. Continue through these ordered steps autonomously while
+evidence and resources permit.
+
+**SP discriminator prepared and preregistered (2026-12-30; not launched).**
+The private CAS remains byte-identical to the preceding ARMS diagnostic
+(SHA-256 `36d4b580dc5fa9395c852ec6f09181fa78e2951c5d32029e4fe304d3f7462ff8`).
+The selected sandbox `f1susp.sp` now contains the unchanged 5,412-byte
+source-derived content plus exactly the two stock target `[BODY]` records
+inserted before Constraints at byte 2,030 (new SHA-256
+`6105f27ce3cefb244fc466f5f13f01071372a1b2f3aba66e9751166ad8d9e96c`,
+5,609 bytes); original CAS/SP are backed up in secure task scratch. No HDC,
+tyre, CAR, TRK or source corpus file was changed. The exact diff (SHA-256
+`6fa698593772969871b51c2d2705f110a8dfd7b54f67f4e66669e641ac47e0ed`)
+and 9/9 focused private checks are under `../gtr2-project-archive/
+runtime-evidence/f12002-sp-target-bodies-diagnostic-20261230.qnqgde6h/`.
+The private launcher was changed only to bind the SP hash (SHA-256
+`9f0284c7e73a469b3ba6b43cf368befcffc95f37ac25915361499c6bae326a3d`),
+while smoke code remains SHA-256
+`040b12f8dce12c17f74185ff5ea3b843494079728be1af3921a86dc0e62817df`.
+Registration SHA-256
+`c371d5465e275d19c0d8377181f69eb7ff4077cce7215510e11c212c041ba92b`
+records the new SP and prefix registry hashes; 15 other previously
+registered inputs, including diagnostic CAS, are unchanged. Root reran
+the exact-hash `--preflight-only` and got `PREFLIGHT_OK` with no launch.
+The one-run command is `python3 ../f12002-pair.zB48CISy/sp_diag.kx2hjgzj/launch_once.py
+--registration ../gtr2-project-archive/runtime-evidence/f12002-sp-target-bodies-diagnostic-20261230.qnqgde6h/preregistration.json
+--evidence ../gtr2-project-archive/runtime-evidence/f12002-sp-target-bodies-diagnostic-20261230.qnqgde6h
+--run`. The same Level 5 gate, one private Xvfb/game, nproc 400,
+nice 5/ionice 2:6, ≤200 s outer cap, no-op debugger, no driving, owned
+cleanup and no-retry rule apply. This test isolates whether the missing
+target body records explain the **second** fault; it does not isolate the
+production ARMS fix or prove source physics fidelity.

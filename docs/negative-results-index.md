@@ -919,3 +919,17 @@ preregistered one-variable ARMS diagnostic and source-backed target material
 semantics before a converter edit. Evidence:
 `runtime-evidence/f12002-ferrari-hungary-20261230.BdNBZC/run1/` in the
 sibling archive.
+
+**2026-12-30 F1 2002 ARMS-only diagnostic advances but still fails:** A
+separately registered one-line private CAS rename to `F1_ARMS` passed the
+menu-stage `0x4bfa20`, entered `Game::Init`, loaded the selected Ferrari CAS,
+and built a nonempty Hungary HAT. It then crashed before
+`PlayerFile::Restart` at static `0x44b748` in `DynMan::Restart` (EAX=0,
+write to `0xb0`), with no drive view/telemetry. Stock-PE disassembly ties
+the null to a `fuel_tank` body lookup; source `.pm` and emitted `.sp` are
+byte-identical and lack both `fuel_tank` and `driver_head`. The first
+condition's original CAS was restored. Do not call the rename a production
+fix or the pair a Level 5 PASS. A target-standard two-body SP diagnostic
+with all other inputs fixed is the reconsideration condition. Evidence:
+`runtime-evidence/f12002-arms-cas-diagnostic-20261230.t0gcj29c/` in the
+sibling archive.

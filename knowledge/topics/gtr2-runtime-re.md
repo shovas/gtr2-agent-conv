@@ -1028,3 +1028,43 @@ breadth queue while this runtime branch awaits a sound rebase method.
   under `../gtr2-project-archive/conversion-reports/install/
   f12002_pair_20261230/`. See the earlier F1 2001 Arrows evidence and
   `docs/current-mission.md` §13.5 for the preceding call-chain analysis.
+
+### Controlled CAS rename and `fuel_tank` lookup (2026-12-30)
+
+- **Control:** a new preregistered private condition changed exactly one CAS
+  line, `Instance=ARMS`→`Instance=F1_ARMS` (original CAS SHA-256
+  `9ee5585e53ded498352abe4bdd84d102193a23b48943137b491029bf68a4883f`,
+  diagnostic SHA-256
+  `36d4b580dc5fa9395c852ec6f09181fa78e2951c5d32029e4fe304d3f7462ff8`).
+  It entered `Game::Init`, loaded the selected Ferrari CAS and built
+  `Hungary.hat` (366,245 bytes), passing the prior menu crash; it then
+  minidumped before `PlayerFile::Restart` at static `0x44b748` in
+  `DynMan::Restart`. The prior first-stage address `0x4bfa20` did not recur.
+  This establishes a causal effect of the rename on this run's progression,
+  not that the rename preserves steering/visual semantics.
+- **Second fault:** runtime GTR2 base `0x290000`, EIP `0x2db748`, RVA
+  `0x4b748`, static PE VA `0x44b748`, `.text` raw offset `0x4ab48`;
+  `0xc0000005` write to `0xb0`, EAX=0. Independent `objdump -D -b pei-i386
+  -m i386 -M intel` inspection of the same unpatched EXE found
+  `0x442ac7 push 0x66f960` (the `fuel_tank` string at `.rdata` raw
+  `0x26ed60`), `0x442ad8 call 0x62e550`, `0x442ae8 mov [esi+0x200],eax`,
+  `0x44b73f mov eax,[esi+0x200]`, then
+  `0x44b748 fst qword ptr [eax+0xb0]`. A neighboring lookup names
+  `driver_head` and stores its result at `[ESI+0x218]`.
+- **Source/target relationship:** F1 2002 source `f1susp.pm` and emitted
+  `f1susp.sp` are byte-identical (SHA-256
+  `4242ab4a09a3c90092b51eae0ae0a233e48f4d4de6f60768af10e8cde0fa0be0`),
+  nine `[BODY]` sections, neither required name. The existing `validate_sp`
+  warned about both. A read-only census of 26 stock GTR2 `.sp` files found
+  identical target body records: `fuel_tank` mass 1/inertia (1,1,1),
+  `driver_head` mass 5/inertia (.02,.02,.02), both zero pose. Stock comments
+  describe the fuel body's behavior from HDC and the head from CAR/HED, and
+  say the head does not affect vehicle physics. These are **target defaults**,
+  not measured source Ferrari values. Their addition has not yet been
+  runtime-tested; do not claim a Level 5 fix from static analysis alone.
+- **Evidence:** `../gtr2-project-archive/runtime-evidence/
+  f12002-arms-cas-diagnostic-20261230.t0gcj29c/` contains exact diff,
+  preregistration, full trace, compact crash report, fresh HAT and cleanup
+  review. The original CAS and PLR were restored, the generated sandbox HAT
+  removed, and selected source/sandbox hashes rechecked. Loaded-base caveat
+  applies to future debugger addresses.

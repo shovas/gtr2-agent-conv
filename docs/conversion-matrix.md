@@ -123,6 +123,16 @@ controlled discriminator. Evidence: `conversion-reports/install/
 f12002_pair_20261230/` and `runtime-evidence/
 f12002-ferrari-hungary-20261230.BdNBZC/` in the sibling archive.
 
+A separate private **CAS-only diagnostic** renamed `ARMS` to `F1_ARMS`.
+It advanced into `Game::Init`, loaded the Ferrari CAS and generated a
+366,245-byte Hungary HAT, then crashed at static `0x44b748` in
+`DynMan::Restart` before `PlayerFile::Restart`. The original CAS was restored;
+the diagnostic neither promotes the converter nor establishes a Level 5
+pair pass. Stock-PE lookup evidence links the new null to source-absent
+`fuel_tank` physics body; a separately registered body-only discriminator
+is next. Evidence: `runtime-evidence/
+f12002-arms-cas-diagnostic-20261230.t0gcj29c/`.
+
 ## Level 5 pair qualification — Volvo S60 + Gothenburg (2026-12-27)
 
 | Pair | Result | Evidence |
