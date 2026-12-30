@@ -51,8 +51,18 @@ render / telemetry only; it is not a lap or playability claim (Level 6 is separa
 | TC 2000 | track | PASS | 0 | 94.12 | `runtime-evidence/l5-breadth-20261224/w1_tc2000_track/` |
 | Lexus IS F Track Time | track | PASS | 0 | 94.48 | `runtime-evidence/l5-breadth-20261224/w1_lexus_track/` |
 
+The fresh **same-title Lexus LISF #1 + Orchard Lake Oval pair** separately
+passed Wine Level 5 on 2026-12-30: selected CAS/track and PLR, Restart,
+fresh 1,064,813-byte HAT, 97.41% nonblack drive view, `LISF #1` idle
+telemetry, zero new client minidumps or blocking CUBE errors. Its track
+had 269/269 referenced GMTs and 5,980/5,980 active texture slots resolved
+under strict mounted offline audit. This is one converted pair at idle, not
+movement, a lap, all Lexus content, visual fidelity, or native-Windows
+acceptance. Evidence: `runtime-evidence/
+lexus-orchard-pair-20261230.eijMDra4/` in the sibling archive.
+
 Measured Level 5 status by simulator: Volvo (car+track PASS), Copa (car+track PASS),
-TC 2000 (car+track PASS), Lexus (car+track PASS), Superleague (car+track PASS),
+TC 2000 (car+track PASS), Lexus (car+track and same-title pair PASS), Superleague (car+track PASS),
 Top Race 2009 (representative car FAIL minidump; clean Cabalen track PASS).
 Level 5 is not claimed for any title without a PASS row above.
 

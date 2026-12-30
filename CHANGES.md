@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 04:47:31 -0500
+
+- A fresh converted Lexus LISF #1 and Orchard Lake Oval pair passed Wine Level 5: selected CAS/track, Restart, a fresh 1,064,813-byte HAT, 97.41% nonblack drive view, matching idle telemetry, and zero new client minidumps or blocking CUBE errors. This confirms one same-title pair at idle; movement, laps, visual fidelity, broader Lexus coverage, and native-Windows acceptance remain untested.
+
 ## 2026-12-30 04:42:37 -0500
 
 - The source-backed rFactor-family texture field bridge now handles verified stock GTR2 sky mounts while retaining the exact-name and unreadable-mount guards. A fresh Lexus Orchard Lake Oval package resolves 5,980/5,980 active texture refs across 269/269 referenced GMTs under strict mounted audit, up from 942/5,980. The 11-car Lexus package remains audit-clean; the converted car/track pair is registered for a Wine Level 5 test.
