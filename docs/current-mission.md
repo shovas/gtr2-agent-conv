@@ -16549,3 +16549,77 @@ Do not flatten that difference into a fabricated file alias. Reports:
 lexus_cli_{orchard,essington,toban}{,_closure}_20261230.json`.
 Only Orchard Lake among these three was runtime-tested with LISF #1;
 offline closure is not a Level 5 pass for Essington or Toban.
+
+#### Next ordered runtime work — Lexus controlled launch discriminator (2026-12-30)
+
+**Priority and scope:** the public one-command Lexus track package is now
+byte-identical to the package that passed Wine Level 5 with `LISF_01.car`.
+The next unverified boundary is controlled movement, before a lap. A short
+probe has more information value than another material sweep: the current
+`gtr2_drive_linux.py` gear step releases clutch before confirming a held first
+gear and logs its routine CSV about every 2 s, while AMS/SCE trials stalled
+at first gear. Do not infer Lexus behavior from those different cars. This
+card owns one private runtime probe and evidence review; it changes no
+converter or source game files. The primary agent owns mission/reporting,
+and a separate agent may own the private probe script. Keep runtime launches
+serial.
+
+**Offline gate:** compare all eight selected CLI track files and the selected
+car/CAS/HDC/SP bytes to the Level 5 registration; identify any changed Wine
+prefix entries separately. Verify the historical PLR driving bindings and
+selected CAR/TRK/AIW. Parse the Orchard AIW route around the observed Level 5
+spawn `(-229.55, -151.5)` against PitPos and the first pit waypoints, including
+finite positions, continuous forward pointers and corridor widths. The AIW
+contains 494 main and 433 pit-branch waypoints; the trace's `No pit-in/out poly
+found` is not proof that the pit branch is absent. `LISF_01.car` uses
+`PitGroup="Group1"`, absent from Orchard's GDB `PitOrder`; preserve this as an
+unproved pit-assignment hypothesis, not a reason to alter the pair. If exact
+identity, input bindings or a safe first short corridor cannot be established,
+do not launch; document the missing fact and pivot to the next breadth item.
+
+**One registered Wine condition:** use a zero-symlink full-copy sandbox,
+canonical Wine 11.22/DXVK prefix and no-op debugger, exact-hash preflight,
+exclusive runtime lock, `ulimit -u 400`, nice 5, ionice 2:6 and one private
+Xvfb. Preregister success/failure and preserve the registration before the
+launch. Bound the outer launch to 200 s, active input to 30 s and one run of
+this exact condition. Sample measured gear, RPM, speed, X/Y/Z, yaw, throttle,
+brake and clutch at about 20 Hz, alongside intended duty, physical key state,
+phase and input timestamps. Sequence: idle baseline; neutral throttle check;
+verify full measured clutch before one first-gear shift; hold first gear with
+clutch at least 0.75 s; gradually release only while measured RPM/throttle
+remain stable. Stop input immediately for >1 s command/telemetry mismatch,
+RPM <400, gear loss, unexpected >3 m early motion, off-surface/free-fall,
+crash, dump, blocking CUBE or timeout. Preserve logs, trace, screenshots,
+compact crash report if any, and postrun hashes; restore PLR and clean only
+owned processes/HAT. Success is controlled >3 m plausible horizontal travel
+with sane measured telemetry, no new client dump and no blocking loader event.
+Label this a **short movement discriminator**, not a Level 6 lap or fidelity
+pass. Record a stall or input mismatch as measured failure, with its exact
+reconsideration condition; do not repeat the same condition.
+
+**Next branch:** only after motion succeeds and the pit-to-main route passes
+offline continuity and assignment checks, separately preregister a lap with
+route-specific start, a ≤600 s driving window, early 20 Hz input logs, route
+and surface guards, and `LAP COMPLETE 0→1` as the acceptance gate. If the pit
+assignment or merge remains unproved, preserve the motion result and test
+`Group1`/`PitOrder` and pit polygons offline before a lap. If short movement
+cannot be made safe or discriminating, pivot to the earliest unblocked
+§13.4.3 breadth candidate (the GTR1 selected-output collision audit is one
+candidate). Continue through the ordered steps autonomously as far as
+prerequisites, authorization, resource limits and evidence allow; when an
+item blocks, record the exact blocker and move to the next eligible item
+without waiting for another planning run.
+
+**Read-only preflight (2026-12-30):** all eight one-command Orchard output
+files are byte-identical to the Level 5 sandbox inputs; selected CAR,
+CAS, HDC and SP hashes also match the prior registration. The AIW parser
+finds 1,075 waypoints, a 494-waypoint main chain, 433-waypoint pit chain
+and 2,905.708 m lap length. The spawn is 2.34 m from `PitPos0`, nearest
+pit waypoint 689 at 5.02 m, whose next pointers lead to 690–694 with
+finite coordinates and positive widths; the nearest main waypoint is
+87.6 m away. The restored sandbox PLR is a stock profile and fails the
+historical driving binding/preset check, as expected after Level 5 cleanup.
+The archived Volvo/Anderstorp Level 6 PLR passes that check and is the
+candidate base for a private scratch profile with exact Lexus/Orchard
+selection. This passes the identity and short-corridor preflight, but
+does not establish a safe pit-to-main merge or pit assignment.
