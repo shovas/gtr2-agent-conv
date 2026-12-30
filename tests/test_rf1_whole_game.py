@@ -2,20 +2,179 @@
 import contextlib
 import io
 import json
+import struct
 import sys
 import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from corpus_paths import CORPUS_ROOT  # noqa: E402
+import gmt_format  # noqa: E402
+import gmt_layout  # noqa: E402
+import mas_tool  # noqa: E402
+import text_convert  # noqa: E402
 
 import rf1_whole_game as driver  # noqa: E402
 
 
+def _material_gmt(*textures: str) -> bytes:
+    """A self-contained, parseable new-layout GMT with active texture fields."""
+    header = bytearray(0x174)
+    struct.pack_into('<I', header, 0, 0x174)
+    header[gmt_layout.MAGIC_OFF_NEW:gmt_layout.MAGIC_OFF_NEW + 16] = gmt_format.GMT_MAGIC
+    struct.pack_into('<II', header, 0x16C, 0, 0x174)
+    tail = bytearray(struct.pack('<HHI', 0, 0, 1))
+    rec = bytearray(gmt_format.MATERIAL_TEXCOUNT_OFF + 4 + 172 * len(textures))
+    rec[:4] = b'ROAD'
+    struct.pack_into('<I', rec, gmt_format.MATERIAL_FLAGS_OFF, 0x68900003)
+    for level, name in enumerate(('L0NOLIGHTING', 'L1USEVERTEXONLY', 'L2DIFFUSET0')):
+        offset = gmt_format.MATERIAL_SHADER_OFF + level * gmt_format.MATERIAL_SHADER_STRIDE
+        rec[offset:offset + len(name)] = name.encode('ascii')
+    struct.pack_into('<I', rec, gmt_format.MATERIAL_TEXCOUNT_OFF, len(textures))
+    offset = gmt_format.MATERIAL_TEXCOUNT_OFF + 4
+    for texture in textures:
+        rec[offset:offset + len(texture)] = texture.encode('ascii')
+        struct.pack_into('<III', rec, offset + 64, 0x18, 0xFFFFFFFF, 1)
+        offset += 172
+    return bytes(header) + bytes(tail) + bytes(rec)
+
+
+def _archive(path: Path, entries: dict[str, bytes]) -> None:
+    mas_tool.write_archive(path, [
+        mas_tool.Entry(name=name, offset=0, size=len(data), zsize=0, data=data)
+        for name, data in entries.items()], mas_type=0)
+
+
+def _gmt_textures(path: Path) -> list[str]:
+    _mt, entries = mas_tool.read_archive(path)
+    gmt = next(e for e in entries if e.name.lower().endswith('.gmt'))
+    parsed = gmt_format.parse_gmt(gmt.name, gmt.data)
+    return [r['name'] for m in parsed.materials
+            for r in gmt_format.material_texture_records(m)]
+
+
+def _stock_misc(root: Path, members=None) -> Path:
+    misc = root / 'GTR2Steam/GameData/Locations/shared/Misc.GTR'
+    misc.parent.mkdir(parents=True, exist_ok=True)
+    _archive(misc, members or {'STOCK.DDS': b'stock'})
+    return misc
+
+
 class Rf1WholeGameTest(unittest.TestCase):
+    def test_source_backed_texture_aliases_preserve_nested_layout(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            source = Path(td) / 'source' / 'Locations' / 'One'
+            layout = source / 'Variant'
+            layout.mkdir(parents=True)
+            (layout / 'Variant.SCN').write_text(
+                'MASFile=Geo.mas\nMASFile=Map.mas\nMASFile=Other.mas\n'
+                'MeshFile=Road.GMT\n', encoding='latin-1')
+            _archive(source / 'Geo.mas', {'Road.GMT': _material_gmt(
+                'ROAD.TGA', 'ABSENT.BMP', 'AMBIG.TGA', 'KEEP.TGA')})
+            _archive(source / 'Map.mas', {'ROAD.DDS': b'road-dds',
+                                          'AMBIG.DDS': b'ambig-one',
+                                          'KEEP.TGA': b'keep-old',
+                                          'KEEP.DDS': b'keep-new'})
+            _archive(source / 'Other.mas', {'AMBIG.DDS': b'ambig-two'})
+            source_hashes = {p.name: p.read_bytes() for p in source.glob('*.mas')}
+            out = Path(td) / 'out' / 'Locations' / 'One'
+            stock = Path(td) / 'stock'
+            _stock_misc(stock)
+            with mock.patch.object(driver, 'CORPUS_ROOT', stock):
+                report, validation = driver.convert_one(source, out, {}, (), set())
+            self.assertIn('problem_count', validation)
+            self.assertTrue((out / 'Variant' / 'Variant.trk').is_file())
+            self.assertEqual(_gmt_textures(out / 'Geo.gtr'),
+                             ['ROAD.DDS', 'ABSENT.BMP', 'AMBIG.TGA', 'KEEP.TGA'])
+            post = report['rf1_texture_extension_postpass']
+            self.assertEqual((post['archives_changed'], post['fields_remapped']), (1, 1))
+            alias = next(a for a in post['aliases'] if a['from'] == 'road.tga')
+            self.assertEqual((alias['to'].lower(), alias['source_member'].lower()),
+                             ('road.dds', 'road.dds'))
+            self.assertEqual(len(post['changed_members']), 1)
+            self.assertEqual(post['changed_members'][0]['field_count'], 1)
+            self.assertNotEqual(post['changed_members'][0]['before_sha256'],
+                                post['changed_members'][0]['after_sha256'])
+            self.assertTrue(any(s.get('texture') == 'ambig.tga' for s in post['skipped']))
+            for p in source.glob('*.mas'):
+                self.assertEqual(p.read_bytes(), source_hashes[p.name])
+            # The same original name in a proven stock Misc mount must prevent
+            # a DDS substitution, even when the source map has that DDS.
+            _stock_misc(stock, {'ROAD.TGA': b'stock-road'})
+            out_stock = Path(td) / 'stock_case' / 'Locations' / 'One'
+            with mock.patch.object(driver, 'CORPUS_ROOT', stock):
+                stock_report, _ = driver.convert_one(source, out_stock, {}, (), set())
+            self.assertEqual(_gmt_textures(out_stock / 'Geo.gtr')[0], 'ROAD.TGA')
+            self.assertEqual(stock_report['rf1_texture_extension_postpass']['fields_remapped'], 0)
+
+    def test_alias_must_be_mounted_in_every_layout_using_geometry(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            source = Path(td) / 'source' / 'Locations' / 'One'
+            a = source / 'A'
+            b = source / 'B'
+            a.mkdir(parents=True)
+            b.mkdir()
+            (a / 'A.SCN').write_text('MASFile=Geo.mas\nMASFile=Map.mas\n'
+                                      'MeshFile=Road.GMT\n', encoding='latin-1')
+            (b / 'B.SCN').write_text('MASFile=Geo.mas\nMeshFile=Road.GMT\n',
+                                    encoding='latin-1')
+            _archive(source / 'Geo.mas', {'Road.GMT': _material_gmt('ROAD.TGA')})
+            _archive(source / 'Map.mas', {'ROAD.DDS': b'road-dds'})
+            out = Path(td) / 'out' / 'Locations' / 'One'
+            stock = Path(td) / 'stock'
+            _stock_misc(stock)
+            with mock.patch.object(driver, 'CORPUS_ROOT', stock):
+                report, _validation = driver.convert_one(source, out, {}, (), set())
+            self.assertEqual(_gmt_textures(out / 'Geo.gtr'), ['ROAD.TGA'])
+            self.assertEqual(report['rf1_texture_extension_postpass']['fields_remapped'], 0)
+
+    def test_unreadable_co_mounted_archive_blocks_alias(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            source = Path(td) / 'source' / 'Locations' / 'One'
+            layout = source / 'A'
+            layout.mkdir(parents=True)
+            (layout / 'A.SCN').write_text('MASFile=Geo.mas\nMASFile=Map.mas\n'
+                                          'MASFile=Other.mas\nMeshFile=Road.GMT\n',
+                                          encoding='latin-1')
+            _archive(source / 'Geo.mas', {'Road.GMT': _material_gmt('ROAD.TGA')})
+            _archive(source / 'Map.mas', {'ROAD.DDS': b'road-dds'})
+            _archive(source / 'Other.mas', {'OTHER.DDS': b'other'})
+            out = Path(td) / 'out'
+            text_convert.convert_tree(source, out)
+            (out / 'Other.gtr').write_bytes(b'broken archive')
+            stock = Path(td) / 'stock'
+            _stock_misc(stock)
+            with mock.patch.object(driver, 'CORPUS_ROOT', stock):
+                report = driver._rf1_texture_extension_postpass(source, out, ())
+            self.assertEqual(_gmt_textures(out / 'Geo.gtr'), ['ROAD.TGA'])
+            self.assertEqual(report['fields_remapped'], 0)
+            self.assertTrue(any(s['reason'] == 'co_mounted_archive_unattributed_or_unreadable'
+                                for s in report['skipped']))
+
+    def test_changed_dds_payload_lacks_exact_source_provenance(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            source = Path(td) / 'source' / 'Locations' / 'One'
+            layout = source / 'A'
+            layout.mkdir(parents=True)
+            (layout / 'A.SCN').write_text('MASFile=Geo.mas\nMASFile=Map.mas\n'
+                                          'MeshFile=Road.GMT\n', encoding='latin-1')
+            _archive(source / 'Geo.mas', {'Road.GMT': _material_gmt('ROAD.TGA')})
+            _archive(source / 'Map.mas', {'ROAD.DDS': b'road-source'})
+            out = Path(td) / 'out'
+            text_convert.convert_tree(source, out)
+            _archive(out / 'Map.gtr', {'ROAD.DDS': b'changed-output'})
+            stock = Path(td) / 'stock'
+            _stock_misc(stock)
+            with mock.patch.object(driver, 'CORPUS_ROOT', stock):
+                report = driver._rf1_texture_extension_postpass(source, out, ())
+            self.assertEqual(_gmt_textures(out / 'Geo.gtr'), ['ROAD.TGA'])
+            self.assertEqual(report['fields_remapped'], 0)
+            self.assertFalse(report['aliases'])
+
     def test_run_deltas_highlight_new_problems(self):
         prior = {"track:Alpha": {"status": "converted",
                                 "report": {"unresolved_refs": ["old.dds"]},

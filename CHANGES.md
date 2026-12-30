@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-29 22:01:04 -0500
+
+- rFactor whole-game track conversion now applies a source-backed, mount-aware same-stem DDS remap to active TGA/BMP material fields. A fresh sweep of all 16 location roots passed structural validation; all 39 layouts parsed 18,885/18,885 referenced GMT instances and resolved 309,852/309,852 active texture-reference instances. Twelve layouts pass the stricter full-material audit; 27 retain shader diagnostics. Shared assets repeat across layout-instance totals. This is offline evidence; runtime and fidelity remain open.
+
 ## 2026-12-29 21:27:43 -0500
 
 - The `rf1` track audit option now uses the current track converter with source-backed texture resolution; the previous whole-game path remains available as `rf1_legacy` for comparison. A fresh Essington package passed full offline material closure at 11,513/11,513 active refs with zero failed archive members or package problems. Its later client behavior remains untested by this change.

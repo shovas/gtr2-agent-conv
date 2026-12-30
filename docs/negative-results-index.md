@@ -794,3 +794,14 @@ Reconsider the legacy-path result only after an exact-stem, source-backed
 field-remap or current-converter routing fix and a fresh full audit.
 Evidence: `../gtr2-project-archive/conversion-reports/tracks/harness_rf1_essington_long_full_material_20261229.json`
 and `rf1_essington_fixed6_audit_20261223.json`.
+
+**Superseded by the source-backed whole-game postpass (2026-12-29):**
+The old 185/11,559 result describes only the prepatch output. The patched
+Essington whole-game path resolves 11,559/11,559 active refs, and the
+16-root/39-layout sweep resolves 309,852/309,852 layout-instance active
+refs. Do not re-investigate missing TGA/BMP files as a source-asset gap.
+Twenty-seven layouts still have shader diagnostics; Jacksonville has three
+two-slot `WIRES` materials remapped to a one-slot stock shader. Reconsider
+texture provenance only if a new source archive or mount context invalidates
+the same-stem byte-identity control. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/rf1_whole_texture_sweep_aggregate_20261229.json`.

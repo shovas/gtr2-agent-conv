@@ -13,11 +13,10 @@ Maintain three testing tiers with strict execution policies:
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (868 tests in 89 modules, loader-authoritative `--list --count`; latest 2026-12-29 run had 868 tests in 690.9 s with one coverage-table documentation assertion, zero errors and three skips; the assertion and two adjacent checks then passed 3/3 after restoring historical filenames. Prior fully passing run: 867 tests in 618.5 s, zero failures/errors, three skips):** Broader but still sampled validation — larger seeded
+- **Normal (872 tests in 89 modules, loader-authoritative `--list --count`; latest complete 2026-12-29 run passed 872 tests in 706.2 s with zero failures/errors and three optional skips, above the 300 s soft budget):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
-  regression gate before commit/push. The latest normal execution predates the
-  native ISI adapter test.
-- **Full (1,569 tests in 124 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-29. Full rerun explicit-only).**
+  regression gate before commit/push.
+- **Full (1,573 tests in 124 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-29. Full rerun explicit-only).**
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.

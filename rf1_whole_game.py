@@ -17,19 +17,226 @@ import ast
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
 import gtl_to_gtr2 as gtl
+import gmt_format
+import mas_tool
 import text_convert as tc
+import track_material_closure as tmc
 
 _MANIFEST = "rf1-manifest.json"
 _REPORT = "rf1-conversion-report.json"
 _PIPELINE_ROOTS = ("rf1_whole_game", "text_convert", "rf1_to_gtr2",
                    "gtl_to_gtr2", "gmt_format", "gmt_layout", "gmt_semantic")
 _TEMPLATE_LAYOUT = "Anderstorp"
+_MAS_LINE = re.compile(r"^\s*MASFile\s*=\s*(.*?)\s*(?://.*)?$", re.I)
+
+
+def _rf1_texture_extension_postpass(source: Path, out: Path,
+                                    shared: tuple[Path, ...]) -> dict:
+    """Replace only active TGA/BMP fields backed by co-mounted source DDS.
+
+    The whole-game driver writes archives in a location tree, sometimes under
+    nested layout directories.  The single-layout resolver cannot infer those
+    mount contexts, so this pass checks every TRK that mounts each GMT archive.
+    It never copies media or borrows a same-stem texture from another location.
+    """
+    source_archives: dict[Path, Path | None] = {}
+    for src in sorted(source.rglob('*')):
+        if src.is_file() and src.suffix.lower() in ('.mas', '.gtr', '.gtl', '.bmw'):
+            dst = out / src.relative_to(source).with_suffix('.gtr')
+            source_archives[dst] = src if dst not in source_archives else None
+    for src in shared:
+        stem = 'teammaps2' if src.stem.lower() == 'teammaps' else src.stem
+        dst = out / (stem + '.gtr')
+        source_archives[dst] = src if dst not in source_archives else None
+
+    paths = sorted(p for p in out.rglob('*') if p.is_file()
+                   and p.suffix.lower() == '.gtr')
+    by_basename: dict[str, list[Path]] = {}
+    for path in paths:
+        by_basename.setdefault(path.name.lower(), []).append(path)
+    # text_convert.scn_to_trk adds the stock Misc.gtr mount.  Its exact
+    # reference archive is outside the output tree; only this known mount is
+    # eligible for the exception.  Unknown external mounts stay blocking.
+    stock_misc_names: set[str] | None = None
+    if any('misc.gtr' in trk.read_text(encoding='latin-1', errors='replace').lower()
+           for trk in out.rglob('*.trk') if trk.is_file()):
+        misc = CORPUS_ROOT / 'GTR2Steam' / 'GameData' / 'Locations' / 'shared' / 'Misc.GTR'
+        if misc.is_file():
+            try:
+                _mt, stock_entries = mas_tool.read_archive(misc, read_data=False)
+                stock_misc_names = {
+                    Path(e.name.replace('\\', '/')).name.lower() for e in stock_entries}
+            except Exception:
+                stock_misc_names = None
+    mounts: list[set[str]] = []
+    for trk in sorted(p for p in out.rglob('*') if p.is_file()
+                      and p.suffix.lower() == '.trk'):
+        names = set()
+        for line in trk.read_text(encoding='latin-1', errors='replace').splitlines():
+            match = _MAS_LINE.match(line)
+            if match:
+                name = match.group(1).strip().strip('"').replace('\\', '/').split('/')[-1]
+                if name:
+                    names.add(name.lower())
+        if names:
+            mounts.append(names)
+
+    report = {'archives_checked': 0, 'archives_changed': 0,
+              'fields_remapped': 0, 'aliases': [], 'changed_members': [], 'skipped': [],
+              'source_backed': True}
+    if not mounts:
+        return report
+    loaded: dict[Path, tuple[int, list]] = {}
+    image_index: dict[Path, dict[str, list[dict]]] = {}
+    for path in paths:
+        src = source_archives.get(path)
+        if src is None or not src.is_file() or len(by_basename[path.name.lower()]) != 1:
+            report['skipped'].append({'archive': str(path.relative_to(out)),
+                                      'reason': 'unattributed_or_ambiguous_archive'})
+            continue
+        try:
+            mt, entries = mas_tool.read_archive(path)
+            _src_mt, source_entries = mas_tool.read_archive(src)
+        except Exception as exc:
+            report['skipped'].append({'archive': str(path.relative_to(out)),
+                                      'reason': f'archive_read:{type(exc).__name__}'})
+            continue
+        loaded[path] = (mt, entries)
+        source_names: dict[str, list] = {}
+        for source_entry in source_entries:
+            source_names.setdefault(source_entry.name.lower(), []).append(source_entry)
+        images: dict[str, list[dict]] = {}
+        for entry in entries:
+            if not entry.name.lower().endswith('.dds') or not entry.data:
+                continue
+            originals = source_names.get(entry.name.lower(), [])
+            # Source duplicates with conflicting payloads and transformed
+            # output bytes have no single exact source image provenance.
+            if (not originals or any(original.data != entry.data
+                                     for original in originals)):
+                continue
+            original = originals[0]
+            stem = Path(entry.name.replace('\\', '/')).stem.lower()
+            images.setdefault(stem, []).append({
+                'name': Path(entry.name.replace('\\', '/')).name,
+                'sha256': hashlib.sha256(entry.data).hexdigest(),
+                'source_archive': str(src), 'source_member': original.name,
+                'source_sha256': hashlib.sha256(original.data).hexdigest(),
+                'archive': str(path.relative_to(out)),
+            })
+        image_index[path] = images
+
+    for path, (mt, entries) in loaded.items():
+        contexts = [names for names in mounts if path.name.lower() in names]
+        if not contexts:
+            continue
+        report['archives_checked'] += 1
+        if any((not by_basename.get(mounted)
+                and not (mounted == 'misc.gtr' and stock_misc_names is not None)) or
+               any(archive not in loaded for archive in by_basename.get(mounted, []))
+               for names in contexts for mounted in names):
+            report['skipped'].append({'archive': str(path.relative_to(out)),
+                                      'reason': 'co_mounted_archive_unattributed_or_unreadable'})
+            continue
+        refs = set()
+        for entry in entries:
+            if entry.name.lower().endswith('.gmt') and entry.data:
+                try:
+                    refs.update(r['basename'] for r in
+                                tmc.active_texture_refs_in_gmt(entry.name, entry.data)
+                                if Path(r['basename']).suffix.lower() in ('.tga', '.bmp'))
+                except Exception:
+                    report['skipped'].append({'archive': str(path.relative_to(out)),
+                                              'member': entry.name,
+                                              'reason': 'gmt_parse'})
+        remaps: dict[str, dict] = {}
+        eligible_aliases: dict[str, dict] = {}
+        for name in sorted(refs):
+            stem = Path(name).stem.lower()
+            chosen = None
+            for names in contexts:
+                if ('misc.gtr' in names and stock_misc_names is not None
+                        and name in stock_misc_names) or any(
+                        Path(entry.name.replace('\\', '/')).name.lower() == name
+                       for mounted in names
+                       for archive in by_basename.get(mounted, [])
+                       for entry in loaded.get(archive, (None, []))[1]):
+                    chosen = None
+                    break
+                candidates = [image for mounted in sorted(names)
+                              for archive in by_basename.get(mounted, [])
+                              for image in image_index.get(archive, {}).get(stem, [])]
+                # Duplicate byte-identical mounts are safe; distinct payloads,
+                # absent mounts, or distinct DDS basenames are not.
+                identities = {(c['name'].lower(), c['sha256']) for c in candidates}
+                if len(identities) != 1:
+                    chosen = None
+                    break
+                if chosen is not None and (chosen['name'].lower(), chosen['sha256']) != next(iter(identities)):
+                    chosen = None
+                    break
+                chosen = candidates[0]
+            if chosen is None:
+                report['skipped'].append({'archive': str(path.relative_to(out)),
+                                          'texture': name,
+                                          'reason': 'missing_or_ambiguous_mounted_dds'})
+                continue
+            remaps[name] = {'target': chosen['name'],
+                            'rationale': 'same-stem DDS in source-backed mounted archive',
+                            'fidelity_caveat': 'source-authored image, extension alias'}
+            eligible_aliases[name] = {
+                'archive': str(path.relative_to(out)),
+                'from': name, 'to': chosen['name'],
+                'target_archive': chosen['archive'],
+                'source_archive': chosen['source_archive'],
+                'source_member': chosen['source_member'],
+                'source_sha256': chosen['source_sha256'],
+                'target_sha256': chosen['sha256'],
+            }
+        if not remaps:
+            continue
+        changed = False
+        field_report = {'remapped_fields': []}
+        for entry in entries:
+            if not entry.name.lower().endswith('.gmt') or not entry.data:
+                continue
+            before = entry.data
+            start_fields = len(field_report['remapped_fields'])
+            converted, patched = tmc._patch_gmt_remaps(
+                entry.data, entry.name, remaps, field_report)
+            if patched:
+                # Reject a malformed patch before rewriting the archive.
+                gmt_format.parse_gmt(entry.name, converted)
+                entry.data = converted
+                report['changed_members'].append({
+                    'archive': str(path.relative_to(out)), 'member': entry.name,
+                    'before_sha256': hashlib.sha256(before).hexdigest(),
+                    'after_sha256': hashlib.sha256(converted).hexdigest(),
+                    'field_count': len(field_report['remapped_fields']) - start_fields,
+                })
+                changed = True
+        if changed:
+            tmp = path.with_name(path.name + '.rf1tmp')
+            try:
+                mas_tool.write_archive(tmp, entries, mas_type=mt or 0)
+                os.replace(tmp, path)
+            finally:
+                tmp.unlink(missing_ok=True)
+            report['archives_changed'] += 1
+            report['fields_remapped'] += len(field_report['remapped_fields'])
+            applied_names = {str(field['from']).replace('\\', '/').split('/')[-1].lower()
+                             for field in field_report['remapped_fields']}
+            report['aliases'].extend(eligible_aliases[name]
+                                     for name in sorted(applied_names)
+                                     if name in eligible_aliases)
+    return report
 
 
 def _run_deltas(prior: dict, results: list[dict]) -> dict:
@@ -233,6 +440,8 @@ def convert_one(source: Path, out: Path, templates: dict[str, Path],
     """Convert and structurally validate one rF1 location tree."""
     report = tc.convert_tree(source, out, templates=templates,
                              shared_archives=shared)
+    report['rf1_texture_extension_postpass'] = (
+        _rf1_texture_extension_postpass(source, out, shared))
     local = {p.name.lower() for p in out.rglob("*")
              if p.is_file() and p.suffix.lower() == ".gtr"}
     problems = gtl.validate_gtr2_tree(out, known | local)

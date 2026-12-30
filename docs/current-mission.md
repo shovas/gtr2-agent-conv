@@ -9,6 +9,16 @@ before a lap: AMS Velopark + Opala 1,010→277 rpm; SCE Goiania + StockV8
 The active §13.5 queue now specifies a short, instrumented AMS launch probe
 to distinguish shift/input behavior from clutch-release timing. No title-wide
 playability or native-Windows status was promoted.
+
+**Current RF1 whole-game update (2026-12-29):** An RF1-only, source-backed
+same-stem DDS field postpass now gives all 16/16 converted location roots
+structural validation and all 39 layouts active texture closure:
+309,852/309,852 layout-instance refs and 18,885/18,885 referenced GMT parses.
+Twelve layouts meet the stricter full-material clean rule; 27 retain shader
+diagnostics. These totals repeat shared assets across layouts. No Wine or
+fidelity status is promoted. The next bounded discriminator is Jacksonville's
+three two-slot `WIRES` materials mapped to a one-slot stock shader; see the
+latest §13.5 card.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -358,7 +368,7 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 |---|---|---|---|
 | Quick | 646 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-29; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 167.9 s. |
 | Normal | 866 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-29; latest passing run was 866 tests, 0 failures/errors, 5 skips in 639.5 s. |
-| Full | 1,569 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,573 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -14670,3 +14680,115 @@ unexplained archive provenance, output-contract regression, time/disk
 limit or a failing gate. Do not infer runtime playability from offline
 closure. Continue through the ordered steps autonomously; if this item
 blocks, record the exact prerequisite and move to another eligible item.
+
+**Whole-game Essington result (2026-12-29).** Four synthetic controls passed
+focused quick 4/4, including same-stem source DDS, ambiguous/missing aliases,
+one layout lacking a co-mounted map archive, unreadable co-mounted archive,
+stock `Misc.gtr` exact-name precedence and altered DDS payload rejection.
+Normal tier passed **872/872**, zero failures/errors, three optional skips,
+706.2 s (above the documented 300 s soft budget); full tier was not run.
+The single-location, 300 s-capped Essington conversion and full nested
+layout audit completed in 20.54 s. The RF1-only postpass changed 11,415 GMT
+material fields in one archive, using 142 exact-stem source-backed aliases;
+its report records per-member before/after SHA and source/target DDS SHA.
+The resulting legacy-layout package has zero structural validation problems,
+592/592 referenced GMTs parsed and **11,559/11,559 active texture refs
+resolved**, zero unresolved names and full material closure. Its input has
+the same source MAS hashes recorded in the fresh report; the old unpatched
+legacy output resolved 185/11,559. The larger field/alias counts include
+all archived GMT fields, while the closure denominator includes referenced
+active fields only; do not subtract them as if identical populations.
+Evidence: `../gtr2-project-archive/conversion-reports/tracks/rf1_essington_whole_texture_postpass_20261229.json`.
+This is offline structural/material closure only; Essington's separate
+post-Restart `0x51d61f` crash is unchanged.
+
+**Next registered cross-layout sample — RF1 Toban.** The read-only source
+inventory has five SCNs in `Toban_Long`, `Toban_Long_24`,
+`Toban_Long_Rev`, `Toban_Short`, `Toban_Short_Rev`, sharing three local MAS
+archives (`Toban.mas`, `Toban_rev.mas`, `Tobanmap.mas`). Convert only this
+one location through `rf1_whole_game.convert_one` in a random disposable
+scratch root, under nice/ionice and a 300 s outer cap after disk/ulimit and
+idle test/conversion checks. Full-audit each emitted layout with the
+location output as `content_dir`, preserve compact per-layout closure,
+structural validation, exact source archive hashes and postpass provenance
+in the sibling archive, then remove only owned scratch. PASS means no
+archive/parse problems, and each layout's active refs close with no
+unproven shader names; classify partial outcomes without fabricating
+textures. If successful, decide whether more RF1 locations justify a
+bounded sample or a full title sweep under a separate plan. No Wine or
+native-Windows claim follows.
+
+**Toban cross-layout result (2026-12-29).** The registered one-location run
+completed in 38.88 s with zero structural validation problems. Its
+source-backed postpass changed 14,541 GMT material fields through 157
+unambiguous aliases. All five layouts fully close: Toban_Long,
+Toban_Long_24 and Toban_Long_Rev each parse 610 referenced GMTs and
+resolve 15,304/15,304 active refs; Toban_Short and Toban_Short_Rev each
+parse 502 and resolve 12,449/12,449. Each has zero missing MAS/GMT/parse
+problems and no unproven shader stages. The same converted archives can
+serve all five layouts under the conservative mount-context rule. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/rf1_toban_whole_texture_postpass_20261229.json`.
+
+**Next registered breadth sweep — remaining RF1 location roots.** Two
+independent location roots now pass full nested-layout closure (Essington
+and five-layout Toban); the 14 other RF1 source locations are present and
+need actual measurement before claiming family coverage. Reuse the
+normal-872/872-tested RF1-only postpass without code changes. Discover only
+RF1Vanilla `GameData/Locations` directories with source SCN/TRK; exclude
+Essington and Toban already measured. For each remaining location in
+stable name order: check free disk and process state, convert that one root
+in a secure random temporary directory, full-audit every emitted layout
+with its location output as content root, write a compact per-root report
+including source archive hashes, conversion validation, postpass aliases/
+member hashes and per-layout closure, then delete only its own scratch.
+Run serially, nice/ionice, at most 300 s per root and 1,800 s total; stop
+the sweep on low disk, a repeated unexplained exception, or the total cap,
+but classify a single layout residual and continue to the next root.
+Aggregate only completed reports: number of source roots/layouts assessed,
+referenced GMTs parsed, active refs resolved/total, clean/review layouts
+and exact residual names. Do not double-count repeated GMTs/refs across
+layouts as unique source assets. Update matrix/coverage/negative results
+only after measured results; no Wine or fidelity promotion follows. Then
+continue to the next eligible workstream autonomously.
+
+**RF1 whole-game breadth result (2026-12-29).** The 14 remaining roots completed
+serially within their 300 s/root cap; together with Essington and Toban, all
+16/16 roots completed with zero structural validation problems. All 39
+layouts parse their 18,885/18,885 referenced GMT instances and resolve
+309,852/309,852 active texture-ref instances. These sums count shared GMTs
+and refs once per layout, not as unique physical source assets. The postpass
+remapped 75,652 archived material fields via 1,641 source-backed alias
+associations and changed 24 archives. **12/39 layouts are full-material
+clean; 27/39 remain review**: ten have only lower-tier capacity warnings,
+15 have lower-tier capacity and unproven names, one (Bama) has only an
+unproven stage-2 name, and Jacksonville has lower-tier/unproven plus three
+DX9 capacity/sequence mismatches. There are no missing MAS/TRK meshes,
+GMT parse errors, AIW/GDB problems, or unresolved active textures in the
+39-layout sweep. Lower-tier warnings may concern inactive tiers and do not
+by themselves prove a DX9 failure. Evidence: sibling archive
+`conversion-reports/tracks/rf1_whole_texture_sweep_aggregate_20261229.json`
+and 16 per-root reports. This is offline evidence; the independent Essington
+Wine crash remains open.
+
+**Next ordered RF1 card — shape-safe shader remap (2026-12-29).** Jacksonville
+is the strongest concrete active-stage residual: three `WIRES` materials
+(`BLIMPTETHERS`, `PHONEPOLES01`, `PHONEPOLES02`) retain two source DDS
+fields but the unconditional source `L0SPECULARMAPT0`→stock
+`L0SpecularT0` remap has one pass-0 capacity slot. First inspect source and
+converted material records, the exact remap call site, and stock `gfx.gtr`
+shader definitions; use the three WIRES cases as fail controls and a
+known zero-warning remap as a pass control. Record both competing choices:
+preserve the source shader name and report it unproven, or gate the stock
+remap on proven stage shape. Prefer a narrow shape gate only if the stock
+definition and source fields establish it; never drop a texture or fabricate
+a shader. Bound to one analysis pass and one Jacksonville rebuild/audit
+(≤300 s conversion, quick then normal if shared code changes). Accept only
+if the three DX9 capacity/sequence warnings become zero with all active
+texture refs and GMTs still resolved/parsed, or preserve a precise unproven
+classification if no compatible target shader is proven. Stop if source
+stage semantics cannot be established. Separately compare a small stock
+GTR2 sample with the same lower-tier auditor before changing the clean rule
+for the other 26 layouts; do not conflate lower-tier warnings with the
+three Jacksonville DX9 warnings. Preserve provenance and failed controls.
+Continue through the ordered steps autonomously; if this item blocks,
+record the exact blocker and move to the next eligible item.
