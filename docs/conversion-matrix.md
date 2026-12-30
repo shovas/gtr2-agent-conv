@@ -266,11 +266,33 @@ the package-wide gate: 5,044/5,044 referenced GMTs parsed and
 Their separate strict mounted audits parse 4,834/4,834 GMTs and
 resolve 14,895/14,895 active refs in the unambiguous subset, but
 withhold 210 duplicate-GMT name occurrences across all eight layouts.
-Together with Albert Park, **9/67 layouts** have measured package-wide
-material closure; none has proven complete strict mounted closure.
+Together with Albert Park, **9/67 layouts** had measured package-wide
+material closure at that checkpoint; none had proven complete strict
+mounted closure.
 Per-layout and aggregate reports:
 `../gtr2-project-archive/conversion-reports/tracks/
 f1c-eight-full-material-20261230.D1GBE4cE/`.
+
+The subsequent 58-layout remainder completed within its registered
+serial limits. Across **all 67 F1C layouts**, 37,094/37,094 referenced
+GMT occurrences parse and 122,445/122,449 active image-reference
+occurrences resolve package-wide. **63/67 layouts** have full
+package-wide closure. The four misses are one `GRASS.BMP` reference
+in `JAPAN.gtr:SIDA49.gmt` for each Suzuka 1999–2002 layout. A
+separate strict selected-mount audit has **6/67** fully clean layouts;
+its unambiguous subset parses 36,154/36,154 GMT occurrences and
+resolves 116,820/116,824 active refs, but withholds 940 same-basename
+GMT collision occurrences. These are repeated layout occurrences, not
+distinct physical assets. Package-wide availability, strict mounted
+selection, runtime playability and fidelity remain separate claims.
+Evidence: `../gtr2-project-archive/conversion-reports/tracks/
+f1c-fiftyeight-full-material-20261230.JxQtfRoZ/`.
+
+An exact-name provenance check found no `GRASS.BMP` in Suzuka's
+mounted F1C source archives or stock GTR2 GameData. F1C has two
+unmounted, differing same-name images in Belgium and Brazil; no
+source-backed Japan alias is established. The four misses remain
+explicit source-data gaps for this corpus.
 
 ## RaceRoom The Game selected-car material census (2026-12-30, offline)
 

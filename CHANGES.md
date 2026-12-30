@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 12:55:49 -0500
+
+- Offline full material audits now cover all 67 F1 Challenge 99–02 track layouts: 63 have complete package-wide image-reference closure, while four Suzuka years each lack one `GRASS.BMP` reference. Only six layouts pass the separate strict selected-mount gate; differing same-name GMT candidates remain unresolved elsewhere. Runtime and fidelity are unverified by this sweep.
+
 ## 2026-12-30 12:32:29 -0500
 
 - Full offline material audits now cover nine of 67 F1 Challenge 99–02 track layouts. All nine pass package-wide GMT and image-reference closure; eight newly sampled layouts resolve 16,174/16,174 active refs. Every strict selected-mount audit still withholds differing same-name GMT candidates, so mounted closure and runtime fidelity remain unproven.
