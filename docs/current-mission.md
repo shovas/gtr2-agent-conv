@@ -15764,3 +15764,27 @@ controller never reaches the clutch threshold, classify the remaining
 input-law limitation and pivot. Require a separate registration before any
 Reiza follow-up or full lap. Continue through unblocked queue items
 autonomously after this condition; do not wait for another planning run.
+
+**One-condition preregistration (2026-12-30, before launch).** Private
+`../gtr2-project-archive/runtime-evidence/
+gtr1-f550-clutch-discriminator-20261230.069vgjv4/preregistration.json`
+(SHA-256 `405da16d776f454c5f696a08f5f5c2e5a617eaf96ebef4820d27db9dcd89d820`)
+binds the source/selected CAR/CAS/HDC/ENG, stock TRK/AIW/HAT,
+GTR2/Config/PLR, prefix registry, process/time limits, code and controller
+criteria. Immutable runner SHA-256 is
+`09a36c1aa5353c3f112134e1d03fe63fa70faad79686a7de84b64a4577d7f5c9`;
+immutable probe SHA-256 is
+`81d255f53724cf2b8c6c455ecb5de2d3e6511c4045b5c5449e513d9c01577912`.
+The control band is 3,700–4,300 RPM, starting throttle pulse duty 0.28
+(bounded 0.25–0.40, 0.02 adjustment/0.25 s), clutch pulse duty down 0.05
+per eligible 0.35 s; measured engagement requires first gear, measured
+throttle >0.3 and measured clutch <0.75 sustained for 0.25 s. An initial
+static review found and corrected a logical-off/physical-throttle mismatch
+and missing duty reset before any launch. Private control checks passed 8/8;
+focused repo runtime/PLR/drive quick checks passed 45/45. The current full
+copy has zero symlinks, the read-only Wine environment check passes all 24
+checks apart from the expected display-not-running warning, and the
+runner's `--preflight-only` returned `PREFLIGHT_OK` without mutation.
+No Wine run is included in these facts. Launch only the one registered
+condition with a private `:79` Xvfb and owned cleanup, then record the
+measured outcome before any further runtime decision.
