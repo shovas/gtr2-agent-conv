@@ -1,5 +1,17 @@
 # Changes
 
+## 2026-12-30 12:02:13 -0500
+
+- The GMT material auditor now preserves a complete image name before the NUL in the observed alternate texture-record family, while retaining Race07 split-name behavior. On the unchanged 36-car TC 2000 package, 1,089 false missing-image slots now resolve: selected coverage rises from 2,938/4,527 to 4,027/4,527. The remaining 500 slots have competing source-authentic images; runtime lookup and fidelity are still unverified.
+
+## 2026-12-30 11:16:27 -0500
+
+- A full offline selected-car material audit now covers all six RaceRoom The Game 2 car roots and 102 cars. Fresh packages match their structural baseline, parse 411/411 selected GMT occurrences, and resolve 2,175/2,177 active image slots; five roots are complete and FormulaRR has two source-absent image references. Runtime and fidelity remain unverified at this breadth.
+
+## 2026-12-30 11:01:44 -0500
+
+- A fresh full selected-CAS audit of all 36 TC 2000 cars parsed 365/365 referenced GMT occurrences and resolved 2,938/4,527 active image slots. One suspicious emitted name accounts for 1,089 misses, and 500 slots have competing source-authentic images; their material and archive lookup semantics remain under investigation. This is partial offline closure, with no new runtime acceptance.
+
 ## 2026-12-30 10:47:46 -0500
 
 - A fresh Game Stock Car StockV8 34-car package is structurally clean, while its full selected-CAS audit resolves 2,373/2,403 active image slots across 186 parsed GMT occurrences. The 30 residual wheel slots use three image names absent from the checked source vehicle assets. This is partial offline material closure; the prior representative Wine evidence remains separate.

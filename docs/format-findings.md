@@ -2884,3 +2884,36 @@ The production PM-to-SP path now inserts only missing target-standard bodies;
 both F1 family batches pass exact SP byte/readback checks. This is offline
 target compatibility, not a Level 5 pair acceptance. Address chain,
 loaded-base caveat and evidence are in `knowledge/topics/gtr2-runtime-re.md`.
+
+## TC 2000 tach texture field: pre-NUL full name plus suffix (2026-12-30)
+
+In `TC2000_2009/autos.mas`, the decrypted `FIAT_TACH.GMT` and
+`MEGANE_TACH.GMT` each contain 99 material texture fields of the form
+`f3_rtec_bar.tga\0 0.TGA\0...` (actual bytes have no space between the
+NUL and `0`; hex prefix
+`66 33 5f 72 74 65 63 5f 62 61 72 2e 74 67 61 00 30 2e 54 47 41 00`).
+The first field begins at offset `0x72e6` in each decrypted source GMT
+and `0x6b6e` in each emitted GMT. All 198 source/output 64-byte fields
+are identical, with record words `24`, `0xffffffff`, gate `2`.
+`autos.mas` contains `F3_RTEC_BAR.TGA` (4,140 bytes, SHA-256
+`9e04ab7645c1a921ba0d53658972030703c1e626ecde20f1c49ba0e0dc12ed89`)
+and no constructed `.TGA0.TGA` name. The current
+`gmt_format._decode_texture_name_field` joins any `BASE\0DIGIT.EXT`
+pattern, producing `f3_rtec_bar.tga0.TGA`; this accounts for 1,089
+selected-CAS audit misses (99 fields × 11 CAS references), although the
+converter did not alter these fields. The distinct 500 selected
+`CAR_CUBE.DDS`/`MIRROR.BMP` duplicate-image ambiguities are unrelated.
+
+The parser now preserves the pre-NUL name when the alternate record words
+are `24`/`0xffffffff` and it already ends in an image extension; §16
+Race07 split names without a complete pre-NUL extension still join. Two
+focused regressions and the normal tier (900/900, three optional skips)
+passed. A parser-only rerun on the unchanged TC 2000 package resolved
+the 1,089 selected false-name slots; the 500 duplicate-image slots
+remain ambiguous. This verifies offline audit interpretation, not GTR2
+runtime lookup or source-image fidelity. Detailed source/output hashes,
+offsets and bounded controls: `../gtr2-project-archive/conversion-reports/
+vehicles/tc2000-selected-material-20261230.Qyl20n/
+tach_texture_field_discriminator.json`; post-fix audit:
+`../gtr2-project-archive/conversion-reports/vehicles/
+tc2000-parser-audit-20261230.9ide2m/`.

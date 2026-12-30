@@ -329,16 +329,21 @@ class GmtMaterial:
         return None
 
 
-def _decode_texture_name_field(field: bytes) -> str:
+def _decode_texture_name_field(field: bytes, *, w0: int, w1: int) -> str:
     """Decode a 64-byte C-string texture name field.
 
     GSC/Reiza writers leave stale bytes after the NUL when a shorter pseudo
     texture name (e.g. ``MATH``) overwrites a longer name in place; the C
     string ends at the first NUL, so those trailing bytes are not active
     texture references.  Only the explicit Race07 split form
-    ``BASE\\0DIGIT.EXT`` is joined.
+    ``BASE\\0DIGIT.EXT`` is joined.  In the alternate (24, 0xffffffff)
+    family, an already complete image name wins over a stale split suffix.
     """
     first, sep, rest = field.partition(b"\x00")
+    if (w0 == 24 and w1 == 0xffffffff
+            and first.upper().endswith(
+                (b".DDS", b".TGA", b".BMP", b".PNG", b".JPG", b".JPEG"))):
+        return first.decode("latin-1", "replace").strip()
     if sep and re.match(rb"^[0-9]+\.[A-Za-z0-9]+$", rest.rstrip(b"\x00")):
         return (first + rest.rstrip(b"\x00")).decode("latin-1", "replace").strip()
     return first.decode("latin-1", "replace").strip()
@@ -367,8 +372,8 @@ def material_texture_records(material) -> List[dict]:
         if pos + 76 > len(raw):
             break
         field = raw[pos:pos + 64]
-        name = _decode_texture_name_field(field)
         w0, w1, gate = struct.unpack_from("<III", raw, pos + 64)
+        name = _decode_texture_name_field(field, w0=w0, w1=w1)
         blob_count = 0
         record_len = 172
         if gate > 1:

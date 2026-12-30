@@ -200,6 +200,48 @@ and Level 4 car packaging status are separate. Evidence:
 `../gtr2-project-archive/conversion-reports/vehicles/
 gsc-stockv8-selected-material-20261230.eOanZH/`.
 
+## TC 2000 selected-car material census (2026-12-30, offline)
+
+A fresh `TC2000_2009` one-root rebuild produced 36 cars, 277 meshes, 685
+archive members and 11 CAS files with zero structural package problems.
+The first full audit parsed 365/365 selected GMT occurrences and resolved
+2,938/4,527 active image slots. A source/output byte comparison showed
+that the audit parser, rather than the converter, constructed the
+`f3_rtec_bar.tga0.tga` name from a field whose complete pre-NUL image is
+`F3_RTEC_BAR.TGA`. A guarded parser correction passed the normal tier
+(900/900, three optional skips). A rerun against the unchanged package
+resolves 4,027/4,527 selected slots: all 1,089 false-name misses are
+gone, while 500 slots retain different mounted `car_cube.dds` or
+`mirror.bmp` candidates. The distinct mounted inventory parses
+2,849/2,849 GMTs and resolves 28,985/34,045 image slots, with zero
+missing and 5,060 ambiguous. Source and output hashes stayed unchanged.
+This is partial offline material closure; Level 4 packaging and any
+representative runtime evidence remain separate. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/
+tc2000-selected-material-20261230.Qyl20n/` and
+`../gtr2-project-archive/conversion-reports/vehicles/
+tc2000-parser-audit-20261230.9ide2m/`.
+
+## RaceRoom The Game 2 selected-car material census (2026-12-30, offline)
+
+Fresh serial builds of all six car roots match the archived 102-car,
+459-mesh, 1,239-member structural baseline with zero package errors.
+The BMW 320si pilot and five-root expansion parse 411/411 selected GMT
+occurrences and resolve 2,175/2,177 active image slots across the
+selected CAS paths. Five roots have full selected and mounted-inventory
+closure; FormulaRR's two selected misses request
+`EXTHELMET_F3000.DDS`, absent by exact basename from all 1,732 files
+under the registered Teams content root. Its distinct mounted inventory
+has four misses. Across all roots, the mounted inventory parses 482/482
+GMTs and resolves 2,471/2,475 active slots. BMW's Solidvisor and Zanardi
+alternate CASs are unselected, so they are outside the selected count.
+Source manifests stayed unchanged. This is offline material coverage,
+without broader runtime or source-image fidelity acceptance. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/
+raceroom2-bmw320si-selected-material-20261230.b1o27_6t/` and
+`../gtr2-project-archive/conversion-reports/vehicles/
+raceroom2-five-root-selected-material-20261230.fh1h7gkx/`.
+
 ## NT2004 Aarons99 selected-car material pilot (2026-12-30, offline)
 
 A fresh one-car Chevy/Aarons99 conversion using the registered `main.dmp`

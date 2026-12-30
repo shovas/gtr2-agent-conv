@@ -377,7 +377,7 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 |---|---|---|---|
 | Quick | 671 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
 | Normal | 900 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 900 tests, 0 failures/errors, 3 optional skips in 449.4 s. |
-| Full | 1,613 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,615 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -17905,9 +17905,9 @@ the hash-verified runfile and 392 MiB extracted `32/` subset remain, total
 No system, pinned runtime, corpus or repo files were changed.
 
 **Separate bounded continuation (registered 2026-12-30).** Reuse only the
-retained hash-verified runfile and extracted `32/` tree at
-`/home/isiconv/bmw-cas-image-ab.tr879g/scratch/
-nvidia-580.196.11-compat32.iHUlk3/`; do not repeat full extraction.
+retained hash-verified runfile and extracted `32/` tree in the private
+task scratch identified by the archived runtime evidence manifest; do
+not repeat full extraction.
 Verify the sidecar/hash again, inventory the retained 32-bit libraries,
 prove `libGLX_nvidia.so.580.196.11` is ELF32 and that needed symlinks and
 non-NVIDIA X11 dependencies resolve without mixing `.07` NVIDIA libraries.
@@ -18052,3 +18052,318 @@ is locally blocked on a working i386 Vulkan ICD/device initialization;
 reconsider only on a new independently verified driver/runtime stack or a
 specific new causal diagnostic, then re-register a control before A/B.
 Continue the ordered offline breadth queue autonomously.
+
+**Next offline breadth card — TC 2000 `TC2000_2009` selected-CAS material
+census (registered 2026-12-30).** The archived full vehicle batch
+`../gtr2-project-archive/conversion-reports/vehicles/
+tc2000_full_batch_20261215.json` (SHA-256
+`7b1e4c002c899029bdbe772688625bc9824da4164c9f5967ec1551fdbbf53997`)
+reports the title's sole vehicle root: 36 cars, 277 meshes, 685 archive
+members, 11 CAS files, zero structural invalid cars, but only five GMTs
+sampled for materials. This is independent of the completed TC 2000
+*track* family closure; no full car selected-CAS report was found. The
+source `../isimotor/TC2000/GameData/Vehicles/TC2000_2009` exists (~314 MiB)
+and is read-only; the correct content root is its parent `Vehicles`.
+Compared with Race 07 RadicalSR3 (one CAS within an already larger car
+family), this measures the only TC 2000 car root and all 11 CAS files;
+Formula Truck's larger source and older ~195 s conversion have more risk
+against the same 300 s cap. Before execution, register exact source/config
+identity and baseline/report paths, plus an output manifest. Run a scoped
+quick gate on unchanged converter/auditor code, then serial
+`vehicle_batch.py --family tc2000 --only TC2000_2009 --jobs 1 --no-resume`
+into secure task-owned `${TMPDIR:-/tmp}` scratch, followed by the opt-in
+`vehicle_package_report.py --full-material-closure` against the fresh
+package and correct Vehicles root. No Wine, no code edit, no parallel heavy
+job. Cap conversion plus audit at 300 s and new scratch at 1 GiB; preserve
+at least several GiB of `/tmp` free space, measure during writes, and stop
+on source drift, package regression, unsupported CAS semantics or budget.
+Acceptance is a fresh 36-car/277-mesh/685-member structural match and
+exact selected-CAS/GMT/active-image plus distinct mounted-inventory
+denominators, residual names and ambiguity classes, source/candidate hashes,
+output readback and post-run source integrity. A partial audit exit is
+evidence, not a reason to invent assets. Record reports in a new archive
+folder, update matrix/negative results/mission by outcome, and continue
+the next eligible queue item autonomously. Runtime and fidelity remain
+separate gates.
+
+**TC 2000 `TC2000_2009` selected-CAS census result (2026-12-30).** The
+registered scoped quick gate passed 113/113 in 9.747 s. A fresh one-root
+conversion took 79.95 s and produced the baseline 36 cars, 277 meshes,
+685 archive members and 11 CAS files with zero conversion errors, invalid
+cars, structural package problems or source-compare differences. The
+full audit parsed 365/365 selected GMT occurrences and resolved
+2,938/4,527 active image slots. Of the 1,589 residual slots, 1,089
+request `f3_rtec_bar.tga0.tga`, while 500 have differing mounted
+same-name candidates (`car_cube.dds` 467, `mirror.bmp` 33). The distinct
+CAS×mounted inventory parses 2,849/2,849 GMTs and resolves
+26,807/34,045 active image slots (2,178 missing, 5,060 ambiguous).
+The source `autos.mas` contains exact `F3_RTEC_BAR.TGA` but no
+`.TGA0.TGA` member; both ambiguous image names have differing
+source-authentic candidates in `autos.mas` and `cmaps.mas`. This is a
+strong material-name/decoder hypothesis, **not** proof that a particular
+rewrite is safe or that CAS MASFile order chooses either duplicate.
+Source manifest SHA-256 stayed
+`9a215cfcce613af84a3824c5c2df5833703e46643a9507fbe589817c238cb8bd`;
+the 112-file output manifest SHA-256 is
+`c3340342dcc47e8b8007f0480df94c396b383641c62210f45af6b65665088367`.
+Conversion plus audit took 99.08 s and used 154,355,088 B scratch, within
+the card. Audit exit 1 denotes partial material closure, not structural
+failure. Evidence: `../gtr2-project-archive/conversion-reports/vehicles/
+tc2000-selected-material-20261230.Qyl20n/`. Keep car Level 4 status,
+runtime and source-image fidelity separate.
+
+**Next TC 2000 material-name discriminator (registered 2026-12-30).**
+Before editing shared MTS/GMT code, compare exact source archive member
+and raw material bytes, parsed semantic fields, emitted FIAT_TACH.GMT
+fields and any known-good source controls. Determine where the extra
+`0` and final `.TGA` enter; classify whether this is source-authored
+animation syntax, parser error, or converter behavior. Assess the
+number of affected *distinct material records*, not only CAS-repeated
+image slots. Preserve source/output hashes and offsets in a small report.
+Read-only analysis is capped at 10 min and no conversion/runtime run;
+stop if bytes cannot distinguish hypotheses. If a source-backed
+correction emerges, plan an affected-root minimal patch with negative
+controls for legitimate numbered animation names, run focused quick then
+the required shared-code normal tier **before** any pilot regeneration.
+The previous normal tier stalled on shared corpus I/O without an
+aggregate pass, so do not ship code or run a pilot under an unmet gate.
+If the cause remains unproven or normal testing cannot complete within
+its registered budget, preserve evidence and pivot to the next offline
+breadth card. Continue through eligible ordered work autonomously;
+do not wait for another planning run.
+
+**TC 2000 material-name discriminator result and parser-fix card
+(2026-12-30).** Decrypted `autos.mas::FIAT_TACH.GMT` and
+`MEGANE_TACH.GMT` each have 99 identical source/output texture fields
+whose first C string is already `f3_rtec_bar.tga` and whose trailing
+bytes are `0.TGA`; record words are `24`, `0xffffffff`, gate `2`.
+The first field offsets are `0x72e6` in the decrypted source members
+and `0x6b6e` in output. The converter left all 198 fields unchanged;
+`gmt_format._decode_texture_name_field` blindly joins the suffix into
+`f3_rtec_bar.tga0.TGA`. Ten selected CAS files reference FIAT_TACH
+and one references MEGANE_TACH, producing exactly 1,089 repeated
+auditor misses. The source archive holds a 4,140-byte exact
+`F3_RTEC_BAR.TGA` (SHA-256
+`9e04ab7645c1a921ba0d53658972030703c1e626ecde20f1c49ba0e0dc12ed89`),
+not the constructed name. A 277-GMT output scan found no other
+split digit-extension form; bounded GSC/AMS/SCE controls found none
+in 104/190/197 GMTs. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/
+tc2000-selected-material-20261230.Qyl20n/
+tach_texture_field_discriminator.json`; the format finding is indexed
+through `docs/format-findings.md`. This identifies a parser-generated
+false filename, **not** proven GTR2 runtime semantics.
+Separate in-memory readback confirms that decrypting the ISI-wrapped
+`cmaps.mas` `CAR_CUBE.DDS` and `MIRROR.BMP` yields their converted
+`cmaps.gtr` payloads byte-for-byte, while `autos.mas` candidates copy
+unchanged. Both candidate payloads remain distinct and source-authentic;
+CAS declaration order still does not identify the client image winner.
+
+For a minimal shared parser correction, retain the pre-NUL full image
+name only when the record has the observed alternate-family words and
+the pre-NUL part already ends in a recognized image extension; continue
+joining the §16 Race07 `BASE\0DIGIT.EXT` controls when BASE lacks that
+extension. Competing approaches are a TC-specific audit exception
+(hides general parser semantics) or rewriting GMT bytes (unjustified,
+since source/output are equal); neither is preferred. Add synthetic
+positive/negative controls and an exact FIAT/MEGANE readback regression.
+Budget: ≤2 owned code/test files plus format/mission docs, ≤90 min
+implementation/review, focused quick first, then **one** normal-tier
+run with an explicit 720 s wall cap, serial with no conversion/runtime
+jobs. The most recent normal baseline passed in 449.4 s; an NT2004
+normal run later exceeded ~11 min under shared I/O and was aborted,
+so stop on a repeat stall and preserve logs/patch without shipping.
+Only after a complete normal pass, rerun the bounded TC 2000 auditor
+on the existing immutable package (no rebuild needed for a parser-only
+change). Success: 1,089 false-name slots resolve to the exact mounted
+image, the 500 duplicate-image slots stay ambiguous, all 365 selected
+GMTs still parse, and Race07 split-name regressions pass. Do not
+promote runtime/fidelity or choose a duplicate winner. If the gate
+cannot complete, preserve the diff for later and continue independent
+breadth work autonomously.
+
+**Next independent breadth card — RaceRoom The Game 2 BMW 320si Teams
+selected-CAS material pilot (registered 2026-12-30).** The archived
+`../gtr2-project-archive/conversion-reports/vehicles/
+raceroom2_full_batch_20261216.json` (SHA-256
+`ea2cc17ec9d1e58e7eff18d802fb62a7eaa7453cbade0faee9d1eb1b12bb84de`)
+covers six roots, 102 cars, 459 meshes and 1,239 archive members with
+zero structural errors, but only five sampled GMTs per package. Its
+`BMW 320si Teams` row covers 20 cars, 88 meshes, 255 archive members,
+three CAS and took 14.01 s; no full selected-CAS RaceRoom2 report was
+found. This distinct title and manageable root offer a larger independent
+coverage step than further speculation over TC 2000 duplicate lookup.
+Read-only source is `../isimotor/RaceRoomTheGame2/GameData/Teams/
+BMW 320si Teams`; content root is the parent `Teams`. Register source
+and baseline hashes and exact output/report paths first. Run a scoped
+quick gate on unchanged code, then one serial fresh package conversion
+followed by opt-in `vehicle_package_report.py --full-material-closure`
+using the correct source/content roots. Cap conversion plus audit at
+300 s and new secure `${TMPDIR:-/tmp}` scratch at 1 GiB; no Wine, no
+parallel heavy job, no code edits. Stop on source drift, package
+regression, unsupported CAS semantics, or budget. Acceptance is the
+20-car/88-mesh/255-member structural match, selected-CAS versus distinct
+mounted-inventory GMT/image denominators, exact residual names and
+candidate provenance, output readback and unchanged source manifest.
+Keep offline closure separate from runtime/fidelity. Expand to the other
+five roots only after this pilot passes its structural and resource gates
+and a new bounded family card is recorded. Continue through eligible
+ordered work autonomously; do not wait for another planning run.
+
+**RaceRoom2 BMW 320si selected-CAS pilot result (2026-12-30).** The scoped
+quick gate passed 34/34 in 1.601 s. A fresh package matched the archived
+baseline: 20 cars, 88 meshes, 255 archive members, three CAS, zero
+conversion/structural/source-compare problems. All 20 cars select
+`BMW_320si_07.cas`; `BMW_320si_Solidvisor.cas` and
+`BMW_320si_Zanardi.cas` are unselected alternates. The opt-in selected
+audit parsed 76/76 selected GMT occurrences and resolved all 360/360
+active image refs, with zero missing, ambiguous or unsupported slots;
+the distinct mounted inventory parsed 95/95 GMTs and resolved 436/436
+image refs. The selected audit accepted 26 equivalent duplicate GMT
+records and 222 equivalent duplicate image slots, not conflicting
+payloads. Source manifest SHA-256 stayed
+`c0b2bd88e9baea825299cfb13b7e64afb7fe5b28897a817844000a1e99a174ee`;
+the 102-file output manifest SHA-256 is
+`36610dc10ded74d490c4de92c674bf94700ba490593669fc7f679b27ef0a693c`.
+Conversion plus audit took 17.2 s, scratch 48,090,385 B. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/
+raceroom2-bmw320si-selected-material-20261230.b1o27_6t/`. This is
+selected offline material closure for one root; alternate CAS, other
+five roots, runtime and fidelity remain unverified.
+**Next RaceRoom2 five-root selected-CAS family card (registered
+2026-12-30).** The successful BMW pilot supports a bounded expansion to
+the remaining `Camaro_Race` (13 cars), `FormulaRR` (24), `GT` (24),
+`RadicalSR3` (20) and `SafetyCar` (1) roots; together with BMW the
+archived baseline is 102 cars/459 meshes/1,239 members, all structurally
+clean with only five GMTs sampled per root. Register the exact six-root
+source manifest, report hash and secure output paths; keep the BMW pilot
+as an independent control. Reuse the already passed 34/34 scoped quick
+gate only if converter/auditor code and source manifests are unchanged;
+otherwise rerun it before generation. Run one serial fresh `vehicle_batch`
+for the RaceRoom2 family (or five `--only` roots if a family run would
+duplicate expensive work), then opt-in full selected-CAS material audit
+for each of the five remaining packages. Cap combined conversion/audits
+at 300 s, new scratch ≤1 GiB, one worker, no Wine, no shared code edit.
+Stop on source drift, structural regression, unsupported CAS semantics,
+or budget. Acceptance is exact per-root baseline counts plus selected
+and distinct mounted-inventory GMT/image denominators, residual names,
+candidate hashes, output readback and unchanged sources. If any root is
+partial, preserve its evidence and avoid guessing loader winners; continue
+unaffected roots within the same bound. Keep runtime/fidelity separate
+and update the matrix/mission after verified results. Continue eligible
+ordered work autonomously; do not wait for another planning run.
+
+**RaceRoom2 five-root material result (2026-12-30).** A fresh serial
+conversion of the five remaining roots matched all archived baseline
+rows: 82 cars, 371 meshes, 984 archive members and five CAS, zero
+conversion errors, invalid cars, structural package problems or
+source-compare differences. The 34/34 scoped quick gate passed before
+generation. Four roots are selected-CAS and mounted-inventory clean:
+Camaro_Race 69/69 selected GMTs and 357/357 active refs, GT 65/65 and
+420/420, RadicalSR3 76/76 and 433/433, SafetyCar 72/72 and 298/298.
+FormulaRR parses 53/53 selected GMTs but resolves 307/309 active refs;
+two request `EXTHELMET_F3000.DDS`, absent by exact basename from all
+1,732 files in the registered RaceRoom2 Teams content root. Its
+distinct mounted inventory parses 82/82 GMTs and resolves 460/464
+refs; do not fabricate an image or infer a same-stem alias.
+Together with the independent BMW pilot, all six roots and 102 cars
+have 411/411 selected GMT occurrences parsed and 2,175/2,177 active
+image refs resolved. Five of six roots have full selected closure;
+the aggregate mounted inventory parses 482/482 GMTs and resolves
+2,471/2,475 refs. The BMW alternate CAS files remain unselected.
+The six-root source manifest was unchanged (SHA-256
+`3a96b345614ea2d667ed35fb6e70218fbfe2bb37f28cfb2d4f59bbb68c5f63e1`),
+and the five-root 353-file output manifest SHA-256 is
+`c9bfe9dedf483a09fe6154797400d74186d7ea619a6c8236842d5e0b1ec6a30f`.
+Conversion plus audits took 74.76 s and used 207,184,287 B scratch,
+within the 300 s/1 GiB card. The initial audit of the output parent
+treated nested cars as a combined package and was retained; five
+exact-root audits are authoritative. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/
+raceroom2-five-root-selected-material-20261230.fh1h7gkx/`.
+This is offline material coverage, not runtime or fidelity acceptance.
+Proceed to the registered TC 2000 parser correction with its normal-tier
+gate; if blocked, return to the independent breadth queue.
+
+**TC 2000 parser gate result and metadata-only continuation
+(2026-12-30).** The narrow two-file patch passed focused quick 2/2
+in 1.132 s after replacing an ephemeral `/tmp` test fixture with
+durable source-plus-synthetic controls. The selected normal tier ran
+all **900 tests in 604.4 s**, with zero errors, three optional skips and
+two failures: (1) newly archived evidence had not yet been included in
+the sibling archive MANIFEST/README, and (2) the two new full-only
+GMT-format tests raised the loader-authoritative full count from 1,613
+to 1,615 while `docs/testing-protocol.md` still said 1,613. No parser
+assertion failed, but this is **not** a passing normal gate; no TC 2000
+post-fix audit was run. The agent restored its two code/test files and
+retained an apply-checked 5,684-byte patch (SHA-256
+`82f51489c34a9960f0b8bf13aa61b6076a729f020d438e1ac7282529d86d4c2a`),
+logs and manifest in `../gtr2-project-archive/conversion-reports/
+vehicles/tc2000-parser-fix-20261230.rFyLOV/`.
+
+The specific metadata failures are repairable without changing parser
+logic. Sync the archive MANIFEST/README after all existing evidence
+files are stable; then reapply the exact hashed patch, update the
+loader-authoritative full count to 1,615, and run targeted docs
+consistency plus the focused two-test quick gate. Stage subsequent
+normal logs **outside** the indexed archive so the test itself does
+not create an archive-manifest mismatch. Register one fresh serial
+normal attempt capped at 720 s, with no conversion/Wine/archive writes
+or competing heavy job. If it passes 900/900 with only documented
+optional skips, run only the opt-in full selected-CAS audit against the
+existing immutable TC 2000 output and require exactly 1,089 former
+false-name refs to resolve while 500 distinct-image ambiguities remain;
+then document and commit the coherent fix. If normal fails or times
+out, preserve the new evidence, restore code/test files, mark the
+specific blocker and pivot. No full-tier execution is authorized.
+
+**TC 2000 second normal gate and final metadata preflight (2026-12-30).**
+The archive-stable normal rerun completed 900 tests in 608.1 s with
+zero errors, three expected skips and **one** failure:
+`tests.test_run_tests_modes.TestModesTest.test_tier_counts_match_docs`
+found the old `1,613 tests` line in this mission's §2.3. The code
+patch and 899 other normal tests did not fail, but the aggregate gate
+is still **not green**. The mission line now matches the independently
+observed loader-authoritative 1,615 full cases. Before another broad
+run, the exact count test passed 1/1, docs/archive consistency passed
+8/8, `git diff --check` was clean, and both authoritative docs now
+contain 1,615. Code/test patch bytes are unchanged. Preserve the
+second normal log in private scratch until the gate outcome is known;
+do not add it to the archive during validation.
+
+One final normal attempt is justified by a deterministic, now-repaired
+documentation assertion, not by an unexamined code failure. Recheck
+the whole `tests.test_run_tests_modes` module, docs consistency and
+archive stability, then run the same serial normal tier **once** with
+the 720 s cap and staged out-of-archive log. No parallel conversions,
+Wine or archive writes. If all 900 pass (allowing the three documented
+skips), proceed to the existing TC 2000 audit acceptance gate. On any
+failure/timeout, retain patch/logs, restore code/test files and pivot;
+do not silently add further broad attempts. Full tier remains
+explicit-request only.
+
+**TC 2000 parser correction verified offline (2026-12-30).** After
+repairing the two deterministic documentation gates, the final serial
+normal tier passed **900/900 tests in 596.4 s**, zero failures/errors,
+three documented optional skips; it exceeded the runner's generic
+300 s warning but stayed within the registered 720 s cap. Focused
+quick passed 2/2. No full tier was run. The final normal log SHA-256 is
+`27adce40d4008db8ba855d82a30bc9af501a7def224f6d627692be29de4478a9`.
+Against the unchanged 112-file TC 2000 output, the opt-in audit still
+parses 365/365 selected GMT occurrences and 4,527 active refs; resolved
+slots rose **2,938→4,027 (+1,089)** and false-name unresolved slots
+fell 1,089→0. Exact `F3_RTEC_BAR.TGA` is the readable `autos.gtr`
+member at index 152 in all 11 selected CAS mounts. The 500
+source-authentic duplicate-image slots stay ambiguous (467
+`CAR_CUBE.DDS`, 33 `MIRROR.BMP`), so the audit intentionally exits 1
+for partial full closure. Distinct mounted inventory stays 2,849/2,849
+GMTs parsed; resolved slots rose 26,807→28,985 (+2,178), unresolved
+2,178→0, with 5,060 ambiguous. Output manifest before/after is
+identical, SHA-256
+`c3340342dcc47e8b8007f0480df94c396b383641c62210f45af6b65665088367`.
+The correction is parser/auditor semantics only: no GMT, package or
+image was regenerated, and GTR2 runtime lookup/fidelity remain
+unproven. Evidence: `../gtr2-project-archive/conversion-reports/
+vehicles/tc2000-parser-audit-20261230.9ide2m/`. The duplicate-image
+winner is locally blocked on a controlled target lookup result;
+continue the next independent breadth item autonomously.

@@ -1,7 +1,10 @@
 import sys
+import hashlib
+import struct
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -11,6 +14,65 @@ import gmt_format  # noqa: E402
 
 
 class GmtFormatTest(unittest.TestCase):
+    def test_texture_name_decoder_respects_alternate_family_complete_name(self):
+        def name(field: bytes, w0: int, w1: int, gate: int = 2) -> str:
+            raw = bytearray(gmt_format.MATERIAL_TEXCOUNT_OFF + 4 + 184)
+            struct.pack_into("<I", raw, gmt_format.MATERIAL_TEXCOUNT_OFF, 1)
+            pos = gmt_format.MATERIAL_TEXCOUNT_OFF + 4
+            raw[pos:pos + 64] = field.ljust(64, bytes(1))
+            struct.pack_into("<III", raw, pos + 64, w0, w1, gate)
+            return gmt_format.material_texture_records(
+                SimpleNamespace(raw=bytes(raw)))[0]["name"]
+
+        self.assertEqual(name(b"f3_rtec_bar.tga\0" + b"0.TGA", 24,
+                              0xffffffff), "f3_rtec_bar.tga")
+        self.assertEqual(name(b"F3_RTEC_BAR.DDS\0" + b"1.DDS", 24,
+                              0xffffffff), "F3_RTEC_BAR.DDS")
+        # Race07 split fields without a complete pre-NUL extension retain
+        # their existing joined-name behavior, even for alternate records.
+        self.assertEqual(name(b"STYLE1\0" + b"02.DDS", 24,
+                              0xffffffff), "STYLE102.DDS")
+        self.assertEqual(name(b"STYLE1\0" + b"02.DDS", 0x20014,
+                              6), "STYLE102.DDS")
+        # Unobserved record words and non-image extensions are unaffected.
+        self.assertEqual(name(b"f3_rtec_bar.tga\0" + b"0.TGA", 0,
+                              1), "f3_rtec_bar.tga0.TGA")
+        self.assertEqual(name(b"movie.avi\0" + b"0.TGA", 24,
+                              0xffffffff), "movie.avi0.TGA")
+
+    def test_tc2000_tach_source_texture_field_readback(self):
+        import isi_crypt
+        import mas_tool
+
+        source = (CORPUS_ROOT / "TC2000" / "GameData" / "Vehicles"
+                  / "TC2000_2009" / "autos.mas")
+        if not source.is_file():
+            self.skipTest("TC 2000 source corpus unavailable")
+        source_entries = {e.name.upper(): e.data
+                          for e in mas_tool.read_archive(source)[1]}
+        field = b"f3_rtec_bar.tga\0" + b"0.TGA\0" + bytes(42)
+        cases = (
+            ("FIAT_TACH.GMT",
+             "219224cd2353f218d2cb9d05ed4ed891fac32450955a9e05c731a03c98a30c2b",
+             "d862e03d52b06690ee8b0441e27afb96d642a13b8c4db977c7448743a4012fb3"),
+            ("MEGANE_TACH.GMT",
+             "a313cc3812d9a0009e0eef7e6a3f998aa8e10ccd1fbcdd9e7b9e06ffa3d3f891",
+             "4fc1a7066ad0bef23bda13dcded2915297eaeb4f43d110bf916d20961ab4edc8"),
+        )
+        for member, source_sha, decrypted_sha in cases:
+            with self.subTest(member=member):
+                encrypted = source_entries[member]
+                decrypted = isi_crypt.decrypt_bytes(encrypted, skip=4)
+                self.assertEqual(hashlib.sha256(encrypted).hexdigest(), source_sha)
+                self.assertEqual(hashlib.sha256(decrypted).hexdigest(), decrypted_sha)
+                self.assertEqual(decrypted[0x72e6:0x72e6 + 64], field)
+                self.assertEqual(decrypted.count(field), 99)
+        image = source_entries["F3_RTEC_BAR.TGA"]
+        self.assertEqual(len(image), 4140)
+        self.assertEqual(
+            hashlib.sha256(image).hexdigest(),
+            "9e04ab7645c1a921ba0d53658972030703c1e626ecde20f1c49ba0e0dc12ed89")
+
     def test_parse_write_roundtrip_real(self):
         p = CORPUS_ROOT / "GTR2Steam/GameData/Teams/M-FPDriver.gmt"
         if not p.exists():
