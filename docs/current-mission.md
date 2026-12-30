@@ -16994,3 +16994,45 @@ AIW and track FLGB/road-render issues as separate blockers. Continue through
 the ordered steps autonomously, as far as prerequisites, authorization,
 resource limits and evidence allow; if one item blocks, record the exact
 blocker and move to the next eligible item without waiting for another plan.
+
+#### Next registered work — SCGT G01BMWA on stock Anderstorp Wine Level 5 (2026-12-30)
+
+**Why this case.** Full source-backed SCGT car image closure is verified
+offline for all 56 cars, but no SCGT car has yet loaded in the GTR2 client.
+Test one representative `G01BMWA`/`G01B` car on stock Anderstorp to isolate
+the car package from SCGT's experimental AIWs, missing track `FLGB.BMP`, and
+unresolved ATLN4 road rendering. The alternative two-title F1 2001/2002
+install audit has measurable breadth value but does not cross a new client
+acceptance boundary; keep it next if this cell cannot run or after outcome
+classification.
+
+**Prerequisites and owner.** Primary agent owns registration, hashes,
+sandbox, launch, independent result review, cleanup, docs and commit. A
+read-only delegate may identify existing runtime harness commands; do not
+duplicate controls. Read runtime quickstart, testing protocol and resource
+limits. Use the fresh exact-output G01B package or regenerate only that car
+after focused quick tests if its source/hash identity is uncertain. Verify
+selected CAR→CAS→HDC/ENG/GRB, six-GMT geometry archive, 16-image Cmaps
+archive, exact CAS mounts and primary-VA image slots; record source and
+output hashes. Use a secure task-owned **full-copy, zero-symlink** GTR2
+sandbox and stock Anderstorp TRK/AIW/HAT. Check available scratch space,
+`ulimit -a`, pinned Wine 11.22 environment, prefix no-op debugger and idle
+exclusive game/Xvfb slot. Preserve read-only source and pinned runtime assets.
+
+**One-cell budget and decision.** Before Wine launch, freeze one exact-hash
+preregistration with expected selected car and stock track, commands,
+success/abort criteria, baseline minidump count, cleanup ownership and
+limits. Run exactly one serial client, one private Xvfb, `ulimit -u 400`,
+`nice -n 5`, `ionice -c 2 -n 6`, outer ≤200 s; no full lap or retry under
+the same registration. Require selected G01B CAS/image mount in trace,
+`PlayerFile::Restart`, intended G01BMWA telemetry identity, a nonblack drive
+frame, and zero new minidumps/blocking CUBE/material errors for **one-pair
+Wine Level 5**. Stop at missing identity, failed dependency, crash, timeout,
+bad render or absent telemetry; preserve first divergence, hashes, logs,
+screenshots, HAT, cleanup state and uncertainty. This cell says nothing about
+driving, source image/physics fidelity, all 56 cars or native Windows. Update
+the mission/matrix/runtime topic and archive manifest, commit evidence-backed
+findings. On an environment blocker or classified failure, pivot to the
+bounded F1 2001/2002 combined offline install audit. Continue through the
+ordered steps autonomously as prerequisites and evidence allow; do not wait
+for another planning run.
