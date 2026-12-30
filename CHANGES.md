@@ -1,5 +1,10 @@
 # Changes
 
+## 2026-12-29 21:02:02 -0500
+
+- The Wine driving harness now accepts a track whose selected TRK and AIW have different filenames when both explicit PLR paths point to the same installed location. Fresh Automobilista Velopark/Opala and Stock Car Extreme Goiania/StockV8 sessions passed their Level 5 load and render gates, but each stalled before sustained driving; neither earned Level 6 acceptance. A bounded Opala input probe held first gear with the clutch in, leaving loaded launch behavior unresolved.
+- Full offline material audits found 11,837/11,837 active texture refs resolved for the current Game Stock Car VeloparkStockCar package. The older rFactor Essington whole-game converter resolves only 185/11,559 slots because its GMTs name TGA/BMP textures whose exact-stem DDS images are present in source MAS archives. This legacy path remains distinct from the existing full-closure Essington package made by the current track converter.
+
 ## 2026-12-29 19:48:02 -0500
 
 - RaceRoom 2's opt-in exact-source track packaging now places its texture archive on the selected TRK's searched path, mounts it in that TRK, and uses the selected layout's GMTs first when names collide. Additions follow referenced meshes and respect mounted stock textures. Fresh offline readback of five layouts parsed 11,270/11,270 referenced GMTs and resolved 58,059/59,740 active texture refs, a gain of 1,957. Texture and shader residuals remain; runtime and fidelity were not tested.

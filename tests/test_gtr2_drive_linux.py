@@ -1,6 +1,7 @@
 """Quick-tier tests for owned-process selection in the GTR2 drive harness."""
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -8,6 +9,54 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import gtr2_drive_linux as drive  # noqa: E402
+
+
+class PlrLayoutValidationTest(unittest.TestCase):
+    BINDINGS = (
+        'Control - Shift Up="(0, 34)"\n'
+        'Control - Shift Down="(0, 36)"\n'
+        'Control - First Gear="(0, 33)"\n'
+        'Control - Clutch In="(0, 16)"\n'
+        'Control - Ignition="(0, 17)"\n'
+        'Control - Starter="(0, 31)"\n'
+    )
+
+    def test_velo_track_and_aiw_different_stems_are_valid(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            location = Path(td) / 'GameData' / 'Locations' / 'Velopark'
+            location.mkdir(parents=True)
+            trk = location / 'Velopark.trk'
+            aiw = location / 'Velopark1.AIW'
+            trk.write_text('track')
+            aiw.write_text('aiw')
+            plr = Path(td) / 'Shovas.PLR'
+            def write_plr(track_location='VELOPARK', track_name='VELOPARK.TRK',
+                          aiw_location='VELOPARK', aiw_name='VELOPARK1.AIW'):
+                plr.write_text(
+                    f'Track File="GAMEDATA\\LOCATIONS\\{track_location}\\{track_name}"\n'
+                    f'AI Database File="GAMEDATA\\LOCATIONS\\{aiw_location}\\{aiw_name}"\n'
+                    + self.BINDINGS, encoding='latin1')
+
+            write_plr()
+            self.assertEqual(drive.validate_plr_profile(plr, aiw_path=aiw), [])
+            retained = Path(td) / 'retained-package'
+            retained.mkdir()
+            (retained / trk.name).write_text('track')
+            retained_aiw = retained / aiw.name
+            retained_aiw.write_text('aiw')
+            self.assertEqual(drive.validate_plr_profile(plr, aiw_path=retained_aiw), [])
+            write_plr(aiw_name='Other.AIW')
+            self.assertTrue(any(p.startswith('layout:AI Database File') for p in
+                                drive.validate_plr_profile(plr, aiw_path=aiw)))
+            write_plr(track_location='OTHER', aiw_location='OTHER')
+            self.assertTrue(any(p.startswith('layout:AI Database File') for p in
+                                drive.validate_plr_profile(plr, aiw_path=aiw)))
+            write_plr(track_location='OTHER')
+            self.assertTrue(any(p.startswith('layout:Track File') for p in
+                                drive.validate_plr_profile(plr, aiw_path=aiw)))
+            write_plr(track_name='MISSING.TRK')
+            self.assertTrue(any('missing beside AIW' in p for p in
+                                drive.validate_plr_profile(plr, aiw_path=aiw)))
 
 
 class OwnedProcessSelectionTest(unittest.TestCase):

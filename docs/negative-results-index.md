@@ -752,3 +752,45 @@ reorder. Reconsider with an exact shader-equivalence proof or a targeted
 controlled render that discriminates the affected material. Details:
 `knowledge/topics/volvo-track-materials.md`; re-audit:
 `../gtr2-project-archive/conversion-reports/tracks/volvo_stock_gfx_catalog_reaudit_20261229.json`.
+
+**2026-12-29 AMS/SCE converted-pair full laps stopped at first-gear engagement:**
+Fresh, hash-registered Wine Level 5 gates passed for AMS Velopark + Opala
+Rafael Ribeiro and SCE Goiania + StockV8 Diego Nunes, but the common driver
+stalled both cars at the first gear change (1,010→277 and 866→117 rpm).
+Neither reached sustained movement or `LAP COMPLETE`; both had zero dumps,
+CUBE errors, frozen events and unresolved telemetry events. Do not repeat
+either unchanged full-lap condition, blame the AIW route, or edit source-
+preserved engine/clutch values from this evidence. SCE's `Bad engine launch
+range` warning was also present in its earlier Level 5 pass and remains a
+separate lead. Reopen with the registered short neutral/fully clutched
+first-gear telemetry probe to locate RPM collapse before/after release;
+then make a bounded driver change only if the input-timing hypothesis survives.
+Evidence: `../gtr2-project-archive/runtime-evidence/ams-velopark-opala-level6-20261229/`
+and `../gtr2-project-archive/runtime-evidence/sce-goiania-stockv8-level6-20261229/`.
+
+**2026-12-29 AMS launch-probe controls remain inconclusive:** The first
+50 ms control loop aliased its 20 Hz throttle pulse; measured throttle was
+zero during clutch release. A separately registered 10 ms control probe
+held first gear at 3,003 rpm with clutch fully in and proved measured
+throttle rose to 1.0, but its own high-RPM throttle-off command triggered
+an unconditional dropout guard at 5,504 rpm. Measured clutch never fell
+below 1.0 and motion was 0.03 m. Do not reuse either probe unchanged or
+interpret its abort as a converter-physics failure. Reconsider with a new
+condition whose guard separates commanded throttle-off from lost input and
+whose clutch release is confirmed in telemetry. Evidence:
+`../gtr2-project-archive/runtime-evidence/ams-velopark-launch-probe-20261229/`
+and `../gtr2-project-archive/runtime-evidence/ams-velopark-launch-probe-corrected-20261229/`.
+
+**2026-12-29 RF1 Essington legacy harness path is not material-closed:**
+The 2026-12-16 `rf1_whole_game` 3-GMT sampled `clean` report cannot support
+full material closure. A fresh 592/592-GMT full audit of that path resolves
+185/11,559 active slots; every one of 136 missing texture basenames
+(11,374 slots) has an exact-stem DDS member in Essington's source MAS
+archives, but none has the TGA/BMP extension named in the old GMT material.
+This rejects the hypothesis that those 136 names are absent source data.
+The separate `track_to_gtr2.build` fixed6 package had 11,553/11,553
+closure on 2026-12-23, so keep the paths and denominators distinct.
+Reconsider the legacy-path result only after an exact-stem, source-backed
+field-remap or current-converter routing fix and a fresh full audit.
+Evidence: `../gtr2-project-archive/conversion-reports/tracks/harness_rf1_essington_long_full_material_20261229.json`
+and `rf1_essington_fixed6_audit_20261223.json`.

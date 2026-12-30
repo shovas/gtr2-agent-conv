@@ -2,6 +2,15 @@
 
 Authoritative live status/plan remains `docs/current-mission.md` (§2/§10/§12/§13); the maturity table is `docs/conversion-matrix.md`. This page makes every declared simulator in `knowledge/topics/simulator-inventory.md` explicit with its local corpus folder(s), denominator/provenance, and status, and records intake prerequisites for declared simulators without a local corpus. It was reconciled against local corpora on 2026-12-15 and refreshed 2026-12-29 with RaceRoom 2 full-closure and five fresh exact-source production packages, in addition to the 2026-12-17 F1 2000/F1CS2000 adapter and Formula Truck 2013 intake. Runtime status remains separate from offline package closure.
 
+On 2026-12-29, the already Level 5 qualified **AMS Velopark + Opala** and
+**SCE Goiania + StockV8** converted pairs each passed a fresh Wine load/render
+gate but failed Level 6 at first-gear engagement before sustained movement or
+a lap. The respective driver traces show 1,010→277 rpm and 866→117 rpm.
+These two outcomes do not change the 122/122 AMS and 70/70 SCE AIW-bearing
+offline package denominators or establish title-wide runtime playability.
+See the Reiza Level 6 section in `docs/conversion-matrix.md` and the registered
+launch discriminator in `docs/current-mission.md`.
+
 Runtime Level 5 results for Wave 1 (Volvo, Copa, TC 2000, Lexus, Superleague, and **Top Race 2009 track `Cabalen`** zero-edit PASS on 2026-12-26 after removing stale `Cabalen2`; Top Race representative car FAIL) are tabulated in `docs/conversion-matrix.md` under "Level 5 breadth sweep — Wave 1". Cabalen's two separately registered Level 6 candidates both failed after passing Level 5 (converted Ferrari box stall; stock Ferrari driver-corridor failure at waypoint 486); see the dated Level 6 section in the matrix. Wave 2 results (2026-12-25/26; **3 MTS-era cars at Level 5 PASS: NSR `2004 CTS #105`, NT2004 `Chevy/Aarons99 #99`, NT2003 `Chevy/ACDelco2 #2`**; **NSR track `IRP/Kroger_200` PASS**; paired 3×2 MTS×`Kroger_200` matrix tracked separately as FAIL post-restart `0x51d61f`) are tabulated under "Level 5 breadth sweep — Wave 2" in the same file; see also `memory/planner-blocker-20261225.md`. Wave 2 has 0 unrun Level 5 halves remaining.
 
 ## Declared simulator -> local corpus reconciliation
@@ -59,7 +68,7 @@ conversion only, not playable track conversion).
 
 | Declared simulator | Harness case / dated report | Audit result / classified residual |
 |---|---|---|
-| Game Stock Car and subsequent releases | `gsc` Velopark (`harness_gsc_velopark_20261216.json`) | clean; audit/GMT/metadata delta clean |
+| Game Stock Car and subsequent releases | `gsc` VeloparkStockCar (`harness_gsc_velopark_full_material_20261229.json`) | current converter full audit clean: 1,377/1,377 referenced GMTs parsed and 11,837/11,837 active texture refs resolved, zero unproven shader stages; offline only. Earlier 2026-12-16 report sampled just 3 GMTs. |
 | F1 2000 | `f12000` MONTREAL (`harness_f12000_montreal_20261216.json`) | classified source-side old-AIW `wp_score` checkpoint warnings (1,008); 1,391 meshes/0 failed, delta clean |
 | F1 Championship Season 2000 | `f1cs2000` MONTREAL (`harness_f1cs2000_montreal_20261216.json`) | classified source-side old-AIW `wp_score` checkpoint warnings (1,008); delta clean |
 | F1 2001 | `f1` Austria (`harness_f1_austria_20261216.json`) | old package residual `tyres09.gmt` source-side; superseded by regenerated v6 suite **18/18 audit-clean/0 problems** (`f12001_track_packages_v6_20261216.json`) |
@@ -75,7 +84,7 @@ conversion only, not playable track conversion).
 | Volvo – The Game | `volvo` Chayka + Gothenburg (`volvo_full_closure_audit_20261227.json`) | both packages have zero missing MAS/TRK mesh/AIW/GDB/GMT/HAT problems and all 13,687 active texture refs resolve; Chayka has one stage-sequence mismatch; Gothenburg has one genuinely unproven reflective stage-2 name across two scaffold materials after the stock-gfx-aware re-audit |
 | RaceRoom The Game | `raceroom` HockenheimGP (`harness_raceroom_hockenheimgp_20261216.json`) | classified residual: 1 source-missing mesh `3d_l_people48.gmt`; delta clean |
 | RaceRoom The Game 2 | `raceroom2` full closure on all 6 layouts; fresh exact-source production readback on five (`rr2_exact_source_packager_five_layout_20261229.json`) | Imola remains clean; Hockenheim GP/National/Short parse 3,524/3,214/2,425 referenced GMTs and each retain one absent `3d_l_people48.gmt`; exact-source packaging adds 323/312/301 slots respectively. Laguna Seca improves 6,141/7,217→7,029/7,217; Nurburgring 9,572/10,531→9,705/10,531. Five-layout aggregate 58,059/59,740 resolved; texture and shader residuals remain. |
-| rFactor | `rf1` Essington_Long (`harness_rf1_essington_long_20261216.json`) | clean; 1 TRK/592 mesh refs |
+| rFactor | `rf1` Essington_Long (`harness_rf1_essington_long_full_material_20261229.json`) | **Legacy `rf1_whole_game` harness path review:** 592/592 referenced GMTs parse, but only 185/11,559 active texture refs resolve; all 136 unresolved names (11,374 slots) use TGA/BMP names while exact-stem DDS members exist in the two source MAS archives. Its earlier 3-GMT sample was false-clean for full closure. This does not supersede the separately retained `track_to_gtr2.build` fixed6 package's 11,553/11,553 full closure; the two converter paths differ. No runtime promotion. |
 | Sports Car GT | `scgt` ATLN1 (`harness_scgt_atln1_20261216.json`) | clean geometry/TRK/GDB (465 VRL/129 BMP/257 mesh refs); old-schema AIW explicitly blocked/classified (partial draft only) |
 | Stock Car Extreme | `sce` Goiania historical; fresh embedded-scene Ortona1 + SalvadorStockCar full closure (`sce_ortona1_full_material_closure_20261229.json`, `sce_salvadorstockcar_full_material_closure_20261229.json`) | Both structurally clean with 653/653 + 883/883 GMTs parsed; 6,166/6,208 + 8,018/8,108 active texture refs resolved; distinct source-location omissions and unproven terrain shader shapes remain; runtime untested |
 | Copa Petrobras de Marcas | `copa` Velopark2 (`harness_copa_velopark2_20261216.json`) | clean pre-scene-guard (1,883 meshes); synthesized TRK lacks `MeshFile` scene refs -> structural/archive only, not playable |

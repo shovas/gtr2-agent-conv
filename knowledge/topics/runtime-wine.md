@@ -915,3 +915,40 @@ unchanged retry is eligible. The PLR's exact original bytes/hash and mode
 reconsideration requirements are in `knowledge/topics/gtr2-runtime-re.md` and
 `docs/current-mission.md` §13.5; evidence is archived under the corresponding
 v2/v3/v4 pit-assignment runtime directories. No native-Windows claim follows.
+
+## 2026-12-29 Reiza converted-pair first-gear stalls (Wine Level 6)
+
+The AMS `Velopark.trk`/`Velopark1.AIW` + Opala Rafael Ribeiro #19 and SCE
+`Goiania.trk`/`Goiania.AIW` + StockV8 Diego Nunes #70 pairs each passed a fresh
+Wine 11.22/DXVK/NVIDIA Level 5 load/render gate with the intended converted
+car, nonblack drive view, fresh HAT, zero minidumps and zero CUBE errors.
+The historical-preset `gtr2_drive_linux.py` Level 6 attempt then stalled at
+first-gear engagement in both cases: Opala idle 1,010→277 rpm, SCE idle
+866→117 rpm, with zero sustained movement or completed laps. Telemetry
+identity and PLR preflight were valid; both runs reported `FROZEN_EVENTS=0`
+and `UNRESOLVED=0`. The source-preserved Opala engine has low idle
+`IdleRPMLogic=(810,1190)` and `StarterTiming=(3.9,0.8,1.3)`; the driver
+currently releases clutch from .9→.6→.2 and applies only .45→.25 throttle
+through the shift. This comparison suggests a launch-control mismatch but
+does not prove it. SCE additionally emits the same `Bad engine launch range`
+warning seen in its older Level 5 trace and has converted
+`LaunchRPMLogic=(8100,2250)`; its causal role remains unknown.
+
+Before these runs, `validate_plr_profile()` incorrectly required equal TRK
+and AIW stems, rejecting the archived passing AMS profile. It now validates
+the explicit AIW path, selected track location and presence, with a synthetic
+wrong-layout regression. Focused quick 5/5 and normal 867/867 passed. The
+two registered short probes reached first gear with clutch fully in. The
+first aliased its throttle pulse at 50 ms control cadence; the second
+confirmed measured throttle above 0.3 before release but aborted at 5,504
+rpm because its dropout guard also fired during intentional RPM-feedback
+throttle-off. Measured clutch remained 1.0 and motion was only 0.03 m, so
+neither probe tested a loaded release. Do not repeat the probes unchanged or
+alter source physics from these results. A new condition would need to
+distinguish intentional throttle-off from input loss and prove measured
+clutch release. Evidence and current plan:
+`docs/current-mission.md` §13.5 and sibling archive directories
+`runtime-evidence/ams-velopark-opala-level6-20261229/` and
+`runtime-evidence/sce-goiania-stockv8-level6-20261229/`, plus both
+`ams-velopark-launch-probe*20261229/` archives. No native-Windows
+or source-fidelity promotion follows.

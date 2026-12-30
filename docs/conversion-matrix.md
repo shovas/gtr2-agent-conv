@@ -14,6 +14,19 @@ visual/drive, converted-track cell 1 telemetry, then cell 3 converted
 car+skybox-normalized track visual/drive; N35 resolved). Wine-runtime status
 is kept separate from native-Windows validation and offline levels 0–4.
 
+## Cross-family full-material audit (2026-12-29, offline)
+
+| Package and path | Referenced GMTs parsed | Active textures resolved | Interpretation |
+|---|---:|---:|---|
+| Game Stock Car VeloparkStockCar, current GSC track converter | 1,377/1,377 | 11,837/11,837 | Full material closure, zero unproven stages; earlier 3-GMT sample was insufficient evidence. |
+| rFactor Essington_Long, legacy `rf1_whole_game` harness converter | 592/592 | 185/11,559 | 136 unresolved texture names / 11,374 slots have exact-stem DDS source MAS members; old 3-GMT sample was false-clean. This is a legacy conversion-path gap. |
+| rFactor Essington_Long, separately retained `track_to_gtr2.build` fixed6 package (2026-12-23) | 591/591 plus ten stock sky meshes | 11,553/11,553 | Existing full-closure package, different converter path and output; it reached Restart but later crashed at `0x51d61f`, so Level 6 remains unproven. |
+
+Reports: `../gtr2-project-archive/conversion-reports/tracks/harness_gsc_velopark_full_material_20261229.json`,
+`harness_rf1_essington_long_full_material_20261229.json`, and
+`rf1_essington_fixed6_audit_20261223.json`. These are distinct offline
+products; do not merge their denominators or infer visual fidelity.
+
 ## Level 5 breadth sweep — Wave 1 (2026-12-24/25, measured)
 
 Runtime = standalone Wine 11.22 + DXVK on NVIDIA `:82`, one instance at a time, the
@@ -170,6 +183,25 @@ drive view. Driver CSV/stdout recorded Volvo telemetry; runtime summary's
 telemetry field itself is null. Evidence:
 `runtime-evidence/volvo-anderstorp-level6-20261227/attempt1/`; preregistration:
 `runtime-evidence/volvo-anderstorp-level6-20261227/preregistration.json`.
+
+## Level 6 lap qualification — Reiza converted pairs (2026-12-29)
+
+Both pairs were independently registered with exact retained package hashes,
+historical PLR driving preset, full-copy Wine 11.22/DXVK/NVIDIA sandbox,
+and a 600 s driver limit. Each passed the Level 5 gate again but stopped
+before any lap movement:
+
+| Converted pair | Level 5 | Level 6 result | Evidence |
+|---|---|---|---|
+| AMS Velopark/Velopark1.AIW + Opala Rafael Ribeiro #19 | PASS: Restart, 96.98% nonblack drive, fresh 1,793,143-byte HAT, zero dumps/CUBE errors | FAIL at first gear: idle 1,010 rpm → 277 rpm; eight restart attempts remained 0–11 rpm; box stall, zero speed, no lap. `FROZEN_EVENTS=0`, `UNRESOLVED=0`. | `runtime-evidence/ams-velopark-opala-level6-20261229/run1/` |
+| SCE Goiania + StockV8 Diego Nunes #70 | PASS: Restart, 84.6% nonblack drive, fresh 3,118,445-byte HAT, zero dumps/CUBE errors | FAIL at first gear: idle 866 rpm → 117 rpm; neutral restarts reached 4,032 rpm, but the box stall guard stopped after one UNSTICK, zero speed, no lap. `FROZEN_EVENTS=0`, `UNRESOLVED=0`. | `runtime-evidence/sce-goiania-stockv8-level6-20261229/run1/` |
+
+The common first-gear transition makes the generic launch routine a concrete
+investigation target; it does not establish a physics-converter defect or a
+bad AIW route. SCE's `Bad engine launch range` trace warning was also in its
+earlier Level 5 pass. A separate short AMS neutral/gear telemetry probe is
+registered in `docs/current-mission.md`. These are Wine results; native-Windows
+playability and source fidelity remain unverified.
 
 ## Declared simulators without a local corpus
 

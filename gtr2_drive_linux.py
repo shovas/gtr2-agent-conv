@@ -1113,18 +1113,35 @@ def validate_plr_profile(plr_path, aiw_path=None, expected_car=None,
             problems.append(
                 f'binding_mismatch:{label}:dik={dik},expected={expected_dik}')
     if aiw_path is not None:
-        aiw_name = Path(str(aiw_path)).name
-        aiw_stem = Path(str(aiw_path)).stem.lower()
         track = _plr_scalar(text, 'Track File')
         aidb = _plr_scalar(text, 'AI Database File')
-        track_norm = (track or '').replace('\\', '/')
-        aidb_norm = (aidb or '').replace('\\', '/')
-        if not track or Path(track_norm).stem.lower() != aiw_stem:
+        def parts(value):
+            return tuple(part.lower() for part in str(value).replace('\\', '/').split('/')
+                         if part and part != '.')
+
+        aiw_parts = parts(aiw_path)
+        # An absolute sandbox AIW has extra leading directories; a relative
+        # argument may specify only the location and filename.
+        if 'gamedata' in aiw_parts:
+            aiw_parts = aiw_parts[aiw_parts.index('gamedata'):]
+        elif Path(aiw_path).is_absolute():
+            # Retained package roots need not be installed under GameData yet.
+            aiw_parts = aiw_parts[-1:]
+        aidb_parts = parts(aidb or '')
+        track_parts = parts(track or '')
+        if not aidb_parts or not aiw_parts or aidb_parts[-len(aiw_parts):] != aiw_parts:
             problems.append(
-                f'layout:Track File={track!r} != AIW stem {aiw_stem!r}')
-        if not aidb or Path(aidb_norm).name.lower() != aiw_name.lower():
+                f'layout:AI Database File={aidb!r} != AIW {str(aiw_path)!r}')
+        if not track_parts or not aidb_parts or track_parts[:-1] != aidb_parts[:-1]:
             problems.append(
-                f'layout:AI Database File={aidb!r} != AIW {aiw_name!r}')
+                f'layout:Track File={track!r} not in AIW location {aidb!r}')
+        elif Path(aiw_path).is_file():
+            # With a real sandbox AIW, verify the selected TRK actually exists.
+            location = Path(aiw_path).parent
+            if not any(p.is_file() and p.name.lower() == track_parts[-1]
+                       for p in location.iterdir()):
+                problems.append(
+                    f'layout:Track File={track!r} missing beside AIW {str(aiw_path)!r}')
     if expected_car is not None:
         car = _plr_scalar(text, 'Vehicle File')
         exp_name = Path(str(expected_car)).name.lower()

@@ -1,6 +1,14 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
 Status: **F1/NT FULL VEHICLE BATCHES VERIFIED; MTS MATERIAL-TAIL FIX TESTED OFFLINE; SCGT VRL MATERIAL CONVERSION VERIFIED OFFLINE — updated 2026-12-29.** The shared vehicle auditor now distinguishes selected-car CAS mesh failures from unselected alternate CAS advisories: normal tier 862/862 passed, and a fresh 19/19-root GTR1 batch passed offline structural and semantic audits for 232 cars with zero selected unresolved meshes. The 18 unselected Lister alternate-CAS mesh refs remain visible as advisories; the converter separately counts 36 raw tokenized refs. GTR1 runtime and source-physics fidelity remain unverified. Full family results: F1 2001 **14 roots/29 cars**, F1 2002 **14/29**, F1C **44/88**, NT2004 **68/68**, and NT2003 **5 roots/69 regular cars plus separately validated Options/Earnhardt3 (70 loose `.veh` total)**, all with zero batch errors, unresolved CAS/HDC/MAS/VEH refs, or package problems in their full-family reports. The MTS tail fix clears source-unlisted template image refs: MTS module **41/41**, NT2004 Aarons99 output **141 GMTs/0 driver-bump leaks**, full NSR output **588 GMTs/0 driver-arm texture leaks**, and F1 2001 Arrows/School_Arrows output **803 GMTs/0 driver-arm leaks**. The full NSR rerun after the SearchPath and install-preflight fixes converted 181/181 cars with zero errors, stale MAS refs, or unresolved meshes; the two NNS PaceCar HDC/AUD refs resolve through the sibling CTS package in combined install. Runtime effect remains unverified. SCGT `read_vrl()` exposes per-face arrays and track conversion now writes selector-grouped meshes/materials with corner UV preservation. The complete ATLN archive converted **465/465** VRLs: **451 named outputs, 1,663 meshes/materials/BMP refs**, all map refs present in `ATLNMAP.MAS`, whose converted archive reads back 129/129 valid `BM` members including AMBC; full ATLN4 package closure is 1,604/1,604 active refs resolved across 422/422 parsed GMTs; the 2026-12-27 parser correction for `VEGA.MAS::FNCE02.VRL` was followed by a fresh 40/40 SCN4 selector-material rerun (27,063 VRLs, 5,113 copied-member placements, 21,361 TRK instances, 0 failed members, 0 omitted OBJ instances, 0 structural audit problems). A subsequent full material-closure audit parsed all **21,338/21,338 unique TRK-referenced GMTs**. After a guarded shared-texture addition, **73,081/73,097 active refs resolve** across all 40 layouts; **32/40** have full material closure. The remaining 16 refs are `FLGB.BMP` (2 each) in OCTA/OCTN/OCTV/OCTW and SEBA/SEBN/SEBV/SEBW; `FLGB.BMP` is absent from all 61 SCGT MAS member tables. The 52 `FLGA.BMP` refs now resolve: the same 1,552-byte source payload (SHA-256 `bcc184452a6e9c0c93630fa6ef6860106d90da2df0d0cdbd03e9c17931916cbe`) was present in eight SCGT map archives, and the writer adds the verified BMP only to OCT/SEB map outputs. The five prior sampled `cloudb.bmp` misses all resolve in full context, so those sample warnings are superseded. All 465 face ranges partition their corner streams; four zero-area fan wedges are skipped. Offline structure is verified, while full 40-layout texture closure is partial. A 2026-12-27 Wine diagnostic with only `ATLNMAP.gtr` fails on global AMBC; adding the exact loose `AMBC.BMP` reaches `PlayerFile::Restart` with no minidump and a nonblack drive view, and a registered input probe measures 0.602 m of short movement. A 2026-12-29 controlled archive-only condition with the identical AMBC BMP encoded as a smaller zlib member reached Restart with no AMBC error, and the production type-0 writer reproduces the exact runtime-tested archive bytes. Internal member lookup, visible track-surface fidelity, sustained driving, and native-Windows acceptance remain unproven; the earlier loose-file condition was diagnostic only. Cabalen passed clean Level 5; both registered lap candidates failed at distinct driver stages and neither reached `LAP COMPLETE` (§13.5/matrix). Volvo S60 #00003 + converted Gothenburg passed Level 5, but the first Level 6 registration aborted before driver input on a PLR preset mismatch. Both Volvo S60 #00003 and stock Ferrari #03052 passed Level 5 on Gothenburg but failed there at a box stall; Volvo S60 #00003 then passed a separately registered full lap on stock Anderstorp (`LAP COMPLETE 0->1`, zero frozen/unresolved events, dumps, or CUBE errors). The Gothenburg box/driver issue remains unresolved. Two fresh Ferrari/Gothenburg diagnostic sessions on 2026-12-28 repeated Level 5 load/render (`PlayerFile::Restart`, 97.0% nonblack drive frame, Ferrari telemetry, zero minidumps/CUBE errors) and the `No pit-spot assigned` warning; both telemetry samples had zero speed/gear and neither proves movement, pit-in, or playability. GDB attached in both but could not validate the live `.text` mapping at RVA `0x1000`, so no breakpoint/query capture occurred. The trace's `No pit-spot assigned` warning plus the car's empty `PitGroup` remains an unproven assignment mismatch. Vehicle batch reporting now excludes incompatible legacy `.car` schemas from its converted-descriptor ratio: **2,786/2,786 across 18 comparable `.veh` report products**, excluding seven native `.car` schemas including GTR1 (see the current §13.5 correction); source-schema field totals remain separately labeled. The separate completion proxy is **16/35 (45.71%)**. Volvo's two track packages have full closure reports; a refreshed stock `gfx.gtr`-aware audit removes two false Gothenburg shader-name warnings, leaving one unproven reflective name (two scaffold materials) and one source-authored Chayka fence stage-sequence mismatch. Track maturity remains Level 3. Kroger v6 adds a matched Ferrari reader observation with a non-null slot; its NSR capture is incomplete because the live `/proc/maps` rebasing estimate (`0xbe0000`) conflicts with the crash minidump module base (`0x230000`). Do not infer wheel-query non-execution from that no-hit. The v4 NULL at the distinct general query/store (`0x58053c`) still does not identify the faulting NSR wheel. N28 now supports an opt-in full-material-closure audit; all six Superleague layouts parsed 3,449/3,449 referenced GMTs and resolved 46,409/48,017 active texture slots. Every layout has texture or shader-stage residuals, so all six are `review` and the family remains Level 3. All 30 unique unresolved texture basenames were absent from both the 59-file/14-MAS source Locations inventory and all 3,985 files / 630 `.gtr` archives in the GTR2 target corpus; semantic aliases/runtime lookup remain untested. Archive evidence: `superleague_full_material_closure_20261227.json`. F1C MTS geometry now passes offline structural readback for **14,834/14,834** records across 116 MAS archives; the single `.MAX` census record remains not assessed. NT2004 MTS geometry now passes offline structural readback for **14,250/14,250** records across 40 MAS archives. NT2003 MTS geometry now passes offline structural readback for **10,397/10,397** records across 83 MAS archives. NASCAR SimRacing MTS now passes for **26,540 records** (26,472 archive members plus 68 loose files); its 31 `.x`/`.ply` records remain not assessed. F1CS2000 VRL geometry now passes offline structural readback for **25,392/25,392** records across 53 MAS archives. GTR1Vanilla geometry now passes offline structural readback for **36,128/36,128** records across 125 archives. Lexus IS F Track Time geometry now passes offline structural readback for **1,712/1,712** records across eight MAS archives. BMW M3 Challenge GMT geometry now passes offline structural readback for **976/976** records (950 archived and 26 loose); two HAT records remain not assessed. RaceRoom The Game loose GMT geometry now passes offline structural readback for **4,225/4,225** files; its three HAT records remain not assessed. Game Stock Car's 16,904 GMTs now pass offline structural readback across 32 MAS archives. TC 2000's 18,888 GMTs now pass offline structural readback across 27 MAS archives. The complete 24-layout N28 family closure parses **30,659/30,659** referenced GMTs and resolves **111,092/123,822** active texture slots; 12,730 slots remain unresolved across 25 basenames, and 23/24 layouts have unresolved textures, 23/24 have unproven shader stages, and 22/24 have both. This is offline closure, not family/runtime promotion. Top Race 2009 full-family closure parses **27,488/27,488** referenced GMTs across all 24 layouts; **117,545/133,733** active texture slots resolve, and 23/24 layouts have unproven shader stages (10 stage-2 occurrences). Exact-name inventory also found none of the three unresolved texture basenames in 185 source files/15 MAS archives or 3,868 target files/623 GTR archives (zero archive read errors); the existing ROAD_v2 Level 5 behavior is unchanged. Copa Petrobras de Marcas full-family closure parses **6,809/6,809** referenced GMTs across all six layouts and resolves **56,341/56,717** active texture slots. A fresh six-layout exact-source-only rebuild measured **56,495/56,717** resolved active texture refs (+154) with **6,809/6,809** referenced GMTs parsed; 222 slots remain unresolved. This is offline texture coverage, not shader or runtime acceptance. All six have unproven shader stages, so Copa remains Level 3. The refreshed aggregate is **570,349/570,541 (99.97%)** complete physical-geometry records after importing the newly validated Formula Truck scope; 192 non-GMT records remain explicitly not assessed. Project-wide conversion maturity remains open.
+
+**Current Level 6 update (2026-12-29):** The first fresh converted Reiza pair
+trials both passed Wine Level 5 load/render again, then stalled at first gear
+before a lap: AMS Velopark + Opala 1,010→277 rpm; SCE Goiania + StockV8
+866→117 rpm. No dump/CUBE or frozen/unresolved telemetry event occurred.
+The active §13.5 queue now specifies a short, instrumented AMS launch probe
+to distinguish shift/input behavior from clutch-release timing. No title-wide
+playability or native-Windows status was promoted.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -350,7 +358,7 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 |---|---|---|---|
 | Quick | 646 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-29; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 167.9 s. |
 | Normal | 866 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-29; latest passing run was 866 tests, 0 failures/errors, 5 skips in 639.5 s. |
-| Full | 1,567 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,568 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -14305,3 +14313,312 @@ The sibling archive MANIFEST/README now match **7,447 files /
 5,854,431,230 bytes**.
 This closes the selected-layout resolver discrepancy without changing the
 offline texture total or establishing runtime/fidelity acceptance.
+
+#### Next runtime work card — AMS Velopark + Opala Level 6 (2026-12-29)
+
+**Selection and evidence.** N41's next qualified converted pair is Automobilista
+Velopark plus Opala Rafael Ribeiro #19. The 2026-12-23 Level 5 cell reached
+`PlayerFile::Restart`, rendered monitor and drive frames (92.4% nonblack drive),
+identified the Opala in live telemetry, and had zero minidumps. Its track
+package and exact 14-file hash manifest are archived under
+`../gtr2-project-archive/runtime-evidence/ams-velopark-track-runtime-load-20261223/`;
+the retained source package is
+`/tmp/opencode/family_tracks_20261223/ams_velopark_fixed` and the car package
+is `/tmp/opencode/step3_vehicles_20261223/ams_opala_fixed/Opala`. The selected
+TRK SHA-256 is `6b454ab60345fe8c5af3818c56a1bb98a9043c1bb9ca210bf9cca0012fba6c4f`,
+AIW SHA-256 is `94ac45749c0c666da9b24d20e1eb01f5930bb5b22b5d645d7e011292f1398d24`,
+and selected `Auto/RRibeiro.car` SHA-256 is
+`1c92cad2cfaae597181021bd047c7890145f6d777b80375ac44b205814f59adb`.
+This qualifies one Level 6 trial, not a lap or title-wide pass. An unrelated
+GTR2 runtime was active in another workspace during this card's preparation;
+do not launch concurrently.
+
+**Plan and guard.** First verify the retained track's full 14-file manifest,
+the car selection/config dependencies, prior PLR, and current Wine safety check.
+Use one private full-copy stock GTR2 sandbox on `/home` (the `/tmp` filesystem
+has only 7.9 GiB free), overlay the preserved verified runtime DLL/config
+set, and install the unchanged track/car into their intended GameData paths.
+Keep stock game and source corpora read-only; verify zero sandbox symlinks,
+stock EXE hash, selected package hashes, exact PLR car/track/AIW and driving
+preset, and no case-insensitive track collision. Hold a task-owned runtime
+lock and ensure no other game instance is active; the archived runner has no
+host-wide lock, so also inspect other workspaces' active game/Wine processes
+immediately before launch. Use the verified Wine
+11.22/DXVK/NVIDIA path and a private Xvfb display. Check `ulimit -a` and disk
+space; cap processes at 400 with nice 5/ionice class 2, verify no-op debugger,
+allow at most 900 s for the game and 600 s for the driver, one launch at a
+time, and clean only owned processes/scratch. If any preflight guard fails,
+record it and pivot to SCE Goiania + StockV8 or the earliest eligible offline
+breadth item without consuming a launch.
+
+**Predictions and acceptance.** A successful run must identify the intended
+Opala and Velopark package in PLR/trace/telemetry, reach Restart and a readable
+drive view, record a real `LAP COMPLETE 0->1` with plausible position/speed/
+gear/rpm and no frozen or unresolved telemetry events, and have zero new
+minidumps or blocking CUBE errors. Capture PLR/Config/EXE/package hashes,
+trace, DXVK/game log, driver stdout and CSV, monitor/drive screenshots, lap
+counter, HAT identity, and exit/cleanup. A stall, off-corridor failure,
+missing pit path, telemetry mismatch, crash, or timeout is a distinct failure
+class; preserve the first divergence and do not describe a Level 5 re-pass as
+Level 6. If the harness fails, compare its controller decisions and prior E1/E4
+evidence before changing car or track content. Only a passing Wine run raises
+this pair to Level 6; native-Windows and broader simulator fidelity remain
+unverified. Update the mission, matrix, coverage, indexed runtime topic,
+archive manifest, and memory handoff with the measured outcome.
+
+**Worker direction:** Continue through the ordered steps autonomously, as far
+as prerequisites, authorization, resources, and evidence allow. If this item
+is blocked, record the exact blocker and move to the next eligible item; do
+not wait for another planning run.
+
+**Preflight finding (before launch).** All 14 retained track files match the
+archived Level 5 hashes; all 46 current retained Opala files have been hashed
+and the private full-copy sandbox reproduces them byte-for-byte with a unique
+`Velopark.trk`, zero symlinks, and stock unpatched GTR2 EXE. The archived PLR
+has the required driving preset and selects `Velopark.trk`, `Velopark1.AIW`,
+and `RRibeiro.car`. `validate_plr_profile()` currently rejects this valid
+Level 5 configuration because it assumes the TRK and AIW stems must match;
+the explicit PLR AI Database File matches the selected AIW, and the archived
+client reached Restart with that pair. Fix this general harness assumption
+with a regression before launch. Do not rename/copy an AIW merely to satisfy
+the validator or misclassify the preflight as a game failure. The archived
+Volvo Level 6 runner also hardcodes the Anderstorp AIW and returns nonzero on
+`LEVEL6_PASS`; a private runner variant must use the requested AIW and correct
+the exit status, with static checks before use. The other-user runtime slot
+must be idle before a trial. The current Opala hash manifest establishes
+current package identity; no historical car-byte manifest exists in the old
+Level 5 evidence, so do not claim historical car-byte equality.
+
+**AMS execution result (2026-12-29).** The fresh full-copy Wine 11.22/NVIDIA
+`:82` run passed its Level 5 pair gate: intended Opala CAS loaded, Restart at
+32.1 s, monitor/drive 98.5%/96.98% nonblack, a fresh 1,793,143-byte HAT,
+zero minidumps and CUBE errors. The Level 6 driver identified `Opala: Rafael
+Ribeiro #19` at neutral/1,010 rpm, but selecting first gear returned gear 1
+at only 277 rpm; all eight in-car restart attempts then stayed at 0–11 rpm.
+It stopped at `FAILURE reason=stalled phase=box`, speed zero, without reaching
+pit exit or a lap (`FROZEN_EVENTS=0`, `UNRESOLVED=0`). This is a **Level 6
+FAIL at launch**, not evidence of a bad AIW route or a converter-physics
+defect. Source and converted Opala ENG start/idle values match; the shared
+driver currently releases clutch at duties .9→.6→.2 over 1.7 s with only
+.45→.25 throttle, below Opala's recorded 3,400–5,400 launch-RPM band.
+The launch-profile explanation is plausible, not established. Evidence:
+`../gtr2-project-archive/runtime-evidence/ams-velopark-opala-level6-20261229/`
+(`run1/summary.json`, `driver_stdout.txt`, CSV, trace, screenshots, HAT,
+input hashes, registration and private runner). Before another Opala full-lap
+attempt, use a short same-package neutral/first-gear probe that logs RPM,
+gear, clutch/throttle commands at ~50 ms; hold neutral at 2,500–3,500 rpm,
+engage first with clutch fully in, then release gradually only if RPM stays
+above ~1,000. Stop on collapse or >3 m motion. Collapse before release points
+to shift/input semantics; collapse during release supports a generic launch
+profile change. Do not edit car physics or repeat the same full-lap condition.
+
+#### Next runtime work card — SCE Goiania + StockV8 Level 6 (2026-12-29)
+
+**Selection.** This is the next independently qualified N41 pair and a second
+simulator-family test of the same driver. The 2026-12-23 Goiania Level 5
+evidence already used converted StockV8 Diego Nunes #70: Restart, live idle
+telemetry, 76.05% nonblack drive and zero dumps. The retained track is
+`/tmp/opencode/family_tracks_20261223/sce_goiania_fixed`; the retained car is
+`/tmp/opencode/step3_vehicles_20261223/sce_stockv8_fixed/StockV8`.
+Selected TRK SHA-256 is
+`49b7578630e25d074b7884067b6b9b55ad9702302f981af018e18408df4e2876`,
+AIW SHA-256 is
+`1742af35834aba897cc6efbf57e06834bdb46843e67111a65a7ecf4d5375920a`,
+and `Bassani Racing/DNunes.car` SHA-256 is
+`7f238d03dc73fae4ebfceb99a1e0ae9c95124d011c0cee59b813cb689b81a137`.
+Verify every retained track file against the archived 13-file manifest and
+hash all current car inputs; historical car-byte equality remains unproved.
+
+**Bounded execution.** Reuse only the task-owned, full-copy scratch GTR2 tree
+after removing the exact AMS package additions and old HAT/logs; restore the
+verified overlay config and archived SCE PLR, install the unchanged SCE pair,
+and recheck zero symlinks, stock EXE, package hashes, exact PLR preset/track/
+AIW/car, unique selected TRK, Wine safety registry, host runtime slot,
+process/disk limits and private Xvfb display. Use the already normal-tested
+driver and reviewed private Level 6 runner, one Wine launch, 900 s outer cap,
+600 s driver cap, `ulimit -u 400`, nice 5/ionice class 2:6, no-op debugger and
+owned cleanup. Register the exact evidence manifest before launch. PASS
+requires intended identity, Restart, nonblack drive, `LAP COMPLETE 0->1`,
+zero frozen/unresolved events, zero minidumps/blocking CUBE errors and sane
+telemetry. Preserve the first failure, logs/CSV/screenshots/HAT/hashes.
+If SCE stalls at the same first-gear transition, prioritize the short neutral
+launch probe over track/physics edits; if it moves, classify AMS as a
+car-specific launch-control problem and continue the SCE lap outcome.
+Neither outcome alone proves native-Windows behavior or source fidelity.
+Then update the matrix, coverage and next queue item and continue autonomously
+through eligible work.
+
+**SCE execution result (2026-12-29).** The fresh Goiania + StockV8 Diego
+Nunes #70 pair passed the Level 5 gate again: Restart at 35.2 s, intended
+StockV8 CAS, 96.74%/84.6% nonblack monitor/drive, a fresh 3,118,445-byte
+HAT, zero minidumps and CUBE errors. The Level 6 driver identified the car
+at neutral/866 rpm, but first gear returned 117 rpm and stalled. Later
+restarts reached up to 4,032 rpm in neutral, yet first gear still failed to
+hold; a bounded UNSTICK ended at gear 1/rpm 0 and the box-stall guard stopped
+at t=35.7 s with zero speed and no lap. `FROZEN_EVENTS=0`, `UNRESOLVED=0`.
+Evidence: `../gtr2-project-archive/runtime-evidence/sce-goiania-stockv8-level6-20261229/`.
+The older Level 5 trace and this one both include `Bad engine launch range`;
+the converted ENG has `LaunchRPMLogic=(8100,2250)`, which is inverted as a
+numeric pair. It is an independent content-warning lead, not proof that it
+caused this launch failure. Both Reiza pairs show the same first-gear stall
+under the same stock-car-calibrated driver, so do not infer two bad tracks or
+fabricate engine values. The next discriminator is a short AMS launch probe.
+
+#### Registered next discriminator — AMS neutral/gear launch telemetry (2026-12-29)
+
+Use the same hash-verified AMS Velopark + Opala pair and historical PLR as the
+first run in a freshly restored task-owned full-copy sandbox. This is a
+**short controller/engine experiment**, not another full-lap attempt. The
+competing explanations are (A) shift/input semantics or clutch not fully
+disengaged before release, (B) engine stall only during the current quick
+clutch release at inadequate RPM, and (C) a car/engine package defect. In
+neutral, log RPM, gear, speed, position and commanded throttle/clutch/key
+state at ~50 ms while bringing RPM into 2,500–3,500. Hold clutch fully in,
+select first once, and observe at least 1 s before release. If RPM stays
+above 1,000, gradually release with controlled throttle; stop on RPM collapse
+or >3 m forward movement. A collapse before release supports (A)/(C) and
+calls for key/physics inspection; collapse only during release supports (B)
+and a reusable driver launch-profile adjustment; clean movement establishes
+that the pair can move and qualifies a separate later Level 6 registration.
+Record the exact first event and avoid claiming a lap from this diagnostic.
+
+Use one private Xvfb/NVIDIA Wine 11.22 launch after the normal-tested code
+gate, exact hashes, zero sandbox symlinks, stock EXE, prefix safety registry,
+and idle host runtime slot are rechecked. Review the private probe script
+before launch; no production controller change is authorized by a static
+hypothesis. Cap processes 400, nice 5/ionice class 2:6, no-op debugger,
+200 s outer game cap and at most 90 s of active drive probe. Preserve PLR,
+Config, package/runner hashes, high-frequency telemetry and input timeline,
+trace, screenshots, HAT identity, crash evidence and owned cleanup. If the
+probe cannot establish input state or the driver fails preflight, classify it
+as inconclusive and pivot to the next offline breadth item. Continue through
+the queue autonomously after recording this result.
+
+**First probe result and control correction.** The registered probe reached
+Restart with the same clean Level 5 gate and held first gear with commanded
+full clutch for 16 samples (0.75 s), RPM 3,223–4,159 and near-zero movement.
+After release began, RPM fell to 677 at commanded clutch duty .512 and
+0.127 m displacement; zero dumps/CUBE errors. That alone does **not** prove
+the production driver's low-throttle launch theory: the private probe logged
+commanded throttle duty .55, but its 50 ms update cadence aliased a 20 Hz
+pulse. `key_throttle_down` and actual telemetry throttle were both zero for
+the final six samples while the clutch telemetry fell from 1.0 to 0.4.
+The first probe is therefore **inconclusive for controlled release** but
+does discriminate that shifting into first with a fully held clutch does not
+immediately stall this package. Evidence:
+`../gtr2-project-archive/runtime-evidence/ams-velopark-launch-probe-20261229/run1/`.
+
+**Corrected one-shot registration.** Keep the same game/track/car/PLR hashes,
+200 s outer and 90 s active cap, but change only the private probe's input
+timing. Decouple control updates from 50 ms telemetry sampling or hold
+throttle continuously with RPM feedback during release; verify the actual
+telemetry throttle rises above .3 before clutch duty is reduced. Preserve
+key states and 50 ms RPM/gear/position/telemetry. If throttle cannot be
+demonstrated, stop before release and record an input-control blocker. If
+first gear remains stable with full clutch and measured throttle, then a
+collapse during release supports a clutch/torque launch-control problem;
+>3 m motion shows the car can launch. Treat this corrected condition as a
+separate registration, not a retry of the aliased condition. Review the
+private script and recheck the exclusive runtime slot/prefix before launch.
+
+**Corrected probe result and queue decision (2026-12-29).** The separate
+registered condition again passed the same Level 5 gate (Restart at 31.1 s,
+96.98% nonblack drive, 1,793,143-byte HAT SHA-256
+`9670cdc9343db2f5b003e4bd9ca45852844c80ceb5f19f1eb23125fc051535bd`,
+zero minidumps/CUBE errors). First gear engaged with full clutch at about
+3,003 rpm and remained engaged for 0.8 s. Measured throttle exceeded 0.3
+before release, reaching 1.0 while the key was held. The probe then stopped
+at `PROBE_ABORT_THROTTLE_DROPOUT`, first gear, 5,504 rpm and only 0.03 m
+displacement. This was a **probe guard artifact**: its RPM feedback
+deliberately turned throttle off above 4,500 rpm, yet its dropout guard
+aborted whenever measured throttle fell below 0.3 after 0.5 s, even while
+throttle-off was commanded. Commanded clutch duty had reached only 0.93 and
+measured clutch was still 1.0; no loaded clutch release or sustained motion
+was tested. The result strengthens the narrow finding that the Opala can
+hold first gear with clutch fully in and measured throttle, but neither
+establishes nor refutes a physics defect or a successful launch. Evidence:
+`../gtr2-project-archive/runtime-evidence/ams-velopark-launch-probe-corrected-20261229/`
+(`preregistration.json`, runner/probe, run1 summary, 79-row input/telemetry
+CSV, trace/screenshots and HAT). Do not repeat either probe as written.
+Any future launch-control test needs a new registration that distinguishes
+intentional RPM-feedback throttle-off from unexpected input loss, advances
+clutch release while telemetry confirms the intended input, and stops on
+measured stall, motion or a bounded timeout. Until then, pivot to the next
+eligible offline breadth item; the converted pair remains Level 5 only.
+
+#### Ordered next work — N28 cross-family full-material closure pilot (2026-12-29)
+
+1. **GSC VeloparkStockCar first.** The 2026-12-16 harness report marked it
+   `clean` after sampling only 3 GMTs, while its selected TRK references
+   1,383 meshes. Use its unchanged source location and the current
+   `track_audit_harness.py --full-material-closure` to measure every
+   referenced GMT and active material texture slot. Do not equate the prior
+   sampled `clean` status with full closure. This reuses a family with broad
+   32-archive geometry coverage and tests whether the Formula Truck sampled
+   audit failure mode recurs across Reiza-family packages.
+2. **RF1 Essington_Long second.** Its corresponding report sampled 3 GMTs
+   against 592 selected TRK mesh refs. Run the same full audit through the
+   RF1 converter after GSC, giving an independent source/converter family.
+3. **Interpret and continue.** Compare exact parsed GMT and resolved/total
+   active-ref counts with the old sample reports. Separate absent source
+   textures, archive lookup errors, and unproven shader shapes; only propose
+   a converter change when exact source/provenance evidence supports one.
+   Update the matrix/coverage/negative index for consequential residuals,
+   archive compact reports and synchronize the manifest, then choose the
+   next eligible breadth item. Continue autonomously through the ordered
+   steps; if one item blocks, record why and move to the next eligible item.
+
+**Registration and limits.** The source layouts are
+`../isimotor/GameStockCar/GameData/Locations/Velopark/VeloparkStockCar`
+(source root its parent) and
+`../isimotor/RF1Vanilla/GameData/Locations/Essington/Essington_Long`.
+The old reports are `harness_gsc_velopark_20261216.json` and
+`harness_rf1_essington_long_20261216.json` in the sibling archive's track
+reports. Use the already passing focused quick (5/5) and normal (867/867)
+gate for the current shared harness; no code change is planned. Check disk
+and ulimit, run serially with `--jobs 1`, `nice`/`ionice`, `--keep` absent,
+new report names and no shared writable `--content-dir`; cap each case at
+300 s including conversion and audit. Stop on a missing source, time/disk
+limit, or audit error; preserve the report and classify rather than retrying
+blindly. Success is a completed all-referenced-GMT audit with exact
+resolved/total counts and named residual provenance. These are offline
+material measurements, not Wine render or playability claims.
+
+**Pilot results.** GSC VeloparkStockCar completed in 156.25 s: its current
+package has 1,387 TRK mesh refs (the 2026-12-16 package had 1,383),
+1,377/1,377 referenced GMTs parsed including ten stock sky meshes,
+2,553 materials, 11,837/11,837 active texture refs resolved, zero
+unproven shader stages/sequence mismatches and zero package problems.
+The previous 3-GMT `clean` sample is now supported by a full audit for this
+fresh output, but there is no runtime or fidelity promotion. RF1
+Essington_Long's **legacy `rf1_whole_game` harness path** completed in
+14.57 s with 592/592 referenced GMTs parsed and zero structural package
+problems, but only 185/11,559 active texture refs resolved. All 136
+unresolved texture names (11,374 slots) have an exact-stem `.DDS` member in
+the two source Essington MAS archives; none has an exact-name member.
+For example, GMT `AWNIMGS.TGA` has source `AWNIMGS.DDS` in
+`Essington_Long_maps.mas`. The old 3-GMT `clean` report was false-clean for
+this converter path. This is **not** evidence that rFactor Essington lacks
+source textures: the distinct, retained `track_to_gtr2.build` fixed6 package
+was already full-closure clean at 11,553/11,553 active refs on 2026-12-23.
+The six-slot denominator difference and 591-vs-592 referenced package GMTs
+show the outputs are not byte-identical; do not merge their results.
+Evidence: new `harness_*_full_material_20261229.json` reports and old
+`rf1_essington_fixed6_audit_20261223.json` in the sibling archive.
+
+**Next ordered work after this pilot — reconcile the rFactor track paths.**
+First compare the legacy `rf1_whole_game.convert_one`/`text_convert.convert_tree`
+pipeline with `track_to_gtr2.build` for one same-source layout, including
+archive naming, scene/trk refs and the verified TGA/BMP→DDS field remaps.
+Prefer routing `track_audit_harness.py --converter rf1` through the current
+track converter if it preserves the harness's output-layout and metadata
+contract; keep the older whole-game converter explicitly labeled as legacy
+until it can receive equivalent handling. Add a synthetic exact-stem source
+fixture and path-selection regression; run focused quick and normal before
+one bounded fresh Essington audit. Accept only if all referenced GMTs parse,
+active refs close without fabricated image data, and unrelated RF1/GTL/BMW
+harness paths stay stable. If the output contract prevents a narrow fix,
+document the exact difference and pivot to another breadth item. Do not
+launch Essington under Wine from this material evidence: its separate
+post-Restart `0x51d61f` crash remains unresolved. Continue autonomously
+through eligible queue items.
