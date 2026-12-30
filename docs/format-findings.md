@@ -230,6 +230,17 @@ characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.
   `gtr1_to_gmt` writes them with UVs, verified geometry/UV round-trip. Result:
   **36,128/36,128 GTR1 archive GMT members decoded (0 failures)**; Barcelona and
   Spa packages rebuild with 0 failed members and audit 0 problems.
+- **GTR1 mounted duplicate GMT names (2026-12-30).** A fresh selected-TRK
+  audit of 14 converted location roots/18 TRKs found 2,793 per-TRK
+  occurrences of referenced GMT basenames duplicated across mounted archives
+  in Anderstorp, Brno, Magny-Cours, Monza, Oschersleben and Spa. The source
+  Anderstorp P1/base archive pairs differ for all 37 names. Among 2,756
+  converted pairs checked across the other roots, 1,412 remain byte-divergent
+  and 1,344 become byte-identical. The archive pair, member indices and hashes
+  are retained in `gtr1_strict_mounted_closure_20261230/` reports. The HAT
+  extractor's first-TRK-order choice is an offline rule; GTR2 client collision
+  precedence has not been established. A strict dependency audit must withhold
+  divergent duplicate names rather than silently selecting one copy.
 - GTR1 48-byte vertices carry UV pairs in fields 9/10 (fields 8/11 are always
   zero in 20,017 sampled vertices). `gtr1_to_gmt.uvs_from_gtr1()` extracts
   them and `gtr1_to_gmt()` writes them into the GTR2 UV block; 30/30 sampled

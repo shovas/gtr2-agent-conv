@@ -377,7 +377,7 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 |---|---|---|---|
 | Quick | 646 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-29; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 167.9 s. |
 | Normal | 866 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-29; latest passing run was 866 tests, 0 failures/errors, 5 skips in 639.5 s. |
-| Full | 1,580 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,587 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -15198,6 +15198,84 @@ package with a mounted local archive; preserve existing source/content search
 semantics. Compare all 14 GTR1 package reports against the strict result in
 one serial sweep without changing converter output. Treat any lower count
 as a newly exposed dependency gap and classify before raising maturity.
+Plan this as an opt-in, report-only audit so existing `material_closure`
+numbers and consumers retain their meaning. Resolve each selected TRK's
+`MASFile` entries separately through its explicit SearchPaths, package root,
+optional content directory, and stock shared mounts; refuse ambiguous
+same-basename archives instead of merging them. Count active refs and
+referenced GMTs per TRK, without unioning sibling variants. Record missing
+or ambiguous mounted archive names, unmounted-only texture names/slot counts,
+and exact old-versus-strict deltas. Budget: focused quick tests first, normal
+for the shared auditor, one retained Estoril control under 300 seconds and
+12 GiB virtual memory, then at most 14 serial GTR1 roots under 300 seconds
+each/1,800 seconds total with 4 GiB added-scratch guard. Stop on parser or
+mount-precedence ambiguity; retain a review result rather than inventing a
+mount. Acceptance: Estoril reproduces 6,201/6,648 with zero unmounted-only
+slots, a deliberately unmounted-only fixture becomes unresolved only in
+strict mode, sibling variants cannot cross-satisfy, and the legacy output is
+byte-for-byte unchanged. No client-load or fidelity claim follows.
+
+**Strict-audit collision finding and revised continuation (2026-12-30).**
+The retained Estoril control reproduced 6,201/6,648 in both modes with zero
+unmounted-only slots and no ambiguous mounts. The first fresh family root,
+Anderstorp, resolved every archive mount but exposed 37 referenced GMT
+basenames present in both selected `AnderstorpP1.gtr` and `Anderstorp.gtr`.
+All 37 source member pairs differ byte-for-byte (35 equal-sized, two
+different-sized); output payload identity and the GTR2 loader's collision
+precedence are unverified. The strict reader correctly withholds these 37,
+so its 6,813/6,897 active-ref count is **only for the unambiguous GMT subset**,
+not a full-layout denominator. Exact source hashes, member indices and byte
+diff counts are in the archived Anderstorp report. Do not silently choose
+TRK order, archive order or the broad auditor's first match as a runtime
+winner. The project HAT extractor's documented first-TRK-order rule is an
+offline algorithm, not evidence of the client loader's collision precedence.
+Continue the other 13 roots serially under the original total/per-root
+and scratch limits, recording every duplicate-GMT collision as withheld and
+comparing broad versus strict texture closure only within each unambiguous
+GMT subset. Stop on unreadable or ambiguous archive mounts, parser errors,
+resource limits or a new unclassified failure. The family result must report
+layout coverage and withheld-GMT counts separately; it cannot replace the
+older 147,075-slot broad figure with a strict full-family percentage until
+collision precedence is evidenced or the duplicate payloads are reconciled.
+
+**Strict mounted audit result (2026-12-30).** The normal shared-auditor gate
+passed 879 tests, zero failures/errors, three optional skips in 385.9 s;
+focused reporter tests passed 7/7 after the stock-shared GMT regression was
+added. The retained Estoril control and fresh Estoril rebuild both reproduced
+6,201/6,648 resolved active refs with zero mount ambiguity or unmounted-only
+slots. The serial family continuation finished all 14 roots/18 selected TRKs
+in 526.64 s after the 20.09 s Anderstorp stop/classification; all 33,130
+source GMTs converted, with zero failed members, ambiguous/missing/unreadable
+archive mounts, parser errors or newly missing non-collision GMTs. On the
+**unambiguous per-TRK GMT subset**, both the package-wide texture control and
+strict mounted index resolved **204,870/213,609 active refs**, with **zero
+unmounted-only slots**. This denominator counts Spa's five TRKs separately;
+the old 14-package union remains **140,619/147,075** and is not directly
+comparable. The strict audit withheld **2,793 per-TRK duplicate-GMT
+occurrences** across Anderstorp, Brno, Magny-Cours, Monza, Oschersleben and
+Spa. Of 2,756 converted collision pairs checked, 1,412 differ in bytes and
+1,344 converge to identical bytes; the 37 Anderstorp output pairs were
+deleted with scratch, though all 37 source pairs differ. The audit therefore
+does not establish a full-family strict closure percentage or loader winner.
+Exact per-layout counts, mounts, collision hashes and run guards are in
+`../gtr2-project-archive/conversion-reports/tracks/gtr1_strict_mounted_closure_20261230/`.
+
+**Next bounded audit refinement.** Byte-identical **converted** GMT collisions
+can safely be retained for material closure regardless of which archive the
+client loads. Update the opt-in strict GMT collector to compare every
+colliding payload exactly and withhold only divergent copies; do not infer
+that equal source names imply equal bytes. Add synthetic equal/divergent
+collision controls, run focused quick then normal for the shared auditor, and
+repeat at most the 14 serial roots under the same 300 s/root, 1,800 s total,
+4 GiB added scratch and one-at-a-time limits. Preserve the original reports;
+record newly admitted GMT/ref counts and verify broad-vs-strict texture
+equality on the expanded safe subset. Stop on a mount/parser/resource fault,
+or if a selected GMT's identity cannot be verified. Even perfect texture
+equality would not prove client duplicate lookup order, source material
+fidelity or runtime playability. Continue through the ordered steps
+autonomously, as far as prerequisites, authorization, resource limits, and
+evidence allow; if blocked, record the exact blocker and move to the next
+eligible item without waiting for another planning run.
 
 **Next GTR1 source reconsideration.** Do not guess replacements for the 6,456
 remaining slots or call the stock driver shader chain source-equivalent.

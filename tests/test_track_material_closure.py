@@ -125,6 +125,116 @@ def _package(root: Path, gmt_members: dict[str, bytes], textures: dict[str, byte
     return pkg
 
 
+class MountedPackageTextureIndexTest(unittest.TestCase):
+    def _write(self, path: Path, members: dict[str, bytes]) -> Path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _write_archive(path, members)
+        return path
+
+    def test_only_selected_trk_local_archive_is_indexed(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = root / "Track"
+            pkg.mkdir()
+            mounted = self._write(pkg / "Track.gtr", {"ROAD.DDS": b"road"})
+            self._write(pkg / "LowTex.gtr", {"ONLY_LOW.DDS": b"low"})
+            (pkg / "Loose.dds").write_bytes(b"loose")
+            trk = pkg / "Track.trk"
+            trk.write_text("SearchPath=Locations/Track\nMASFile=Track.gtr\n",
+                           encoding="latin-1")
+
+            names, diag = tmc.collect_mounted_package_texture_index(pkg, trk)
+
+            self.assertIn("road.dds", names)
+            self.assertIn("loose.dds", names)
+            self.assertNotIn("only_low.dds", names)
+            self.assertEqual(diag["mounted_refs"][0]["archive"], str(mounted.resolve()))
+            self.assertEqual(diag["missing_archives"], [])
+
+    def test_nested_content_archive_resolves_through_searchpath(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = root / "Track"
+            pkg.mkdir()
+            content = root / "Content"
+            archive = self._write(content / "Shared" / "Shared.gtr",
+                                  {"NESTED.DDS": b"nested"})
+            trk = pkg / "Track.trk"
+            trk.write_text("SearchPath=Shared\nMASFile=Shared.gtr\n",
+                           encoding="latin-1")
+
+            names, diag = tmc.collect_mounted_package_texture_index(
+                pkg, trk, content)
+
+            self.assertIn("nested.dds", names)
+            self.assertEqual(diag["mounted_refs"][0]["archive"],
+                             str(archive.resolve()))
+
+    def test_ambiguous_nested_same_basename_archives_are_excluded(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = root / "Track"
+            pkg.mkdir()
+            content = root / "Content"
+            self._write(content / "One" / "Shared.gtr", {"ONE.DDS": b"one"})
+            self._write(content / "Two" / "Shared.gtr", {"TWO.DDS": b"two"})
+            trk = pkg / "Track.trk"
+            trk.write_text("MASFile=Shared.gtr\n", encoding="latin-1")
+
+            names, diag = tmc.collect_mounted_package_texture_index(
+                pkg, trk, content)
+
+            self.assertNotIn("one.dds", names)
+            self.assertNotIn("two.dds", names)
+            self.assertEqual(len(diag["ambiguous_archives"]), 1)
+            self.assertEqual(diag["mounted_refs"], [])
+
+    def test_separate_trks_do_not_cross_mount_archives(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = root / "Track"
+            pkg.mkdir()
+            self._write(pkg / "A.gtr", {"A.DDS": b"a"})
+            self._write(pkg / "B.gtr", {"B.DDS": b"b"})
+            trk_a = pkg / "A.trk"
+            trk_b = pkg / "B.trk"
+            trk_a.write_text("MASFile=A.gtr\n", encoding="latin-1")
+            trk_b.write_text("MASFile=B.gtr\n", encoding="latin-1")
+
+            names_a, _ = tmc.collect_mounted_package_texture_index(pkg, trk_a)
+            names_b, _ = tmc.collect_mounted_package_texture_index(pkg, trk_b)
+
+            self.assertIn("a.dds", names_a)
+            self.assertNotIn("b.dds", names_a)
+            self.assertIn("b.dds", names_b)
+            self.assertNotIn("a.dds", names_b)
+
+    def test_explicitly_mounted_stock_shared_archive_is_indexed(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = root / "Track"
+            pkg.mkdir()
+            shared = root / "StockShared"
+            self._write(shared / "Skies_Central.gtr", {
+                "SKY.DDS": b"sky", "DAY.GMT": b"day mesh"})
+            trk = pkg / "Track.trk"
+            trk.write_text("MASFile=skies_central.gtr\n", encoding="latin-1")
+
+            with mock.patch.object(tmc, "_stock_shared_dir", return_value=shared):
+                names, diag = tmc.collect_mounted_package_texture_index(pkg, trk)
+
+            self.assertIn("sky.dds", names)
+            self.assertEqual(diag["mounted_stock_archives"],
+                             ["skies_central.gtr"])
+            self.assertIn("sky.dds", diag["mounted_stock_member_names"])
+            self.assertIn("day.gmt", diag["mounted_stock_all_member_names"])
+
+
 class Stage2CompatTest(unittest.TestCase):
     def test_map_catalog_g103_and_all_targets_proven(self):
         self.assertGreaterEqual(len(gsc_stage_compat.STAGE_COMPAT_MAP), 15)

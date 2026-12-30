@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 00:46:18 -0500
+
+- Track package audits now offer an opt-in, per-TRK mounted texture check while preserving the prior package-wide report. A fresh 14-location GTR1 comparison found zero unmounted-only texture slots on its unambiguous GMT subset (204,870/213,609 per-layout refs), but withheld 2,793 duplicate-GMT occurrences where the client archive winner is unverified. The older 140,619/147,075 package-wide count remains an upper bound for complete selected-layout closure; runtime and material fidelity are unverified.
+
 ## 2026-12-29 23:58:12 -0500
 
 - GTR1 track conversion now preserves the stock material template's procedural `MATH` fields and selects exact mounted DDS member names for legacy TGA/BMP references. A fresh 14-location offline sweep converted 33,130/33,130 source GMTs, parsed 31,403/31,403 referenced GMTs, and resolved 140,619/147,075 active image refs against the package-wide index (an upper bound pending strict mount audit), with zero shader sequence mismatches. All locations remain in review because 6,456 active refs and metadata residuals remain; runtime and visual fidelity are unverified.

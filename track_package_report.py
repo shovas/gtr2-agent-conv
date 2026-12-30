@@ -113,7 +113,10 @@ def _shared_mas_names() -> set[str]:
 
 
 def _full_material_closure(package: Path, content_dir: Path | None,
-                           trk_mesh_refs: set[str]) -> dict:
+                           trk_mesh_refs: set[str], *,
+                           gmts_override: dict | None = None,
+                           texture_index_override: set[str] | None = None,
+                           mounted_shared_override: set[str] | None = None) -> dict:
     """Full TRK-referenced material/texture closure audit (2026-12-18).
 
     Follows every unique TRK MeshFile reference (not an alphabetical sample),
@@ -129,13 +132,18 @@ def _full_material_closure(package: Path, content_dir: Path | None,
     import track_material_closure as tmc
 
     package = Path(package)
-    gmts = tmc.collect_package_gmts(package, content_dir)
+    gmts = (tmc.collect_package_gmts(package, content_dir)
+            if gmts_override is None else gmts_override)
     # Only stock shared archives actually mounted by this package's TRK
     # MASFile lines are available to GTR2.  Treating every stock shared
     # archive as available hid an unmounted Skies_Central.gtr (DAY.GMT) in
     # the RaceRoom Imola runtime attempt.
-    mounted_shared = tmc._mounted_stock_shared_members(package)
-    texture_index = tmc.collect_package_texture_index(package, content_dir)
+    mounted_shared = (tmc._mounted_stock_shared_members(package)
+                      if mounted_shared_override is None
+                      else mounted_shared_override)
+    texture_index = (tmc.collect_package_texture_index(package, content_dir)
+                     if texture_index_override is None
+                     else set(texture_index_override))
     texture_index |= mounted_shared
     refs = sorted({tmc._basename(r) for r in trk_mesh_refs if r})
     shared_refs = sorted(r for r in refs
@@ -280,9 +288,113 @@ def _full_material_closure(package: Path, content_dir: Path | None,
     }
 
 
+def _mounted_gmts(package: Path, content_dir: Path | None,
+                  mounts: dict) -> tuple[dict[str, dict], list[str]]:
+    """Read loose and selected archive GMTs for one TRK, refusing collisions."""
+    gmts: dict[str, dict] = {}
+    collisions: set[str] = set()
+    roots = [Path(package)]
+    if content_dir is not None and Path(content_dir) != Path(package):
+        roots.append(Path(content_dir))
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for path in sorted(root.rglob('*')):
+            if path.is_file() and path.suffix.lower() == '.gmt':
+                key = path.name.lower()
+                if key in gmts:
+                    collisions.add(key)
+                else:
+                    gmts[key] = {'label': f'loose:{path}',
+                                 'data': path.read_bytes(),
+                                 'archive': None, 'loose': str(path)}
+    for row in mounts['mounted_refs']:
+        if row['stock_shared']:
+            continue
+        archive = Path(row['archive'])
+        try:
+            _mt, entries = mas_tool.read_archive(archive)
+        except Exception:
+            continue
+        for entry in entries:
+            key = entry.name.replace('\\', '/').rsplit('/', 1)[-1].lower()
+            if not key.endswith('.gmt') or not entry.data:
+                continue
+            if key in gmts:
+                collisions.add(key)
+            else:
+                gmts[key] = {'label': f'{archive.name}:{entry.name}',
+                             'data': entry.data, 'archive': str(archive),
+                             'loose': None}
+    for key in collisions:
+        gmts.pop(key, None)
+    return gmts, sorted(collisions)
+
+
+def _strict_mounted_closure(package: Path, content_dir: Path | None,
+                            trks: list[Path]) -> dict:
+    """Per-TRK diagnostic; legacy package-wide closure remains unchanged."""
+    import simbin_text_tool as stt
+    import track_material_closure as tmc
+
+    layouts = []
+    broad_index = tmc.collect_package_texture_index(package, content_dir)
+    for trk in trks:
+        text = trk.read_text(encoding='latin-1', errors='replace')
+        refs = {r for r in stt.parse_trk_refs(text)['mesh'] if r}
+        index, mounts = tmc.collect_mounted_package_texture_index(
+            package, trk, content_dir)
+        gmts, collisions = _mounted_gmts(package, content_dir, mounts)
+        shared = set(mounts['mounted_stock_all_member_names'])
+        strict = _full_material_closure(
+            package, content_dir, refs, gmts_override=gmts,
+            texture_index_override=index, mounted_shared_override=shared
+        )['material_closure']
+        broad = _full_material_closure(
+            package, content_dir, refs, gmts_override=gmts,
+            texture_index_override=broad_index,
+            mounted_shared_override=shared
+        )['material_closure']
+        unmounted = {}
+        for name, row in strict['unresolved_active_texture_names'].items():
+            formerly_missing = broad['unresolved_active_texture_names'].get(
+                name, {}).get('count', 0)
+            newly_missing = row['count'] - formerly_missing
+            if newly_missing > 0:
+                unmounted[name] = newly_missing
+        layouts.append({
+            'trk': trk.name, 'mounts': mounts,
+            'ambiguous_gmt_members': collisions,
+            'strict': strict,
+            'broad_texture_control': {
+                'active_texture_refs': broad['active_texture_refs'],
+                'resolved_active_texture_refs': broad['resolved_active_texture_refs'],
+                'unresolved_active_texture_slots': broad['unresolved_active_texture_slots'],
+            },
+            'unmounted_only_names': unmounted,
+            'unmounted_only_slots': sum(unmounted.values()),
+        })
+    return {
+        'mode': 'strict-selected-trk-mounts',
+        'layouts': layouts,
+        'active_texture_refs': sum(r['strict']['active_texture_refs']
+                                   for r in layouts),
+        'resolved_active_texture_refs': sum(
+            r['strict']['resolved_active_texture_refs'] for r in layouts),
+        'unmounted_only_slots': sum(r['unmounted_only_slots'] for r in layouts),
+        'clean': all(r['strict']['clean']
+                     and not r['ambiguous_gmt_members']
+                     and not r['mounts']['ambiguous_archives']
+                     and not r['mounts']['missing_archives']
+                     and not r['mounts']['unreadable_archives']
+                     for r in layouts),
+    }
+
+
 def audit_package(package: Path, content_dir: Path | None = None,
                   sample_gmt: int = 5,
-                  full_material_closure: bool = False) -> dict:
+                  full_material_closure: bool = False,
+                  strict_mounted_closure: bool = False) -> dict:
     """Audit one track package: TRK references, AIW/GDB, GMT sample.
 
     Returns counts plus lists of missing MASFile names, AIW/GDB problems,
@@ -324,7 +436,8 @@ def audit_package(package: Path, content_dir: Path | None = None,
         "unresolved_texture_names": [],
     }
     trk_mesh_refs: set[str] = set()
-    for trk in sorted(list(package.glob("*.trk")) + list(package.glob("*.TRK"))):
+    trks = sorted(list(package.glob("*.trk")) + list(package.glob("*.TRK")))
+    for trk in trks:
         result["trks"] += 1
         text = trk.read_text(encoding="latin-1", errors="replace")
         for line in text.splitlines():
@@ -547,6 +660,9 @@ def audit_package(package: Path, content_dir: Path | None = None,
     if full_material_closure:
         result.update(_full_material_closure(
             package, content_dir, trk_mesh_refs))
+    if strict_mounted_closure:
+        result['mounted_material_closure'] = _strict_mounted_closure(
+            package, content_dir, trks)
     return result
 
 

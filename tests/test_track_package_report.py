@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -129,6 +130,64 @@ class TrackPackageReportTest(unittest.TestCase):
             res = reporter.audit_package(pkg, content_dir=content,
                                          sample_gmt=1)
             self.assertEqual(res["missing_mas"], [])
+
+    def test_strict_mounted_closure_isolates_sibling_trks(self):
+        from tests.test_track_material_closure import _gmt, _write_archive
+
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = Path(td) / "Track"
+            pkg.mkdir()
+            mesh = _gmt([("M", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                          ("ONLY_B.DDS",), b"")])
+            _write_archive(pkg / "Mesh.gtr", {"M.gmt": mesh})
+            _write_archive(pkg / "Textures.gtr", {"ONLY_B.DDS": b"texture"})
+            (pkg / "A.trk").write_text(
+                "SearchPath=.\nMASFile=Mesh.gtr\nMeshFile=M.gmt\n",
+                encoding="latin-1")
+            (pkg / "B.trk").write_text(
+                "SearchPath=.\nMASFile=Mesh.gtr\nMASFile=Textures.gtr\n"
+                "MeshFile=M.gmt\n", encoding="latin-1")
+            legacy = reporter.audit_package(
+                pkg, sample_gmt=0, full_material_closure=True)
+            result = reporter.audit_package(
+                pkg, sample_gmt=0, full_material_closure=True,
+                strict_mounted_closure=True)
+            self.assertEqual(result["material_closure"], legacy["material_closure"])
+            strict = result["mounted_material_closure"]
+            self.assertEqual(strict["active_texture_refs"], 2)
+            self.assertEqual(strict["resolved_active_texture_refs"], 1)
+            layouts = {r["trk"]: r for r in strict["layouts"]}
+            self.assertEqual(layouts["A.trk"]["unmounted_only_names"],
+                             {"only_b.dds": 1})
+            self.assertEqual(layouts["B.trk"]["unmounted_only_names"], {})
+
+    def test_strict_mounted_closure_counts_stock_shared_mesh(self):
+        import track_material_closure as tmc
+        from tests.test_track_material_closure import _gmt, _write_archive
+
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = root / "Track"
+            pkg.mkdir()
+            stock = root / "Shared"
+            stock.mkdir()
+            mesh = _gmt([("M", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                          ("PRESENT.DDS",), b"")])
+            _write_archive(pkg / "Mesh.gtr", {"M.gmt": mesh,
+                                                "PRESENT.DDS": b"image"})
+            _write_archive(stock / "Skies_Central.gtr", {"DAY.GMT": b"stock"})
+            (pkg / "A.trk").write_text(
+                "MASFile=Mesh.gtr\nMASFile=skies_central.gtr\n"
+                "MeshFile=M.gmt\nMeshFile=day.gmt\n", encoding="latin-1")
+            with mock.patch.object(tmc, "_stock_shared_dir", return_value=stock):
+                result = reporter.audit_package(
+                    pkg, sample_gmt=0, strict_mounted_closure=True)
+            mc = result['mounted_material_closure']['layouts'][0]['strict']
+            self.assertEqual(mc['shared_stock_meshes'], ['day.gmt'])
+            self.assertEqual(mc['missing_referenced_gmts'], [])
+            self.assertEqual(mc['resolved_active_texture_refs'], 1)
 
 if __name__ == "__main__":
     unittest.main()

@@ -286,6 +286,183 @@ def _mounted_stock_shared_members(package: Path) -> set[str]:
     return names
 
 
+def collect_mounted_package_texture_index(
+        package: Path, trk: Path | str | bytes,
+        content_dir: Path | None = None) -> tuple[set[str], dict]:
+    """Index loose images and archives mounted by exactly one TRK.
+
+    Unlike :func:`collect_package_texture_index`, this does not make members
+    of unreferenced package/content archives available. Archive references are
+    resolved by an explicit path/SearchPath first, then by a unique basename
+    across the permitted package/content roots. Duplicate basename candidates
+    are reported and excluded. Only stock shared archives named by this TRK
+    are considered. The returned index contains lowercase image basenames.
+    """
+    package = Path(package).resolve()
+    content_root = (Path(content_dir).resolve()
+                    if content_dir is not None
+                    and Path(content_dir).is_dir() else None)
+    roots = [package]
+    if content_root is not None and content_root != package:
+        roots.append(content_root)
+
+    if isinstance(trk, bytes):
+        text = trk.decode('latin-1', errors='replace')
+        trk_label = '<bytes>'
+    else:
+        candidate = (Path(trk) if isinstance(trk, Path)
+                     or '\n' not in str(trk) else None)
+        if candidate is not None and candidate.is_file():
+            text = candidate.read_text(encoding='latin-1', errors='replace')
+            trk_label = str(candidate)
+        else:
+            text = str(trk)
+            trk_label = '<text>'
+
+    search_paths: list[str] = []
+    mas_refs: list[str] = []
+    for raw_line in text.splitlines():
+        line = raw_line.split('//', 1)[0]
+        match = re.match(r'^\s*(SearchPath|MASFile)\s*=\s*(.*?)\s*$',
+                         line, re.I)
+        if not match:
+            continue
+        value = match.group(2).strip().strip('"')
+        if not value:
+            continue
+        if match.group(1).lower() == 'searchpath':
+            search_paths.append(value)
+        else:
+            mas_refs.append(value)
+
+    diagnostics = {
+        'trk': trk_label,
+        'search_paths': search_paths,
+        'mounted_refs': [],
+        'ambiguous_archives': [],
+        'missing_archives': [],
+        'unreadable_archives': [],
+        'loose_image_files': 0,
+        'indexed_archive_members': 0,
+        'mounted_stock_archives': [],
+        'mounted_stock_member_names': [],
+        'mounted_stock_all_member_names': [],
+    }
+    loose_images = [
+        path for root in roots for path in root.rglob('*')
+        if path.is_file() and is_image_name(path.name)
+    ]
+    index = {path.name.lower() for path in loose_images}
+    diagnostics['loose_image_files'] = len(loose_images)
+    diagnostics['loose_image_names'] = len(index)
+
+    archives: list[Path] = []
+    for root in roots:
+        archives.extend(path.resolve() for path in root.rglob('*')
+                        if path.is_file()
+                        and path.suffix.lower() in ('.gtr', '.mas'))
+    archives = sorted(set(archives), key=lambda p: str(p).lower())
+    by_basename: dict[str, list[Path]] = {}
+    for archive in archives:
+        by_basename.setdefault(archive.name.lower(), []).append(archive)
+
+    def under(path: Path, root: Path) -> bool:
+        try:
+            path.relative_to(root)
+            return True
+        except ValueError:
+            return False
+
+    def explicit_candidates(ref: str) -> list[Path]:
+        rel = Path(ref.replace('\\', '/'))
+        found: list[Path] = []
+        # Direct package/content-relative MASFile path.
+        for root in roots:
+            candidate = (root / rel).resolve()
+            if under(candidate, root) and candidate.is_file():
+                found.append(candidate)
+        # TRK SearchPath order is used only when it uniquely selects an
+        # archive path. Never search outside package/content roots.
+        for search in search_paths:
+            search_rel = Path(search.replace('\\', '/'))
+            for root in roots:
+                candidate = (root / search_rel / rel).resolve()
+                if under(candidate, root) and candidate.is_file():
+                    found.append(candidate)
+        return sorted(set(p for p in found
+                          if p.suffix.lower() in ('.gtr', '.mas')),
+                      key=lambda p: str(p).lower())
+
+    shared_root = _stock_shared_dir()
+    seen_refs: set[str] = set()
+    for raw_ref in mas_refs:
+        ref = raw_ref.replace('\\', '/')
+        basename = Path(ref).name.lower()
+        if not basename:
+            continue
+        ref_key = ref.lower()
+        if ref_key in seen_refs:
+            continue
+        seen_refs.add(ref_key)
+        explicit = explicit_candidates(ref)
+        candidates = explicit if explicit else by_basename.get(basename, [])
+        # A named stock archive is eligible only when no local/content archive
+        # resolves the same reference. This prevents shared fallback masking a
+        # local ambiguous archive selection.
+        shared = None
+        if shared_root is not None:
+            try:
+                stock_candidates = sorted(
+                    (path.resolve() for path in shared_root.iterdir()
+                     if path.is_file() and path.name.lower() == basename),
+                    key=lambda path: str(path).lower())
+            except OSError:
+                stock_candidates = []
+            if len(stock_candidates) == 1:
+                shared = stock_candidates[0]
+            elif len(stock_candidates) > 1:
+                diagnostics['ambiguous_archives'].append({
+                    'reference': raw_ref,
+                    'candidates': [str(path) for path in stock_candidates],
+                    'source': 'stock_shared',
+                })
+        if len(candidates) > 1:
+            diagnostics['ambiguous_archives'].append({
+                'reference': raw_ref,
+                'candidates': [str(path) for path in candidates],
+            })
+            continue
+        archive = candidates[0] if candidates else shared
+        if archive is None:
+            diagnostics['missing_archives'].append(raw_ref)
+            continue
+        if archive == shared:
+            diagnostics['mounted_stock_archives'].append(basename)
+        diagnostics['mounted_refs'].append({
+            'reference': raw_ref, 'archive': str(archive),
+            'stock_shared': archive == shared,
+        })
+        try:
+            _mt, entries = mas_tool.read_archive(archive, read_data=False)
+        except Exception as exc:
+            diagnostics['unreadable_archives'].append({
+                'reference': raw_ref, 'archive': str(archive),
+                'error': type(exc).__name__,
+            })
+            continue
+        for entry in entries:
+            name = _basename(entry.name)
+            if archive == shared:
+                diagnostics['mounted_stock_all_member_names'].append(name)
+            if is_image_name(name):
+                index.add(name)
+                diagnostics['indexed_archive_members'] += 1
+                if archive == shared:
+                    diagnostics['mounted_stock_member_names'].append(name)
+
+    return index, diagnostics
+
+
 def active_texture_refs_in_gmt(label: str, data: bytes) -> list[dict]:
     """Return active texture-record refs from all materials in one GMT."""
     parsed = gmt_format.parse_gmt(label, data)
