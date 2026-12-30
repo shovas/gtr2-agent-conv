@@ -15713,3 +15713,54 @@ offline install as Level 6. The task-owned 1.1 GiB install scratch and 143 MiB
 AIW-package scratch were removed after the archived reports and hashes were
 independently checked. Sibling archive MANIFEST/README now match **7,701
 files / 5,960,254,447 bytes**.
+
+#### Next bounded runtime discriminator — GTR1 Ferrari_550 clutch engagement (2026-12-30)
+
+**Problem and alternatives.** The registered first Ferrari_550 short probe
+reached first gear and a nonblack stock-Anderstorp drive view, but its RPM
+feedback cut throttle above 5,000 and the release ramp counted only samples
+with measured throttle >0.3. In 160 release samples, that conjunction held
+only 22 times; commanded clutch bottomed at 0.824 and measured clutch at
+0.875. The run did not test a substantially engaged clutch. Another full lap
+is premature, and SCGT road-render experiments have no new discriminator.
+One corrected short input condition can identify controller limitation versus
+car response; it does not fix or certify vehicle physics. Reiza first-gear
+stalls might benefit from a future controller change, but no car-specific
+compatibility inference transfers from this Ferrari condition.
+
+**Ordered execution, limits and ownership.** First inspect the archived
+`gtr1-f550-launch-probe-20261230` telemetry and exact executed runner/probe.
+Prepare a **new immutable private runner/probe copy** and one compact
+preregistration with hashes for those bytes, selected CAR/CAS/HDC/ENG,
+stock Anderstorp TRK/AIW/HAT, PLR/Config, GTR2 EXE and no-op-debugger prefix.
+The existing private full-copy sandbox may be reused only if its installed
+package, stock controls, zero-symlink assertion, source chain, Wine
+environment, disk and process state all reverify; otherwise stop and pivot.
+Run focused runtime-harness/PLR/probe quick tests before any launch, then
+check `ulimit -a` and `df -h`, idle host-wide game/Wine slot and private Xvfb.
+Primary agent owns code review, preregistration, go/no-go and final evidence;
+a delegate owns only task-owned private code, sandbox and raw runtime evidence.
+Exactly **one** Wine launch, ≤200 s outer game cap and ≤90 s active probe,
+nproc 400, nice 5/ionice 2:6, no-op debugger, owned cleanup; no source writes
+or tracked production-code edits. No full lap in this condition.
+
+**Controller and acceptance.** Preserve the same source-derived car and
+stock track and the proven neutral→full-clutch→first sequence. Use a
+conservative measured-RPM throttle duty controller (initial duty 0.25–0.30,
+bounded ≤0.40) to avoid the prior 5,000+ overshoot; record commanded and
+measured input on every sample. Release the clutch in small monotonic steps
+only when telemetry is valid, RPM is in the preregistered band and measured
+throttle is present; pause otherwise. A result is informative only if
+measured clutch falls **below 0.75 for ≥0.25 s** while first gear and measured
+throttle remain present. Stop on RPM <400, invalid/frozen telemetry, sustained
+RPM >5,000, gear loss, input mismatch, >0.15 m motion before release,
+>3 m controlled movement after release, crash or timeout. Preserve full
+input/telemetry CSV, position/speed, trace, HAT identity, screenshots,
+minidump check, exact code/config hashes and cleanup. If lower clutch is
+measured and the car moves plausibly, record a short-motion discriminator,
+**not Level 6**. If it stalls or does not move, report the measured RPM,
+throttle/clutch and position evidence without blaming the converter. If the
+controller never reaches the clutch threshold, classify the remaining
+input-law limitation and pivot. Require a separate registration before any
+Reiza follow-up or full lap. Continue through unblocked queue items
+autonomously after this condition; do not wait for another planning run.
