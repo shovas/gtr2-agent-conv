@@ -17094,5 +17094,62 @@ read back. Output is 26,290,787 bytes, under the 1 GiB cap. The exact
 registration, batch report and audit method/result are in
 `../gtr2-project-archive/conversion-reports/vehicles/scgt-car-hdc-refs-20261230.TcmXUR/`.
 This fixes verified HDC filename mismatches; it does not yet identify the
-cause of runtime `0x5d0f43`. The next step is the separately preregistered
-one-condition G01B/stock Anderstorp Wine check specified above.
+cause of runtime `0x5d0f43`. The separately preregistered G01B/stock
+Anderstorp Wine check is reported immediately below.
+
+**Corrected-HDC Wine outcome and pivot (2026-12-30).** A fresh registered
+one-condition check at
+`../gtr2-project-archive/runtime-evidence/scgt-g01b-hdc-fixed-20261230.VZErE1/`
+selected G01B and stock Anderstorp, built a fresh 1,896,710-byte HAT, and
+showed **zero** selected G01B tire/engine missing-reference warnings. The
+client nevertheless crashed before `PlayerFile::Restart`, drive view or
+telemetry, with one compact minidump. Its loaded GTR2 base was `0x870000`,
+runtime EIP `0xa40f43`, RVA `0x1d0f43`, static PE VA `0x5d0f43`,
+`0xc0000005` reading `0x8c`: the same rebase-independent fault as the
+original run. Exact selected car/track/EXE hashes were stable except for
+the intended HDC correction; Wine prefix registry files changed after the
+first launch, so an exact one-variable runtime causality claim is not
+justified. The intended filename defect is fixed, but its correction was
+insufficient for Level 5. Do not repeat either spent condition without a
+new discriminator for the faulting null owner or a different passing
+control. The private process/display exited and no full dump remains.
+Pivot now to the next eligible offline breadth package below.
+
+**Next ordered offline breadth card — F1 2001/2002 install compatibility
+(2026-12-30; planned, not executed here).** Benefit: turn verified full
+vehicle-family outputs into a measurable combined GameData install gate and
+expose any cross-title namespace problem before claiming 58-car/35-layout
+co-installability. Evidence: retained 14-root/29-car batches per title at
+`../f1-sp-bodies.7SCKHysZ/{f12001,f12002}/` and archived clean family
+reports; F1 2002 Hungary has a retained converted package and prior install
+report. Twelve of the 14 team directory names are identical across the two
+titles, so a naive flat 28-root install likely collides. The current F1 2001
+track package availability and full 35-layout currency remain to be
+verified, not assumed. Competing approaches: (a) `--replace` obscures
+collisions and risks overwriting cars; (b) separate title installs measure
+coverage but do not prove co-installability; (c) an exact dry-run conflict
+census followed by a collision-free cross-title pair provides the smallest
+honest integration result. Choose (c), then decide whether title-specific
+namespacing is justified by the measured collision paths.
+
+Run a scoped quick gate from `docs/testing-protocol.md` before any package
+generation. Inspect retained car/track hashes, source identity and audit
+reports; do not relabel older outputs as current. Use `install_tree.py`
+`--dry-run` for all 28 car roots, capture stdout JSON (dry-run does not
+write `--manifest`), and count exact destination conflicts without
+`--replace`. Then build an isolated collision-free install using source
+distinct F1 2001 Prost and F1 2002 Toyota (or equivalent verified names),
+plus retained F1 2002 Hungary. Add one F1 2001 track only after verifying
+its package is current or rebuilding within a separately recorded bounded
+cell. Run install audit and source/package reference checks; preserve exact
+input hashes, problem/collision counts and report paths. Bound the first
+cell to ≤300 s execution and ≤1 GiB new scratch, one process at a time;
+stop on stale/missing inputs, unclassified conflicts or any unintended
+overwrite. Acceptance is zero conflict/problem for the **selected pair**;
+the full-family dry-run's conflicts are an expected classified result, not
+a reason to erase evidence. No Wine, all-family co-install, fidelity or
+native-Windows promotion. If the selected pair also fails, classify and
+pivot to the earliest independent §13.4.3 work item. Update mission,
+matrix and negative-results index as warranted, sync archive manifest,
+and commit verified findings. Continue through ordered steps autonomously
+while prerequisites and evidence allow; do not wait for another plan.

@@ -2,7 +2,7 @@
 
 ## 2026-12-30 07:36:00 -0500
 
-- Sports Car GT car physics packages now point `TireBrand`, `Normal`, and `RestrictorPlate` at their emitted `.tyr` and `.eng` files. A fresh 56-car rebuild changed only those HDC fields, kept all 560 other package files byte identical, and retained 3,417/3,417 offline image-reference closure. An initial Wine load had exposed the missing names and crashed before Restart; a corrected runtime check remains pending.
+- Sports Car GT car physics packages now point `TireBrand`, `Normal`, and `RestrictorPlate` at their emitted `.tyr` and `.eng` files. A fresh 56-car rebuild changed only those HDC fields, kept all 560 other package files byte identical, and retained 3,417/3,417 offline image-reference closure. An initial Wine load had exposed the missing names and crashed before Restart; the corrected Wine check cleared those warnings but crashed at the same pre-Restart address, so runtime loading remains unverified.
 
 ## 2026-12-30 07:00:00 -0500
 

@@ -1093,6 +1093,22 @@ The earlier
 `scgt-g01b-stock-20261230.ZxC90s/` setup stopped before Wine because a
 copied PLR retained read-only mode; it supplies no GTR2 behavior evidence.
 
+The separately preregistered corrected-HDC condition
+`../gtr2-project-archive/runtime-evidence/scgt-g01b-hdc-fixed-20261230.VZErE1/`
+selected the same G01B CAS and stock Anderstorp, rebuilt a 1,896,710-byte
+HAT, and again crashed before `PlayerFile::Restart` with one minidump. The
+G01B tire/engine missing-reference warnings were absent (zero matches in the
+367-line trace), confirming that the HDC repair affected the intended loader
+inputs. The dump reports module base `0x870000`, EIP `0xa40f43`, RVA
+`0x1d0f43`, static PE VA `0x5d0f43`, `0xc0000005` reading `0x8c`;
+the rebase-independent fault coordinate matches the first run. Exact selected
+car/track/EXE input hashes were held except for the corrected HDC. Wine
+prefix user/system registry hashes changed during the first run, so this is
+not a strict one-variable runtime causal proof. Neither dump has been
+disassembled at the fault, and the owning function and null source remain
+unknown. The repeated runtime branch is paused pending a distinct
+discriminating hypothesis; this car has no Wine Level 5 acceptance.
+
 ### Controlled target-body SP insertion (2026-12-30)
 
 The third, separately preregistered private condition held the diagnostic
