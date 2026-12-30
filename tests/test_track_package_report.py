@@ -189,5 +189,41 @@ class TrackPackageReportTest(unittest.TestCase):
             self.assertEqual(mc['missing_referenced_gmts'], [])
             self.assertEqual(mc['resolved_active_texture_refs'], 1)
 
+    def test_strict_duplicate_gmt_requires_identical_converted_bytes(self):
+        from tests.test_track_material_closure import _gmt, _write_archive
+
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = Path(td) / "Track"
+            pkg.mkdir()
+            common = ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0")
+            same = _gmt([("M", common, ("PRESENT.DDS",), b"")])
+            different = _gmt([("M", common, ("ABSENT.DDS",), b"")])
+            _write_archive(pkg / "A.gtr", {"M.gmt": same,
+                                             "PRESENT.DDS": b"image"})
+            _write_archive(pkg / "B.gtr", {"M.gmt": same})
+            (pkg / "Track.trk").write_text(
+                "MASFile=A.gtr\nMASFile=B.gtr\nMeshFile=M.gmt\n",
+                encoding="latin-1")
+            equal = reporter.audit_package(
+                pkg, sample_gmt=0, strict_mounted_closure=True)
+            layout = equal['mounted_material_closure']['layouts'][0]
+            self.assertEqual(layout['ambiguous_gmt_members'], [])
+            self.assertEqual(layout['strict']['resolved_active_texture_refs'], 1)
+            _write_archive(pkg / "B.gtr", {"M.gmt": different})
+            divergent = reporter.audit_package(
+                pkg, sample_gmt=0, strict_mounted_closure=True)
+            layout = divergent['mounted_material_closure']['layouts'][0]
+            self.assertEqual(layout['ambiguous_gmt_members'], ['m.gmt'])
+            self.assertEqual(layout['strict']['missing_referenced_gmts'],
+                             ['m.gmt'])
+            self.assertEqual(layout['strict']['active_texture_refs'], 0)
+            _write_archive(pkg / "B.gtr", {"M.gmt": b""})
+            empty = reporter.audit_package(
+                pkg, sample_gmt=0, strict_mounted_closure=True)
+            layout = empty['mounted_material_closure']['layouts'][0]
+            self.assertEqual(layout['ambiguous_gmt_members'], ['m.gmt'])
+            self.assertEqual(layout['strict']['active_texture_refs'], 0)
+
 if __name__ == "__main__":
     unittest.main()

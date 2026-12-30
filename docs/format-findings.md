@@ -234,9 +234,7 @@ characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.
   audit of 14 converted location roots/18 TRKs found 2,793 per-TRK
   occurrences of referenced GMT basenames duplicated across mounted archives
   in Anderstorp, Brno, Magny-Cours, Monza, Oschersleben and Spa. The source
-  Anderstorp P1/base archive pairs differ for all 37 names. Among 2,756
-  converted pairs checked across the other roots, 1,412 remain byte-divergent
-  and 1,344 become byte-identical. The archive pair, member indices and hashes
+  Anderstorp P1/base archive pairs differ for all 37 names. The final converted-byte rerun admitted 1,351 per-TRK occurrences with identical payloads (including seven Anderstorp names), while 1,442 divergent occurrences remain withheld. The archive pair, member indices and hashes
   are retained in `gtr1_strict_mounted_closure_20261230/` reports. The HAT
   extractor's first-TRK-order choice is an offline rule; GTR2 client collision
   precedence has not been established. A strict dependency audit must withhold

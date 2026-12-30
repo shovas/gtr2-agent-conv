@@ -290,7 +290,7 @@ def _full_material_closure(package: Path, content_dir: Path | None,
 
 def _mounted_gmts(package: Path, content_dir: Path | None,
                   mounts: dict) -> tuple[dict[str, dict], list[str]]:
-    """Read loose and selected archive GMTs for one TRK, refusing collisions."""
+    """Read one TRK's GMTs, refusing only byte-divergent name collisions."""
     gmts: dict[str, dict] = {}
     collisions: set[str] = set()
     roots = [Path(package)]
@@ -302,11 +302,13 @@ def _mounted_gmts(package: Path, content_dir: Path | None,
         for path in sorted(root.rglob('*')):
             if path.is_file() and path.suffix.lower() == '.gmt':
                 key = path.name.lower()
+                data = path.read_bytes()
                 if key in gmts:
-                    collisions.add(key)
+                    if gmts[key]['data'] != data:
+                        collisions.add(key)
                 else:
                     gmts[key] = {'label': f'loose:{path}',
-                                 'data': path.read_bytes(),
+                                 'data': data,
                                  'archive': None, 'loose': str(path)}
     for row in mounts['mounted_refs']:
         if row['stock_shared']:
@@ -318,10 +320,11 @@ def _mounted_gmts(package: Path, content_dir: Path | None,
             continue
         for entry in entries:
             key = entry.name.replace('\\', '/').rsplit('/', 1)[-1].lower()
-            if not key.endswith('.gmt') or not entry.data:
+            if not key.endswith('.gmt'):
                 continue
             if key in gmts:
-                collisions.add(key)
+                if gmts[key]['data'] != entry.data:
+                    collisions.add(key)
             else:
                 gmts[key] = {'label': f'{archive.name}:{entry.name}',
                              'data': entry.data, 'archive': str(archive),

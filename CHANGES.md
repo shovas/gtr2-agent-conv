@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 01:11:27 -0500
+
+- The selected-track material audit now accepts repeated GMT names when all mounted converted copies are byte-identical, including checks against empty competing members. Across 14 GTR1 locations this safely added 1,351 per-layout GMT occurrences and 6,897 resolved active texture refs; the expanded safe subset resolves 211,767/220,926 with zero unmounted-only refs. Another 1,442 divergent GMT occurrences remain withheld pending client lookup evidence.
+
 ## 2026-12-30 00:46:18 -0500
 
 - Track package audits now offer an opt-in, per-TRK mounted texture check while preserving the prior package-wide report. A fresh 14-location GTR1 comparison found zero unmounted-only texture slots on its unambiguous GMT subset (204,870/213,609 per-layout refs), but withheld 2,793 duplicate-GMT occurrences where the client archive winner is unverified. The older 140,619/147,075 package-wide count remains an upper bound for complete selected-layout closure; runtime and material fidelity are unverified.

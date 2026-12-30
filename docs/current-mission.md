@@ -375,16 +375,16 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 646 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-29; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 167.9 s. |
-| Normal | 866 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-29; latest passing run was 866 tests, 0 failures/errors, 5 skips in 639.5 s. |
-| Full | 1,587 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 655 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
+| Normal | 879 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run: 879 tests, 0 failures/errors, 3 optional skips in 567.3 s. |
+| Full | 1,588 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
 explicit unresolved bucket. ASAR names are indexed; `.pak`, `.gpk`, and
 InstallShield packages keep three roots partial. The report snapshot passes
 `--check`. Per-file conversion outcome measurement is separate follow-on work.
-Latest quick run passed 627 tests with one optional skip in 160.2 s. Latest normal run passed 846 tests with three optional skips in 602.8 s. Both exceeded their wall budgets under shared host load.
+The latest complete quick run passed 636 tests with one optional skip in 178.9 s; the latest normal run passed 879 tests with three optional skips in 567.3 s. Both exceeded their wall budgets under shared host load.
 
 **N19 follow-up (2026-12-28):** a fresh quick run discovered one stale-count
 guard failure because this table still listed normal 853 and full 1,551. The
@@ -15276,6 +15276,46 @@ fidelity or runtime playability. Continue through the ordered steps
 autonomously, as far as prerequisites, authorization, resource limits, and
 evidence allow; if blocked, record the exact blocker and move to the next
 eligible item without waiting for another planning run.
+
+**Exact-identical GMT refinement verified (2026-12-30).** The collector now
+retains same-name selected GMTs only if every converted payload is byte-for-byte
+equal; an empty competing member is included in the comparison. Focused
+closure/reporter tests passed 34/34, and the normal shared-auditor gate passed
+879 tests, zero failures/errors, three optional skips in 567.3 s. The serial
+14-root/18-TRK rerun finished in 548.57 s (max root Spa 106.51 s), converted
+33,130/33,130 source GMTs, and found zero parser errors, mount ambiguity,
+new unmounted-only texture slots or broad-versus-strict texture-count deltas
+on the expanded safe subset. Exact converted-byte proof admitted **1,351
+per-TRK GMT occurrences** (Anderstorp 7, Monza 68, Oschersleben 4, Spa 1,272),
+raising the safe-subset active references **213,609→220,926** and resolved
+references **204,870→211,767**. Of the 7,317 newly counted active refs,
+6,897 resolve; the 420 still missing are from admitted Spa GMTs. The remaining
+**1,442 per-TRK duplicate-GMT occurrences** have divergent converted bytes
+(Anderstorp 30, Brno 1, Magny-Cours 10, Monza 5, Spa 1,396) and remain
+withheld pending loader-precedence evidence. The 14-package broad union
+140,619/147,075 remains a distinct unit and must not be replaced with a
+per-TRK percentage. Evidence: `gtr1_strict_identical_gmt_20261230/aggregate.json`
+and 14 per-root reports in the sibling track archive; prior reports retained.
+No GTR1 track runtime or source-material fidelity follows from this audit.
+
+**Next priority after this bounded audit:** pursue an already Level-5-passing
+converted car toward one full-lap Level 6 runtime cell on a stock track,
+with a fresh exact package and pre-registered input/stop evidence. A read-only
+review nominated GTR1 GT/Ferrari_550 on stock Anderstorp: its 2026-12-23
+load/render/telemetry smoke passed, while sustained movement/lap completion
+remain unproven; the 2026-12-29 19-root GTR1 car batch is clean offline.
+Verify the current runtime slot, canonical Wine environment, retained
+controller/PLR inputs and prior no-go cells before registration. Bound one
+serial attempt to a 300 s game cap, private full-copy sandbox, no-op debugger,
+nproc/nice/ionice guards, and exact Restart/motion/telemetry/lap/trace success
+criteria; stop on crash, invalid telemetry, stationary input failure or guard
+trip. If the prior full-lap driver has an unresolved launch-profile issue,
+register a shorter discriminator first rather than claiming a lap attempt.
+Do not reuse the known NGT Ferrari_360 `0x51d61f` condition. Keep Level 5,
+Level 6, source fidelity and native-Windows acceptance separate. Continue
+through the ordered steps autonomously as prerequisites, authorization,
+resources and evidence permit; if blocked, document the exact reason and
+pivot to the next eligible item without waiting for another planning run.
 
 **Next GTR1 source reconsideration.** Do not guess replacements for the 6,456
 remaining slots or call the stock driver shader chain source-equivalent.
