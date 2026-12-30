@@ -1,5 +1,14 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
+**Current NT2004 car material update (2026-12-30):** A guarded
+stock-template MTS image fallback now adds exactly one byte-verified
+`RMBLA.DDS` to a fresh Aarons99 package. The 141-GMT/268-member
+structure remains unchanged; the 53 unambiguous selected GMTs parse
+and all 110/110 active image refs resolve (was 94/110). Fifteen
+selected same-name GMT occurrences remain ambiguous, so strict
+selected-CAS closure and runtime/fidelity are not promoted. See the
+latest §13.5 result and archived comparison evidence.
+
 **Current F1 2000/F1CS2000 car material update (2026-12-30):** The
 legacy car adapter now mounts the stock GTR2 `TALENT.GTR` dependency in
 its selected CAS. Fresh full batches for both titles converted 50/50
@@ -392,9 +401,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 672 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
-| Normal | 901 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 901 tests, 0 failures/errors, 3 optional skips in 813.9 s under a registered 900 s cap. |
-| Full | 1,616 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 674 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
+| Normal | 903 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 903 tests, 0 failures/errors, 3 optional skips in 761.2 s under a registered 900 s cap. |
+| Full | 1,618 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -19022,3 +19031,158 @@ selected item is blocked, record its exact prerequisite and move to
 the next eligible item. Continue through ordered work autonomously
 as far as prerequisites, authorization, resources and evidence allow;
 do not wait for another planning run.
+
+**Next selected card — resume NT2004 Aarons99 proven template image
+fallback (registered 2026-12-30).** The earlier 720 s normal-tier cap
+blocked the amended `RMBLA.DDS` patch, but the intervening F1 2000
+change passed the shared normal tier's 901/901 cases in 813.9 s under
+a registered 900 s cap. Thus the stated reconsideration condition is
+met; the clean current HEAD is `d658afbc`. The reviewed isolated
+patch is archived with SHA-256
+`798709ce067c3ea8fe70483918969ba51bbd8fc9ba18740dae27c9b4cb90b176`.
+The expected project benefit is a provenance-gated image dependency
+closure for source-unlisted stock-template MTS materials, beginning
+with 16 missing selected refs in the NT2004 Aarons99 package. An
+unconditional stock alias, source image overwrite, or material-name
+rewrite would conflate authentic source and template data; the
+reviewed patch is preferable because it records origin and lets exact
+source ancestor/alias resolution win first.
+
+Coordinator owns `mts_format.py`, `track_to_gtr2.py`,
+`race07_vehicle_to_gtr2.py`, the focused regression and docs/evidence;
+reviewers are read-only. Recheck patch applicability and hash, current
+source and exact stock Anderstorp member hashes, archive identity and
+resource limits. Apply the patch, inspect the source-first ordering,
+and run the focused provenance/ancestor regression (quick) followed by
+all normal tests serially under a freshly registered 900 s outer cap
+and four workers; log outside the evidence archive and keep the
+archive manifest stable. Update loader-authoritative test-count docs
+before normal and sync the archive. No full suite or Wine run. Stop
+and restore unverified code on a failed/incomplete gate, changed
+source/template hash, precedence violation, or resource cap.
+
+Only after the normal tier passes, convert a fresh one-car
+`vehicle_batch.py --family nt2004 --only Chevy/Aarons99 --no-resume
+--jobs 1` package in secure task-owned scratch; cap conversion/audit
+at 300 s and new scratch at 1 GiB. Require its expected 141 GMTs,
+268 archive members, zero package problems, 16 stock-template image
+slots closed by the byte-verified fallback, no source-authored field
+change, and separately preserved 15 ambiguous selected mesh
+occurrences. Run opt-in full selected-CAS audit with explicit mounts;
+report exact denominators and unknowns without runtime promotion.
+If accepted, update mission/matrix/negative results/user-facing docs,
+sync archive, run targeted docs checks and commit. Then select a
+bounded affected-root sweep; if blocked, preserve the exact failure
+and move to the next eligible work card. Continue autonomously as far
+as prerequisites and evidence allow.
+
+**Aarons99 consumer-path discrepancy and correction card (2026-12-30).**
+The reviewed patch passed 902/902 normal tests in 823.1 s (three
+optional skips), and a fresh one-car batch returned 141 GMTs, 268
+archive members, one valid package, zero package problems in 4.14 s.
+But the intended image did **not** appear: the opt-in selected-CAS
+audit still parses 53/53 unambiguous GMTs, resolves 94/110 active
+image refs, and misses 16 `RMBLA.DDS` slots; the separate 15
+ambiguous mesh occurrences remain. Do not claim a package gain from
+the passing test gate. A direct `cdb.mas` conversion records 16/16
+stock-template proofs, while the real batch changes the payload SHA
+of those same 16 GMTs in the later centred-wheel relocation. All 16
+retain the identical stock-template material raw bytes. Thus the
+emit-time `target_sha256` proof no longer matches the final archive
+at image-resolution time. Evidence: the batch/full-material reports,
+`cdb-direct-provenance.json` and
+`post-recenter-proof-diagnostic.json` in
+`../gtr2-project-archive/conversion-reports/vehicles/
+nt2004-aarons99-template.SRztYB/`.
+
+Next narrow correction: after wheel relocation and before image
+resolution, revalidate each emitted proof against the final archive
+member index/name and exact trusted template material record/texture
+field. Preserve its pre-relocation SHA separately, set the target SHA
+to the final bytes only when this material identity survives; discard
+proof otherwise. This is preferable to removing the final-byte guard
+or bypassing wheel relocation. Add a regression that mutates only GMT
+geometry after an emit-time proof and confirms safe hash refresh;
+assert material alteration, wrong member or missing archive vetoes it.
+Then run focused quick and the shared normal tier again, serially,
+under a fresh ≤900 s cap with stable archive manifest; no Wine/full
+suite. If the gate passes, rerun only Aarons99 under the existing
+≤300 s/≤1 GiB bounds, verify final member identity and 16/16 slots
+closed, preserve the 15 ambiguous mesh cases, and compare all other
+package bytes to the pre-correction run. If any guard or normal gate
+fails, restore the unverified patch, preserve evidence and pivot.
+Continue through eligible work autonomously.
+
+**Aarons99 shared-archive provenance gap (2026-12-30).** The
+post-recenter guard passed a fresh 902/902 normal tier in 697.9 s,
+but the next Aarons99 batch again omitted `RMBLA.DDS` despite a valid
+141-GMT/268-member package. An instrumented one-car consumer run
+observed **zero** proofs entering final revalidation. Code review
+found why: locally discovered MAS files call `convert_mas(...,
+collect_template_provenance=True)`, while the external/shared MAS
+resolver calls it without collection. `cdb.mas` is supplied through
+this external route for Aarons99; its 16 template proofs are discarded
+before wheel recentering. The previous final-byte correction is
+necessary but cannot act on absent proofs. Evidence:
+`nt2004-aarons99-template.SRztYB/consumer-debug.json` and the
+repeated `batch-final.json`.
+
+Next minimal correction: have the external/shared MAS resolver collect
+emit-time proofs and attach its actual target archive relative path,
+using the same proof schema as the local archive path. Do not broaden
+to an ungated stock fallback. Add a real one-car external CDB
+integration regression: require 141 GMTs/268 members, zero package
+problems, byte-verified `RMBLA.DDS`, 16 formerly missing selected
+image refs resolved, and 15 ambiguous mesh occurrences still
+separate. Keep local ancestor precedence and spoof/malformed proof
+veto tests. Coordinator owns converter and test; no parallel edits.
+Run focused quick and the shared normal tier serially under a newly
+registered ≤900 s cap with a stable archive manifest, no full suite
+or Wine. Stop on test/gate failure, source or stock hash drift,
+structure change, or cap. Only after pass, rerun Aarons99 once in
+private scratch, compare other package bytes to the pre-correction
+control, document exact selected denominator and update the rolling
+queue; if accepted, commit. If blocked, restore unverified code,
+record the failure and pivot to an independent item. Continue
+through eligible work autonomously.
+
+**NT2004 Aarons99 accepted pilot and rolling next step (2026-12-30).**
+After the shared-archive provenance correction, the focused two-test
+quick set passed in 7.1 s and the complete normal tier passed **903
+cases, zero failures/errors, three optional skips in 761.2 s** under
+the 900 s cap. The fresh `Chevy/Aarons99` batch converted one valid
+car in 6.25 s: **141 GMTs, 268 archive members, zero package
+problems**. It retained the exact 16 final-member proofs from
+`cdb.mas`; the fallback copied one readable, hash-verified 87,528-byte
+stock `RMBLA.DDS` (SHA-256
+`4d9a28c97ee9784290809d2a8c1340f9725f168d6487341a31052e137479e52f`).
+Every pre-correction package file is byte-identical; only this image
+was added (72→73 files), and all six registered source-file hashes
+were unchanged. The opt-in selected-CAS audit parses **53/53
+unambiguous referenced GMTs and resolves 110/110 active image refs**
+(versus 94/110); zero image slots remain missing or ambiguous in that
+subset. The **15 differing same-name selected GMT occurrences remain
+ambiguous**, so strict closure is still false. The existing
+`nascar_sounds.aud` physics validation advisory remains non-fatal.
+No Wine or source-image fidelity claim follows. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/
+nt2004-aarons99-template.SRztYB/` (`comparison-summary.json`,
+`batch-complete.json`, `full-material-complete.json`,
+`nt2004-normal-903.log`).
+
+Next, measure the affected-root breadth without conflating a single
+Aarons99 package with all NT2004 cars. Select one representative from
+each of the other three manufacturer roots (Dodge, Ford, Pontiac)
+and an exact source-authored `RMBLA.DDS` control if one is available;
+check source/stock hashes, list relevant source MAS and selected CAS
+mounts, then run serial source-preserving packages and opt-in full
+selected-CAS audits. Bound this pilot to ≤180 s, ≤500 MiB added
+scratch, one worker, no Wine or full tier; the shared normal code gate
+has passed. Record per-root proven-member count, fallback use,
+selected GMT and image denominators, ambiguity, source-authored
+precedence, package structure and source post-hashes. Stop on source
+drift, unproven fallback, a new structural issue or cap. If the
+representatives show a reusable gain, plan a separate capped 68-root
+coverage sweep; otherwise classify where the guard correctly declines
+and pivot to the next unblocked §13.4.3 item. Continue through ordered
+work autonomously; a local blocker does not end the project.

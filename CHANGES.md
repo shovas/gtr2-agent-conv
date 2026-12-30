@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 15:46:19 -0500
+
+- A provenance-gated stock-template image fallback now closes 16 missing `RMBLA.DDS` refs in a fresh NASCAR Thunder 2004 Aarons99 car package. The package retains 141 GMTs and 268 archive members; the only added file is the hash-verified stock image. Its 53 unambiguous selected GMTs resolve 110/110 active image refs, while 15 same-name mesh occurrences remain unresolved. The 903-test normal tier passed. Runtime and source-image fidelity remain unverified.
+
 ## 2026-12-30 14:52:49 -0500
 
 - F1 2000 and F1 Championship Season 2000 legacy car packages now explicitly mount the stock GTR2 `TALENT.GTR` archive for template driver-arm materials. Fresh full batches convert 50/50 cars; selected-CAS audits parse 50/50 referenced GMTs and resolve 150/150 active image refs with zero ambiguity or structural issues. The normal test tier passed 901/901 tests. Stock GTR2 content remains required; runtime and fidelity are unverified.

@@ -20,6 +20,7 @@ import struct
 from pathlib import Path
 
 import mas_tool
+import gmt_format
 from gmt_format import parse_gmt
 
 _IMAGE_EXT = (".dds", ".tga", ".bmp", ".jpg")
@@ -1013,8 +1014,71 @@ def _normalize_tbc_compounds_for_gtr2(text: str) -> str:
     return "".join(out) if changed else text
 
 
+_STOCK_ANDERSTORP_RMBLA_SHA256 = (
+    "4d9a28c97ee9784290809d2a8c1340f9725f168d6487341a31052e137479e52f")
+
+
+def _revalidate_final_template_members(
+        dst: Path, proven_members: list[dict]) -> list[dict]:
+    """Keep emit-time material proofs valid after geometry-only postpasses.
+
+    Wheel recentering rewrites GMT vertices, so its final payload hash differs
+    from the emit-time hash. Rebind only when the member identity and exact
+    stock-template material survive in the final archive.
+    """
+    if not proven_members:
+        return []
+    import track_to_gtr2
+    try:
+        template = track_to_gtr2._gtr2_track_template()
+        material = parse_gmt("XCORNERL1S.GMT", template).materials[0].raw
+    except (OSError, ValueError, IndexError):
+        return []
+    template_sha = hashlib.sha256(template).hexdigest()
+    archives: dict[str, list] = {}
+    checked: list[dict] = []
+    for proof in proven_members:
+        if (proof.get("material_origin") != "stock_track_template" or
+                proof.get("template_member") != "XCORNERL1S.GMT" or
+                proof.get("template_sha256") != template_sha or
+                proof.get("fallback_field") != "RMBLA.DDS"):
+            continue
+        rel = Path(proof.get("target_archive", ""))
+        if rel.is_absolute() or ".." in rel.parts:
+            continue
+        key = rel.as_posix()
+        if key not in archives:
+            try:
+                _kind, archives[key] = mas_tool.read_archive(dst / rel)
+            except (OSError, ValueError):
+                archives[key] = []
+        entries = archives[key]
+        index = proof.get("target_member_index")
+        if not isinstance(index, int) or not 0 <= index < len(entries):
+            continue
+        entry = entries[index]
+        if entry.data is None or entry.name != proof.get("target_member"):
+            continue
+        try:
+            gmt = parse_gmt(entry.name, entry.data)
+            if (len(gmt.materials) != 1 or
+                    gmt.materials[0].raw != material or
+                    [r["name"] for r in gmt_format.material_texture_records(
+                        gmt.materials[0])] != ["RMBLA.DDS"]):
+                continue
+        except (OSError, ValueError, IndexError):
+            continue
+        checked.append({
+            **proof,
+            "pre_postprocess_target_sha256": proof["target_sha256"],
+            "target_sha256": hashlib.sha256(entry.data).hexdigest(),
+        })
+    return checked
+
+
 def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
-                                  levels: int = 2) -> dict:
+                                  levels: int = 2,
+                                  proven_template_members: list[dict] | None = None) -> dict:
     """Resolve missing GMT material textures from ancestor roots / template.
 
     Package-scoped:
@@ -1023,6 +1087,9 @@ def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
     * Copies matching loose source textures from up to ``levels`` ancestor
       directories above ``src`` (e.g. NSR ``GameData/Vehicles/wcdriverhelm.bmp``,
       ``wc_driver_arm.bmp``, ``wccardriver.bmp``).
+    * After exact source and package aliases, copies stock ``RMBLA.DDS`` only
+      when every final GMT reference has a revalidated stock-template proof;
+      an authored or unparsed member vetoes this fallback.
     * Emits ``RMBLA.TGA`` (converted from stock ``Anderstorpmap.gtr::RMBLA.DDS``)
       **only** when a converted GMT in this package references ``RMBLA.TGA``
       (the ``XCORNERL1S.GMT`` template fallback texture).
@@ -1033,6 +1100,8 @@ def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
     avail_data: dict[str, tuple[str, bytes]] = {}
     avail_by_stem: dict[str, tuple[str, bytes]] = {}
     refs: set[str] = set()
+    rmbla_dds_refs: list[tuple[str, int, str]] = []
+    unparsed_gmts = 0
     for p in dst.rglob("*"):
         if not p.is_file():
             continue
@@ -1043,12 +1112,30 @@ def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
             raw = p.read_bytes()
             avail_data.setdefault(up, (p.name, raw))
             avail_by_stem.setdefault(p.stem.upper(), (p.name, raw))
+        elif low.endswith(".gmt"):
+            raw = p.read_bytes()
+            try:
+                g = parse_gmt(p.name, raw)
+            except Exception:
+                unparsed_gmts += 1
+                continue
+            if any(r["name"].upper() == "RMBLA.DDS"
+                   for m in g.materials
+                   for r in gmt_format.material_texture_records(m)):
+                # Loose GMTs carry no emit-time archive-member proof.
+                rmbla_dds_refs.append((
+                    p.relative_to(dst).as_posix().lower(), -1,
+                    hashlib.sha256(raw).hexdigest()))
+            for m in g.materials:
+                for s in m.strings:
+                    if s.lower().endswith(exts):
+                        refs.add(s.upper())
         elif low.endswith(".gtr"):
             try:
                 _mt, entries = mas_tool.read_archive(p)
             except Exception:
                 continue
-            for e in entries:
+            for member_index, e in enumerate(entries):
                 ename = e.name.upper()
                 avail.add(ename)
                 if ename.endswith(exts_u) and e.data:
@@ -1059,7 +1146,14 @@ def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
                     try:
                         g = parse_gmt(e.name, e.data)
                     except Exception:
+                        unparsed_gmts += 1
                         continue
+                    if any(r["name"].upper() == "RMBLA.DDS"
+                           for m in g.materials
+                           for r in gmt_format.material_texture_records(m)):
+                        rmbla_dds_refs.append((
+                            p.relative_to(dst).as_posix().lower(),
+                            member_index, hashlib.sha256(e.data).hexdigest()))
                     for m in g.materials:
                         for s in m.strings:
                             if s.lower().endswith(exts):
@@ -1121,6 +1215,65 @@ def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
                         target.write_bytes(src_bytes)
                 out["archive_alias"].append(
                     {"texture": name, "source": src_name})
+            continue
+        if name == "RMBLA.DDS":
+            # Only the exact converted members whose emitted material tail is
+            # proven to be the stock track template may request this target
+            # compatibility image.  A source-authored field vetoes packaging.
+            import track_to_gtr2
+            try:
+                stock_template = track_to_gtr2._gtr2_track_template()
+            except (OSError, ValueError):
+                stock_template = None
+            template_sha = (hashlib.sha256(stock_template).hexdigest()
+                            if stock_template else None)
+            proven = {
+                (row["target_archive"].lower(), row["target_member_index"],
+                 row["target_sha256"])
+                for row in (proven_template_members or [])
+                if row.get("material_origin") == "stock_track_template"
+                and row.get("template_member") == "XCORNERL1S.GMT"
+                and row.get("template_sha256") == template_sha
+                and row.get("fallback_field") == "RMBLA.DDS"
+            }
+            if (template_sha and rmbla_dds_refs and not unparsed_gmts
+                    and set(rmbla_dds_refs) <= proven):
+                from corpus_paths import CORPUS_ROOT
+                arc = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
+                       / "Anderstorp" / "Anderstorpmap.gtr")
+                try:
+                    _mt, entries = mas_tool.read_archive(arc)
+                    candidates = [e.data for e in entries
+                                  if e.name.upper() == "RMBLA.DDS"]
+                except (OSError, ValueError):
+                    candidates = []
+                if (len(candidates) == 1 and candidates[0] is not None
+                        and len(candidates[0]) == 87528
+                        and candidates[0].startswith(b"DDS ")
+                        and hashlib.sha256(candidates[0]).hexdigest() ==
+                        _STOCK_ANDERSTORP_RMBLA_SHA256):
+                    target = dst / "RMBLA.DDS"
+                    target.write_bytes(candidates[0])
+                    if (hashlib.sha256(target.read_bytes()).hexdigest() ==
+                            _STOCK_ANDERSTORP_RMBLA_SHA256):
+                        out["template_fallback"].append("RMBLA.DDS")
+                        report["target_template_fallback"] = {
+                            "texture": "RMBLA.DDS",
+                            "source": str(arc) + "::RMBLA.DDS",
+                            "sha256": _STOCK_ANDERSTORP_RMBLA_SHA256,
+                            "template_sha256": template_sha,
+                            "proven_members": len(rmbla_dds_refs),
+                            "member_provenance": [
+                                row for row in (proven_template_members or [])
+                                if (row["target_archive"].lower(),
+                                    row["target_member_index"],
+                                    row["target_sha256"]) in
+                                set(rmbla_dds_refs)
+                            ],
+                            "role": "target compatibility; source fidelity unverified",
+                        }
+                    else:
+                        target.unlink(missing_ok=True)
             continue
         if name == "RMBLA.TGA":
             if rmbla_tga_bytes is None:
@@ -2310,6 +2463,7 @@ def convert_car(source: str | Path, target: str | Path,
     mas_by_rel: dict[str, Path] = {}
     mas_by_name: dict[str, list[Path]] = {}
     mas_member_names: set[str] = set()
+    proven_template_members: list[dict] = []
     available_image_stems: set[str] = set()
 
     def _collect_archive_image_stems(archive_path: Path) -> None:
@@ -2378,7 +2532,8 @@ def convert_car(source: str | Path, target: str | Path,
             archive_target.parent.mkdir(parents=True, exist_ok=True)
             if path is not None:
                 arc_report = track_to_gtr2.convert_mas(
-                    path, archive_target, image_stems=available_image_stems)
+                    path, archive_target, image_stems=available_image_stems,
+                    collect_template_provenance=True)
                 member_names = _collect_mas_member_names(path)
             else:
                 with tempfile.TemporaryDirectory(prefix="gtr2_embedded_") as td:
@@ -2386,10 +2541,14 @@ def convert_car(source: str | Path, target: str | Path,
                     temp_path.write_bytes(entry.read())
                     arc_report = track_to_gtr2.convert_mas(
                         temp_path, archive_target,
-                        image_stems=available_image_stems)
+                        image_stems=available_image_stems,
+                        collect_template_provenance=True)
                     member_names = _collect_mas_member_names(temp_path)
             source_rel = rel
             target_rel = archive_target.relative_to(dst)
+            for proof in arc_report.get("proven_template_fallback_members", []):
+                proven_template_members.append({
+                    **proof, "target_archive": target_rel.as_posix()})
             report.setdefault("source_archives", {})[rel.name] = {
                 "converted": arc_report["converted"],
                 "failed": arc_report["failed"],
@@ -2930,7 +3089,11 @@ def convert_car(source: str | Path, target: str | Path,
         archive_target = dst / target_rel
         archive_target.parent.mkdir(parents=True, exist_ok=True)
         arc_report = track_to_gtr2.convert_mas(
-            path, archive_target, image_stems=available_image_stems)
+            path, archive_target, image_stems=available_image_stems,
+            collect_template_provenance=True)
+        for proof in arc_report.get("proven_template_fallback_members", []):
+            proven_template_members.append({
+                **proof, "target_archive": target_rel.as_posix()})
         used_archive_rel.add(target_rel.as_posix().lower())
         external_mas_cache[key] = target_rel
         mas_member_names.update(_collect_mas_member_names(path))
@@ -3536,7 +3699,10 @@ def convert_car(source: str | Path, target: str | Path,
     wheel_recenter = _relocate_centered_wheel_gmt(dst)
     if wheel_recenter.get("translated_meshes"):
         report["wheel_mesh_recenter"] = wheel_recenter
-    _resolve_package_gmt_textures(src, dst, report)
+    proven_template_members = _revalidate_final_template_members(
+        dst, proven_template_members)
+    _resolve_package_gmt_textures(
+        src, dst, report, proven_template_members=proven_template_members)
     cas_classes = _classify_unresolved_cas_refs(report["unresolved_cas_refs"])
     report["unresolved_cas_ref_classes"] = cas_classes["by_class"]
     report["unresolved_cas_ref_class_samples"] = cas_classes["samples"]

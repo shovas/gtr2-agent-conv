@@ -189,7 +189,8 @@ def read_triangles(data: bytes) -> list[tuple[int, int, int]]:
     return triangles
 
 
-def to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
+def to_gtr2_gmt(data: bytes, template: bytes, *,
+                provenance: dict | None = None) -> bytes | None:
     """Build a GTR2-layout GMT from a CUBE MTS 4.10 file.
 
     Uses decoded triangle indices (`read_triangles()`) and the first submesh's
@@ -201,7 +202,8 @@ def to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
 
     # Primary path: the CUBE scene parser (vertex buffer + bone table) works
     # for every CUBE MTS version, including skinned and 4.20 files.
-    converted = cube_scene_to_gtr2_gmt(data, template)
+    converted = cube_scene_to_gtr2_gmt(data, template,
+                                       provenance=provenance)
     if converted is not None:
         return converted
 
@@ -222,7 +224,10 @@ def to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
     if max_index >= count:
         return None
     try:
-        return vrl_to_gmt.build_gmt(vertices[:count], triangles, template)
+        converted = vrl_to_gmt.build_gmt(vertices[:count], triangles, template)
+        if provenance is not None:
+            provenance["material_origin"] = "template"
+        return converted
     except (ValueError, struct.error):
         return None
 
@@ -711,7 +716,8 @@ def build_material_tail(base, materials: list[dict]) -> bytes | None:
     return bytes(header) + b"".join(raws)
 
 
-def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
+def cube_scene_to_gtr2_gmt(data: bytes, template: bytes, *,
+                           provenance: dict | None = None) -> bytes | None:
     """Build a GTR2 GMT from the CUBE scene parser (any CUBE MTS version)."""
     import vrl_to_gmt
 
@@ -787,9 +793,14 @@ def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
         materials=base.materials)
     try:
         if base.mesh_first >= 0x18C:
-            return gmt_format.relayout_gmt(
+            converted = gmt_format.relayout_gmt(
                 assembled, table_a=b"".join(table_parts))
-        return gmt_format.relayout_gmt(assembled)
+        else:
+            converted = gmt_format.relayout_gmt(assembled)
+        if provenance is not None:
+            provenance["material_origin"] = (
+                "source" if use_source_materials else "template")
+        return converted
     except (ValueError, struct.error):
         return None
 

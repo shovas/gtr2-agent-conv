@@ -27,6 +27,7 @@ This produces an offline-validated GTR2 directory tree, not in-game acceptance.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import struct
@@ -1676,7 +1677,8 @@ def _synthesize_minimal_gdb(track_name: str) -> bytes:
 
 def _convert_member_bytes(name: str, data: bytes,
                           vrl_template: bytes | None = None,
-                          image_stems: set[str] | dict[str, str] | None = None) -> bytes | None:
+                          image_stems: set[str] | dict[str, str] | None = None,
+                          provenance: dict | None = None) -> bytes | None:
     """Convert one mesh member: GTR2 -> plain old -> ISI skip=4 -> MTS -> GTR1.
 
     ``vrl_template`` overrides the structural template used for VRL members
@@ -1688,6 +1690,8 @@ def _convert_member_bytes(name: str, data: bytes,
         decrypted = _decrypt_isi_member(name, data)
         if decrypted is not None:
             data = decrypted
+        mts_provenance: dict | None = {} if provenance is not None else None
+        stock_track_template = None
         if _cube_mts_scene(data) is not None:
             # F1-era titles pack CUBE MTS meshes (sometimes behind a prefix).
             # Prefer the clean 1-slot L2DIFFUSET0 template (XCORNERL1S.GMT,
@@ -1695,11 +1699,14 @@ def _convert_member_bytes(name: str, data: bytes,
             # stale DRIVER_ARMS_*.DDS refs in unused slots (verified 2026-12-26:
             # eliminated ARRBODY / 0x5d53e1 on F1 2001 Arrows -> 0 minidumps,
             # 0 CUBE errors).
-            template = vrl_template or _gtr2_track_template() or _gtr2_template()
+            stock_track_template = (
+                _gtr2_track_template() if vrl_template is None else None)
+            template = vrl_template or stock_track_template or _gtr2_template()
             if template is None:
                 return None
             import mts_format
-            converted = mts_format.to_gtr2_gmt(data, template)
+            converted = mts_format.to_gtr2_gmt(
+                data, template, provenance=mts_provenance)
         elif gmt_layout.is_new(data):
             converted = data
         elif gmt_layout.is_old(data):
@@ -1747,14 +1754,41 @@ def _convert_member_bytes(name: str, data: bytes,
             converted, _stage_changes = gsc_stage_compat.apply_stage2_compat(
                 converted)
             converted = gmt_layout.normalize_material_tiers(converted)
+            if (provenance is not None
+                    and mts_provenance is not None
+                    and mts_provenance.get("material_origin") == "template"
+                    and b"RMBLA.DDS" not in data.upper()
+                    and stock_track_template is not None
+                    and template == stock_track_template):
+                template_gmt = gmt_format.parse_gmt(
+                    "XCORNERL1S.GMT", data=stock_track_template)
+                output_gmt = gmt_format.parse_gmt(name, data=converted)
+                if (len(template_gmt.materials) == 1
+                        and len(output_gmt.materials) == 1
+                        and output_gmt.materials[0].raw ==
+                        template_gmt.materials[0].raw
+                        and [r["name"] for r in
+                             gmt_format.material_texture_records(
+                                 output_gmt.materials[0])] == ["RMBLA.DDS"]):
+                    provenance.update({
+                        "material_origin": "stock_track_template",
+                        "template_member": "XCORNERL1S.GMT",
+                        "template_sha256": hashlib.sha256(
+                            stock_track_template).hexdigest(),
+                        "fallback_field": "RMBLA.DDS",
+                    })
         return converted
     except Exception:
         return None
 
 
-def _convert_gmt(task: tuple) -> bytes | None:
-    """Worker: convert one GMT member (name, data[, vrl_template]), or None."""
-    return _convert_member_bytes(*task)
+def _convert_gmt(task: tuple) -> tuple[bytes | None, dict]:
+    """Worker: convert one mesh member and return emit-time provenance."""
+    name, data, vrl_template, image_stems, collect_provenance = task
+    provenance: dict | None = {} if collect_provenance else None
+    converted = _convert_member_bytes(
+        name, data, vrl_template, image_stems, provenance=provenance)
+    return converted, provenance or {}
 
 
 # Scene/config members are extracted to the package directory (GTR2 reads
@@ -1783,7 +1817,8 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                 jobs: int = 1, vrl_template: bytes | None = None,
                 image_stems: set[str] | dict[str, str] | None = None,
                 source_root_id: str | None = None,
-                source_archive_relative: str | None = None) -> dict:
+                source_archive_relative: str | None = None,
+                collect_template_provenance: bool = False) -> dict:
     """Convert one AMS MAS archive into a GTR2 MAS archive.
 
     ``vrl_template`` is forwarded to VRL mesh conversion (track callers pass
@@ -1795,6 +1830,23 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
     report = {"converted": 0, "copied": 0, "failed": 0, "extracted": 0,
               "decrypted": 0, "skipped_by_limit": 0,
               "member_outcomes": []}
+    if collect_template_provenance:
+        report["proven_template_fallback_members"] = []
+
+    def record_template_fallback(index: int, entry, target_member: str,
+                                 converted: bytes, provenance: dict) -> None:
+        if (not collect_template_provenance or
+                provenance.get("material_origin") != "stock_track_template"):
+            return
+        report["proven_template_fallback_members"].append({
+            "source_member_index": index,
+            "source_member": entry.name,
+            "source_sha256": hashlib.sha256(entry.data).hexdigest(),
+            "target_member_index": len(out_entries),
+            "target_member": target_member,
+            "target_sha256": hashlib.sha256(converted).hexdigest(),
+            **provenance,
+        })
 
     def record_member(index: int, entry, disposition: str,
                       target_member: str | None = None) -> None:
@@ -1816,9 +1868,10 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
         with ProcessPoolExecutor(max_workers=workers) as pool:
             outcomes = list(pool.map(
                 _convert_gmt,
-                [(e.name, e.data, vrl_template, image_stems)
+                [(e.name, e.data, vrl_template, image_stems,
+                  collect_template_provenance)
                  for e in gmt_entries]))
-        by_name = {e.name: out for e, out in zip(gmt_entries, outcomes)}
+        by_entry_id = {id(e): out for e, out in zip(gmt_entries, outcomes)}
         converted_count = 0
         for idx, entry in enumerate(entries):
             if entry.data is None:
@@ -1832,8 +1885,8 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                 break
             if _is_isi_encrypted(entry.data):
                 report["decrypted"] += 1
-            if entry.name in by_name:
-                converted = by_name[entry.name]
+            if id(entry) in by_entry_id:
+                converted, provenance = by_entry_id[id(entry)]
                 if converted is None:
                     report["failed"] += 1
                     record_member(idx, entry, "failed")
@@ -1846,6 +1899,8 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                 report["converted"] += 1
                 converted_count += 1
                 record_member(idx, entries[idx], "converted", target_member)
+                record_template_fallback(
+                    idx, entries[idx], target_member, converted, provenance)
             else:
                 decrypted = _decrypt_isi_member(entry.name, entry.data)
                 if decrypted is not None:
@@ -1882,8 +1937,10 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
         if _is_isi_encrypted(entry.data):
             report["decrypted"] += 1
         if Path(entry.name).suffix.lower() in (".gmt", ".mts", ".vrl"):
+            provenance = {} if collect_template_provenance else None
             converted = _convert_member_bytes(entry.name, entry.data,
-                                              vrl_template, image_stems)
+                                              vrl_template, image_stems,
+                                              provenance=provenance)
             if converted is not None:
                 target_member = _mesh_member_name(entry.name)
                 entry = mas_tool.Entry(
@@ -1892,6 +1949,9 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                     type=entry.type, flags=entry.flags, data=converted)
                 report["converted"] += 1
                 record_member(idx, entries[idx], "converted", target_member)
+                record_template_fallback(
+                    idx, entries[idx], target_member, converted,
+                    provenance or {})
             else:
                 report["failed"] += 1
                 record_member(idx, entries[idx], "failed")

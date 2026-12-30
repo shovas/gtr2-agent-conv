@@ -1,8 +1,11 @@
 """Fast synthetic tests for the Race07 -> GTR2 vehicle-tree pipeline."""
 import sys
 import os
+import hashlib
+import json
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1825,6 +1828,186 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             res2 = pipeline._resolve_package_gmt_textures(src, dst2, {})
             self.assertEqual(res2["template_fallback"], [])
             self.assertFalse((dst2 / "RMBLA.TGA").exists())
+
+    def test_proven_mts_template_dds_fallback_requires_emit_provenance(self):
+        import track_to_gtr2
+
+        source_archive = (CORPUS_ROOT / "NT2004" / "Season04" / "Vehicles"
+                          / "cdb.mas")
+        stock_map = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
+                     / "Anderstorp" / "Anderstorpmap.gtr")
+        if not source_archive.is_file() or not stock_map.is_file():
+            self.skipTest("NT2004 or stock Anderstorp reference unavailable")
+        source_member = next(
+            (e for e in mas_tool.read_archive(source_archive)[1]
+             if e.name.upper() == "TLFA.MTS" and e.data), None)
+        if source_member is None:
+            self.skipTest("NT2004 TLFA.MTS reference unavailable")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            src = root / "Vehicles" / "Aarons99"
+            src.mkdir(parents=True)
+            mini = root / "source.mas"
+            mas_tool.write_archive(mini, [source_member], mas_type=0)
+            dst = root / "out"
+            dst.mkdir()
+            archive = dst / "cdb.gtr"
+            converted = track_to_gtr2.convert_mas(
+                mini, archive, collect_template_provenance=True)
+            self.assertEqual(converted["converted"], 1)
+            proof = converted["proven_template_fallback_members"]
+            self.assertEqual(len(proof), 1)
+            self.assertEqual(proof[0]["fallback_field"], "RMBLA.DDS")
+            self.assertEqual(proof[0]["target_member_index"], 0)
+            parallel_archive = dst / "parallel.gtr"
+            parallel = track_to_gtr2.convert_mas(
+                mini, parallel_archive, jobs=2,
+                collect_template_provenance=True)
+            self.assertEqual(
+                parallel["proven_template_fallback_members"], proof)
+            parallel_archive.unlink()
+            proof[0]["target_archive"] = "cdb.gtr"
+            _kind, entries = mas_tool.read_archive(archive)
+            shifted, moved = pipeline._translate_gmt_data(
+                entries[0].data, entries[0].name, (1.0, 0.0, 0.0))
+            self.assertGreater(moved, 0)
+            self.assertNotEqual(shifted, entries[0].data)
+            entries[0].data = shifted
+            mas_tool.write_archive(archive, entries, mas_type=0)
+            self.assertEqual(
+                pipeline._revalidate_final_template_members(
+                    dst, [{**proof[0], "target_archive": "missing.gtr"}]),
+                [])
+            entries[0].name = "wrong.gmt"
+            mas_tool.write_archive(archive, entries, mas_type=0)
+            self.assertEqual(
+                pipeline._revalidate_final_template_members(dst, proof), [])
+            entries[0].name = "TLFA.gmt"
+            entries[0].data = shifted.replace(b"RMBLA.DDS", b"OTHER.DDS")
+            self.assertNotEqual(entries[0].data, shifted)
+            mas_tool.write_archive(archive, entries, mas_type=0)
+            self.assertEqual(
+                pipeline._revalidate_final_template_members(dst, proof), [])
+            entries[0].data = shifted
+            mas_tool.write_archive(archive, entries, mas_type=0)
+            proof = pipeline._revalidate_final_template_members(dst, proof)
+            self.assertEqual(len(proof), 1)
+            self.assertNotEqual(proof[0]["target_sha256"],
+                                proof[0]["pre_postprocess_target_sha256"])
+            out = pipeline._resolve_package_gmt_textures(
+                src, dst, {}, proven_template_members=proof)
+            self.assertEqual(out["template_fallback"], ["RMBLA.DDS"])
+            self.assertEqual(
+                hashlib.sha256((dst / "RMBLA.DDS").read_bytes()).hexdigest(),
+                pipeline._STOCK_ANDERSTORP_RMBLA_SHA256)
+
+            # An exact source ancestor remains authoritative even when the
+            # converted GMT also carries a valid stock-template proof.
+            (dst / "RMBLA.DDS").unlink()
+            ancestor_dds = src.parent / "RMBLA.DDS"
+            source_dds = b"DDS " + b"source-authored-image"
+            ancestor_dds.write_bytes(source_dds)
+            out = pipeline._resolve_package_gmt_textures(
+                src, dst, {}, proven_template_members=proof)
+            self.assertEqual((dst / "RMBLA.DDS").read_bytes(), source_dds)
+            self.assertEqual(
+                [row["texture"] for row in out["ancestor_loose"]],
+                ["RMBLA.DDS"])
+            self.assertEqual(out["template_fallback"], [])
+            ancestor_dds.unlink()
+
+            # A field without corresponding emit-time proof cannot borrow a
+            # stock target image, even if the GMT bytes happen to match.
+            (dst / "RMBLA.DDS").unlink()
+            out = pipeline._resolve_package_gmt_textures(src, dst, {})
+            self.assertEqual(out["template_fallback"], [])
+            self.assertFalse((dst / "RMBLA.DDS").exists())
+
+            bad_proof = [{**proof[0], "template_sha256": "0" * 64}]
+            out = pipeline._resolve_package_gmt_textures(
+                src, dst, {}, proven_template_members=bad_proof)
+            self.assertEqual(out["template_fallback"], [])
+            self.assertFalse((dst / "RMBLA.DDS").exists())
+
+            _kind, entries = mas_tool.read_archive(archive)
+            (dst / "authored.gmt").write_bytes(entries[0].data)
+            out = pipeline._resolve_package_gmt_textures(
+                src, dst, {}, proven_template_members=proof)
+            self.assertEqual(out["template_fallback"], [])
+            self.assertFalse((dst / "RMBLA.DDS").exists())
+            (dst / "authored.gmt").unlink()
+
+            # A second, unproven RMBLA.DDS reference vetoes the whole copy.
+            authored = mas_tool.Entry(
+                name="authored.gmt", offset=0, size=len(entries[0].data),
+                zsize=0, data=entries[0].data)
+            mas_tool.write_archive(archive, [entries[0], authored], mas_type=0)
+            out = pipeline._resolve_package_gmt_textures(
+                src, dst, {}, proven_template_members=proof)
+            self.assertEqual(out["template_fallback"], [])
+            self.assertFalse((dst / "RMBLA.DDS").exists())
+
+            # Even a readable, uniquely named stock member is rejected if its
+            # payload no longer matches the registered Anderstorp image.
+            mas_tool.write_archive(archive, [entries[0]], mas_type=0)
+            stock_dds = next(
+                e.data for e in mas_tool.read_archive(stock_map)[1]
+                if e.name.upper() == "RMBLA.DDS" and e.data)
+            changed = stock_dds[:-1] + bytes([stock_dds[-1] ^ 1])
+            fake_root = root / "fake_corpus"
+            fake_map = (fake_root / "GTR2Steam" / "GameData" / "Locations"
+                        / "Anderstorp" / "Anderstorpmap.gtr")
+            fake_map.parent.mkdir(parents=True)
+            mas_tool.write_archive(fake_map, [mas_tool.Entry(
+                name="RMBLA.DDS", offset=0, size=len(changed), zsize=0,
+                data=changed)], mas_type=0)
+            with mock.patch("corpus_paths.CORPUS_ROOT", fake_root):
+                out = pipeline._resolve_package_gmt_textures(
+                    src, dst, {}, proven_template_members=proof)
+            self.assertEqual(out["template_fallback"], [])
+            self.assertFalse((dst / "RMBLA.DDS").exists())
+
+    def test_nt2004_external_cdb_template_image_closes_selected_slots(self):
+        import vehicle_batch
+        import vehicle_package_report
+
+        root = CORPUS_ROOT / "NT2004/Season04/Vehicles"
+        stock = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp/Anderstorpmap.gtr"
+        if not (root / "cdb.mas").is_file() or not stock.is_file():
+            self.skipTest("NT2004 CDB or stock Anderstorp corpus not present")
+        if not (CORPUS_ROOT / "NT2004/main.dmp").is_file():
+            self.skipTest("NT2004 config archive not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            summary = vehicle_batch.run_batch(
+                root, only=("Chevy/Aarons99",), resume=False, jobs=1,
+                content_root=root, output_dir=base / "cars",
+                report_path=base / "batch.json",
+                manifest_path=base / "manifest.json")
+            self.assertEqual(summary["converted"], 1)
+            self.assertEqual(summary["invalid"], 0)
+            self.assertEqual(summary["coverage"]["meshes"], 141)
+            self.assertEqual(summary["coverage"]["archive_members"], 268)
+            batch_report = json.loads((base / "batch.json").read_text())
+            fallback = batch_report["results"][0]["report"]["target_template_fallback"]
+            self.assertEqual(fallback["proven_members"], 16)
+            self.assertEqual(fallback["sha256"],
+                             pipeline._STOCK_ANDERSTORP_RMBLA_SHA256)
+            package = base / "cars/Chevy/Aarons99"
+            image = package / "RMBLA.DDS"
+            self.assertEqual(hashlib.sha256(image.read_bytes()).hexdigest(),
+                             pipeline._STOCK_ANDERSTORP_RMBLA_SHA256)
+            audit = vehicle_package_report.audit_vehicle_package(
+                package, content_roots=(root,), full_material_closure=True)
+            self.assertEqual(vehicle_package_report._problem_count(audit), 0)
+            closure = audit["material_closure"]
+            self.assertEqual(closure["referenced_gmt_files_parsed"], 53)
+            self.assertEqual(closure["active_texture_refs"], 110)
+            self.assertEqual(closure["resolved_active_texture_refs"], 110)
+            self.assertEqual(closure["unresolved_active_texture_slots"], 0)
+            self.assertEqual(len(closure["ambiguous_referenced_gmts"]), 15)
 
     def test_resolve_package_gmt_textures_animated_00_and_ext_alias(self):
         # Uppercase archive member matching (exts_u) must resolve animated

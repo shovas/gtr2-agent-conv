@@ -232,6 +232,7 @@ def _compact_report(report: dict) -> dict:
         "textures": report.get("textures", 0),
         "converted_formats": report.get("converted_formats", {}),
         "main_archive": report.get("main_archive"),
+        "target_template_fallback": report.get("target_template_fallback"),
         "unresolved_cas_refs": len(report.get("unresolved_cas_refs") or []),
         "unresolved_mas_refs": len(report.get("unresolved_mas_refs") or []),
         "unresolved_hdc_refs": len(report.get("unresolved_hdc_refs") or []),
