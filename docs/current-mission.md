@@ -17442,3 +17442,61 @@ a precise, reproducible residual taxonomy that identifies the next
 converter fix. Keep offline image closure separate from runtime and fidelity;
 update the mission/matrix, retain reports and hashes, and continue through
 the remaining queue autonomously.
+
+**F1 2001/2002 selected-car census result (2026-12-30).** The retained 28
+roots contain 58 cars (29/title). Exact input manifests hashed all 234
+F1 2001 files (159,612,678 B) and 270 F1 2002 files (225,423,249 B);
+all hashes were unchanged after the read-only sweeps. Two Arrows pilots
+passed first, then all 14 roots per title completed serially in 14.02 s
+and 12.69 s, under the 300 s/title cap. The selected scopes parse
+**1,263/1,263** and **1,332/1,332** GMT occurrences. Active image closure is
+**4,469/4,524** for F1 2001 and **3,366/3,421** for F1 2002: 55
+ambiguous slots/title, zero missing or unsupported selected slots, zero
+material-record errors. **11/14 roots/title** (24/29 cars/title) have full
+selected-CAS image closure; FIA, School_Arrows and School_Minardi remain
+in review in both titles. The 55 slots split exactly into 32 `TREAD.BMP`
+on FIA and 16+7 `BLACK.BMP` on the two School roots. Each name has two
+selected-mounted, genuinely different source candidates in CMAPS and TEAM;
+CAS material fields name only the basename. Source CAS mount order alone
+does not prove GTR2 lookup precedence, so no rename, deduplication or
+chosen archive winner was introduced. F1 2001 output `BLACK.BMP` wraps
+two different raw source BMP members; F1 2002 output copies two different
+source BM members byte-identically. The FIA tread candidates also differ
+in both titles. The selected-CAS content-equivalent duplicate rule still
+applies where bytes actually match (FIA 2001 `RIM.BMP` copies).
+
+The distinct mounted-archive inventories parse **11,583/11,583** and
+**10,760/10,760** CAS×mounted GMT occurrences; they resolve
+**24,792/24,897** and **21,288/21,393** image slots, respectively.
+**10/14 roots/title** are inventory-complete. Benetton 2001 and Renault
+2002 are selected-CAS complete but have two inventory-only
+`BENBODY.BMP` slots each in unselected `TEAM.gtr` pit GMTs; neither source
+Vehicles set's 17 MAS tables contains that exact BMP name. Preserve the
+inventory residual without downgrading selected cars or inventing an
+image. These inventories repeat mounted GMTs across CAS contexts and are
+not unique physical-file counts. No new runtime, source-fidelity or
+title-wide complete-image claim follows. Evidence (registration, all
+504 file hashes, per-root reports, aggregate, and duplicate provenance):
+`../gtr2-project-archive/conversion-reports/vehicles/f1-selected-material-20261230.3Lospp/`.
+
+**Next ordered breadth card — AMS Opala selected-car image census
+(planned).** The retained 290 MiB corrected Opala output at
+`/tmp/opencode/step3_vehicles_20261223/ams_opala_fixed/Opala` has 26
+cars, three CAS files and six GTR archives; the archived structural
+baseline sampled only five GMTs, while a separate Wine cell reached
+Restart/render/telemetry. This tests a broader three-CAS/six-mount graph
+than the one-CAS Race 07 pilot and can expose reusable AMS material gaps.
+First verify the retained output, read-only source
+`../isimotor/Automobilista/GameData/Vehicles/Opala`, and prior runtime/
+batch reports; register exact package/source hashes, a ≤300 s serial audit
+limit and ≤1 GiB new scratch. Then run the opt-in full auditor once,
+separating selected-CAS from mounted-inventory GMT/slot denominators,
+local/shared/missing/ambiguous/unsupported counts, duplicate provenance
+and record errors. Compare 26-car/3-CAS/6-archive structural baseline;
+do not equate archive members or five sampled GMTs with full image closure.
+Stop on input drift, unresolved selector/mount semantics, corrupt archive
+or budget and preserve the exact report. If clean, consider one SCE StockV8
+pilot; if partial, classify source/mount evidence before any narrowly
+guarded converter change. No conversion, Wine run, or fidelity/runtime
+promotion is authorized by this card. Continue the ordered queue
+autonomously.

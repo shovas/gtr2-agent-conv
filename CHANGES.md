@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 09:08:58 -0500
+
+- Full selected-car image audits now cover all 58 retained F1 2001/2002 cars. Across the two titles, 2,595/2,595 selected GMT occurrences parse and 7,835/7,945 active image slots resolve; 22 of 28 roots have complete selected-CAS image closure. The remaining 110 slots use `TREAD.BMP` or `BLACK.BMP` names shared by different mounted source images, so their archive winner remains unverified. Separate unselected pit meshes have four source-absent `BENBODY.BMP` inventory occurrences. This is offline dependency coverage, without new runtime acceptance.
+
 ## 2026-12-30 09:00:36 -0500
 
 - Car package audits can now check every active image reference reached by selected CAR/CAS mounts. A corrected 56-car Sports Car GT batch resolves 779/779 selected body image slots and 3,417/3,417 mounted archive slots; a Race 07 BMW 320si pilot resolves 358/358 image slots across 76 selected GMTs, with six stock `MATH` fields classified separately. Exact byte-identical loose/archive duplicates are accepted as equivalent content, while conflicting or malformed dependencies remain visible. These are offline dependency results, not new runtime or fidelity acceptance.

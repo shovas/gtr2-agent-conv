@@ -135,6 +135,23 @@ five-GMT sampled report is unchanged. Evidence:
 `../gtr2-project-archive/conversion-reports/vehicles/full-car-material-20261230.ynl4jdtf/`.
 These pilots do not promote either family or add runtime acceptance.
 
+## F1 2001/2002 selected-car material census (2026-12-30, offline)
+
+Read-only full selected-CAS audits completed all 14 retained roots and 29
+cars per title, with exact input hashes unchanged. F1 2001 parses
+1,263/1,263 selected GMT occurrences and resolves 4,469/4,524 active image
+slots; F1 2002 parses 1,332/1,332 and resolves 3,366/3,421. Eleven of
+14 roots per title have full selected-CAS image closure. The 55 ambiguous
+slots/title are FIA `TREAD.BMP` (32) and School `BLACK.BMP` (16+7): each
+basename has two different source candidates in CAS-mounted CMAPS and TEAM
+archives, and loader precedence is unverified. No selected slot is missing
+or unsupported. Separate CAS×mounted inventories parse 11,583/11,583 and
+10,760/10,760 GMT occurrences and resolve 24,792/24,897 and
+21,288/21,393 active images; Benetton 2001/Renault 2002 have two
+inventory-only `BENBODY.BMP` misses each in unselected pit meshes.
+Structural Level 4 car maturity and runtime status remain unchanged.
+Evidence: `../gtr2-project-archive/conversion-reports/vehicles/f1-selected-material-20261230.3Lospp/`.
+
 ## F1 2002 Ferrari + Hungary pair attempt (2026-12-30)
 
 Fresh offline Ferrari package: 2/2 cars, 370 converted GMTs, 0 audit problems;
