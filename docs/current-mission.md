@@ -16788,18 +16788,29 @@ Windows claim.
 `OBJ_TRUCK*.TGA` names. The stock `TeamMaps2.GTR` member table contains the
 same-stem DDS for all 15 and no exact TGA names. This is a promising target
 mount alias, not proof that every affected TRK mounts it or that pixels are
-visually equivalent. Before editing, inventory each affected TRK's selected
+visually equivalent. Independent review confirmed all affected TRKs mount
+TeamMaps2, no selected exact-TGA or competing DDS candidate, and a unique
+stock DDS for each name. GTL source `Locations/shared/teammaps.gtl` also
+contains the same 15 DDS names, but **all 15 source payloads differ from
+their GTR2 stock counterparts**. Therefore this branch can establish target
+filename compatibility only, not source-image fidelity. Before editing, inventory each affected TRK's selected
 mounts and exact-name veto across all selected local/shared archives, and
 verify each stock DDS is unique, readable and valid. Compare two approaches:
 a narrowly gated stock-mounted same-stem field alias in the existing
-postpass versus copying stock DDS into every track; prefer the field alias
+postpass versus assembling a local source-derived TeamMaps2 replacement;
+prefer the field alias for this bounded compatibility repair because the
+source archive has only 18 members while stock has 34, and substituting it
+could remove 16 target-required names or introduce uncertain precedence.
+Keep the current exact-source-byte alias path unchanged and make the stock
+path explicit and opt-in for the 15 truck names only. Prefer the field alias
 only when mount visibility, unique candidate and exact-name veto are
 proven. Preserve source files and stock bytes; never fabricate an image or
 rename a field on basename alone. Scope is these 15 stock names only, with
 focused synthetic positive/veto/absent/duplicate tests, quick then normal
 before rebuilding affected roots. Stop a candidate on ambiguous archive
 membership, unreadable mount, source/output mismatch, parse failure or
-regression. Reaudit the 11-root family and require no loss of parsed GMTs,
+regression. Record stock archive/member hash and distinct source hash for
+each alias with a fidelity caveat. Reaudit the 11-root family and require no loss of parsed GMTs,
 selected structure or previously resolved slots; measure the residual
 against 172 without promising zero. Independently classify the other ten
 slots (`road1_b/s`, `obj_building01_03_b`, `standstructure_b`, `night`) by
