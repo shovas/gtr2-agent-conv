@@ -152,6 +152,23 @@ inventory-only `BENBODY.BMP` misses each in unselected pit meshes.
 Structural Level 4 car maturity and runtime status remain unchanged.
 Evidence: `../gtr2-project-archive/conversion-reports/vehicles/f1-selected-material-20261230.3Lospp/`.
 
+## AMS Opala selected-car material census (2026-12-30, offline)
+
+A registered audit of the retained corrected 26-car/three-CAS/six-archive
+Opala package parsed 324 unambiguous selected GMT occurrences; 114 other
+selected mesh references share 20 names with different payloads in two
+mounted archives, so the full selected GMT denominator remains unresolved.
+Among the 324 parsed selected GMTs, 1,989/2,310 active image slots resolve;
+240 request four tire-state TGA names absent from Opala's three source MAS
+tables and the scanned target GTR2 archives, while 81 have competing
+mounted payloads. The separate CAS×mounted inventory parses 570 GMTs
+and resolves 3,645/4,482 active images. Exact source/package hashes stayed
+unchanged. F_Vee and Kart carry different same-name tire images, but no
+Opala CAS mount establishes their use. This is partial offline closure;
+the prior representative Opala Wine load/render/telemetry result does not
+establish every asset's lookup or fidelity. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/ams-opala-selected-material-20261230.dgxu6N/`.
+
 ## F1 2002 Ferrari + Hungary pair attempt (2026-12-30)
 
 Fresh offline Ferrari package: 2/2 cars, 370 converted GMTs, 0 audit problems;

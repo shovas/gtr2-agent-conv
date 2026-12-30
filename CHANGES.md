@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 09:15:10 -0500
+
+- A full selected-car audit of the retained 26-car Automobilista Opala package found partial material closure beyond its earlier five-GMT sample: 324 unambiguous selected GMTs parse, 114 other mesh references have competing mounted payloads, and 1,989/2,310 image slots on the parsed subset resolve. The 321 remaining slots are split between four tire-state image names absent from Opala's source archives and different same-name images in mounted archives. The existing representative Wine load remains valid; this audit does not establish full material coverage or fidelity.
+
 ## 2026-12-30 09:08:58 -0500
 
 - Full selected-car image audits now cover all 58 retained F1 2001/2002 cars. Across the two titles, 2,595/2,595 selected GMT occurrences parse and 7,835/7,945 active image slots resolve; 22 of 28 roots have complete selected-CAS image closure. The remaining 110 slots use `TREAD.BMP` or `BLACK.BMP` names shared by different mounted source images, so their archive winner remains unverified. Separate unselected pit meshes have four source-absent `BENBODY.BMP` inventory occurrences. This is offline dependency coverage, without new runtime acceptance.

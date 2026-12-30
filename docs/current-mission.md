@@ -17500,3 +17500,73 @@ pilot; if partial, classify source/mount evidence before any narrowly
 guarded converter change. No conversion, Wine run, or fidelity/runtime
 promotion is authorized by this card. Continue the ordered queue
 autonomously.
+
+**AMS Opala selected-car audit result (2026-12-30).** The registered
+retained package has **26 cars, three selected CAS and six mounted GTRs**;
+all 46 package files (303,665,201 B) and 245 source files (494,205,691 B)
+retained exact hashes after the read-only audit. The former five-GMT
+sample had zero package problems. Full mounted audit ran in **6.17 s**
+with 609,476 KiB peak RSS and is **partial**. It parses 324 unambiguous
+selected GMT occurrences, while 114 selected mesh references are
+ambiguous (20 unique names with differing bytes in `Opala_src.gtr` and
+`OpalaUpdate.gtr`). Only among the 324 unambiguous GMTs, **1,989/2,310**
+active image slots resolve: 240 unresolved slots are the four exact
+`tire_flat/grass/sand/wear.tga` names (60 each); 81 slots have genuinely
+different mounted candidates under five image names (`AMS_DRIVER`,
+`AMS_DRIVER_S`, `AMS_GLOVES`, `AMS_GLOVES_S`, `MIRROR.BMP`). The 243
+stock-style `MATH` fields are reported separately. The wider
+CAS×mounted inventory parses 570 GMT occurrences and resolves
+3,645/4,482 image slots (720 missing, 117 ambiguous); it is also
+partial. Neither denominator can be promoted to full selected-car
+material closure while the mesh candidates remain ambiguous.
+
+The four missing tire names are absent from Opala's three source MAS
+tables and 623 scanned target GTR2 GameData archives (zero read errors).
+Among 210 AMS vehicle archives, only unrelated F_Vee carries all four
+exact names; eight Kart loose files also carry the names, with different
+sizes/hashes. No CAS evidence establishes Opala's access to either
+family, so cross-family copying or guessed texture aliases are withheld.
+All 20 GMT collisions and five image-name collisions have differing
+mounted payload hashes; archive mount order alone does not prove the
+client winner. The prior representative Opala Wine Level 5
+load/render/telemetry result remains intact but does not resolve every
+dependency or render/fidelity outcome. Exact registration, manifests,
+report, collision hashes, tire inventory and post-hash check:
+`../gtr2-project-archive/conversion-reports/vehicles/ams-opala-selected-material-20261230.dgxu6N/`.
+
+**Next ordered breadth card — SCE StockV8 selected-car material census
+(planned).** Retained corrected package
+`/tmp/opencode/step3_vehicles_20261223/sce_stockv8_fixed/StockV8`
+is present (~168 MiB) with **34 cars, 15 CAS and five GTRs**; read-only
+source is `../isimotor/StockCarExtreme/GameData/Vehicles/StockV8`.
+The earlier archived SCE batch reports 34 cars/15 CAS/five archives,
+611 members, five sampled GMTs and zero package/source-compare problems;
+it predates the retained projector-texture fix. A separate selected
+StockV8 Wine load/render/telemetry cell passed, but full material
+coverage is unknown. Register exact current package and source manifests,
+baseline identity, success/failure conditions, ≤300 s serial audit and
+≤1 GiB new scratch; do not convert or run Wine. Run opt-in selected-CAS
+and mounted inventory once, preserving per-CAS mount context and exact
+residual names/provenance. Compare only like denominators with the
+sampled baseline. Stop at input drift, malformed archive, unsupported
+selector/search path or budget. If closure is partial, classify before
+any converter change and pivot to the next family; if clean, record
+denominator-backed offline coverage. Keep runtime and fidelity separate.
+
+**Later high-value discriminator — GTR2 duplicate MAS lookup order.**
+F1 and AMS now expose distinct same-name mesh and image payloads in
+selected mounts. A [GTR2 modding note](https://www.simwiki.net/wiki/Make_the_same_showroom_for_all_GTR2_cars)
+suggests an earlier CAS `MASFile=` entry can override later same-name
+members, but it is community guidance, not a controlled result for our
+GTR2 build, asset classes or search paths. Before adopting any winner,
+design a full-copy Wine pair using one known-loading car and a visible
+duplicate image: vary only the two selected mount lines, keep content,
+CAR, track, config, prefix and camera fixed, and pre-register a visual
+or instrumented readout that distinguishes the payloads. Run serially
+under the canonical runtime/resource guards. If images and meshes may
+use different lookup paths, test them separately. A no-difference result
+or unstable prefix is inconclusive; preserve evidence and do not change
+production resolver precedence. A passing control plus reproducible
+winner can justify a narrowly gated auditor mode before any converter
+rewrite. This is a separate registered work unit, not authorization to
+infer precedence from the current offline reports.
