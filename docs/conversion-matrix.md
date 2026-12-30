@@ -185,6 +185,21 @@ and a representative Wine load/render/telemetry pass remains valid; neither
 establishes complete material or title-wide fidelity coverage. Evidence:
 `../gtr2-project-archive/conversion-reports/vehicles/sce-stockv8-selected-material-20261230.0ex3d9/`.
 
+## NT2004 Aarons99 selected-car material pilot (2026-12-30, offline)
+
+A fresh one-car Chevy/Aarons99 conversion using the registered `main.dmp`
+overlay generated one structurally clean car, 141 GMTs and 268 archive members
+with zero audit problems. Unlike the older five-GMT sample, its full selected
+CAS audit finds 53 unambiguous referenced GMT occurrences parsed and 15 other
+mesh references with two different mounted source candidates across four
+names. Among the 53 parsed GMTs, 94/110 active image slots resolve; all 16
+missing slots request `RMBLA.DDS` in `cdb.gtr` TL* meshes. The separate
+CAS×mounted inventory parses 141/141 GMTs and resolves 341/359 active image
+slots. These counts establish partial offline coverage only; they do not
+reclassify the prior representative Wine Level 5 pass or prove which source
+mesh wins. Evidence: `../gtr2-project-archive/conversion-reports/vehicles/
+nt2004-aarons99-full-material-20261230.a0KGm4/`.
+
 ## F1 2002 Ferrari + Hungary pair attempt (2026-12-30)
 
 Fresh offline Ferrari package: 2/2 cars, 370 converted GMTs, 0 audit problems;

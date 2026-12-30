@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 09:41:06 -0500
+
+- A fresh NT2004 Aarons99 car package remains structurally clean, while a full selected-CAS audit resolves 94/110 active image slots in the 53 unambiguous referenced GMTs. Sixteen missing slots come from the stock GTR2 fallback material, and 15 other selected mesh references have differing source-backed mounted candidates. This is a partial offline result; the existing representative Wine load is a separate, narrower finding.
+
 ## 2026-12-30 09:21:35 -0500
 
 - A full selected-car audit of the retained 34-car Stock Car Extreme StockV8 package parsed all 1,830 selected GMT occurrences and resolved 14,706/14,751 active image-suffixed slots. The other 45 slots have competing source-authentic `MIRROR.BMP` images; 90 extensionless night-light fields have source DDS candidates but unverified lookup semantics. The earlier five-GMT sample and representative Wine load remain valid at their narrower scope; complete material closure and title-wide fidelity are unproven.

@@ -17719,3 +17719,60 @@ pilot exposes a reusable source-backed fix, plan only affected roots before
 broader refresh; otherwise preserve the measured coverage and pivot. This
 work is independent of the BMW lookup probe and must not infer runtime
 fidelity from offline closure.
+
+**NT2004 Aarons99 pilot result (2026-12-30).** Registered overlay SHA-256
+matched the baseline; source and overlay hashes were unchanged after the
+run. Scoped quick gate passed 113/113 in 8.9 s. The one-car batch took
+6.32 s and produced one valid car, 141 GMTs, 268 members, zero structural
+audit problems, errors or invalid packages. The opt-in full audit took
+0.35 s and is **partial**: one selected CAS mounts eight GTRs; 53
+unambiguous selected GMT occurrences parse, while 15 other mesh-reference
+occurrences under four names (`BODA`, `BODB`, `HELMA`, `HELMB`) have differing
+source-backed payloads in `cdb` and `drivers`. Among the 53 parsed GMTs,
+94/110 active image slots resolve, 16 request absent `RMBLA.DDS` in
+`cdb.gtr` TL* meshes, and none is an ambiguous image, unsupported token or
+record error. The distinct mounted inventory parses 141/141 GMTs and
+resolves 341/359 images; do not merge denominators. The old 45/45
+texture-name check and representative Wine Level 5 pass remain narrower
+claims. Exact registration, batch, manifests, source collisions and report:
+`../gtr2-project-archive/conversion-reports/vehicles/
+nt2004-aarons99-full-material-20261230.a0KGm4/`. Next decide whether
+`RMBLA.DDS` has an exact, safe mounted/source path before any correction;
+retain mesh ambiguity until the relevant GTR2 lookup rule is proven.
+
+**Next converter card — proven MTS template fallback image packaging
+(registered 2026-12-30).** The fresh NT2004 Aarons99 pilot exposes 16
+selected `RMBLA.DDS` misses in `cdb.gtr` TL* meshes. Source MTS members
+contain no authored material tail or `RMBLA` token; the converter's stock
+Anderstorp `XCORNERL1S.GMT` template is already guarded and retargets its
+single fallback field to `RMBLA.DDS`. The car resolver stages a stock image
+only for the older `RMBLA.TGA` fallback. Copying any same-basename image
+from NT2004 is unsafe: unrelated Checker500 maps contain two divergent
+`RMBLA.DDS` members. Prefer **emit-time provenance** over a basename guess:
+record for each converted MTS member whether `mts_format` used the GTR2
+template material tail, the exact template identity and resulting fallback
+field. Thread that small signal through `track_to_gtr2.convert_mas` to the
+car package resolver without changing default conversion behavior. Stage
+the exact stock Anderstorp `RMBLA.DDS` only when at least one output member
+is proven to use this template field, the name is genuinely absent from the
+package, the stock member is unique/readable and readback/hash matches the
+registered Anderstorp map member (87,528 B, SHA-256
+`4d9a28c97ee9784290809d2a8c1340f9725f168d6487341a31052e137479e52f`).
+Reject source-authored `RMBLA.DDS`, incompatible template
+identity, missing/ambiguous stock candidate, and other names. Record the
+stage as **target compatibility**, not source image fidelity.
+
+Implementation scope: `mts_format.py`, `track_to_gtr2.py`,
+`race07_vehicle_to_gtr2.py` and focused tests only; keep one agent owning
+those files, with mission/matrix/docs integration owned by the coordinator.
+Set a ≤300 s one-car pilot and ≤1 GiB new scratch; no Wine and no family
+refresh until focused quick and normal (shared code) tests pass. Acceptance:
+the fresh Aarons99 batch stays one valid car/141 GMTs/268 archive members,
+with 16 selected template-image misses closed and no unrelated package
+changes or new failures; 15 ambiguous mesh occurrences remain explicitly
+partial. Preserve exact source/output hashes and selected/inventory
+denominators. Stop if provenance cannot be carried without conflating
+source-authored materials, stock template identity drifts, tests regress,
+or budget is hit; preserve a precise blocker and pivot. A successful pilot
+may justify a later measured affected-root sweep, not an immediate
+NT2004-wide claim. Continue through eligible steps autonomously.
