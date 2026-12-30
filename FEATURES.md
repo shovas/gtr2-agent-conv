@@ -388,6 +388,7 @@ python3 rf1_to_gtr2.py <archive.mas> <out.gtr> --structural   # legacy single-su
 python3 raceroom_to_gtr2.py <source-dir> <target-dir>          # convert loose RaceRoom JCA GMTs
 python3 raceroom_to_gtr2.py <source-dir> <target-dir> --jobs 4 # parallel (bounded, identical output)
 python3 raceroom_to_gtr2.py <source-dir> --check --limit 50   # validate without writing
+python3 raceroom_track_to_gtr2.py <RaceRoom1-location> <layout> <target-dir> --exact-source-only --same-stem-dds  # source-checked TGA-to-DDS refs
 ```
 **Complete rF1 track tree (offline-validated):** `text_convert.py <rF1-location-dir> <out-dir> --templates <GTR2-dir> --shared <parent>/commonmaps.mas` converts every archive to `.gtr` (including rF1's shared parent-folder archive), SCN to TRK, AIW to SimBin rules, and copies the rest; with GTR2 `.gdb`/`.aiw` templates it also adds the SimBin-only session/AIW keys. The Joesville track converts to a tree with **0 GTR2 validator problems** (with shared GTR2 archives known). Values copied from templates for a different track are unverified, and in-game behaviour is NOT validated.
 

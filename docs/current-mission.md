@@ -368,7 +368,7 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 |---|---|---|---|
 | Quick | 646 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-29; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 167.9 s. |
 | Normal | 866 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-29; latest passing run was 866 tests, 0 failures/errors, 5 skips in 639.5 s. |
-| Full | 1,575 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,578 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -15001,3 +15001,72 @@ and Short under separate ≤300 s caps, update family coverage and preserve
 per-member provenance. Stop and classify ambiguous or incompatible
 candidate payloads; pivot to another eligible workstream if no safe gain.
 Continue through the steps autonomously.
+
+**Read-only RR1 candidate control (2026-12-29).** All 23 same-stem
+candidates are TGA-named fields with exactly one case-insensitive DDS
+source file each in Hockenheim `Textures`; no duplicate stem/conflicting
+payload was found across the title's Locations tree. All 23 source images
+are JCA-wrapped and decrypt with the `volvo` key to `DDS ` magic. The GP
+TRK searches Hockenheim `Textures`, and the converter already copies and
+decrypts these images to loose output, so the narrow pilot needs a
+field rewrite to an existing mounted DDS, not archive insertion. For
+`METALGREY.TGA`, 412 layout-instance refs point to the sole source
+`METALGREY.DDS` (312 B wrapped, 2,872 B decrypted, decoded SHA-256
+`29e4c61dfc564bd760565895079ce072804837bd2d4aa9d53bb9a982f882f865`).
+The other four residual names have no same-stem source DDS. Require exact
+decoded-source/output byte identity and a selected-TRK texture SearchPath
+before patching; keep this behavior opt-in and RaceRoom1 scoped. The
+source DDS may be an approximation of an absent TGA; do not claim visual
+identity or shader fidelity.
+
+**RaceRoom1 same-stem GP pilot (2026-12-29).** The three focused bridge
+controls passed; normal tier passed 874 tests, zero failures/errors and
+three optional skips in 535.4 s (above 300 s soft budget). The 300 s-capped
+GP rebuild completed in 54.19 s with 4,009 GMTs converted, zero failures
+or errors. The opt-in bridge rewrote 233 exact fields across 196 selected
+GMTs; every rewritten field records raw/decoded source DDS, output DDS
+and GMT before/after hashes. Four absent-source DDS names were refused.
+Full audit parses 3,524/3,524 referenced GMTs and resolves
+15,161/15,197 active refs, a measured **+231** from the exact-only GP
+baseline 14,930/15,197; the remaining 36 slots are the four source-absent
+names. No new MAS, mesh, parse or metadata problems arose; the existing
+source-absent `3d_l_people48.gmt`, one DX9 capacity warning, 26 sequence
+mismatches and three unproven shader names remain. Same-stem source DDS
+is a documented extension substitution, not proven visual identity to
+an absent TGA or runtime acceptance. Evidence: sibling archive
+`conversion-reports/tracks/raceroom1_hockenheim_same_stem_gp_20261229.json`.
+Proceed with National and Short serially under the registered ≤300 s caps,
+requiring no new structural problems and reporting exact per-layout gains.
+
+**RaceRoom1 same-stem family result (2026-12-29 22:56 -0500).** National
+and Short completed in 50.61 and 47.59 s. Their selected full audits parse
+3,214/3,214 and 2,419/2,419 referenced GMTs, resolving
+14,746/14,770 and 11,985/12,001 active refs. Together with GP,
+**41,892/41,968 layout-instance active refs now resolve, up exactly 663
+from the exact-only baseline; 9,157/9,157 referenced GMT instances parse.**
+All three remain `review`. The opt-in rewrote 669 archived-report field
+instances across selected loose GMTs; this field total is not the
+layout-instance active-ref gain denominator. Source/output byte identity,
+selected SearchPath and exact field checks are recorded per edit. The
+remaining 76 refs are `generic_truck_01.dds` (36),
+`vehicle_lift_01.dds` (36), `road1_b.tga` (2) and `road1_s.tga` (2), all
+without same-stem source DDS. Every run has zero conversion failures,
+zero new missing MAS/mesh/GMT parse/metadata problems, while the known
+source-absent `3d_l_people48.gmt` and per-layout shader diagnostics
+(one DX9 capacity, 26 sequence mismatches, three unproven names) remain.
+Evidence: sibling archive
+`conversion-reports/tracks/raceroom1_hockenheim_same_stem_aggregate_20261229.json`
+and three per-layout reports. This is offline structural/material coverage,
+not visual identity to absent TGA images or Wine acceptance. RaceRoom1
+track maturity remains Level 3 partial.
+
+**Next ordered RaceRoom1 stop/reconsideration.** Do not fabricate the four
+remaining texture names or rename shader stages for a clean flag. First
+classify whether exact compatible media exist in the source title's
+non-Location assets or authorized stock target mounts and whether their
+semantics match, using a bounded name/hash/role inventory. Reopen an
+implementation only with unique compatible bytes and a selected mount
+path; otherwise record the source gap and pivot to another simulator's
+unblocked conversion or runtime gate. The source-missing Hockenheim mesh
+is independently documented and should not trigger repeated conversion
+attempts without new source evidence. Continue autonomously.

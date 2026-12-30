@@ -25,9 +25,12 @@ Offline structural validation only - not in-game acceptance.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
+import struct
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 import gmt_format
@@ -142,10 +145,210 @@ def _selected_texture_archive_dir(target: Path, layout_dir: Path,
         f"selected layout does not search location root or Textures: {layout_dir}")
 
 
+def _selected_loose_gmts(target: Path, layout_dir: Path,
+                         location_name: str) -> tuple[dict[str, Path], set[str]]:
+    """Resolve selected TRK mesh names in SearchPath order, refusing conflicts."""
+    import track_material_closure as tmc
+
+    trks = sorted(list(layout_dir.glob("*.trk")) + list(layout_dir.glob("*.TRK")))
+    found: dict[str, Path] = {}
+    conflicts: set[str] = set()
+    files_by_dir: dict[Path, dict[str, list[Path]]] = {}
+    prefix = f"gamedata\\locations\\{location_name}".casefold()
+    for trk in trks:
+        text = trk.read_text(encoding="latin-1", errors="replace")
+        refs = tmc._trk_mesh_refs(text)
+        dirs: list[Path] = []
+        for value in re.findall(r"(?im)^\s*SearchPath\s*=\s*([^\r\n]+)", text):
+            token = value.strip().strip('"').replace("/", "\\").rstrip("\\")
+            folded = token.casefold()
+            if folded != prefix and not folded.startswith(prefix + "\\"):
+                continue
+            parts = token[len(prefix):].strip("\\").split("\\")
+            directory = target
+            for part in parts if parts != [""] else []:
+                if part in (".", "..") or not directory.is_dir():
+                    directory = None
+                    break
+                matches = [p for p in directory.iterdir()
+                           if p.is_dir() and p.name.casefold() == part.casefold()]
+                if len(matches) != 1:
+                    directory = None
+                    break
+                directory = matches[0]
+            if directory is not None and directory.is_dir():
+                dirs.append(directory)
+        for ref in refs:
+            resolved = None
+            for directory in dirs:
+                if directory not in files_by_dir:
+                    index: dict[str, list[Path]] = defaultdict(list)
+                    for path in directory.iterdir():
+                        if path.is_file():
+                            index[path.name.casefold()].append(path)
+                    files_by_dir[directory] = index
+                matches = files_by_dir[directory].get(ref, [])
+                if len(matches) > 1:
+                    conflicts.add(ref)
+                    break
+                if matches:
+                    resolved = matches[0]
+                    break
+            if resolved is not None:
+                if ref in found and found[ref] != resolved:
+                    conflicts.add(ref)
+                else:
+                    found[ref] = resolved
+    for ref in conflicts:
+        found.pop(ref, None)
+    return found, conflicts
+
+
+def bridge_same_stem_dds(location: Path, layout_dir: Path,
+                         target: Path) -> dict:
+    """Opt-in RaceRoom1 TGA-field bridge to unique, mounted source DDS bytes."""
+    location, layout_dir, target = map(Path, (location, layout_dir, target))
+    report = {"version": 1, "remapped_fields": [], "refusals": [],
+              "gmts_changed": 0, "no_fabricated_bytes": True}
+
+    def refuse(reason: str, **context) -> None:
+        report["refusals"].append({"reason": reason, **context})
+
+    try:
+        texture_dir = _selected_texture_archive_dir(target, layout_dir, location.name)
+    except ValueError:
+        refuse("texture_searchpath_missing")
+        return report
+    if texture_dir.parent != target or texture_dir.name.casefold() != "textures":
+        refuse("texture_searchpath_missing")
+        return report
+    source_index: dict[str, list[Path]] = defaultdict(list)
+    for path in location.rglob("*"):
+        if path.is_file() and path.suffix.casefold() == ".dds":
+            source_index[path.stem.casefold()].append(path)
+    gmts, conflicts = _selected_loose_gmts(target, layout_dir, location.name)
+    for ref in sorted(conflicts):
+        refuse("ambiguous_gmt_mount", gmt=ref)
+
+    candidate_cache: dict[str, tuple[str, dict | None]] = {}
+    for ref, gmt_path in sorted(gmts.items()):
+        if gmt_path.suffix.casefold() != ".gmt":
+            continue
+        data = gmt_path.read_bytes()
+        try:
+            if data[8:24] != gmt_format.GMT_MAGIC:
+                raise ValueError("not a new-layout GMT")
+            obj_off = struct.unpack_from("<I", data, 0)[0]
+            if obj_off < 0x174 or obj_off + 8 > len(data):
+                raise ValueError("invalid material table offset")
+            tail = data[obj_off:]
+            count = struct.unpack_from("<I", tail, 4)[0]
+            if not 0 < count <= 4096:
+                raise ValueError("invalid material count")
+            starts = gmt_format._sequential_material_starts(tail, count)
+            if starts is None:
+                raise ValueError("ambiguous material boundaries")
+            materials = gmt_format.parse_gmt(gmt_path.name, data).materials
+            if len(materials) != count:
+                raise ValueError("material count mismatch")
+        except (ValueError, struct.error) as exc:
+            refuse("material_table_ambiguous", gmt=ref, detail=str(exc))
+            continue
+        out = bytearray(data)
+        field_reports = []
+        for material, start in zip(materials, starts):
+            declared = struct.unpack_from(
+                "<I", material.raw, gmt_format.MATERIAL_TEXCOUNT_OFF)[0]
+            records = gmt_format.material_texture_records(material)
+            if len(records) != declared:
+                refuse("texture_records_incomplete", gmt=ref,
+                       material=material.name)
+                continue
+            for rec in records:
+                old = rec["name"]
+                if Path(old).suffix.casefold() != ".tga":
+                    continue
+                context = {"gmt": ref, "material": material.name,
+                           "slot": rec["slot"], "from": old}
+                stem = Path(old).stem.casefold()
+                if stem not in candidate_cache:
+                    sources = source_index.get(stem, [])
+                    if not sources:
+                        candidate_cache[stem] = ("source_dds_absent", None)
+                    elif len(sources) != 1:
+                        candidate_cache[stem] = ("source_stem_ambiguous", None)
+                    else:
+                        source = sources[0]
+                        try:
+                            rel = source.relative_to(location)
+                            output = target / rel
+                            if output.parent != texture_dir:
+                                raise ValueError("output_dds_not_on_texture_searchpath")
+                            raw = source.read_bytes()
+                            decoded = (media_tool.decrypt_jca_bytes(raw, key_name="volvo")
+                                       if raw[:4] == b"\x0f\xb1\xff\xff" else raw)
+                            if not decoded.startswith(b"DDS "):
+                                candidate_cache[stem] = ("source_dds_magic_invalid", None)
+                            elif not output.is_file():
+                                candidate_cache[stem] = ("output_dds_absent", None)
+                            else:
+                                output_bytes = output.read_bytes()
+                                if decoded != output_bytes:
+                                    candidate_cache[stem] = (
+                                        "output_dds_payload_mismatch", None)
+                                else:
+                                    candidate_cache[stem] = ("ok", {
+                                        "source": str(rel),
+                                        "output": str(output.relative_to(target)),
+                                        "source_raw_sha256": hashlib.sha256(raw).hexdigest(),
+                                        "source_decoded_sha256": hashlib.sha256(decoded).hexdigest(),
+                                        "output_sha256": hashlib.sha256(output_bytes).hexdigest(),
+                                        "to": output.name,
+                                    })
+                        except OSError:
+                            candidate_cache[stem] = ("source_or_output_read_error", None)
+                        except ValueError as exc:
+                            candidate_cache[stem] = (str(exc), None)
+                        except Exception:
+                            candidate_cache[stem] = ("source_dds_decode_error", None)
+                reason, info = candidate_cache[stem]
+                if info is None:
+                    refuse(reason, **context)
+                    continue
+                try:
+                    target_name = info["to"].encode("ascii")
+                except UnicodeEncodeError:
+                    refuse("target_field_non_ascii", **context)
+                    continue
+                if len(target_name) > 63:
+                    refuse("target_field_too_long", **context)
+                    continue
+                field_off = obj_off + start + rec["field_offset"]
+                field = data[field_off:field_off + 64]
+                if (len(field) != 64 or b"\0" not in field
+                        or field.split(b"\0", 1)[0] != old.encode("latin-1")):
+                    refuse("texture_field_not_exact", **context)
+                    continue
+                out[field_off:field_off + 64] = target_name + b"\0" * (64 - len(target_name))
+                field_reports.append({**context, **info, "field_offset": field_off})
+        if field_reports:
+            patched = bytes(out)
+            gmt_path.write_bytes(patched)
+            before_hash = hashlib.sha256(data).hexdigest()
+            after_hash = hashlib.sha256(patched).hexdigest()
+            for item in field_reports:
+                item["gmt_sha256_before"] = before_hash
+                item["gmt_sha256_after"] = after_hash
+            report["remapped_fields"].extend(field_reports)
+            report["gmts_changed"] += 1
+    return report
+
+
 def build(location: str | Path, layout: str | Path, target: str | Path,
           limit: int = 0, jobs: int = 1,
           sky_archive: str | None = None,
-          exact_source_only: bool = False) -> dict:
+          exact_source_only: bool = False,
+          same_stem_dds: bool = False) -> dict:
     """Convert one RaceRoom location into ``target`` keeping relative paths.
 
     ``jobs > 1`` converts the GMTs in a bounded process pool (the same worker
@@ -154,13 +357,20 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     location = Path(location)
     layout = Path(layout)
     target = Path(target)
+    if same_stem_dds and not exact_source_only:
+        raise ValueError("same_stem_dds requires exact_source_only")
+    if (same_stem_dds and
+            (location.parent.name.casefold() != "locations" or
+             location.parent.parent.parent.name.casefold() != "raceroomthegame")):
+        raise ValueError("same_stem_dds requires a RaceRoom The Game location")
     target.mkdir(parents=True, exist_ok=True)
     template = raceroom_to_gtr2.DEFAULT_TEMPLATE.read_bytes()
     gmt_format.parse_gmt("template.gmt", data=template)
     report = {"location": location.name, "layout": layout.name,
               "gmt_converted": 0, "gmt_failed": 0, "copied": 0,
               "configs": [], "source_hats_omitted": [], "errors": [],
-              "exact_source_only": exact_source_only}
+              "exact_source_only": exact_source_only,
+              "same_stem_dds": same_stem_dds}
     region = _layout_gdb_region(layout)
     selected_sky = sky_archive or _stock_sky_archive(region)
     shared_mas_names = ["Misc.gtr", selected_sky]
@@ -284,6 +494,10 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 selected_target, archive.name)
             resolution["trk_changed"] = sorted(set(
                 resolution.get("trk_changed", []) + changed))
+    if same_stem_dds:
+        selected_target = target / layout.relative_to(location)
+        report["same_stem_dds_resolution"] = bridge_same_stem_dds(
+            location, selected_target, target)
     return report
 
 
@@ -300,13 +514,16 @@ def main(argv=None) -> int:
                     help="override stock sky MAS (e.g. Skies_South.gtr)")
     ap.add_argument("--exact-source-only", action="store_true",
                     help="add only unambiguous exact RaceRoom source textures")
+    ap.add_argument("--same-stem-dds", action="store_true",
+                    help="RaceRoom1-only opt-in TGA field bridge (requires --exact-source-only)")
     ap.add_argument("--report", default=None, help="write the JSON report here")
     args = ap.parse_args(argv)
     try:
         report = build(args.location, args.layout, args.target, limit=args.limit,
                        jobs=args.jobs, sky_archive=args.sky_archive,
-                       exact_source_only=args.exact_source_only)
-    except OSError as exc:
+                       exact_source_only=args.exact_source_only,
+                       same_stem_dds=args.same_stem_dds)
+    except (OSError, ValueError) as exc:
         print(f"raceroom_track_to_gtr2: {exc}", file=sys.stderr)
         return 2
     if args.report:

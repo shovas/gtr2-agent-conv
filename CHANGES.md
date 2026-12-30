@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-29 22:56:27 -0500
+
+- RaceRoom The Game track conversion has a separate opt-in `--same-stem-dds` bridge that changes TGA material fields only when a unique source DDS decodes to the byte-identical mounted output image. All three Hockenheim layouts gained 663 resolved active texture-reference instances, reaching 41,892/41,968 across 9,157 parsed referenced GMT instances. The 76 remaining refs, one source-absent mesh per layout and shader diagnostics keep the family in offline review; rendering fidelity and runtime acceptance remain unverified.
+
 ## 2026-12-29 22:35:41 -0500
 
 - A fresh exact-source RaceRoom The Game Hockenheim census measured all three converted layouts. Full offline audits parsed 9,157/9,157 referenced GMT instances and resolved 41,229/41,968 active texture refs. Each layout retains one source-absent mesh and shader diagnostics, so all three remain review; runtime and fidelity are unverified. Sixteen exact source textures were added to each selected layout, while 23 residual TGA names have same-stem source DDS candidates for a provenance-checked follow-up.

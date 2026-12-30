@@ -5,6 +5,7 @@ location and verifies the decrypted TRK, the SimBin AIW and the converted
 GMTs. Skips when the corpus is absent.
 """
 import os
+import hashlib
 import sys
 import tempfile
 import unittest
@@ -26,6 +27,110 @@ RR = CORPUS_ROOT / "RaceRoomTheGame" / "GameData" / "Locations" / "Hockenheim"
 
 
 class RaceRoomTrackPackageTest(unittest.TestCase):
+    def test_same_stem_dds_bridge_proves_payload_and_mount(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            source = root / "Locations" / "Example"
+            textures = source / "Textures"
+            textures.mkdir(parents=True)
+            (textures / "METALGREY.DDS").write_bytes(b"\x0f\xb1\xff\xffwrapped")
+            (textures / "AMBIG.DDS").write_bytes(b"DDS " + b"first")
+            other = source / "Other"
+            other.mkdir()
+            (other / "ambig.dds").write_bytes(b"DDS " + b"second")
+            (textures / "WRONG.DDS").write_bytes(b"DDS " + b"source")
+            target = root / "out"
+            (target / "Textures").mkdir(parents=True)
+            (target / "Models").mkdir()
+            selected = target / "Selected"
+            selected.mkdir()
+            (target / "Textures" / "METALGREY.DDS").write_bytes(b"DDS " + b"metal")
+            (target / "Textures" / "WRONG.DDS").write_bytes(b"DDS " + b"different")
+            gmt = _gmt([("MAT", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                         ("METALGREY.TGA", "AMBIG.TGA", "MISSING.TGA", "WRONG.TGA"), b"")])
+            mesh = target / "Models" / "M.gmt"
+            mesh.write_bytes(gmt)
+            unused = target / "Models" / "UNUSED.gmt"
+            unused.write_bytes(gmt)
+            (selected / "Selected.trk").write_bytes(
+                b"CUBEASF\r\nSearchPath=GAMEDATA\\LOCATIONS\\Example\\Models\r\n"
+                b"SearchPath=GAMEDATA\\LOCATIONS\\Example\\Textures\r\n"
+                b"MeshFile=M.gmt\r\n")
+            with patch("media_tool.decrypt_jca_bytes", return_value=b"DDS metal") as decrypt:
+                report = raceroom_track_to_gtr2.bridge_same_stem_dds(
+                    source, selected, target)
+            decrypt.assert_called_once_with(b"\x0f\xb1\xff\xffwrapped",
+                                            key_name="volvo")
+            self.assertEqual(report["gmts_changed"], 1)
+            self.assertEqual(len(report["remapped_fields"]), 1)
+            field = report["remapped_fields"][0]
+            self.assertEqual((field["from"], field["to"]),
+                             ("METALGREY.TGA", "METALGREY.DDS"))
+            self.assertEqual(field["source_decoded_sha256"], field["output_sha256"])
+            self.assertEqual(field["output_sha256"],
+                             hashlib.sha256(b"DDS metal").hexdigest())
+            self.assertEqual({x["reason"] for x in report["refusals"]},
+                             {"source_stem_ambiguous", "source_dds_absent",
+                              "output_dds_payload_mismatch"})
+            names = [r["name"] for m in gmt_format.parse_gmt(mesh.name, mesh.read_bytes()).materials
+                     for r in gmt_format.material_texture_records(m)]
+            self.assertEqual(names, ["METALGREY.DDS", "AMBIG.TGA", "MISSING.TGA",
+                                     "WRONG.TGA"])
+            self.assertEqual(unused.read_bytes(), gmt)
+            self.assertEqual(raceroom_track_to_gtr2.bridge_same_stem_dds(
+                source, selected, target)["gmts_changed"], 0)
+
+    def test_same_stem_dds_bridge_refuses_missing_mount_and_bad_table(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            source = root / "Locations" / "Example"
+            (source / "Textures").mkdir(parents=True)
+            (source / "Textures" / "METALGREY.DDS").write_bytes(b"DDS x")
+            target = root / "out"
+            (target / "Textures").mkdir(parents=True)
+            (target / "Models").mkdir()
+            selected = target / "Selected"
+            selected.mkdir()
+            (target / "Textures" / "METALGREY.DDS").write_bytes(b"DDS x")
+            mesh = target / "Models" / "M.gmt"
+            raw = _gmt([("M", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                         ("METALGREY.TGA",), b"")])
+            mesh.write_bytes(raw)
+            trk = selected / "Selected.trk"
+            trk.write_bytes(b"SearchPath=GAMEDATA\\LOCATIONS\\Example\\Models\r\n"
+                            b"MeshFile=M.gmt\r\n")
+            report = raceroom_track_to_gtr2.bridge_same_stem_dds(
+                source, selected, target)
+            self.assertEqual(report["remapped_fields"], [])
+            self.assertEqual(report["refusals"][0]["reason"],
+                             "texture_searchpath_missing")
+            trk.write_bytes(trk.read_bytes().replace(
+                b"MeshFile=M.gmt", b"SearchPath=GAMEDATA\\LOCATIONS\\Example\\Textures\r\nMeshFile=M.gmt"))
+            broken = bytearray(raw)
+            import struct
+            struct.pack_into("<I", broken, 0x174 + 8 + 0x3C8, 129)
+            mesh.write_bytes(broken)
+            report = raceroom_track_to_gtr2.bridge_same_stem_dds(
+                source, selected, target)
+            self.assertEqual(report["remapped_fields"], [])
+            self.assertEqual(report["refusals"][0]["reason"],
+                             "material_table_ambiguous")
+
+    def test_same_stem_dds_build_flag_requires_exact_source_only_and_rr1(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            with self.assertRaisesRegex(ValueError, "requires exact_source_only"):
+                raceroom_track_to_gtr2.build(
+                    root / "RaceRoomTheGame/GameData/Locations/X",
+                    root / "RaceRoomTheGame/GameData/Locations/X/L",
+                    root / "out", same_stem_dds=True)
+            with self.assertRaisesRegex(ValueError, "RaceRoom The Game"):
+                raceroom_track_to_gtr2.build(
+                    root / "RaceRoomTheGame2/GameData/Locations/X",
+                    root / "RaceRoomTheGame2/GameData/Locations/X/L",
+                    root / "out", same_stem_dds=True, exact_source_only=True)
+            self.assertFalse((root / "out").exists())
+
     def test_bounded_package_has_trk_aiw_and_gmts(self):
         layout = RR / "HockenheimGP"
         if not (layout / "HockenheimGP.trk").is_file():
