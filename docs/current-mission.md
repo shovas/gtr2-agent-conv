@@ -16857,3 +16857,50 @@ matrix and §13.4, prioritizing unsupported content or install completeness;
 register source denominator, competing approaches and bounded validation
 before execution. Continue autonomously through ordered steps, pivot on a
 precise local blocker, and do not wait for another planning run.
+
+#### Next breadth card — SCGT full selected-car material dependency census (2026-12-30)
+
+**Decision and expected benefit.** The 56/56 SCGT car packages and 336/336
+CDB VRLs passed structural conversion, and the 56-car/40-track combined
+install passed offline. Yet the family-wide selected material dependency
+denominator is unmeasured; the G01BMWA representative alone has 16
+source-named BMP references absent from its package and stock TALENT. A
+complete 56-car audit can distinguish a few repeated selector names from a
+family-wide coverage gap and correct the Level 4 partial claim. A two-title
+F1 combined install is the next alternative but both F1 products already
+have fresh clean track/car batches; SCGT's unmeasured dependency is cheaper
+and more discriminating. Do not revisit source-absent SCGT track `FLGB.BMP`
+or fabricate car images.
+
+**Ordered execution and bounds.** Use the exact 56 `.VEH` identities in
+read-only `SportsCarGtUsa/dat/VEHICLE.MAS` and six selected CDB VRLs/car
+from `Mas/CDB.MAS`; hash both archives before/after. Run focused SCGT car
+and package quick tests first. If no current identity-matched converted
+56-car output survives the prior install cleanup, make a secure fresh
+scratch directory under `${TMPDIR:-/tmp}` and run one serial
+`scgt_car_to_gtr2.py --all` conversion, ≤300 s and ≤1 GiB output. Confirm
+56 converted, 56 clean structural/package audits, 336 VRLs converted,
+zero failed VRLs. Then enumerate **every actual selected GMT** in each
+package archive, parse active material texture records, and resolve exact
+basenames only against that package's local files/archive members plus the
+explicit stock `TALENT.GTR` shared mount. Record active/resolved/missing
+slot counts by car, GMT, material, selector/slot, and name; separate
+package-local from stock-shared resolution. Compare missing names against
+the read-only 61-MAS/loose SCGT source member inventory for exact or unique
+same-stem candidates, preserving payload hashes only where a candidate is
+actually read. Cap audit at 300 s; one process, nice/ionice, no Wine, no
+game bytes in git. Primary agent owns plan, validation, aggregate and docs;
+one read-only delegate may review exact APIs and evidence. Archive compact
+reports and the audit method, not converted game assets.
+
+**Acceptance and stops.** Require 56/56 source identities, all selected
+GMTs parsed, complete active-slot denominator, source archive hashes stable,
+and no converter/package regressions. Stop on source drift, timeout,
+parse failure, missing stock mount, unexpected selected GMT count, or space
+cap; preserve partial evidence and classify the narrow cause. Count repeated
+textures per car/slot separately from unique names and unique source files.
+Update mission/matrix and negative results with measured coverage and
+source provenance. Offline material lookup does not prove runtime loading,
+road rendering, vehicle physics or source-image fidelity. Continue through
+the steps autonomously; if this branch blocks, move to the next unblocked
+breadth package without waiting for another planning run.
