@@ -903,6 +903,20 @@ stable measured neutral gate before any clutch interpretation. Evidence:
 `runtime-evidence/gtr1-f550-throttle-acquisition-20261230.wb78be0b/` in
 the sibling archive (`outcome_review.json`, telemetry CSV, trace).
 
+**2026-12-30 Lexus LISF #1 rising-duty neutral launch did not test
+movement:** The exact converted Lexus/Orchard pair repeated Wine Level 5
+without a new dump or blocking loader error. A registered 20 Hz digital
+throttle condition raised duty from 0.20 to 0.41; 108 neutral-target samples
+and 216 physical input transitions showed a brief measured throttle peak
+of 0.525 and RPM peak of 955, then idle near 818. The neutral RPM gate
+was not reached, so first gear, clutch release and movement were never
+attempted. This rejects interpreting zero movement as a vehicle or track
+physics failure and bars repeating the same rising-duty condition. A
+separately registered neutral-only fixed-duty input transfer test or a
+different actuation method would be needed before a guarded gear/clutch
+trial. Evidence: `runtime-evidence/
+lexus-controlled-launch-20261230.6pb8MsN4/` in the sibling archive.
+
 **2026-12-30 F1 2002 Ferrari + Hungary normal-output pair stops before
 session load:** The registered one-shot Wine 11.22 run of the fresh,
 offline-audit-clean converted pair failed after `Options::Setup`, before

@@ -16623,3 +16623,80 @@ The archived Volvo/Anderstorp Level 6 PLR passes that check and is the
 candidate base for a private scratch profile with exact Lexus/Orchard
 selection. This passes the identity and short-corridor preflight, but
 does not establish a safe pit-to-main merge or pit assignment.
+
+**Registered short-probe result (2026-12-30):** a separately registered
+Wine 11.22 condition reused the byte-identical Level 5 pair and passed
+read-only exact-hash preflight, canonical environment checks and the
+selected historical PLR binding check. Evidence:
+`../gtr2-project-archive/runtime-evidence/
+lexus-controlled-launch-20261230.6pb8MsN4/` (`preregistration.json`,
+`run1/summary.json`, 20 Hz telemetry CSV, physical-input event CSV,
+trace, screenshots and `outcome_review.json`). The selected CAS initialized,
+`PlayerFile::Restart` occurred, the drive view was 97.41% nonblack, the
+new HAT matched the Level 5 1,064,813-byte hash, and exact `LISF #1`
+telemetry was found. No new client minidump or blocking CUBE error occurred.
+The private runner returned **control-limited failure** after 53.7 s total:
+108 neutral-target samples over about 5.4 s raised 20 Hz throttle pulse
+duty from 0.20 to 0.41, with 216 recorded physical input transitions.
+Measured throttle briefly reached 0.387/0.525 at t=4.520/4.570 s and RPM
+rose from about 818 to 955, then fell to idle. The neutral RPM gate was not
+reached; first gear, clutch release and movement were **not attempted**.
+This shows a live but unsustained input response, not a car, track or
+physics failure. The exact rising-duty condition is spent; do not repeat
+it. A distinct fixed-duty 0.45 neutral-only transfer test with immediate
+over-rev/motion guards could distinguish upper-duty dwell from latency,
+but it has no direct conversion benefit and is deferred behind the GTL
+material-closure breadth card below. The runner restored the exact
+original stock PLR, archived/removed the generated HAT, left zero new
+client dumps and symlinks, and freed the Wine/Xvfb slot. All selected
+sandbox and source hashes stayed unchanged. Wine rewrote `user.reg` and
+`system.reg`; the read-only environment recheck still passes all 24 checks
+with the no-op debugger settings intact. No Level 6, lap, visual-fidelity,
+title-wide or native-Windows promotion follows.
+
+#### Next ordered breadth work — GTL full strict track-material closure (2026-12-30)
+
+**Why now:** GT Legends has 11/11 location roots and 29/29 car roots / 96
+cars converted offline, but the retained Anderstorp track harness report
+sampled only three GMTs. There is no discovered family-wide full/strict
+material-closure report. This leaves the selected mount and active texture
+coverage of an 11-root, approximately 25-layout family unknown. A full
+Anderstorp pilot can reveal a source-backed converter repair or quantify
+the residual before the other ten roots. This is more project-wide benefit
+than another Lexus input-controller probe. GTR1's 1,442 divergent selected
+GMT occurrences and 6,456 texture residuals have documented role/loader
+blockers and are not substitutes for this work.
+
+**Scope and method:** primary agent owns decision, tests, audits, reports,
+mission and commit; a read-only delegate may identify exact existing CLI
+and evidence paths. Confirm the authoritative GTL source root and any
+current retained converted Anderstorp output by hashes and source counts.
+Run the relevant focused quick tests before a regeneration; no converter
+code change is initially planned, so do not escalate tests without a
+concrete risk. If the retained output is current and source-identical,
+audit it first; otherwise rebuild just Anderstorp serially using the
+current GTL driver, one worker and ≤600 s. Independently audit all three
+selected TRKs, every referenced GMT and every active texture slot with
+**full and strict mounted** resolution, recording selected mount lists,
+exact source/output image provenance, shader-stage findings, AIW/GDB and
+missing scene/mesh/MAS checks. Preserve per-layout denominators and avoid
+double-counting shared assets as unique physical files. The pilot passes
+its structural gate at zero failed conversions, zero unparsed referenced
+GMTs and zero blocking selected scene/mesh/config refs; unresolved texture
+and shader findings must be counted and traced, not silently relabeled.
+Stop a root on identity, count, mount ambiguity, runtime/resource or
+provenance mismatch; do not guess same-stem aliases. Any proposed repair
+requires a separate source-backed, bounded plan and focused tests.
+
+**Expansion and acceptance:** only after a coherent pilot report, continue
+serially through the ten other discovered GTL location roots, ≤600 s/root,
+one process and ≤2 GiB incremental scratch; archive compact reports rather
+than game payloads. Report both per-layout and family aggregates with
+source inventory denominators, strict mounted texture closure and exact
+residual names/slots. Record whether this measurably advances coverage;
+offline closure does not establish Wine Level 5, driving or source visual
+fidelity. Update the conversion matrix, mission queue, negative-results
+index for rejected assumptions and archive manifest with the measured
+result. Continue through the ordered steps autonomously while prerequisites
+and resources allow; on a precise blocker, record it and move to the next
+eligible item without waiting for another planning run.
