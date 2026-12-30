@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 10:47:46 -0500
+
+- A fresh Game Stock Car StockV8 34-car package is structurally clean, while its full selected-CAS audit resolves 2,373/2,403 active image slots across 186 parsed GMT occurrences. The 30 residual wheel slots use three image names absent from the checked source vehicle assets. This is partial offline material closure; the prior representative Wine evidence remains separate.
+
 ## 2026-12-30 09:41:06 -0500
 
 - A fresh NT2004 Aarons99 car package remains structurally clean, while a full selected-CAS audit resolves 94/110 active image slots in the 53 unambiguous referenced GMTs. Sixteen missing slots come from the stock GTR2 fallback material, and 15 other selected mesh references have differing source-backed mounted candidates. This is a partial offline result; the existing representative Wine load is a separate, narrower finding.

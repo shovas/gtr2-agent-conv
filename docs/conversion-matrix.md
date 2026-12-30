@@ -185,6 +185,21 @@ and a representative Wine load/render/telemetry pass remains valid; neither
 establishes complete material or title-wide fidelity coverage. Evidence:
 `../gtr2-project-archive/conversion-reports/vehicles/sce-stockv8-selected-material-20261230.0ex3d9/`.
 
+## Game Stock Car StockV8 selected-car material census (2026-12-30, offline)
+
+A fresh 34-car package has zero structural audit problems. Its three selected
+CAS files reference 186/186 parsable GMT occurrences and resolve
+2,373/2,403 active image slots, with zero image ambiguities. The 30 missing
+slots request `CLEARLED.TGA` (6), `F309_WHEEL_B.DDS` (12), or
+`F309_WHEEL_B_S.DDS` (12). All three names are absent from the nine readable
+source vehicle MAS tables and loose files under `GameData/Vehicles`. The
+distinct mounted inventory parses 306/306 GMTs and resolves 4,137/4,167
+active slots, with the same misses. Source hashes stayed unchanged. This is
+partial offline material closure; the existing representative Wine evidence
+and Level 4 car packaging status are separate. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/
+gsc-stockv8-selected-material-20261230.eOanZH/`.
+
 ## NT2004 Aarons99 selected-car material pilot (2026-12-30, offline)
 
 A fresh one-car Chevy/Aarons99 conversion using the registered `main.dmp`

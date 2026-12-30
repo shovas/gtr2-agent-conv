@@ -17776,3 +17776,279 @@ source-authored materials, stock template identity drifts, tests regress,
 or budget is hit; preserve a precise blocker and pivot. A successful pilot
 may justify a later measured affected-root sweep, not an immediate
 NT2004-wide claim. Continue through eligible steps autonomously.
+
+**Converter-card gate result (2026-12-30; deferred, no shipped code).**
+Emit-time provenance and the guarded stock `RMBLA.DDS` stage were prepared
+in a four-file patch. Focused quick tests on the final diff passed **2/2**
+in 0.67 s, including negative controls for missing proof, changed template
+hash, unproven loose/archive GMT and altered stock DDS. The selected
+shared-code normal tier (`python3 run_tests.py --mode normal`) exceeded its
+300 s target and was stopped after ~11 minutes with workers intermittently
+blocked on shared corpus I/O. It produced **no aggregate pass/fail result**;
+the isolated 21-test subprocess output is not a normal-tier pass. No
+conversion pilot or refresh followed. The unverified diff was preserved at
+`../gtr2-project-archive/conversion-reports/vehicles/
+nt2004-proven-template-deferred-20261230.AoKK0z/implementation.patch`
+(SHA-256 `927d58e759365d1bc4314f10bb59af859ed46bfc7c8d418897b90602b9512824`),
+with quick/aborted-normal logs and an independently passing
+`git apply --check`; the four edited source/test files were restored to
+HEAD. Reconsider when shared corpus I/O permits a complete normal tier
+within the repository budget, then reapply/review the patch, rerun focused
+quick and normal, and only afterward run the bounded Aarons99 pilot. Do
+not substitute a narrower module selection for the required normal gate
+or claim the 16 slots repaired yet. Continue another eligible work item.
+
+**BMW image A/B control gate and one diagnostic follow-up (2026-12-30).**
+The first registered control-only session stopped before practice/track:
+`vidman.cpp 529: CUBE error : Error setting video mode 1280 x 1024 x 8`
+violated its zero-CUBE gate. It reached `Options::Setup` and a splash but
+not a visible menu, selected track or cockpit; zero minidumps, no A/B
+launches, owned processes cleaned. Preserve the original failure and
+registration in `../gtr2-project-archive/runtime-evidence/
+bmw-cas-image-ab-20261230/`. The earlier passing BMW trace lacks this
+warning; no blanket exception is justified. A separate **one-run,
+control-only** diagnostic may test whether this *exact single startup
+line* is non-blocking, with no config or content change, a freshly reset
+hash-verified prefix, private `:181`, one 120 s serial launch and no
+retry. Register the exception before launch; all other CUBE/material/TRK
+errors, minidumps, wrong car/track, missing Restart, absent visible arms,
+or timeout remain hard stops. Require menu within 60 s and the registered
+cockpit crop/neutral color criterion. This run cannot rescue the first
+registration or authorize A/B by itself. If it passes, independently
+review and write a new A/B registration; if it fails, preserve the exact
+stage and pivot to the verified offline converter work. Do not launch
+while shared normal tests or another runtime run are active.
+
+**Control-only diagnostic preflight blocker (2026-12-30; no second launch).**
+After the normal test run stopped, fresh private prefix/sandbox hashes
+passed, but authoritative `runtime_harness.py --classify` returned
+**blocked**: the user i686 NVIDIA ICD JSON points at missing
+`/tmp/opencode/nvidia-580.196.07-extract/32/libGLX_nvidia.so.0`.
+The host system's found `libGLX_nvidia.so.0` is x86_64. The agent stopped
+before launching the registered diagnostic and cleaned its owned Xvfb;
+the first failed control and A/B no-run state remain unchanged. The
+documented durable backup
+`../gtr2-restored-runtime-20261215/nvidia-580.196.07-extract/32/`
+contains an ELF i386 `libGLX_nvidia.so.580.196.07` and an ICD JSON whose
+absolute library path names that backup. Next, verify backup integrity
+and run read-only environment classification with explicit backup ICD
+and library path. If the check passes, register one **new** control-only
+environment-repaired run with exact env/hash and the same strict
+session/crop/error gates; do not mutate the pinned `/tmp` runtime or
+accept the earlier video-mode warning as harmless. If the backup is
+incompatible with the current driver or missing dependencies, record the
+exact failure and pivot. No A/B launch is eligible until a control passes.
+
+**Backup ICD result and version guard (2026-12-30).** The documented
+backup's i686 ICD JSON and ELF32 `libGLX_nvidia.so.580.196.07` are present,
+with matching mirror JSON and no broken backup symlink. Explicit
+`runtime_harness.py --classify --icd-path <backup i686 JSON> --icd-path
+<host x86_64 JSON>` returns `ok`, zero blockers/warnings, while default
+classification still sees the stale user ICD. This is only a file-path
+check; it does not load Vulkan. The host driver is **580.196.11** and
+indexed runtime guidance warns against mixing NVIDIA user-space versions.
+Therefore the environment-repaired control registration remains **unrun**;
+do not accept the `.07` backup for this `.11` host on classifier output
+alone. Next locate a matching, provenance-verified **580.196.11 i686**
+userspace library/ICD, preferably from a local retained asset or official
+extract-only driver archive in private scratch, without installing into
+system or modifying pinned runtime. Validate 32-bit architecture, version,
+library dependency closure and actual Vulkan device enumeration if an i386
+helper exists. Register and run a new one-shot control only after the
+matching runtime passes preflight; otherwise record the exact missing
+artifact as a local runtime blocker and continue offline work. Evidence:
+`../gtr2-project-archive/runtime-evidence/bmw-cas-image-ab-20261230/
+control_diagnostic_run/backup_icd_integrity_and_classification.json`.
+
+**Next runtime-environment repair card — exact host-matched i686 NVIDIA
+(registered 2026-12-30).** No 580.196.11 i386 library/archive was found in
+the inspected local user scratch, backups, package caches or installed
+RPMs; the only present local i386 driver is 580.196.07. NVIDIA's
+[official 580.196.11 index](https://download.nvidia.com/XFree86/Linux-x86_64/580.196.11/)
+lists the 380 MB full `NVIDIA-Linux-x86_64-580.196.11.run`, and its
+[SHA-256 sidecar](https://download.nvidia.com/XFree86/Linux-x86_64/580.196.11/NVIDIA-Linux-x86_64-580.196.11.run.sha256sum)
+records `ffc99e852d31cc0d01d246a35374c8ff18035b4adb328ead4cd06ef878dac57e`.
+NVIDIA's [package guidance](https://download.nvidia.com/XFree86/Linux-x86_64/580.196.11/README/selectdriver.html)
+says the full archive contains 32-bit compatibility binaries; its
+[FAQ](https://download.nvidia.com/XFree86/Linux-x86_64/580.196.11/README/faq.html)
+documents `--extract-only`. Use the exact official full archive, not
+`-no-compat32`. In a secure task-owned `/home` scratch directory, after
+`df`/limits checks, download only the archive and checksum sidecar with
+bounded time/size; verify the exact SHA before running `sh ...
+--extract-only` **without sudo**. Inspect the extracted 32-bit GLX/Vulkan
+libraries with `file`, hash them, check dependency closure, and construct
+a private absolute-path i686 ICD JSON selecting only version 580.196.11.
+Do not install drivers, alter host/user ICDs, change pinned `/tmp` runtime,
+or copy game data into git. Cap new scratch at 1.5 GiB (the archive plus
+extraction and small logs); stop on checksum mismatch, missing compat32,
+wrong ELF class/version, dependency failure or space/budget limit. Preserve
+small provenance/verification reports in the evidence archive, not the
+large driver payload. If read-only explicit-ICD classification and a
+bounded actual 32-bit Vulkan probe pass, write a fresh one-shot BMW
+control registration with the exact matching env and prior strict
+menu/session/crop/error gates; a classifier file-existence pass alone is
+insufficient. Continue to A/B only after a control passes and a separate
+registration is reviewed. User authorization for this reversible task is
+already present in the active execute-the-plan request; no push/install
+is authorized.
+
+**Official archive acquisition gate result (2026-12-30).** The exact
+398,362,484-byte official full runfile and sidecar were downloaded to
+task-owned `/home` scratch; `sha256sum -c` matched the pinned
+`ffc99e852d31cc0d01d246a35374c8ff18035b4adb328ead4cd06ef878dac57e`.
+Unprivileged `--extract-only` completed, but the **full extraction grew
+task scratch to 1.9 GiB, exceeding the registered 1.5 GiB cap**. The agent
+stopped before classifier/probe. Before receiving the stop message, it
+removed only the extracted non-32-bit portion of its own task directory;
+the hash-verified runfile and 392 MiB extracted `32/` subset remain, total
+772 MiB. This cleanup cannot retroactively make the original budget pass.
+No system, pinned runtime, corpus or repo files were changed.
+
+**Separate bounded continuation (registered 2026-12-30).** Reuse only the
+retained hash-verified runfile and extracted `32/` tree at
+`/home/isiconv/bmw-cas-image-ab.tr879g/scratch/
+nvidia-580.196.11-compat32.iHUlk3/`; do not repeat full extraction.
+Verify the sidecar/hash again, inventory the retained 32-bit libraries,
+prove `libGLX_nvidia.so.580.196.11` is ELF32 and that needed symlinks and
+non-NVIDIA X11 dependencies resolve without mixing `.07` NVIDIA libraries.
+Keep task-owned scratch ≤1.0 GiB total and `/home` free-space headroom;
+stop on any mismatch/dependency gap. Create a private absolute-path i686
+ICD JSON, then run explicit-ICD read-only classifier with this exact .11
+tree and the host x86_64 ICD; run a bounded i386 Vulkan enumeration only
+if a suitable helper exists, and preserve small logs/hashes under
+`../gtr2-project-archive/runtime-evidence/
+nvidia-i686-580.196.11-check-20261230/`. A file-presence classifier pass
+alone cannot justify a game launch. If no i386 enumeration is available,
+state that limit and register a one-shot BMW control with DXVK device-log
+evidence and strict session gates before any Wine execution. Do not run
+the A/B until that control passes. Continue autonomously within the
+new bound; no install, push or mutation of pinned/runtime system assets.
+
+**Matched-i686 continuation result (2026-12-30).** The retained exact
+580.196.11 `32/` tree is ELF32; private soname aliases resolve only to
+versioned non-NVIDIA ELF32 libraries in the durable Steam Runtime backup.
+The `.11` NVIDIA GLX dependencies resolve from `.11/32`, with no `.07`
+NVIDIA path in the effective library path. A private i686 ICD JSON points
+to the `.11` GLX library. Explicit runtime classification with `d3d9=n`
+returns `ok`, zero blockers/warnings. The first actual i386 Vulkan helper
+probe failed **before Vulkan enumeration**: the host
+`/lib/ld-linux.so.2` loaded the durable SteamRT `libc.so.6`, producing
+`undefined symbol __tunable_is_initialized, version GLIBC_PRIVATE`.
+This is a loader/libc pairing failure, not evidence that the .11 ICD
+works or fails. Stop this registered continuation at its dependency gate;
+no GTR2 launch. Preserve the exact command/output and ELF identities in
+`../gtr2-project-archive/runtime-evidence/
+nvidia-i686-580.196.11-check-20261230/`.
+
+**Next one-shot loader-paired probe (registered 2026-12-30).** Verify the
+durable Steam Runtime i386 `ld-linux.so.2` and `libc.so.6` are the matched
+pair from the same platform tree, with hashes and ELF32 identity. Run the
+same read-only i386 Vulkan helper **once** through that explicit loader,
+with only the private `.11` NVIDIA directory and exact durable i386
+non-NVIDIA aliases in its library path; cap at 15 s and preserve stdout,
+stderr, exit, and any NVIDIA device/API result. Stop on another loader
+error, missing dependency, mismatch, timeout, or non-NVIDIA-only device.
+Do not change the user/system/pinned ICD or launch Wine under this card.
+A passing i386 enumeration plus the existing classifier pass supports a
+fresh one-shot BMW control registration; it does not establish CAS
+duplicate lookup.
+
+**Matching-loader probe result (2026-12-30).** With the verified matching
+ELF32 Steam Runtime `ld-linux.so.2`/`libc.so.6` pair, the one-shot i386
+Vulkan helper exited 1 immediately: `vkCreateInstance ... failed:
+ERROR_INCOMPATIBLE_DRIVER (-9)`. It enumerated no NVIDIA device/API;
+the `.11` ICD file-presence classifier pass is therefore **not** runtime
+readiness. Task scratch stayed at 808,568,858 B, below the new 1.0 GiB
+cap. Logs, exact command/env, dependency/symlink hashes and the initial
+cap breach are in `../gtr2-project-archive/runtime-evidence/
+nvidia-i686-580.196.11-check-20261230/`. Do not launch GTR2 or the BMW
+A/B while the i386 Vulkan instance cannot be created. Review the loader
+diagnostic and effective ICD/library selection read-only; register at
+most one new discriminating probe if it can distinguish a specific
+configuration cause. If no such hypothesis survives, mark this local
+runtime branch blocked on a working i386 Vulkan stack and pivot to
+offline conversion/coverage work rather than repeating launch attempts.
+
+**Next independent offline breadth card — Game Stock Car StockV8 selected-CAS
+material census (registered 2026-12-30).** This is **GameStockCar**, distinct
+from the completed Stock Car Extreme StockV8 audit. The archived GSC batch
+`../gtr2-project-archive/conversion-reports/vehicles/
+gsc_full_batch_20261215.json` covers two roots/35 cars; StockV8 accounts
+for 34 cars and 104 meshes, structurally clean but only five sampled GMTs.
+No retained current GSC StockV8 package was found. Verify and register the
+read-only source `../isimotor/GameStockCar/GameData/Vehicles/StockV8`
+(~296 MiB), corpus/config overlay identity and baseline report before
+working. After a scoped quick gate on unchanged converter/auditor code,
+run `vehicle_batch.py --family gsc --only StockV8 --jobs 1` to secure
+task-owned scratch, then opt-in `vehicle_package_report.py
+--full-material-closure` against the fresh package and correct Vehicles
+content root. Cap conversion+audit at 300 s, new scratch at 1 GiB, one
+worker, no Wine. Record selected-CAS/mesh/image and distinct mounted
+inventory denominators, exact ambiguous/missing names, source/candidate
+hashes, output readback, and post-run source integrity. Stop on source
+drift, converter regression, budget, or unsupported CAS semantics. If a
+reusable source-backed material gap appears, plan only an affected-root
+fix; if clean, report offline closure without runtime or fidelity
+promotion. Preserve exact reports in a new sibling archive folder and
+continue the ordered queue autonomously.
+
+**One-variable i386 ICD-list discriminator (registered 2026-12-30).** The
+matching-loader `vkCreateInstance` failure used a `VK_ICD_FILENAMES` list
+containing both private i686 `.11` and host x86_64 NVIDIA JSONs. The
+helper's full dependency closure has no unresolved sonames or `.07`
+NVIDIA path, and failure occurred before any display surface request.
+Make **one** ≤15 s read-only helper run with the same executable,
+matching loader/libc, library path, private `.11` ICD bytes, device,
+timeout and environment, changing only `VK_ICD_FILENAMES` to the single
+private i686 JSON. Register the exact prior and new manifest strings,
+hashes, expected `vkCreateInstance` outcomes, and stop conditions first.
+Preserve stdout/stderr/exit and device/API enumeration. If it succeeds,
+the mixed-architecture manifest list was causal in this setup; if it
+returns the same `-9`, stop this diagnostic branch and record a working
+i386 Vulkan ICD/device initialization as the exact runtime blocker.
+Do not launch GTR2 or infer CAS lookup from this probe. Keep task-owned
+driver scratch ≤1.0 GiB and coordinate with the GSC offline conversion
+so no heavy validation runs overlap.
+
+**Game Stock Car StockV8 selected-CAS census result (2026-12-30).** The
+registered scoped quick gate passed 113/113 in 9.10 s. A fresh one-root
+conversion produced 34 cars, 104 meshes and 426 archive members in 48.05 s,
+with zero conversion errors, invalid cars, structural package problems or
+source-compare differences. The opt-in audit parsed 186/186 selected-CAS
+GMT occurrences and resolved 2,373/2,403 active image slots; the 30
+unresolved slots are `CLEARLED.TGA` (6), `F309_WHEEL_B.DDS` (12) and
+`F309_WHEEL_B_S.DDS` (12), all in selected StockV8 wheel GMTs. There were
+zero selected image ambiguities or GMT parse errors. The distinct
+CAS×mounted inventory parsed 306/306 GMTs and resolved 4,137/4,167 active
+image slots, with the same 30 misses. An exact-name scan found none of the
+three names in the nine readable GSC `GameData/Vehicles` MAS tables or its
+loose files; this does not exclude target global resources or prove the
+client's lookup behavior. Source manifest SHA-256 was unchanged
+(`158729577223548f6906f06615c1eca8ff7d9bdddaaef13ee5e1b336b4b27426`);
+the 56-file output manifest SHA-256 was
+`9828629b6f86910c45cac86f3424064f74306fa68dcf9e0e9d97203502e3f7e7`.
+Conversion plus audit took 51.91 s and used 112,463,925 B of new scratch,
+within the 300 s/1 GiB card. The audit's exit 1 denotes partial material
+closure, not package corruption. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/
+gsc-stockv8-selected-material-20261230.eOanZH/`. Preserve GSC car
+Level 4 structural status and the earlier narrow Wine evidence separately;
+do not synthesize these three images. Reconsider a source-backed repair
+only with new image provenance or a controlled target lookup result. The
+next eligible independent package should come from the §13.4.3 breadth
+queue; do not wait for another planning run.
+
+**One-variable i386 ICD-list result (2026-12-30).** Removing the host
+x86_64 JSON from `VK_ICD_FILENAMES` while keeping the private matching
+i686 `.11` ICD, matching loader/libc, helper and library path fixed did
+not create a Vulkan instance: exit 1, empty stdout, stderr
+`vkCreateInstance ... ERROR_INCOMPATIBLE_DRIVER (-9)`, no device/API.
+The one-shot discriminator is spent, with no Wine/GTR2 launch or retry;
+task scratch remained 808,568,858 B (<1 GiB). Preserve the frozen
+preregistration and result under `../gtr2-project-archive/runtime-evidence/
+nvidia-i686-580.196.11-check-20261230/`. The presence of an x86_64 JSON
+was not sufficient to explain the prior failure. This BMW runtime branch
+is locally blocked on a working i386 Vulkan ICD/device initialization;
+reconsider only on a new independently verified driver/runtime stack or a
+specific new causal diagnostic, then re-register a control before A/B.
+Continue the ordered offline breadth queue autonomously.
