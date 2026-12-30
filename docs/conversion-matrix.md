@@ -205,6 +205,38 @@ earlier Level 5 pass. A separate short AMS neutral/gear telemetry probe is
 registered in `docs/current-mission.md`. These are Wine results; native-Windows
 playability and source fidelity remain unverified.
 
+## GTR1 Ferrari_550 short launch probe (2026-12-30)
+
+The freshly converted `022_ARC_GT_F550.car` on stock Anderstorp passed the
+Wine Level 5 load/render gate again: `PlayerFile::Restart`, 32.86% nonblack
+drive image, selected Ferrari CAS, and zero CUBE errors or minidumps. Neutral
+telemetry read 1,677 rpm; first gear held under full clutch. The registered
+short probe did **not** reach its >3 m controlled-motion criterion: release
+ended after eight seconds at about 0.15 m drift, with minimum measured clutch
+0.875. Its RPM feedback and measured-throttle guard allowed only 1.055 s of
+release progress (22/160 samples with both throttle commanded and measured
+on). Thus the run did not test a substantially engaged clutch or qualify
+Level 6. The runner's disk copy changed after registered-hash preflight;
+the exact executed bytes were reconstructed in `run_launch_probe_executed.py`
+and independently matched the preregistered SHA-256. Evidence:
+`runtime-evidence/gtr1-f550-launch-probe-20261230/run1/` and its sibling
+`preregistration.json`/`preflight.json`. This is Wine evidence only.
+
+## Stock Car Extreme Interlagos1 full material audit (2026-12-30)
+
+The fresh embedded-scene build wrote 4,125/4,125 archive members across 11
+mounts with zero conversion failures; the 1,493 unique TRK mesh references,
+AIW and GDB passed structural audit. All **1,483/1,483** referenced package
+GMTs parsed. Active textures resolved **11,717/11,751**; the 34 remaining
+slots are `FENCEPOLE_S.DDS` (1) and `RMBLA_S.DDS` (33). Five shader names
+remain unproven and 240 stage-sequence diagnostics remain, so this layout
+adds a measured SCE full-audit denominator but remains **material review**.
+The two fewer unique mesh names versus the older N28 report are explained
+by subsequent X-marker stripping (`xsector1.gmt`, `xsector2.gmt`); source
+hashes were unchanged. Evidence:
+`conversion-reports/tracks/sce_interlagos1_full_material_20261230/`.
+This offline result does not change SCE's runtime or fidelity maturity.
+
 ## Declared simulators without a local corpus
 
 The declared scope list (`knowledge/topics/simulator-inventory.md`) is reconciled against

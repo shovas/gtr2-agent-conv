@@ -832,3 +832,17 @@ four-name discriminator and the archived Hockenheim material reports.
 **2026-12-29 GTR1 Estoril exact-copy-only and template-image-slot assumptions rejected:** An exact-source-only copy pilot added zero members and changed zero fields while 370 distinct legacy image names remained unresolved; the source DDS members already existed under different extensions. The earlier GTR1 material writer also replaced both stock procedural `MATH` sentinel fields with the primary image, creating 2,215 shader sequence mismatches in the Estoril prechange full audit. Preserve the stock `MATH` fields and require a unique DDS member in the selected source TRK's mounts before an exact-name field rewrite. This is filename/role closure only: the source material shader and 133 Estoril three-texture source materials remain unproven, and 447 active Estoril slots remain unresolved after the repair. Evidence: `gtr1_estoril_exact_source_full_material_20261229.json`, `gtr1_estoril_mounted_dds_provenance_20261229.json`, and `gtr1_estoril_mounted_dds_full_material_20261229.json` in the sibling track-report archive.
 
 **2026-12-30 GTR1 duplicate-GMT archive-order assumption rejected:** Six of 14 selected location roots mount archives with repeated referenced GMT basenames. The 37 Anderstorp source pairs all differ; exact converted-byte comparison across 18 TRKs admitted 1,351 per-TRK identical occurrences, while 1,442 divergent occurrences remain withheld. The HAT extractor's first-TRK-order rule is not a verified GTR2 loader rule. Do not use archive order or the package-wide auditor's first match to claim full strict material closure for divergent names. Exact converted-payload equality is now used for safe deduplication; reconsider the remaining divergent names only with controlled loader-precedence evidence. See `gtr1_strict_mounted_closure_20261230/aggregate.json` and per-root collision hashes in the sibling archive.
+
+**2026-12-30 GTR1 Ferrari_550 short probe did not test loaded-clutch motion:**
+The selected converted Ferrari passed the Wine Level 5 gate and held first
+gear, but its first eight-second guarded clutch-release phase ended after
+about 0.15 m drift. Measured clutch never fell below 0.875: only 22/160
+release samples had throttle both commanded and measured on, so the
+six-second effective release ramp accumulated just 1.055 s. This rejects
+the inference that a failed >3 m launch here proves car physics or AIW
+failure. Reconsider with an independently registered control profile that
+actually reaches a substantially engaged measured clutch while retaining
+RPM, input-feedback and stall guards; do not infer Level 6 from a short
+probe. The exact executed runner bytes match the preregistered SHA-256 in
+`run_launch_probe_executed.py`. See
+`runtime-evidence/gtr1-f550-launch-probe-20261230/run1/`.

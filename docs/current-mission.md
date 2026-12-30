@@ -15317,6 +15317,93 @@ through the ordered steps autonomously as prerequisites, authorization,
 resources and evidence permit; if blocked, document the exact reason and
 pivot to the next eligible item without waiting for another planning run.
 
+**GTR1 GT Ferrari_550 launch discriminator registration (2026-12-30).** The
+read-only Wine environment check passes 24 checks (Wine 11.22, DXVK, safe
+prefix, full-copy sandbox, stock EXE); display `:79` is inactive until a
+private Xvfb is launched, and no GTR2 game/driver process was observed.
+The 2026-12-23 `022_ARC_GT_F550.car` Level 5 smoke reached Restart, rendered
+the drive view, and read live idle telemetry, but did not move. Source CAR
+selects `Arcade_550.hdc`; its `[ENGINE] Normal=Arcade_GTEngine`,
+`SemiAutomatic=1`, and the actual referenced `Arcade_GTEngine.eng` has
+`IdleRPMLogic=(1500,1700)` and `LaunchRPMLogic=(3500,5000)`. The 2026-12-29
+AMS/SCE Level 6 trials both stalled on the shared fixed launch profile. The
+corrected AMS private probe verified first gear held under full clutch but
+aborted at 0.03 m because its RPM feedback intentionally released throttle
+above 4,500 while its dropout guard treated that command as an error; it
+never tested loaded clutch release. These results make an immediate full-lap
+Ferrari trial weak evidence. Competing explanations are (A) input or
+semi-automatic shift semantics, (B) the generic clutch/throttle profile, and
+(C) selected car physics/engine packaging. A vehicle-matched short probe
+discriminates them without changing physics.
+
+**Ordered execution:** (1) Run focused current GTR1 vehicle/package and
+runtime-harness quick tests, then normal only if shared production code must
+change; no full tier. Freshly build only `GT/Ferrari_550` with
+`vehicle_batch.py --family gtr1 --only GT/Ferrari_550 --no-resume --jobs 1`
+into a private sibling scratch, audit it, hash the selected CAR/CAS/HDC/ENG,
+and verify the generated CAR→HDC→ENG chain matches the source selection.
+(2) Prepare a task-owned full-copy stock GTR2 sandbox on `/home`, install
+only the fresh GTR1 car, use stock Anderstorp `3Anderstorp.trk` and matching
+AIW, and validate archived `Shovas.PLR.gtr1` plus the historical driving
+preset against the selected `022_ARC` car. Check zero symlinks, hashes,
+prefix safety, disk/process limits, an idle host-wide runtime slot, and a
+private Xvfb before launch. (3) Adapt the archived corrected 100 Hz-control/
+50 ms-telemetry private launch probe and runner in private scratch, with
+independent static review before use. First measure neutral RPM, hold full
+clutch, select first, and verify actual gear and RPM; then test a gradual
+release only while measured throttle matches a commanded-on state. Target
+the verified `Arcade_GTEngine` 3,500–5,000 launch band; distinguish intentional
+RPM-feedback throttle-off from unexpected loss, and log commanded key/button
+states plus actual throttle/clutch, RPM, gear, speed and position. Do not
+presume manual-clutch behavior when `SemiAutomatic=1`.
+
+Register exactly one Wine launch with ≤200 s outer game cap and ≤90 s active
+probe; process cap 400, nice 5/ionice 2:6, no-op debugger, one game at a
+time, owned cleanup. Stop the probe on measured RPM collapse (<400),
+invalid/frozen telemetry, mismatch between commanded-on and measured input,
+unexpected early movement, >3 m controlled movement, crash, or timeout.
+Preserve source/converted hashes, PLR/Config, preregistration, private runner
+and probe code, full input/telemetry CSV, trace, screenshots, HAT identity,
+minidump check and exit/cleanup evidence. A successful short probe means
+confirmed first-gear engagement and >3 m plausible controlled motion with
+no crash/guard error; it is **not** Level 6. Only then register a separate
+full-lap trial. If preflight fails, record the exact prerequisite and pivot
+to the next eligible offline breadth item without launching. The primary
+agent owns mission/docs and independent review; a delegated runner may own
+only task scratch/archive evidence and the private sandbox. No source game
+tree or tracked repository output is to be mutated by the probe.
+
+**Ferrari_550 launch discriminator result (2026-12-30).** Focused quick tests
+passed 36/36. The fresh single-root build converted 18 CARs and 370 meshes
+with zero batch errors; its package audit found zero missing references,
+unresolved meshes/textures or material warnings. The selected converted
+CAR→`Arcade_550.hdc`→`Arcade_GTEngine.eng` chain and 1,500–1,700 idle /
+3,500–5,000 launch bands match the source selection. The private full-copy
+sandbox had zero symlinks and zero installed-package hash mismatches; the
+read-only Wine check passed 24 checks before the one registered launch. In
+Wine 11.22 on stock Anderstorp, `PlayerFile::Restart` occurred at 32.1 s,
+the selected Ferrari CAS loaded, the drive frame was 32.86% nonblack, and
+there were zero minidumps/CUBE errors. Telemetry showed neutral at 1,677 rpm,
+then first gear held under full clutch. The eight-second release phase ended
+with `PROBE_NO_CONTROLLED_MOTION`: about 0.15 m positional drift and 0.171
+m/s peak sampled speed, well below the registered >3 m criterion. Only
+22/160 release-phase samples had both throttle commanded on and measured
+above 0.3. RPM feedback turned throttle off above 5,000; guarded release
+progress reached 1.055 s, so commanded clutch duty fell only to 0.824 and
+measured clutch remained at least 0.875. This **does not test a substantially
+engaged clutch** or establish a car/physics failure, Level 6 playability, or
+native-Windows acceptance. Evidence: sibling archive
+`runtime-evidence/gtr1-f550-launch-probe-20261230/` (`preregistration.json`,
+`preflight.json`, `run1/summary.json`, telemetry CSV, trace and images).
+The runner was edited in place after this launch passed its registered-hash
+preflight, but the exact executed bytes were reconstructed as
+`run_launch_probe_executed.py` and independently hash-checked against the
+preregistration (`6356c48c…`). Do not reuse this as a full-lap driver. A further short probe must
+have a fresh immutable runner copy and registration, and must drive measured
+clutch well below 0.875 while preserving RPM/stall guards. Meanwhile pivot to
+the earliest eligible offline breadth item in §13.4.3; this local control
+limit does not block project-wide conversion work.
+
 **Next GTR1 source reconsideration.** Do not guess replacements for the 6,456
 remaining slots or call the stock driver shader chain source-equivalent.
 Classify residual names by exact mounted source member, ambiguous duplicate,
@@ -15326,3 +15413,65 @@ whose secondary texture record structure is not yet decoded by the current
 primary-only reader. A future repair needs a bounded source record grammar,
 field/role evidence, synthetic refusals, and a full consumer re-audit. In the
 meantime continue another unblocked breadth or runtime card autonomously.
+
+**Next ordered breadth card — SCE Interlagos1 full material audit
+(registered 2026-12-30).** The embedded-scene N28 regeneration already made
+all 70 SCE layouts structurally clean, but the retained
+`sce_tracks/Interlagos_Interlagos1.json` is a conversion record rather than a
+full material-closure denominator. It lists seven local MAS outputs and
+3,874 written members with zero failures. Goiania, Ortona1 and
+SalvadorStockCar have separate material reports; this layout does not.
+Measure one additional SCE multi-archive package before speculating about
+source-absent names or another one-car control fix. The competing approach
+of editing shader/texture mappings now lacks exact source/consumer evidence.
+
+Run focused `track_package_report`/`track_material_closure` quick tests first.
+Then convert only source `StockCarExtreme/GameData/Locations/Interlagos`
+layout `Interlagos1` serially with the current N28 embedded-scene path into
+secure task-owned scratch; use one worker, 300 s outer cap, at most 4 GiB new
+scratch, no Wine, and no source mutation. Check current disk/process limits
+and exact source layout/archive identities before conversion. Audit the fresh
+package structurally, run `full_material_closure=True`, and compare the
+source/config/TRK/GMT counts to the prior N28 report. Accept a documented
+`review` result if names or shader stages remain unresolved; never invent
+aliases or claim runtime/fidelity from offline closure. Stop on source drift,
+archive/scene mismatch, missing referenced mesh/MAS, GMT parse errors,
+unexplained denominator changes, time/space cap, or test failure. Preserve
+compact build/audit reports, source hashes, unresolved names and exact active
+texture/stage counts in the sibling archive; clean only task-owned transient
+outputs. After verification, update this queue and SCE matrix/coverage
+statements, and pivot to another unblocked breadth item. The primary agent
+owns docs and final evidence review; a delegate may own only isolated
+scratch/reports. Continue through the ordered steps autonomously as far as
+prerequisites, authorization, resources and evidence allow; if blocked,
+record the exact reason and move to the next eligible item without waiting
+for another planning run.
+
+**SCE Interlagos1 material result (2026-12-30).** Focused quick auditor tests
+passed 34/34. One serial fresh build completed under the 300 s cap and below
+the 4 GiB scratch cap: 11 archives, 3,472 converted + 653 copied = 4,125
+written members, zero failures, and exact on-disk member readback 4,125.
+The scene came from `GSC.exe`; all 11 MAS mounts, 1,493 unique TRK mesh
+references, AIW and GDB passed structural audit with zero missing references
+or parse errors. The full audit parsed **1,483/1,483** referenced package
+GMTs and resolved **11,717/11,751** active texture slots. The 34 residual
+slots are one `FENCEPOLE_S.DDS` and 33 `RMBLA_S.DDS`. Five shader names
+remain unproven (`L0SPECULARMAPT0`, `RZFLAGANIMATION`, `RZWATERADVSHADER`,
+`RZWATERSHADERA`, `TERRAINV2E`); 240 stage-sequence diagnostics remain.
+Thus the package is **structurally clean, material review**, with no runtime
+or fidelity promotion. Source hashes for seven local MAS archives and
+`GSC.exe` were identical before and after. The older N28 embedded-scene
+report counted 1,495 unique TRK mesh names; source-vs-current reference
+reconciliation accounts for the two-name drop as `xsector1.gmt` and
+`xsector2.gmt` after the later X-marker stripping change (`7ba4268d`),
+while stock skybox normalization replaces two source names with ten target
+shared names. The even older seven-archive/3,874-member `sce_tracks` report
+used a synthesized scene and is not the current baseline. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/
+sce_interlagos1_full_material_20261230/` (`source_preflight.json`,
+`build.json`, `full_audit.json`, `reconciliation.json`). The task-owned
+345 MiB scratch package was removed after hash, structure, material and
+member-count checks. This card is closed; retain the two names and five
+shader names as review items, and select the next breadth item by expected
+cross-family conversion gain rather than repeating similar single-layout
+audits.
