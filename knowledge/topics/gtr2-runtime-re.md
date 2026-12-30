@@ -987,3 +987,44 @@ breadth queue while this runtime branch awaits a sound rebase method.
   with a fresh registration that captures the complete live mapping and
   independently reconciles the section's runtime address before site checks;
   do not repeat either exact-path or all-maps RVA lookup unchanged.
+
+## F1 2002 Ferrari menu-stage `0x4bfa20` failure (2026-12-30)
+
+- **Target and method:** unpatched stock `GTR2.exe` SHA-256
+  `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`
+  under standalone Wine 11.22; preregistered full-copy sandbox with
+  converted F1 2002 `Bg01gpxa.car` and converted Hungary. Private runner
+  captured trace, minidump and exact input hashes. Its minidump parser read
+  the exception context/module list and reduced the 501,475,690-byte dump
+  to `run1/crash_report_0.json` before removing the large dump. The source
+  game trees and selected sandbox CAR/TRK/EXE/PLR hashes were checked again
+  after cleanup.
+- **Address and exception:** runtime GTR2 base `0xb30000`, exception EIP
+  `0xbefa20`, RVA `0xbfa20`, static PE VA `0x4bfa20`, `.text` file offset
+  `0xbee20`. `0xc0000005` read fault, ECX=0, EBX=`0xe6`, EDX=0. The loaded
+  base is run-specific; use RVA/PE section mapping on later runs. Static
+  `0x4bfa20` is the `LinkedList::Begin` null dereference (`mov eax,[ecx]`)
+  documented in the earlier F1 2001 Arrows investigation.
+- **Stage:** 168 trace lines end at `Options::Setup` and four empty tire-brand
+  warnings; no `Game::Init`, selected CAS init, `PlayerFile::Restart`, Hungary
+  HAT, drive frame, telemetry or CUBE/material loader error. The four warnings
+  also appeared in successful controls, so they do not isolate the cause.
+- **Cross-title hypothesis:** the earlier Arrows analysis linked this site
+  to `FindObject("ARMS")->FindMaterial("CATSTEER")`; its diagnostic
+  `ARMS→F1_ARMS` rename advanced beyond this crash but was not a production
+  fix. Current F1 2002 selected CAS has `Instance=ARMS` and
+  `AnimFile=catsteer.ANM`; source `drivers.mas::BG01TCARMSA.MTS` SHA-256
+  `a266a561e3d01aefeb94240a2e2a2c174d2f568f9c06d78e7419b43f4fa78213`
+  contains one `FERRARI_ARMS` material, and converted
+  `drivers.gtr::BG01TCARMSA.gmt` SHA-256
+  `9a3a83cd0344cb2eafcd1e47529cff20fdc632d6fbf699bc2ef27b9ba336a38b`
+  preserves that name, with no `CATSTEER`. The new dump did not retain the
+  caller stack, so the same call chain is **inferred**, not demonstrated.
+  The scoped next discriminator changes only the private CAS instance name;
+  target-supported source-to-material semantics are required before a
+  converter repair.
+- **Evidence:** `../gtr2-project-archive/runtime-evidence/
+  f12002-ferrari-hungary-20261230.BdNBZC/` and the normal-package reports
+  under `../gtr2-project-archive/conversion-reports/install/
+  f12002_pair_20261230/`. See the earlier F1 2001 Arrows evidence and
+  `docs/current-mission.md` §13.5 for the preceding call-chain analysis.

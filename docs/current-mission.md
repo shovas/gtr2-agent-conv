@@ -16098,3 +16098,79 @@ block PASS. If any gate fails, preserve the first discriminating observation
 and stop this condition. The earlier successful Hungary trace lacked
 `CIRCUIT`/`Loading track` lines, so fresh HAT plus exact selected PLR paths
 are the bounded track proof; no timing/pit or lap claim follows.
+
+**One-shot outcome and next discriminator (2026-12-30).** The registered run
+failed **before** `Game::Init`/`PlayerFile::Restart`: after `Options::Setup`
+and four non-specific empty tire-brand warnings, it produced one minidump
+(`0xc0000005`, runtime EIP `0xbefa20`, loaded GTR2 base `0xb30000`, RVA
+`0xbfa20`, static PE VA `0x4bfa20`, `.text` file offset `0xbee20`, ECX=0)
+in 80.7 s. No selected car CAS init, Hungary HAT, drive screenshot or
+telemetry occurred. This is **not** a track-load, car-load or pair PASS.
+The compact crash report and trace are in the registered `run1/`; the large
+dump was reduced after parsing. Exact source car/scene and selected sandbox
+CAR/TRK/EXE/PLR hashes match preregistration after the run; PLR was restored,
+sandbox has zero symlinks, no minidump remains, and no same-UID game/Wine/
+private Xvfb process remains. The condition is spent; do not retry it.
+
+The signature matches F1 2001 Arrows' earlier `0x4bfa20` null-list failure,
+where prior runtime diagnosis traced `FindObject("ARMS")->FindMaterial(
+"CATSTEER")`; the prior diagnostic `ARMS→F1_ARMS` advanced beyond that
+site but was not approved as a production repair. The selected F1 2002
+Ferrari CAS also has `Instance=ARMS`, `AnimFile=catsteer.ANM`, and a source/
+converted arm mesh whose sole material is `FERRARI_ARMS`, not `CATSTEER`.
+This is a **strong cross-family hypothesis**, not proof of the new dump's
+caller because that caller stack was not retained. The four tire-brand
+warnings also occur in successful controls; do not change tyres on this
+evidence. Read-only source inventory indicates the same ARMS/animation
+structure across F1 2001/2002 driver archives, with no CATSTEER material;
+retain the exact family counts and member hashes in a report before making a
+family-wide rule.
+
+**Next ordered work card — scoped ARMS discriminator, then pivot.** Preserve
+the source/converted arm material inventory and original selected CAS hash.
+In the *private* F1 2002 sandbox only, prepare a one-variable diagnostic
+`Instance=ARMS`→`Instance=F1_ARMS`, prove the exact one-line diff and unchanged
+other selected input hashes, and preregister a **new** one-shot condition
+before any Wine launch. The diagnostic may establish whether the menu crash
+advances, but it cannot justify a production rename or visual fidelity claim.
+Use the same full-copy, zero-symlink sandbox, exact car/track, Wine 11.22,
+no-op debugger, one private Xvfb, process cap 400, nice 5/ionice 2:6, ≤200 s
+outer limit, owned cleanup and Level 5 evidence gates. Keep generated
+diagnostic files under 1 GiB and do not create another full game copy; check
+`df -h`/`ulimit -a` and preflight exact hashes. If it reaches a later stage,
+record that first stage/failure or the full load gate; if it crashes at the
+same site, reject the ARMS-only hypothesis. Either way, restore the original
+CAS after evidence collection, document the result, then pursue source-backed
+arm material/instance semantics or move to a different simulator breadth
+item. Do not promote any converter fix until a target-supported mapping and
+regression gate exist. Continue through the ordered steps autonomously as
+far as prerequisites, authorization, resources and evidence allow; if this
+item blocks, record the exact blocker and move to the next eligible item.
+
+**Diagnostic preparation and registration (2026-12-30; not launched).**
+Read-only family inventory parsed **58/58** F1 2001 and **27/27** F1 2002
+`*TCARMS*.MTS` members (14 and 12 distinct material names respectively):
+zero source arm materials named `CATSTEER`; both shared GEN scenes have one
+`ARMS` instance with `catsteer.ANM`. Exact member hashes and parsing method
+are archived in `../gtr2-project-archive/runtime-evidence/
+f12002-arms-cas-diagnostic-20261230.t0gcj29c/source_arm_inventory.json`
+(SHA-256 `f29c9991a36ef4d6d8af1ecffe02c47ebc4a9b790d3f9d2c11cf1a6d1b05f264`).
+The private sandbox CAS original is preserved under secure task scratch
+(SHA-256 `9ee5585e53ded498352abe4bdd84d102193a23b48943137b491029bf68a4883f`);
+the diagnostic CAS SHA-256 is
+`36d4b580dc5fa9395c852ec6f09181fa78e2951c5d32029e4fe304d3f7462ff8`.
+`cas_diff.json` proves exactly one `Instance=ARMS`→`Instance=F1_ARMS`
+line change. Fifteen of the prior 18 registered input hashes remain
+identical; the CAS and both prefix registry file hashes changed after the
+first Wine run, with no failed registry setting in the new preflight.
+The new registration SHA-256 is
+`992192dc67d0ebb741fb8f2ab88a0fea51ee1c500d152430bce9084fb00a54be`;
+private launcher and smoke code hashes remain the ones above. Exact new
+one-run command: `python3 ../f12002-pair.zB48CISy/private_smoke/launch_once.py
+--registration ../gtr2-project-archive/runtime-evidence/f12002-arms-cas-diagnostic-20261230.t0gcj29c/preregistration.json
+--evidence ../gtr2-project-archive/runtime-evidence/f12002-arms-cas-diagnostic-20261230.t0gcj29c
+--run`. The root independently reran exact-hash `--preflight-only` and got
+`PREFLIGHT_OK`; the runtime slot and `run1` are empty. Keep the preceding
+Level 5 gate, one-launch cap, process/disc limits and no-retry rule. This is
+an isolated *diagnostic* of the first crash location, not a shipped converter
+output or a fidelity claim.

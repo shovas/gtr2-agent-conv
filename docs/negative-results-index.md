@@ -902,3 +902,20 @@ distinct, registered analog or predictive controller that demonstrates a
 stable measured neutral gate before any clutch interpretation. Evidence:
 `runtime-evidence/gtr1-f550-throttle-acquisition-20261230.wb78be0b/` in
 the sibling archive (`outcome_review.json`, telemetry CSV, trace).
+
+**2026-12-30 F1 2002 Ferrari + Hungary normal-output pair stops before
+session load:** The registered one-shot Wine 11.22 run of the fresh,
+offline-audit-clean converted pair failed after `Options::Setup`, before
+`Game::Init`, selected Ferrari CAS init, Hungary HAT or `PlayerFile::Restart`.
+One minidump records static PE VA `0x4bfa20` (RVA `0xbfa20`, loaded base
+`0xb30000`, runtime EIP `0xbefa20`, ECX=0); no material/CUBE loader error
+preceded it. The four empty tire-brand warnings also occur in successful
+controls. This matches the earlier F1 2001 Arrows signature and suggests an
+ARMS/CATSTEER lookup issue: the selected CAS has `Instance=ARMS` but its
+source/converted arm mesh has `FERRARI_ARMS`, not `CATSTEER`. The new dump's
+caller was not retained, so this remains a hypothesis. Do not repeat the
+identical package or change tyres based on this result; use a separately
+preregistered one-variable ARMS diagnostic and source-backed target material
+semantics before a converter edit. Evidence:
+`runtime-evidence/f12002-ferrari-hungary-20261230.BdNBZC/run1/` in the
+sibling archive.
