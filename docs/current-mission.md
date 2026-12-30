@@ -1,13 +1,13 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-**Current NT2004 car material update (2026-12-30):** A guarded
-stock-template MTS image fallback now adds exactly one byte-verified
-`RMBLA.DDS` to a fresh Aarons99 package. The 141-GMT/268-member
-structure remains unchanged; the 53 unambiguous selected GMTs parse
-and all 110/110 active image refs resolve (was 94/110). Fifteen
+**Current NT2004 car material update (2026-12-30):** A fresh
+68/68-root batch retains the prior 9,540-mesh/18,279-member structure
+and resolves 7,399/7,399 active image refs across 3,560 parsed
+unambiguous selected GMT occurrences. Every car includes one
+byte-verified, provenance-gated stock `RMBLA.DDS`. Another 1,007
 selected same-name GMT occurrences remain ambiguous, so strict
-selected-CAS closure and runtime/fidelity are not promoted. See the
-latest §13.5 result and archived comparison evidence.
+selected-CAS closure and runtime/source fidelity are not promoted.
+See the latest §13.5 result and archived full-family evidence.
 
 **Current F1 2000/F1CS2000 car material update (2026-12-30):** The
 legacy car adapter now mounts the stock GTR2 `TALENT.GTR` dependency in
@@ -19186,3 +19186,92 @@ representatives show a reusable gain, plan a separate capped 68-root
 coverage sweep; otherwise classify where the guard correctly declines
 and pivot to the next unblocked §13.4.3 item. Continue through ordered
 work autonomously; a local blocker does not end the project.
+
+**NT2004 other-maker pilot result and registered full-family sweep
+(2026-12-30).** Fresh serial packages for Dodge/Alltel12, Ford/CLR57
+and Pontiac/Army01 converted 3/3 valid cars in 21.1 s using 41.0 MB
+of added private scratch (registered caps: 180 s/500 MB). Each retained
+16 final-member stock-template proofs and copied the pinned 87,528-byte
+`RMBLA.DDS`; the output image hash matches the stock control. The
+selected-CAS audits parsed 53/53 unambiguous GMT occurrences per car
+and resolved 110/110, 110/110 and 111/111 active image refs,
+respectively. Each still has 15 separate ambiguous same-name selected
+GMT occurrences, so strict closure is false. All three packages have
+zero structural problems. Registered source-file hashes remained
+unchanged. No loose `RMBLA.DDS`/`RMBLA.TGA` was found under the NT2004
+vehicle root; the source-authored precedence control remains covered
+by a synthetic regression, not a real corpus case. The stock image
+provides target compatibility; source fidelity and runtime behavior
+remain unverified. Evidence: `../gtr2-project-archive/conversion-reports/
+vehicles/nt2004-maker-pilot.AKNwHY/` (`registration.json`,
+`pilot-summary.json`, per-car batch and full-material reports).
+
+**Next ordered work — NT2004 68-root breadth sweep.** Four maker
+representatives exhibit the same guarded image gain. Reconcile the
+exact discoverable root keys with the prior 68-root report
+`nt2004_post_hdc_fix_20261227.json` before claiming coverage. That
+baseline has 67 roots in four makers plus one PaceCar, which is a
+separate guard-decline/control stratum. Its five-GMT-per-car sampling
+cannot establish selected-CAS image closure. Another sample would
+leave the family denominator unknown; unconditional same-name image
+copy would discard provenance. Use the unchanged normal-gated
+converter in one serial, fresh `vehicle_batch.py --family nt2004
+--no-resume --jobs 1` run with retained outputs in secure task-owned
+scratch, then opt-in full selected-CAS audits for each package with
+the explicit shared content root. Coordinator owns the run and
+reports; independent review is read-only. Budget: ≤600 s total,
+≤2 GiB added scratch, one worker, no Wine or full test tier. Check
+`df -h /tmp`, `ulimit -a`, source archive hashes and baseline key set
+before launch; keep at least 3 GiB free. Stop before crossing any
+bound or on source drift, structural regression, or a new image gap.
+A root with zero proofs may correctly decline the fallback: classify
+its materials rather than treat that alone as failure. The 903-case
+normal code gate passed in 761.2 s before this unchanged converter
+is used. Preserve per-root provenance count, fallback source and
+output hash, converted GMT/member/texture counts, selected parsed
+GMT and active image denominators, ambiguity classes, audit errors,
+and aggregate totals. Compare structure with the earlier 68-root
+baseline, but do not require byte equality for the newly added
+image. Accept family-wide offline image coverage only for the
+actually audited unambiguous selected set; keep strict closure false
+where mesh ambiguity remains. Update the matrix, mission and relevant
+negative results; sync the archive, run targeted docs consistency
+checks and commit. If curtailed, record the exact completed fraction
+and reason, then move to the next eligible §13.4.3 item. Continue
+through ordered steps autonomously as far as prerequisites,
+authorization, resources and evidence allow; do not wait for another
+planning run.
+
+**NT2004 full-family selected-car material result (2026-12-30).** The
+fresh serial `--no-resume` batch converted exactly the same 68 car-root
+keys as the 2026-12-27 baseline (Chevy 24, Dodge 17, Ford 16,
+Pontiac 10, PaceCar 1). It took 261.45 s and retained **9,540 meshes,
+18,279 archive members and 1,058 textures**; per-root structure matches
+the baseline, with zero errors, invalid packages, audit problems or
+source-physics comparison differences. The opt-in selected-CAS audits
+took 29.23 s and parse **3,560/3,560 unambiguous referenced GMT
+occurrences**, resolving **7,399/7,399 active image refs** with zero
+missing or ambiguous image slots, parse errors or material-record
+errors. Every car emits one exact pinned stock `RMBLA.DDS` and has
+final-member provenance: 67 cars have 16 proofs each; PaceCar has 20
+(16 shared CDB and four local PTL members). Proof count is not a
+selected image-ref count. The four registered shared/stock source
+archive hashes match pre/post, including `main.dmp`, `cdb.mas`,
+`cmaps.mas` and stock `Anderstorpmap.gtr`; this does not certify hashes
+for every source file. Independent review cross-checked all 68 summary
+rows against raw reports and independently hashed all 68 retained
+output images. The full-audit CLI returns 1 for every car because
+**1,007 selected same-name GMT occurrences** (15 per regular car,
+two in PaceCar) have differing mounted candidates. Thus strict full
+selected-CAS closure is **0/68**, despite complete image lookup for
+the audited unambiguous subset. Do not infer source-image fidelity,
+loader winner, or runtime behavior. The pre-registered 600 s/2 GiB
+budget was met; private retained output occupied 893 MB at completion.
+Evidence: `../gtr2-project-archive/conversion-reports/vehicles/
+nt2004-full-sweep.P6kJmr/` (`registration.json`, `dry-run.json`,
+`batch.json`, `audits-summary.json`, `aggregate.json` and 68 raw
+full-material reports). The next relevant selected-mesh winner
+question is the already registered GTR2 lookup-order A/B; it needs a
+full-copy Wine sandbox with ≥6 GiB plus headroom, so recheck capacity
+before launch. Until then, prefer another eligible breadth task from
+§13.4.3 over assuming a mount winner. Continue autonomously.

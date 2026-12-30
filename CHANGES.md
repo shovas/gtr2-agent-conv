@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 16:00:38 -0500
+
+- A fresh NASCAR Thunder 2004 sweep confirms the guarded stock image in all 68 car packages without changing their prior structure. Full selected-CAS audits parse 3,560/3,560 unambiguous GMT occurrences and resolve 7,399/7,399 active image refs. Another 1,007 selected GMT occurrences remain ambiguous; runtime behavior and source-image fidelity are unverified.
+
 ## 2026-12-30 15:46:19 -0500
 
 - A provenance-gated stock-template image fallback now closes 16 missing `RMBLA.DDS` refs in a fresh NASCAR Thunder 2004 Aarons99 car package. The package retains 141 GMTs and 268 archive members; the only added file is the hash-verified stock image. Its 53 unambiguous selected GMTs resolve 110/110 active image refs, while 15 same-name mesh occurrences remain unresolved. The 903-test normal tier passed. Runtime and source-image fidelity remain unverified.
