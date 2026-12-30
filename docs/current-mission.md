@@ -9,6 +9,15 @@ selected same-name GMT occurrences remain ambiguous, so strict
 selected-CAS closure and runtime/source fidelity are not promoted.
 See the latest §13.5 result and archived full-family evidence.
 
+**Current NT2003 car material update (2026-12-30):** A fresh
+five-root batch for 69 regular cars retains the prior structure and
+resolves 357/357 active image refs across 189 unambiguous selected
+GMT occurrences. PaceCar alone is strict complete; six same-name
+GMT occurrences in the other four roots remain ambiguous. The
+separately archived Earnhardt3 option resolves 82/83 direct-CAS-dir
+image refs; `RAINGLOW.TGA` exists in its package parent, and the
+nested `<TEAMDIR>` lookup is unproven. See the latest §13.5 result.
+
 **Current F1 2000/F1CS2000 car material update (2026-12-30):** The
 legacy car adapter now mounts the stock GTR2 `TALENT.GTR` dependency in
 its selected CAS. Fresh full batches for both titles converted 50/50
@@ -19275,3 +19284,94 @@ question is the already registered GTR2 lookup-order A/B; it needs a
 full-copy Wine sandbox with ≥6 GiB plus headroom, so recheck capacity
 before launch. Until then, prefer another eligible breadth task from
 §13.4.3 over assuming a mount winner. Continue autonomously.
+
+**Next ordered offline breadth card — NT2003 selected-car material census
+(registered 2026-12-30).** The earlier clean NT2003 batch sampled only
+25 GMTs and 85 image refs across five regular manufacturer roots with
+69 `.veh` cars; the separately validated Options/Earnhardt3 is the
+70th loose descriptor. A full selected-CAS audit can reveal image or
+mesh gaps hidden by sampling without changing the converter. First
+reconcile the five discoverable keys against
+`nt2003_post_hdc_fix_20261227.json`, hash the shared `cdb.mas`,
+`cmaps.mas`, `drivers.mas` and option inputs, and audit one regular root
+plus the retained Earnhardt3 package. If the selected-CAR/CAS scope is
+interpretable, run a fresh serial `--no-resume --jobs 1` five-root
+batch with retained output, then opt-in full selected-CAS audits of
+all five roots using the explicit `NT2003/Vehicles` content root.
+Distinguish all 69 regular cars from five package roots, and label
+Earnhardt3's archived package as historical unless freshly rebuilt.
+Budget ≤300 s total, ≤1 GiB added scratch, one worker, ≥3 GiB free
+headroom, no Wine or full tier; the unchanged shared converter has
+already passed its 903-case normal gate. Stop on source hash drift,
+structural regression, new missing mounts, runtime/resource cap or an
+audit schema that cannot distinguish selected from unselected cases.
+An audit CLI exit 1 due solely to ambiguous same-name GMTs is a
+classified partial result, not a conversion failure. Preserve exact
+parsed selected GMT, active image, missing/ambiguous image, unsupported
+field and ambiguous mesh denominators per root, plus source/template
+provenance. Compare per-root structure to the baseline; keep offline
+image resolution, strict selected-mesh closure and runtime fidelity
+separate. Update mission/matrix/negative results as warranted, sync
+the archive, run targeted docs checks and commit a coherent result.
+If the pilot fails its method gate, document why and pivot to the
+next eligible §13.4.3 item. Continue through ordered steps autonomously
+within prerequisites, authorization, resources and evidence.
+
+**NT2003 full selected-car census result (2026-12-30).** The fresh
+five-root, 69-regular-car batch matched all baseline keys and each
+root's mesh/member/texture totals: **1,163 meshes, 2,455 archive
+members, 750 textures**, zero errors, invalid packages, package
+problems or source-physics comparison differences. It took 26.67 s.
+The five opt-in selected-CAS audits parsed **189/189 unambiguous
+referenced GMT occurrences** and resolved **357/357 active image refs**
+with zero missing/ambiguous image slots, parse errors, unsupported
+slots or material-record errors. PaceCar is strictly complete;
+Chevy, Dodge, Ford and Pontiac together retain six differing
+same-name selected GMT occurrences, so family-wide strict closure
+is false. These are five selected-CAS scopes across packages for 69
+CAR files, not 69 independent image-slot copies. The four registered
+source-file hashes match pre/post; no entire-corpus hash claim follows.
+
+The **historical, separately archived** Earnhardt3 option package
+parses 44/44 unambiguous selected GMTs and resolves 82/83 active image
+refs under the auditor's *direct CAS directory* loose-image policy.
+The one policy-unresolved name is `RAINGLOW.TGA` in a nested
+`Chevy/chevy.cas`; the identical readable 16,428-byte image (SHA-256
+`bc29e4b16fd80238bc3e8dc0796d01d96d1d1eed8f9c668ec1b4fe56f56072b1`)
+exists at the package root. That CAS declares `<TEAMDIR>..\`,
+`<TEAMDIR>` and `<VEHDIR>` search paths, but their applicable nested
+runtime expansion is not established by the offline auditor. One
+`nascar.gmt` selected occurrence is separately ambiguous. Neither
+claim a proven missing converter asset nor promote the option to
+83/83 without a controlled lookup rule. Evidence: `../gtr2-project-
+archive/conversion-reports/vehicles/nt2003-selected-material.i9QP4S/`
+(`registration.json`, `aggregate.json`, fresh batch/five raw audits,
+archived-option audit). The registered 300 s/1 GiB limits were met
+(136 MB private scratch at completion). No Wine or source-fidelity
+claim. Prefer the next unmeasured F1C car-family selected-material
+census over a generic TEAMDIR precedence change inferred solely from
+path spelling; a narrow stock or runtime control can revisit the
+option later. Continue autonomously.
+
+**Next ordered offline breadth card — F1C full selected-car material census
+(registered 2026-12-30).** The 44-root/88-car F1 Challenge batch is
+structurally clean, but its older package auditor sampled only a few
+GMTs per root; there is no recorded full selected-CAS family audit.
+Reuse the unchanged, normal-gated converter/auditor to discover exact
+keys against `f1c_post_hdc_fix_20261227.json`, run a serial fresh
+`vehicle_batch.py --family f1c --no-resume --jobs 1` with retained
+private output and the explicit F1C vehicle content root, then audit
+all 44 packages with `--full-material-closure`. Budget ≤300 s total,
+≤1 GiB added scratch, ≥3 GiB free headroom, one worker, no Wine or
+full test tier. Hash `F1C/main.dmp` and shared source archives before
+and after; stop for source drift, structural regression, method failure
+or cap. Image misses and differing same-name mounted GMTs are census
+outcomes to classify, not reasons to assume a converter bug or infer
+mount precedence. Preserve per-root parsed GMT/image/unsupported/mesh
+ambiguity counts, exact source names and mounts for outliers, source
+hashes and structure comparison. Distinguish selected-CAS occurrence
+scope from 88 independent CAR copies, and avoid runtime/fidelity
+promotion. Update mission/matrix/negative results, sync the archive,
+run targeted docs checks and commit the verified result. If a local
+case blocks, record exact evidence and pivot to the next eligible
+breadth item. Continue autonomously within resources and prerequisites.

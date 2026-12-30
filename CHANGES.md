@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 16:06:14 -0500
+
+- Full selected-CAS audits now cover the five NASCAR Thunder 2003 regular car roots: 189/189 unambiguous GMT occurrences parse and 357/357 active image refs resolve across packages for 69 cars. The separate archived Earnhardt3 option has one unresolved direct-CAS-directory image lookup, despite a matching file in the parent package. Six same-name mesh occurrences across four regular roots remain ambiguous; runtime behavior is unverified.
+
 ## 2026-12-30 16:00:38 -0500
 
 - A fresh NASCAR Thunder 2004 sweep confirms the guarded stock image in all 68 car packages without changing their prior structure. Full selected-CAS audits parse 3,560/3,560 unambiguous GMT occurrences and resolve 7,399/7,399 active image refs. Another 1,007 selected GMT occurrences remain ambiguous; runtime behavior and source-image fidelity are unverified.
