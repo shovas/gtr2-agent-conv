@@ -15958,3 +15958,28 @@ and `/home` 340 GiB. Only this registered short condition may launch once;
 record the outcome and cleanup before another runtime decision.
 Prelaunch sibling archive MANIFEST/README: **7,737 files /
 5,961,422,669 bytes**.
+
+**One-condition result (2026-12-30).** The registered Wine 11.22 run reached
+`PlayerFile::Restart`, loaded the selected Ferrari CAS, rebuilt the stock
+Anderstorp HAT, and showed a 41.78% nonblack drive view with zero CUBE errors
+or minidumps. The short probe stopped at its immediate `RPM >5,500` guard
+in **neutral** (`PROBE_ABORT_RPM_OVER_5500_neutral_target`): 56 CSV rows,
+55 active samples, every gear value 0, maximum commanded throttle duty
+0.47, measured throttle 0.887, RPM 5,824.5, and displacement 0.001 m.
+Measured throttle first rose materially at t=2.510–2.610 s; RPM went from
+1,706.5 at t=2.510 to 3,806.1 at t=2.661 and 5,824.5 by t=2.761, leaving
+no 0.4 s neutral acquisition hold in the 3,700–4,300 band. Physical throttle
+was gated off at the t=2.711 sample above 4,300, but RPM continued upward
+briefly; the hard safety abort prevented a shift. Clutch engagement and car
+movement under load were **not tested**; this is an input-controller dynamics
+result, not a converter or vehicle-physics failure. Full telemetry, trace,
+screenshots, exact code/registration, `outcome_review.json` and cleanup are in
+`../gtr2-project-archive/runtime-evidence/
+gtr1-f550-throttle-acquisition-20261230.wb78be0b/`. Independent review
+confirmed the selected source/sandbox/PLR hashes unchanged, zero sandbox
+symlinks and zero remaining same-user game/Wine/private Xvfb processes.
+This condition is spent. Do not repeat fixed or stepped digital duty in the
+same range; a future clutch trial needs a distinct, preregistered analog or
+predictive input controller that first proves a stable **measured** neutral
+gate. Pivot to a different eligible breadth case now. Postrun sibling archive
+MANIFEST/README: **7,753 files / 5,962,391,528 bytes**.

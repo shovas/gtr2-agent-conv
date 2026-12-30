@@ -889,3 +889,16 @@ future attempt requires a fresh immutable, registered controller combining
 evidence-backed sufficient neutral throttle with a distinct safe clutch
 release law. Evidence: sibling archive
 `runtime-evidence/gtr1-f550-clutch-discriminator-20261230.069vgjv4/`.
+
+**2026-12-30 GTR1 Ferrari stepped-duty neutral acquisition over-rev:** The
+third registered short Wine condition started at duty 0.40 and stepped by
+0.01/0.25 s, capped at 0.50, with a measured 3,700–4,300 RPM and throttle
+>0.30 acquisition gate. At duty 0.47, RPM climbed from 1,706.5 to 5,824.5
+in 0.251 s despite physical throttle-off above 4,300; the hard >5,500 guard
+stopped before first gear. All 56 CSV rows were neutral, max displacement
+0.001 m; clutch was never tested. Do not repeat fixed/stepped digital duty
+in this range or infer a vehicle-physics defect. A future condition needs a
+distinct, registered analog or predictive controller that demonstrates a
+stable measured neutral gate before any clutch interpretation. Evidence:
+`runtime-evidence/gtr1-f550-throttle-acquisition-20261230.wb78be0b/` in
+the sibling archive (`outcome_review.json`, telemetry CSV, trace).
