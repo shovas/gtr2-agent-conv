@@ -19,11 +19,13 @@ is kept separate from native-Windows validation and offline levels 0–4.
 | Package and path | Referenced GMTs parsed | Active textures resolved | Interpretation |
 |---|---:|---:|---|
 | Game Stock Car VeloparkStockCar, current GSC track converter | 1,377/1,377 | 11,837/11,837 | Full material closure, zero unproven stages; earlier 3-GMT sample was insufficient evidence. |
-| rFactor Essington_Long, legacy `rf1_whole_game` harness converter | 592/592 | 185/11,559 | 136 unresolved texture names / 11,374 slots have exact-stem DDS source MAS members; old 3-GMT sample was false-clean. This is a legacy conversion-path gap. |
+| rFactor Essington_Long, current `track_audit_harness.py --converter rf1` via `track_to_gtr2.build` | 586/586 plus ten stock sky meshes | 11,513/11,513 | Fresh full-closure and metadata-clean package; zero failed members and unproven shader stages. The command now selects this path. |
+| rFactor Essington_Long, `rf1_whole_game` path (now explicit harness alias `rf1_legacy`) | 592/592 | 185/11,559 | 136 unresolved texture names / 11,374 slots have exact-stem DDS source MAS members; old 3-GMT sample was false-clean. This legacy production path still needs its own repair. |
 | rFactor Essington_Long, separately retained `track_to_gtr2.build` fixed6 package (2026-12-23) | 591/591 plus ten stock sky meshes | 11,553/11,553 | Existing full-closure package, different converter path and output; it reached Restart but later crashed at `0x51d61f`, so Level 6 remains unproven. |
 
 Reports: `../gtr2-project-archive/conversion-reports/tracks/harness_gsc_velopark_full_material_20261229.json`,
-`harness_rf1_essington_long_full_material_20261229.json`, and
+`harness_rf1_essington_long_full_material_20261229.json`,
+`harness_rf1_essington_long_current_full_material_20261229.json`, and
 `rf1_essington_fixed6_audit_20261223.json`. These are distinct offline
 products; do not merge their denominators or infer visual fidelity.
 

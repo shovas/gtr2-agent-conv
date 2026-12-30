@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-29 21:27:43 -0500
+
+- The `rf1` track audit option now uses the current track converter with source-backed texture resolution; the previous whole-game path remains available as `rf1_legacy` for comparison. A fresh Essington package passed full offline material closure at 11,513/11,513 active refs with zero failed archive members or package problems. Its later client behavior remains untested by this change.
+
 ## 2026-12-29 21:02:02 -0500
 
 - The Wine driving harness now accepts a track whose selected TRK and AIW have different filenames when both explicit PLR paths point to the same installed location. Fresh Automobilista Velopark/Opala and Stock Car Extreme Goiania/StockV8 sessions passed their Level 5 load and render gates, but each stalled before sustained driving; neither earned Level 6 acceptance. A bounded Opala input probe held first gear with the clutch in, leaving loaded launch behavior unresolved.

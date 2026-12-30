@@ -39,6 +39,44 @@ GDB = (
 
 
 class TrackAuditHarnessTest(unittest.TestCase):
+    def test_rf1_harness_uses_current_flat_package_with_texture_resolution(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            td = Path(td)
+            location = td / "GameData" / "Locations" / "Essington"
+            layout = location / "Essington_Long"
+            layout.mkdir(parents=True)
+            (layout / "ESSINGTON_LONG.AIW").write_text(AIW, encoding="latin-1")
+
+            def build(location_arg, layout_arg, target_arg, **kwargs):
+                self.assertEqual(location_arg, location)
+                self.assertEqual(layout_arg, layout)
+                self.assertTrue(kwargs["resolve_textures"])
+                self.assertEqual(kwargs["texture_source_roots"],
+                                 [location.parent, td / "GameData" / "Vehicles"])
+                (target_arg / "ESSINGTON_LONG.trk").write_text(TRK,
+                                                               encoding="latin-1")
+                return {"mas": {"Essington_Long.mas": {
+                    "converted": 2, "copied": 1, "failed": 0, "written": 3}}}
+
+            with (mock.patch("track_to_gtr2.build", side_effect=build) as builder,
+                  mock.patch.object(harness.package_report, "audit_package",
+                                    return_value={"trks": 1, "problem_count": 0}) as audit,
+                  mock.patch.object(harness.delta_report, "analyze_pair",
+                                    return_value={"status": "clean"}) as delta):
+                result = harness.run_case(
+                    "rf1", "Essington_Long", converter="rf1", source=layout,
+                    layout=layout, scratch_root=td / "scratch",
+                    full_material_closure=True)
+            self.assertEqual(result["status"], "clean")
+            self.assertEqual(result["conversion"]["meshes_converted"], 2)
+            self.assertEqual(result["conversion"]["failed_members"], 0)
+            self.assertEqual(builder.call_count, 1)
+            self.assertEqual(audit.call_args.args[0], Path(result["output_root"]))
+            self.assertIsNone(audit.call_args.kwargs["content_dir"])
+            self.assertTrue(audit.call_args.kwargs["full_material_closure"])
+            self.assertEqual(delta.call_args.args[2], layout)
+
     def _fixture(self, td: Path):
         src = td / "source"
         src.mkdir()

@@ -23,7 +23,7 @@ import track_metadata_delta_report as delta_report  # noqa: E402
 import track_package_report as package_report  # noqa: E402
 
 CONVERTERS = ("gsc", "formula_truck", "race07", "raceroom", "gtl", "rf1",
-              "bmw", "scgt", "f1c", "nt2004", "existing")
+              "rf1_legacy", "bmw", "scgt", "f1c", "nt2004", "existing")
 _CONFIG_SUFFIXES = (".aiw", ".gdb", ".trk", ".scn")
 
 
@@ -35,7 +35,7 @@ def _scratch_root() -> Path:
 
 def _conversion_summary(converter: str, report: dict) -> dict:
     out = {"converter": converter, "error": report.get("error")}
-    if converter in ("gsc", "formula_truck"):
+    if converter in ("gsc", "formula_truck", "rf1"):
         mas = report.get("mas") or {}
         converted = copied = failed = written = 0
         for value in mas.values():
@@ -74,7 +74,7 @@ def _conversion_summary(converter: str, report: dict) -> dict:
             "errors": len(report.get("errors", [])),
             "media_decrypted": report.get("media_decrypted", 0),
         })
-    elif converter in ("gtl", "rf1", "bmw"):
+    elif converter in ("gtl", "rf1_legacy", "bmw"):
         for key in ("files", "archives", "trk", "trk_converted", "config",
                     "aiw", "scn", "copy", "adapted", "hat_skipped",
                     "shaders_remapped", "session_keys_added",
@@ -185,6 +185,20 @@ def _run_converter(converter: str, source: Path | None,
     if converter == "rf1":
         if layout is None:
             raise ValueError("rf1 converter requires --layout (layout dir)")
+        if source is not None and source.resolve() not in (layout.resolve(),
+                                                         layout.parent.resolve()):
+            raise ValueError("rf1 --source must be the layout or its parent location")
+        import track_to_gtr2
+        location_dir = layout.parent
+        locations_root = location_dir.parent
+        return track_to_gtr2.build(
+            location_dir, layout, target, limit=limit, jobs=jobs,
+            content_dir=content_dir, name=name, resolve_textures=True,
+            texture_source_roots=[locations_root,
+                                  locations_root.parent / "Vehicles"])
+    if converter == "rf1_legacy":
+        if layout is None:
+            raise ValueError("rf1_legacy converter requires --layout (layout dir)")
         import rf1_whole_game
         # rFactor keeps layout archives (e.g. ``Essington_Long.mas``) in the
         # parent location folder beside the layout subdirectory, so convert
@@ -428,7 +442,7 @@ def run_case(family: str, name: str, *, converter: str = "existing",
                 # subdirectory); audit the layout directory inside it.
                 audit_target = nested
         audit_content = content_p
-        if converter in ("raceroom", "rf1", "bmw") and audit_content is None:
+        if converter in ("raceroom", "rf1_legacy", "bmw") and audit_content is None:
             # These converters keep Models/archives beside a nested layout
             # subdirectory; resolve relative references from the output root.
             audit_content = target
@@ -537,7 +551,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.source:
             name = Path(args.source).name
     source_arg = args.source
-    if converter in ("gtl", "rf1", "bmw") and source_arg is None:
+    if converter in ("gtl", "rf1", "rf1_legacy", "bmw") and source_arg is None:
         source_arg = args.layout
     if converter in ("f1c", "nt2004") and source_arg is None:
         import rar_track_to_gtr2

@@ -358,7 +358,7 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 |---|---|---|---|
 | Quick | 646 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-29; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 167.9 s. |
 | Normal | 866 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-29; latest passing run was 866 tests, 0 failures/errors, 5 skips in 639.5 s. |
-| Full | 1,568 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,569 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -14622,3 +14622,51 @@ document the exact difference and pivot to another breadth item. Do not
 launch Essington under Wine from this material evidence: its separate
 post-Restart `0x51d61f` crash remains unresolved. Continue autonomously
 through eligible queue items.
+
+**Current-path harness result (2026-12-29).** The `rf1` harness option now
+dispatches to `track_to_gtr2.build` with source-backed texture resolution;
+`rf1_legacy` explicitly retains the old `rf1_whole_game` comparison path.
+The package is flat under the selected scratch root, and the harness still
+audits layout-specific metadata. A focused dispatch regression passed 1/1.
+The normal gate ran 868 tests in 690.9 s with zero code-test errors and one
+coverage-table assertion caused by replacing historical report names; the
+names were restored and the failing check, tier-count check, and dispatch
+regression passed 3/3. No full-tier test was run. A serial 300 s-capped
+Essington current-path conversion completed in 40.74 s: 3 archives,
+593 converted and 412 copied members, zero failures/unresolved MAS;
+596 selected TRK mesh refs, 586/586 referenced GMTs parsed plus ten stock
+sky meshes, 11,513/11,513 active texture refs resolved, zero unproven
+stages/sequence mismatches, zero package problems and clean metadata delta.
+Its 586/11,513 counts differ from the separately retained 2026-12-23 fixed6
+package's 591/11,553; both are full-closure-clean offline products, not
+byte-identical packages or runtime proof. Report:
+`../gtr2-project-archive/conversion-reports/tracks/harness_rf1_essington_long_current_full_material_20261229.json`.
+The standalone `rf1_whole_game` production path still exists and retains
+the 11,374-slot exact-stem extension gap; this harness routing does not
+repair its 16-location whole-game output.
+
+**Next ordered RF1 converter work — whole-game texture provenance.** A
+read-only call-chain review found `rf1_whole_game.convert_one` uses
+`text_convert.convert_tree`→`rf1_to_gtr2.convert_archive` and a shader
+postpass, without the active-texture resolver used by current
+`track_to_gtr2.build`. The RF1 source has 16 location directories, 39 SCNs
+and 54 local MAS archives; only Essington's 11,374-slot legacy gap is
+measured, so no title-wide texture count is claimed. Preserve the
+whole-location nested output, shared archives, resume manifest and
+GTL/BMW behavior. Compare two approaches: (A) a narrow RF1-only
+postpass that changes a TGA/BMP GMT material field to an unambiguous
+exact-stem DDS already mounted in source/converted archives, with
+per-member provenance, versus (B) replacing the whole-game driver with
+the flat per-layout builder. Prefer (A) because (B) changes layout and
+resume contracts; reject any ambiguous, absent or cross-location alias.
+The current resolver only scans top-level track packages, so do not call
+it blindly on a multi-layout location root. First make a synthetic
+one-location geometry/map fixture with positive exact-stem and ambiguous/
+absent controls, then run focused quick and normal gates before a fresh
+300 s-capped Essington whole-game conversion/full-closure audit. If that
+passes, sample one or two distinct RF1 locations within separate
+registered 300 s caps and report measured project-wide gain; stop on
+unexplained archive provenance, output-contract regression, time/disk
+limit or a failing gate. Do not infer runtime playability from offline
+closure. Continue through the ordered steps autonomously; if this item
+blocks, record the exact prerequisite and move to another eligible item.
