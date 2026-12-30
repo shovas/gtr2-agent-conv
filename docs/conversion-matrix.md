@@ -169,6 +169,22 @@ the prior representative Opala Wine load/render/telemetry result does not
 establish every asset's lookup or fidelity. Evidence:
 `../gtr2-project-archive/conversion-reports/vehicles/ams-opala-selected-material-20261230.dgxu6N/`.
 
+## SCE StockV8 selected-car material census (2026-12-30, offline)
+
+A registered full audit of the retained 34-car/15-CAS/five-archive package
+parsed 1,830/1,830 selected GMT occurrences. Of 14,751 active image-suffixed
+slots, 14,706 resolve and 45 `MIRROR.BMP` slots have two different mounted,
+source-authentic payloads; none is missing. Another 90 active fields use the
+extensionless `stock_night_rearlight` name and remain unsupported by the
+auditor. Source maps contain an exact-stem DDS and numbered animation frames,
+but lookup semantics are unverified. The separate CAS×mounted inventory parses
+2,895/2,895 GMT occurrences and resolves 23,925/23,970 image-suffixed slots,
+with the same 45 mirror ambiguities and 90 extensionless fields. Exact
+package/source hashes stayed unchanged. The earlier five-GMT sample was clean,
+and a representative Wine load/render/telemetry pass remains valid; neither
+establishes complete material or title-wide fidelity coverage. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/sce-stockv8-selected-material-20261230.0ex3d9/`.
+
 ## F1 2002 Ferrari + Hungary pair attempt (2026-12-30)
 
 Fresh offline Ferrari package: 2/2 cars, 370 converted GMTs, 0 audit problems;

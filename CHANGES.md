@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 09:21:35 -0500
+
+- A full selected-car audit of the retained 34-car Stock Car Extreme StockV8 package parsed all 1,830 selected GMT occurrences and resolved 14,706/14,751 active image-suffixed slots. The other 45 slots have competing source-authentic `MIRROR.BMP` images; 90 extensionless night-light fields have source DDS candidates but unverified lookup semantics. The earlier five-GMT sample and representative Wine load remain valid at their narrower scope; complete material closure and title-wide fidelity are unproven.
+
 ## 2026-12-30 09:15:10 -0500
 
 - A full selected-car audit of the retained 26-car Automobilista Opala package found partial material closure beyond its earlier five-GMT sample: 324 unambiguous selected GMTs parse, 114 other mesh references have competing mounted payloads, and 1,989/2,310 image slots on the parsed subset resolve. The 321 remaining slots are split between four tire-state image names absent from Opala's source archives and different same-name images in mounted archives. The existing representative Wine load remains valid; this audit does not establish full material coverage or fidelity.

@@ -17534,8 +17534,8 @@ dependency or render/fidelity outcome. Exact registration, manifests,
 report, collision hashes, tire inventory and post-hash check:
 `../gtr2-project-archive/conversion-reports/vehicles/ams-opala-selected-material-20261230.dgxu6N/`.
 
-**Next ordered breadth card — SCE StockV8 selected-car material census
-(planned).** Retained corrected package
+**Completed breadth card — SCE StockV8 selected-car material census
+(2026-12-30).** Retained corrected package
 `/tmp/opencode/step3_vehicles_20261223/sce_stockv8_fixed/StockV8`
 is present (~168 MiB) with **34 cars, 15 CAS and five GTRs**; read-only
 source is `../isimotor/StockCarExtreme/GameData/Vehicles/StockV8`.
@@ -17543,7 +17543,7 @@ The earlier archived SCE batch reports 34 cars/15 CAS/five archives,
 611 members, five sampled GMTs and zero package/source-compare problems;
 it predates the retained projector-texture fix. A separate selected
 StockV8 Wine load/render/telemetry cell passed, but full material
-coverage is unknown. Register exact current package and source manifests,
+coverage was unknown before the result below. Register exact current package and source manifests,
 baseline identity, success/failure conditions, ≤300 s serial audit and
 ≤1 GiB new scratch; do not convert or run Wine. Run opt-in selected-CAS
 and mounted inventory once, preserving per-CAS mount context and exact
@@ -17552,6 +17552,39 @@ sampled baseline. Stop at input drift, malformed archive, unsupported
 selector/search path or budget. If closure is partial, classify before
 any converter change and pivot to the next family; if clean, record
 denominator-backed offline coverage. Keep runtime and fidelity separate.
+
+**SCE StockV8 selected-car audit result (2026-12-30).** The registered
+retained package has **34 cars, 15 selected CAS and five mounted GTRs**;
+all 65 package files (175,732,079 B) and 318 source files
+(340,372,107 B) retained exact hashes after the read-only audit. The
+older five-GMT sample reported zero package problems. Full audit ran in
+**15.59 s** with 437,428 KiB peak RSS. It parses **1,830/1,830** selected
+GMT occurrences and scans **14,751** image-suffixed active slots:
+**14,706 resolve**, zero are missing, and **45** `MIRROR.BMP` slots have
+two different selected-mounted payloads (three refs in
+`STOCK_CP_MIRRORS.GMT` per CAS). One is an exact copy of original loose
+StockV8 `MIRROR.BMP`; the other is an exact copy of the original
+`StockV8_maps.mas` member. Original source layout itself exposes this
+name collision, so neither payload is safe to delete or choose by
+archive order alone.
+
+Another **90** selected active fields (six per CAS) have the literal
+extensionless `stock_night_rearlight`, gate=3, in the source-preserved
+`BLGLO_DS/PS.GMT` material records. Each CAS mounts maps containing
+source-backed exact-stem `STOCK_NIGHT_REARLIGHT.DDS` plus numbered
+`00/01/02.DDS` frames; the exact DDS is 8,320 B with SHA-256
+`04f4c756e6d6abd9e7019aeccfc9c95a25d9341b1cdbda870b08e8053691499a`.
+This is a **candidate**, not proven extensionless lookup or animation
+semantics. The auditor correctly keeps those 90 slots unsupported and
+does not rewrite the GMT. The 2,598 exact stock `MATH` fields are
+reported separately as non-image sentinels. The distinct CAS×mounted
+inventory parses 2,895 GMT occurrences and resolves 23,925/23,970
+image-suffixed slots, with the same 45 ambiguous mirror slots and 90
+unsupported night-light fields; neither scope is complete. The prior
+representative StockV8 Wine load/render/telemetry pass remains valid but
+does not prove these fields or title-wide fidelity. Exact registration,
+manifests, report, candidate hashes, and post-hash check:
+`../gtr2-project-archive/conversion-reports/vehicles/sce-stockv8-selected-material-20261230.0ex3d9/`.
 
 **Later high-value discriminator — GTR2 duplicate MAS lookup order.**
 F1 and AMS now expose distinct same-name mesh and image payloads in
