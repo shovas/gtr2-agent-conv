@@ -15934,3 +15934,27 @@ motion result, **not Level 6 or source-physics fidelity**. If engagement
 occurs without movement, report the measured stall/no-motion facts without
 assigning converter fault. Update mission/negative results and archive
 manifest, commit verified findings, then continue to the next breadth item.
+
+**One-condition preregistration (2026-12-30, before launch).** The primary
+agent froze `../gtr2-project-archive/runtime-evidence/
+gtr1-f550-throttle-acquisition-20261230.wb78be0b/preregistration.json`
+(SHA-256 `aa07907ad60c2e704bdae784467c48347aba025ac000ab6a8b2c66fcf8a4e2d1`)
+and `launch_args.json` (SHA-256
+`6adaa0d195343249c1adb64aade99d524e8fc1dfa80b1a38afdf7b6bd62ecd16`).
+Immutable runner and probe SHA-256 are respectively
+`515a073144c398210636e0752f55f7fc8ca4690e2e3de9387c7bb89d6637c11d`
+and `57995b36770b0ff4dffb020691ab5a33d9e9bc8eabe0e0b9aa4f5c916bee0641`;
+both are mode 0444. The private pure-controller test is 13/13 green and the
+focused repository runtime/PLR/drive quick checks are 45/45 green. Root
+review caught and corrected the first-ramp and duty-cap response timing
+before freezing; a draft preflight with a mistyped TRK failed closed before
+mutation. The **final** exact-hash `--preflight-only` passed with
+`PREFLIGHT_OK`, no launch or sandbox mutation. The registered full-copy
+sandbox has zero symlinks; selected Ferrari/stock Anderstorp/source-chain
+hashes and no-op-debugger Wine environment passed read-only checks; no
+same-UID Wine/game or private :79 process occupied the runtime slot.
+`ulimit -u` was 1024 before the runner's 400 cap, `/tmp` had 7.9 GiB free,
+and `/home` 340 GiB. Only this registered short condition may launch once;
+record the outcome and cleanup before another runtime decision.
+Prelaunch sibling archive MANIFEST/README: **7,737 files /
+5,961,422,669 bytes**.
