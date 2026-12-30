@@ -15680,3 +15680,36 @@ sustained driving or native Windows. Reconcile the matrix/mission queue and
 archive manifest after independent review, then continue with the next
 eligible item autonomously; if one item blocks, record its exact condition
 and pivot rather than waiting for another planning run.
+
+**Verified combined-install result (2026-12-30).** Focused quick install,
+SCGT car and package tests passed **33/33 in 16.62 s**. The fresh car batch
+converted and package-audited **56/56** cars (336 CDB VRLs); source
+`VEHICLE.MAS`/`CDB.MAS` hashes matched before/after. The 96-package dry run
+planned all **56 cars + 40 tracks** with zero conflicts or invalid packages.
+A one-car/one-track control installed and audited `ok`, followed by the full
+tree: **56 CAR selections, 40 TRKs, 40 AIWs and 40 track GDBs**, zero
+case-insensitive collisions, missing TRK meshes, AIW/GDB/package problems or
+unmatched classes. The root class GDB and championship GDB were written.
+Stock shared wiring copied **729 files / 449,882,465 bytes**, zero missing;
+parent `UIData` has 16 files and `Music` has seven. The combined auditor's
+`global_files_missing` lists optional `SIM_OFFICIAL.gdb`, `SIM_Specials.gdb`
+and absent source Talent; it also checks UIData/Music under GameData even
+though those are correctly present as game-root siblings. These entries did
+not become `audit.problems`. All **272 track files** matched input hashes;
+among **560 car files**, only the **56 `.car` descriptors** changed, each by
+the installer's expected `, FULL` class tag addition. Independent bytewise
+normalization confirmed all 56 edits, and sampled installed AIW/TRK/GTR
+hashes matched inputs. Full dry-run package preflight covers car semantics;
+the combined auditor itself checks car metadata after copy, not each car's
+dependencies again. Evidence: `../gtr2-project-archive/conversion-reports/
+install/scgt_full_combined_20261230/` (`dry_run.json`, `control_*`,
+`full_*`, `input_hashes.json`, `installed_hash_check.json`,
+`independent_review.json`). This closes the **offline combined-install card**
+only. The opt-in AIWs remain synthetic, eight FLGB-bearing track variants
+retain texture residuals, and source fidelity, track-surface rendering,
+sustained driving and native-Windows acceptance remain open. Continue with
+the next unblocked conversion or runtime discriminator; do not treat this
+offline install as Level 6. The task-owned 1.1 GiB install scratch and 143 MiB
+AIW-package scratch were removed after the archived reports and hashes were
+independently checked. Sibling archive MANIFEST/README now match **7,701
+files / 5,960,254,447 bytes**.
