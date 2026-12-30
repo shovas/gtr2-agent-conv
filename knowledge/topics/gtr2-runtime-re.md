@@ -1069,6 +1069,30 @@ breadth queue while this runtime branch awaits a sound rebase method.
   removed, and selected source/sandbox hashes rechecked. Loaded-base caveat
   applies to future debugger addresses.
 
+### Sports Car GT G01B pre-Restart access violation (2026-12-30)
+
+A preregistered Wine 11.22 G01BMWA (`G01B`) car on stock Anderstorp
+selected `G01B.CAS` and built a fresh 1,896,710-byte stock HAT, then
+crashed before `PlayerFile::Restart`. The exact stock GTR2.exe SHA-256 was
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`.
+The compact minidump parser in the archived private smoke script reported
+module load base `0xe80000`, access violation `0xc0000005` reading `0x8c`
+at runtime EIP `0x1050f43`, RVA `0x1d0f43`, static PE VA `0x5d0f43`;
+registers included ESI=0, EAX=0. These are coordinates only: no
+disassembly, function identity, call chain or causal field mapping has been
+established. The trace independently reports unknown tire brand
+`G01B_TIRES` and missing `G01B_ENGINE.ENG`. Generated HDC values named
+those stems while the package contained `G01B.tyr` and `G01B.eng`.
+Other early empty-brand and `.HDC` discovery warnings predate the selected
+G01B initialization and are not attributed to it. Correcting the two
+filename stems is justified by the file references; whether that clears
+the access violation requires a fresh controlled run. The full dump was
+reduced to `crash_report_0.json` before deletion. Evidence and exact
+registration: `../gtr2-project-archive/runtime-evidence/scgt-g01b-stock-20261230.PzcMgF/`.
+The earlier
+`scgt-g01b-stock-20261230.ZxC90s/` setup stopped before Wine because a
+copied PLR retained read-only mode; it supplies no GTR2 behavior evidence.
+
 ### Controlled target-body SP insertion (2026-12-30)
 
 The third, separately preregistered private condition held the diagnostic

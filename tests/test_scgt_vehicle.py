@@ -1,6 +1,7 @@
 """Quick-tier tests for Sports Car GT VEHICLE.MAS config parser."""
 import os
 import hashlib
+import re
 import struct
 import sys
 import tempfile
@@ -126,6 +127,14 @@ class ScgtVehicleTest(unittest.TestCase):
             self.assertIn("RearBrakeRange=(0.44, 0.005, 1)", hdc)
             self.assertIn("RearBrakeSetting=0", hdc)
             self.assertIn("UpshiftAlgorithm=(0.0, 7400)", hdc)
+            for key, extension in (("TireBrand", "tyr"),
+                                   ("Normal", "eng"),
+                                   ("RestrictorPlate", "eng")):
+                refs = re.findall(rf"(?im)^\s*{key}\s*=\s*([^\s/]+)", hdc)
+                self.assertEqual(refs, ["G01B"], (key, refs))
+                self.assertTrue((dst / f"{refs[0]}.{extension}").is_file(), key)
+            self.assertNotIn("G01B_tires", hdc)
+            self.assertNotIn("G01B_engine", hdc)
             car = (dst / "G01B.car").read_text(encoding="latin-1")
             self.assertIn("HDVehicle=G01B.hdc", car)
             self.assertIn('Driver1="Bill Auberlen"', car)

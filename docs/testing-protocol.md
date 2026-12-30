@@ -13,7 +13,7 @@ Maintain three testing tiers with strict execution policies:
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (889 tests in 89 modules, loader-authoritative `--list --count` on 2026-12-30; latest passing 2026-12-30 run had 889 tests in 573.0 s with zero failures/errors and three optional skips):** Broader but still sampled validation — larger seeded
+- **Normal (889 tests in 89 modules, loader-authoritative `--list --count` on 2026-12-30; latest passing 2026-12-30 run had 889 tests in 467.9 s with zero failures/errors and three optional skips):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
 - **Full (1,602 tests in 124 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-30. Full rerun explicit-only).**

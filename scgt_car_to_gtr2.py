@@ -231,11 +231,11 @@ def build_configs(vehicle: scgt.ScgtVehicle, templates: dict[str, bytes],
             "provenance": "exact shift RPM in GTR2 second-field semantics; "
                           "first ratio field disabled (0.0)"})
     hdc_values.update({
-        "TireBrand": f"{code}_tires",
+        "TireBrand": code,
         "DamageFile": f"{code}.dmg",
         "PhysicalModelFile": f"{code}.sp",
-        "Normal": f"{code}_engine",
-        "RestrictorPlate": f"{code}_engine",
+        "Normal": code,
+        "RestrictorPlate": code,
         "GearFile": f"{code}.grb",
         "FrontTireCompoundSetting": "0",
         "RearTireCompoundSetting": "0",

@@ -376,7 +376,7 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 660 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
-| Normal | 889 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 889 tests, 0 failures/errors, 3 optional skips in 573.0 s. |
+| Normal | 889 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 889 tests, 0 failures/errors, 3 optional skips in 467.9 s. |
 | Full | 1,602 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
@@ -17036,3 +17036,63 @@ findings. On an environment blocker or classified failure, pivot to the
 bounded F1 2001/2002 combined offline install audit. Continue through the
 ordered steps autonomously as prerequisites and evidence allow; do not wait
 for another planning run.
+
+**Registered runtime outcome and next repair gate (2026-12-30).** An initial
+task-owned sandbox copy retained a read-only `Shovas.PLR`; the harness stopped
+at profile patch before any Wine/GTR2 launch. Evidence is archived in
+`runtime-evidence/scgt-g01b-stock-20261230.ZxC90s/`, including the cleanup
+record. After making the private full-copy sandbox writable and adding a
+preflight permission check, a fresh exact-hash registration
+`runtime-evidence/scgt-g01b-stock-20261230.PzcMgF/` passed preflight and
+launched once. It selected `G01B.CAS`, built a fresh stock
+`3ANDERSTORP.hat` (1,896,710 bytes), then crashed before
+`PlayerFile::Restart` with one compact minidump report; no drive frame or
+telemetry was captured. Wine GTR2.exe was the stock SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`;
+the dump records runtime module base `0xe80000`, exception `0xc0000005`
+reading `0x8c` at runtime `0x1050f43`, RVA `0x1d0f43`, static PE VA
+`0x5d0f43`. These are crash coordinates, not a diagnosed function or cause.
+The trace repeats unknown tire brand `G01B_TIRES` and missing
+`G01B_ENGINE.ENG`; the emitted package instead contains `G01B.tyr` and
+`G01B.eng`, while its HDC names `G01B_tires` and `G01B_engine`. These are
+independent, exact filename-reference defects, although neither is yet
+proven to cause the crash. No blocking CUBE error or material lookup error
+appeared. The registered cell failed Level 5; no movement or fidelity claim.
+Process/dump cleanup is verified, and the same registration must not rerun.
+
+**Repair plan and bounds.** Correct only generated HDC tire/engine basename
+references to the exact package-local `G01B` stem, preserving source physics
+values and all media/geometry bytes. Add focused synthetic and real-car
+tests that assert `[ENGINE] Normal`/`RestrictorPlate` resolve to an emitted
+`.eng` and `TireBrand` resolves to an emitted `.tyr` for each car. Run
+targeted quick first, then normal because 56 generated outputs change;
+regenerate one G01B and a 56-car batch within the previous 300 s / 1 GiB
+limits. Compare every other package file hash, validate 56/56 packages and
+3,417/3,417 material slots, and preserve exact before/after HDC and source
+hashes. Only after this offline gate, register **one new**, distinct Wine
+G01B/stock Anderstorp condition with fresh sandbox hashes, same process and
+200 s outer cap, and the Level 5 criteria above. Stop on unexpected file
+changes, structural/media regression, preflight failure or repeat crash;
+classify the first divergence before considering another run. If runtime
+still fails without these warnings, pivot to the F1 two-title combined
+offline install package. Continue autonomously while evidence and resources
+allow; do not wait for another planning run.
+
+**Offline repair result (2026-12-30).** Focused SCGT tests passed 12/12;
+normal passed **889 tests, 0 failures/errors, 3 optional skips in 467.9 s**
+after the archive manifest was synchronized (two earlier normal attempts
+each had only the archive inventory test fail on newly added evidence files;
+neither failure was a converter regression). The registered serial rebuild
+converted **56/56** cars and **336/336** CDB VRLs with 56 clean structural
+audits. An independent exact-byte comparison found **56/56 HDCs changed
+only at the three intended basename fields**, while all **560 other package
+files** retain prior SHA-256 hashes. All emitted HDC tire/engine references
+now resolve to each car's `.tyr`/`.eng` file. The full archive audit again
+parsed **336/336** GMTs and resolved **3,417/3,417** active image slots,
+including **779/779** primary-VA slots, with 842 source-backed BMP members
+read back. Output is 26,290,787 bytes, under the 1 GiB cap. The exact
+registration, batch report and audit method/result are in
+`../gtr2-project-archive/conversion-reports/vehicles/scgt-car-hdc-refs-20261230.TcmXUR/`.
+This fixes verified HDC filename mismatches; it does not yet identify the
+cause of runtime `0x5d0f43`. The next step is the separately preregistered
+one-condition G01B/stock Anderstorp Wine check specified above.
