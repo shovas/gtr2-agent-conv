@@ -145,6 +145,7 @@ For complete GTR1 track folders, the converter keeps stock procedural `MATH` mat
 - `python3 audio_ui_inventory.py <converted-car> --converted-root <source-car> --json`
 - `python3 physics_compat_report.py --family <name> --json`
 - `python3 scgt_vehicle.py <SportsCarGtUsa>/dat/VEHICLE.MAS --cdb <SportsCarGtUsa>/Mas/CDB.MAS`
+- `python3 scgt_car_to_gtr2.py --all --vehicle-mas <SportsCarGtUsa>/dat/VEHICLE.MAS --cdb-mas <SportsCarGtUsa>/Mas/CDB.MAS --cmaps-mas <SportsCarGtUsa>/Mas/Cmaps.mas --output-dir <output>`
 - `python3 track_reject_triage.py --family ams --max-archives 5 --sample-per-archive 20 --json`
 - `python3 track_coverage_report.py --json`
 - `python3 media_gap_report.py --max-archives 5 --json`

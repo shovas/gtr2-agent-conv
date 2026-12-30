@@ -15,10 +15,12 @@ structural conversion, not in-game acceptance.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import re
 import sys
+import struct
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from pathlib import Path
@@ -29,6 +31,52 @@ from corpus_paths import CORPUS_ROOT  # noqa: E402
 import mas_tool  # noqa: E402
 import scgt_vehicle as scgt  # noqa: E402
 import track_to_gtr2  # noqa: E402
+import track_material_closure as tmc  # noqa: E402
+
+
+def _valid_bmp(data: bytes) -> bool:
+    if len(data) < 54 or data[:2] != b'BM':
+        return False
+    size, offset, dib = (struct.unpack_from('<I', data, pos)[0]
+                         for pos in (2, 10, 14))
+    width, height = struct.unpack_from('<ii', data, 18)
+    return (size == len(data) and 54 <= offset <= size and dib >= 40
+            and 0 < width <= 16384 and 0 < abs(height) <= 16384)
+
+
+class _CmapsIndex:
+    """One source archive index and memoized decoded images for a batch."""
+    def __init__(self, path: Path):
+        self.path = path
+        self.archive_sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
+        _mt, entries = mas_tool.read_archive(path)
+        self.by_name: dict[str, list[mas_tool.Entry]] = {}
+        for entry in entries:
+            name = Path(entry.name.replace('\\', '/')).name.lower()
+            self.by_name.setdefault(name, []).append(entry)
+        self.decoded: dict[str, bytes | None] = {}
+
+    def get(self, name: str) -> tuple[bytes | None, str]:
+        matches = self.by_name.get(name.lower(), [])
+        if len(matches) != 1:
+            return None, 'absent' if not matches else 'duplicate_casefold_member'
+        if name.lower() not in self.decoded:
+            try:
+                data = track_to_gtr2._decode_archive_bmp_member(self.path, matches[0])
+            except (OSError, ValueError, struct.error):
+                data = b''
+            self.decoded[name.lower()] = data if _valid_bmp(data) else None
+        return (self.decoded[name.lower()], 'ok' if self.decoded[name.lower()]
+                is not None else 'invalid_decoded_bmp')
+
+
+def _cmaps_path(cdb: Path, explicit: str | Path | None) -> Path | None:
+    if explicit is not None:
+        path = Path(explicit)
+        return path if path.is_file() else None
+    matches = [p for p in cdb.parent.iterdir()
+               if p.is_file() and p.name.lower() == 'cmaps.mas']
+    return matches[0] if len(matches) == 1 else None
 
 
 def _template_paths() -> dict[str, Path]:
@@ -467,7 +515,9 @@ def build_configs(vehicle: scgt.ScgtVehicle, templates: dict[str, bytes],
 
 def convert_vehicle(vehicle_mas: str | Path, cdb_mas: str | Path,
                     selector: str, target: str | Path, *,
-                    templates: dict[str, bytes] | None = None) -> dict:
+                    templates: dict[str, bytes] | None = None,
+                    cmaps_mas: str | Path | None = None,
+                    _cmaps_index: _CmapsIndex | None = None) -> dict:
     """Convert one SCGT vehicle (name or four-char code) into a GTR2 package."""
     vm = Path(vehicle_mas)
     cm = Path(cdb_mas)
@@ -533,6 +583,48 @@ def convert_vehicle(vehicle_mas: str | Path, cdb_mas: str | Path,
     configs, mapping_report = build_configs(vehicle, templates, vehicle.code)
     result["mappings"] = mapping_report
 
+    cmaps_path = _cmaps_path(cm, cmaps_mas)
+    cmaps = _cmaps_index
+    if cmaps is None and cmaps_path is not None:
+        try:
+            cmaps = _CmapsIndex(cmaps_path)
+        except (OSError, ValueError, struct.error):
+            cmaps = None
+    image_names: set[str] = set()
+    for entry in converted_entries:
+        for ref in tmc.active_texture_refs_in_gmt(entry.name, entry.data):
+            name = Path(ref['basename']).name
+            if name.lower().endswith('.bmp'):
+                image_names.add(name.lower())
+    images: list[mas_tool.Entry] = []
+    image_provenance: list[dict] = []
+    image_residuals: list[dict] = []
+    for name in sorted(image_names):
+        data, reason = cmaps.get(name) if cmaps is not None else (None, 'cmaps_unavailable')
+        if data is None:
+            image_residuals.append({'name': name, 'reason': reason})
+            continue
+        source_entry = cmaps.by_name[name][0]
+        images.append(mas_tool.Entry(name=source_entry.name, offset=0,
+                                     size=len(data), zsize=0, data=data))
+        image_provenance.append({
+            'name': source_entry.name, 'source_archive': str(cmaps.path),
+            'source_archive_sha256': cmaps.archive_sha256,
+            'source_member': source_entry.name,
+            'source_member_sha256': hashlib.sha256(source_entry.data or b'').hexdigest(),
+            'decoded_bmp_sha256': hashlib.sha256(data).hexdigest(),
+        })
+    result['cmaps'] = {'source_archive': str(cmaps.path) if cmaps else None,
+                       'requested_names': len(image_names),
+                       'emitted_names': len(images), 'provenance': image_provenance,
+                       'residuals': image_residuals}
+    image_archive_name = f'{vehicle.code}_CMAPS.gtr'
+    if images:
+        configs[f'{vehicle.code}.cas'] = configs[f'{vehicle.code}.cas'].replace(
+            f'MASFile={vehicle.code}.gtr\r\n'.encode('latin-1'),
+            (f'MASFile={vehicle.code}.gtr\r\n'
+             f'MASFile={image_archive_name}\r\n').encode('latin-1'), 1)
+
     dst.mkdir(parents=True, exist_ok=True)
     for fname, data in configs.items():
         (dst / fname).write_bytes(data)
@@ -547,6 +639,21 @@ def convert_vehicle(vehicle_mas: str | Path, cdb_mas: str | Path,
         "HeadPhysics=headphysics.hed (stock shared)"])
     mas_tool.write_archive(dst / f"{vehicle.code}.gtr",
                            converted_entries, mas_type=0)
+    if images:
+        image_archive = dst / image_archive_name
+        mas_tool.write_archive(image_archive, images, mas_type=0)
+        _mt, reread = mas_tool.read_archive(image_archive)
+        actual = {entry.name.lower(): hashlib.sha256(entry.data or b'').hexdigest()
+                  for entry in reread}
+        expected = {item['name'].lower(): item['decoded_bmp_sha256']
+                    for item in image_provenance}
+        for item in image_provenance:
+            item['output_member_sha256'] = actual.get(item['name'].lower())
+        if actual != expected or len(reread) != len(images):
+            result['errors'].append('Cmaps output image archive failed exact readback')
+        result['cmaps']['output_archive'] = image_archive_name
+        result['cmaps']['output_archive_sha256'] = hashlib.sha256(
+            image_archive.read_bytes()).hexdigest()
 
     import race07_vehicle_to_gtr2 as r07
     import vehicle_package_report as vpr
@@ -587,22 +694,24 @@ def convert_vehicle(vehicle_mas: str | Path, cdb_mas: str | Path,
             n for n in unresolved_tex if n.lower() in stock_members],
         "other_unresolved_texture_names": [
             n for n in unresolved_tex if n.lower() not in stock_members],
-        "notes": "Named SCGT VRL selectors are emitted as <name>.BMP; "
-                 "unresolved names beyond the stock-shared set are source "
-                 "material references whose BMP payloads were not found in "
-                 "the source corpus. GTR2 template driver-arm textures are "
-                 "classified separately as TALENT.GTR shared dependencies.",
+        "notes": "Named SCGT VRL selectors are emitted as <name>.BMP. "
+                 "Exact active BMP names are copied from readable source Cmaps "
+                 "when unique; residuals remain explicit if Cmaps is absent, "
+                 "ambiguous or undecodable. GTR2 template driver-arm textures "
+                 "are classified separately as TALENT.GTR shared dependencies.",
     }
-    ok = (result["validation"].get("ok")
-          and result["audit"]["problems"] == 0
-          and not result["errors"])
-    result["status"] = "converted" if ok else "invalid"
+    structural_ok = (result["validation"].get("ok")
+                     and result["audit"]["problems"] == 0
+                     and not result["errors"])
+    result["status"] = ("converted" if structural_ok and not image_residuals else
+                        "partial" if structural_ok else "invalid")
     return result
 
 
 def convert_all_vehicles(vehicle_mas: str | Path, cdb_mas: str | Path,
                          target: str | Path, *,
-                         limit: int | None = None) -> dict:
+                         limit: int | None = None,
+                         cmaps_mas: str | Path | None = None) -> dict:
     """Convert every ``.VEH`` in SCGT ``VEHICLE.MAS`` into its own package."""
     vm, cm, root = Path(vehicle_mas), Path(cdb_mas), Path(target)
     vehicles = scgt.load_vehicle_mas(vm)
@@ -617,6 +726,13 @@ def convert_all_vehicles(vehicle_mas: str | Path, cdb_mas: str | Path,
             f"GTR2 stock templates missing: {missing}"], "results": [],
             "summary": {}}
     templates = {k: p.read_bytes() for k, p in template_paths.items()}
+    cmaps_path = _cmaps_path(cm, cmaps_mas)
+    cmaps_index = None
+    if cmaps_path is not None:
+        try:
+            cmaps_index = _CmapsIndex(cmaps_path)
+        except (OSError, ValueError, struct.error):
+            pass
     root.mkdir(parents=True, exist_ok=True)
     results = []
     counts: dict[str, int] = {}
@@ -624,7 +740,8 @@ def convert_all_vehicles(vehicle_mas: str | Path, cdb_mas: str | Path,
     for name in names:
         stem = Path(name).stem or vehicles[name].code
         dst = root / stem
-        rep = convert_vehicle(vm, cm, name, dst, templates=templates)
+        rep = convert_vehicle(vm, cm, name, dst, templates=templates,
+                              cmaps_mas=cmaps_mas, _cmaps_index=cmaps_index)
         counts[rep["status"]] = counts.get(rep["status"], 0) + 1
         total_vrl += len(rep.get("vrl", {}).get("converted", []))
         audit = rep.get("audit") or {}
@@ -639,6 +756,7 @@ def convert_all_vehicles(vehicle_mas: str | Path, cdb_mas: str | Path,
             "audit_archive_members": audit.get("archive_members"),
             "audit_material_warnings": audit.get("material_warnings"),
             "residuals": rep.get("residuals", {}),
+            "cmaps": rep.get("cmaps", {}),
             "applied_mapping_count": len(
                 rep.get("mappings", {}).get("applied_mappings", [])),
             "template_fallback_count": len(
@@ -647,7 +765,7 @@ def convert_all_vehicles(vehicle_mas: str | Path, cdb_mas: str | Path,
                 rep.get("mappings", {}).get("unmapped_source_fields", [])),
         })
     status = "converted" if names and counts.get("converted") == len(names) else (
-        "partial" if counts.get("converted") else "failed")
+        "partial" if counts.get("converted") or counts.get("partial") else "failed")
     return {
         "source_vehicle_mas": str(vm), "source_cdb_mas": str(cm),
         "target": str(root), "status": status, "results": results,
@@ -667,6 +785,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="path to dat/VEHICLE.MAS")
     ap.add_argument("--cdb-mas", default=None,
                     help="path to Mas/CDB.MAS")
+    ap.add_argument("--cmaps-mas", default=None,
+                    help="explicit relocated source Mas/Cmaps.mas")
     ap.add_argument("--vehicle", default="G01BMWA",
                     help="vehicle filename/stem or four-char code")
     ap.add_argument("--all", action="store_true",
@@ -683,10 +803,11 @@ def main(argv: list[str] | None = None) -> int:
     cdb_mas = Path(args.cdb_mas) if args.cdb_mas else (root / "Mas" / "CDB.MAS")
     if args.all:
         result = convert_all_vehicles(
-            vehicle_mas, cdb_mas, args.output_dir, limit=args.limit)
+            vehicle_mas, cdb_mas, args.output_dir, limit=args.limit,
+            cmaps_mas=args.cmaps_mas)
     else:
         result = convert_vehicle(vehicle_mas, cdb_mas, args.vehicle,
-                                 args.output_dir)
+                                 args.output_dir, cmaps_mas=args.cmaps_mas)
     if args.report:
         Path(args.report).parent.mkdir(parents=True, exist_ok=True)
         Path(args.report).write_text(json.dumps(result, indent=2, sort_keys=True))

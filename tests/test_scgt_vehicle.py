@@ -1,5 +1,7 @@
 """Quick-tier tests for Sports Car GT VEHICLE.MAS config parser."""
 import os
+import hashlib
+import struct
 import sys
 import tempfile
 import unittest
@@ -13,6 +15,28 @@ import scgt_vehicle as scgt  # noqa: E402
 
 
 class ScgtVehicleTest(unittest.TestCase):
+    def test_cmaps_exact_index_rejects_missing_duplicate_and_bad_bmp(self):
+        import scgt_car_to_gtr2 as carconv
+        def bmp() -> bytes:
+            data = bytearray(58)
+            data[:2] = b'BM'
+            struct.pack_into('<I', data, 2, len(data))
+            struct.pack_into('<I', data, 10, 54)
+            struct.pack_into('<Iii', data, 14, 40, 1, 1)
+            return bytes(data)
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            archive = Path(td) / 'Cmaps.mas'
+            members = [('EXACT.BMP', bmp()), ('BAD.BMP', b'not a bitmap'),
+                       ('DUP.BMP', bmp()), ('dup.bmp', bmp())]
+            mas_tool.write_archive(archive, [
+                mas_tool.Entry(name=name, offset=0, size=len(data), zsize=0, data=data)
+                for name, data in members], mas_type=0)
+            index = carconv._CmapsIndex(archive)
+            self.assertEqual(index.get('exact.bmp'), (bmp(), 'ok'))
+            self.assertEqual(index.get('absent.bmp'), (None, 'absent'))
+            self.assertEqual(index.get('dup.bmp'), (None, 'duplicate_casefold_member'))
+            self.assertEqual(index.get('bad.bmp'), (None, 'invalid_decoded_bmp'))
+
     def test_parse_ini_repeated_keys_and_code(self):
         data = (
             b"//DescFile=GT3 #1 BMW M3\r\n//DescClass=GT3\r\n"
@@ -66,13 +90,13 @@ class ScgtVehicleTest(unittest.TestCase):
             self.assertEqual(len(rep["vrl"]["converted"]), 6)
             self.assertEqual(rep["audit"]["problems"], 0)
             self.assertTrue(rep["validation"]["ok"])
-            self.assertEqual(rep["audit"]["archive_members"], 6)
-            self.assertEqual(
-                set(rep["residuals"]["other_unresolved_texture_names"]),
-                {"bwhdlens.bmp", "01b1.bmp", "01b2.bmp", "01b3.bmp",
-                 "01bwnd.bmp", "bwbtllt.bmp", "01bf.bmp", "window.bmp",
-                 "wndsign.bmp", "01bt.bmp", "under.bmp", "reflec.bmp",
-                 "bwbhdlt.bmp", "bwbylhdl.bmp", "10bwt.bmp", "01bl.bmp"})
+            self.assertEqual(rep["audit"]["archive_members"], 22)
+            self.assertEqual(rep["residuals"]["other_unresolved_texture_names"], [])
+            self.assertEqual(rep["cmaps"]["requested_names"], 16)
+            self.assertEqual(rep["cmaps"]["emitted_names"], 16)
+            self.assertEqual(rep["cmaps"]["residuals"], [])
+            self.assertTrue(all(p['decoded_bmp_sha256'] == p['output_member_sha256']
+                                for p in rep['cmaps']['provenance']))
             self.assertEqual(rep["residuals"]["stock_shared_texture_refs"], [])
             mapped = [m["target"] for m in
                       rep["mappings"]["applied_mappings"]]
@@ -90,6 +114,11 @@ class ScgtVehicleTest(unittest.TestCase):
                             "engine.auto_shift_rpm"):
                 self.assertNotIn(applied, unmapped_fields)
             self.assertTrue((dst / "G01B.gtr").is_file())
+            self.assertTrue((dst / "G01B_CMAPS.gtr").is_file())
+            self.assertEqual(len(carconv.mas_tool.read_archive(dst / "G01B.gtr")[1]), 6)
+            self.assertEqual(len(carconv.mas_tool.read_archive(dst / "G01B_CMAPS.gtr")[1]), 16)
+            self.assertIn("MASFile=G01B_CMAPS.gtr",
+                          (dst / "G01B.cas").read_text(encoding="latin-1"))
             self.assertTrue((dst / "G01B.car").is_file())
             hdc = (dst / "G01B.hdc").read_text(encoding="latin-1")
             self.assertIn("Mass=1190", hdc)
@@ -101,6 +130,32 @@ class ScgtVehicleTest(unittest.TestCase):
             self.assertIn("HDVehicle=G01B.hdc", car)
             self.assertIn('Driver1="Bill Auberlen"', car)
             self.assertIn('classes="GT3"', car)
+
+    def test_scgt_car_without_cmaps_keeps_explicit_texture_residual(self):
+        from corpus_paths import CORPUS_ROOT
+        import scgt_car_to_gtr2 as carconv
+        root = CORPUS_ROOT / 'SportsCarGtUsa'
+        vm, cdb = root / 'dat/VEHICLE.MAS', root / 'Mas/CDB.MAS'
+        if not vm.is_file() or not cdb.is_file():
+            self.skipTest('SportsCarGtUsa car corpus not present')
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            dst = Path(td) / 'car'
+            rep = carconv.convert_vehicle(vm, cdb, 'G01BMWA', dst,
+                                          cmaps_mas=Path(td) / 'missing.mas')
+            self.assertEqual(rep['status'], 'partial')
+            self.assertEqual(rep['cmaps']['emitted_names'], 0)
+            self.assertEqual(len(rep['cmaps']['residuals']), 16)
+            self.assertTrue(all(r['reason'] == 'cmaps_unavailable'
+                                for r in rep['cmaps']['residuals']))
+            self.assertTrue((dst / 'G01B.gtr').is_file())
+            self.assertFalse((dst / 'G01B_CMAPS.gtr').exists())
+            self.assertNotIn('MASFile=G01B_CMAPS.gtr',
+                             (dst / 'G01B.cas').read_text(encoding='latin-1'))
+            complete = Path(td) / 'complete'
+            repaired = carconv.convert_vehicle(vm, cdb, 'G01BMWA', complete)
+            self.assertEqual(repaired['status'], 'converted')
+            self.assertEqual(hashlib.sha256((dst / 'G01B.gtr').read_bytes()).digest(),
+                             hashlib.sha256((complete / 'G01B.gtr').read_bytes()).digest())
 
     def test_scgt_all_vehicles_bounded_batch(self):
         from corpus_paths import CORPUS_ROOT

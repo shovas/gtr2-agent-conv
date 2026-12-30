@@ -256,6 +256,7 @@ characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.
   `simbin_text_tool.read_vrl()` accepts the F1 variant only when every arithmetic
   invariant holds, indices are in range and coordinates are finite. Converting all
   25,392 F1 2000 VRL members wrote 25,392 verified GTR2 GMTs.
+- **SCGT car image provenance (2026-12-30):** a full census of six emitted CDB-derived GMTs per car parsed 336/336 GMTs from 56 car packages and enumerated 3,417 active BMP slots (364 unique names). All 364 names match exactly one type-2 member in source `Mas/Cmaps.mas`; the existing raw BMP decoder yields valid Windows `BM` images. Current packages mount a car-local image archive and independently read back all 3,417 slots. This is exact dependency closure, with runtime lookup and visual fidelity still unknown.
 - **SCGT tail texture-name evidence (2026-12-27, ATLN4):** raw scan of all
   465 `atln.mas` VRLs found an ASCII token matching an `ATLNMAP.MAS` BMP
   stem in 451 members. `TRK01.VRL` contains 11 null-padded stems at

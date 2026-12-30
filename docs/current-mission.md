@@ -375,9 +375,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 658 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
-| Normal | 887 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest run passed 887 tests, 0 failures/errors, 3 optional skips in 566.9 s after two GTL stock-alias cases were added. |
-| Full | 1,600 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 660 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
+| Normal | 889 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 889 tests, 0 failures/errors, 3 optional skips in 573.0 s. |
+| Full | 1,602 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -16963,3 +16963,34 @@ decode/readback failure, mount ambiguity, size cap, or structural regression;
 record partial evidence and pivot. Do not infer Wine load, driving or
 pixel-perfect fidelity from offline closure. Continue all ordered steps
 autonomously as prerequisites allow; do not wait for another planning run.
+
+**Verified result — 2026-12-30 SCGT car Cmaps closure.** The converter now
+indexes exact casefolded source `Cmaps.mas` BMP members once per batch, decodes
+and validates selected images, writes each car's referenced images to a
+package-local `<code>_CMAPS.gtr`, and adds that archive to the CAS mounts. An
+explicit `--cmaps-mas` path or exact sibling discovery supplies the source;
+absent/ambiguous/invalid media is reported as a residual. Source and output
+hashes are recorded. Focused quick tests passed **14/14 in 27.84 s**; the
+normal tier passed **889 tests, 0 failures/errors, 3 optional skips in
+573.0 s** (above the nominal 300 s wall budget). One fresh serial source
+batch converted **56/56** cars and **336/336** CDB VRLs, with 56 clean
+structural audits. The independent full audit parsed **336/336** emitted GMTs
+and resolved **3,417/3,417** active image slots through CAS-declared local
+archives, including **779/779** selected primary-VA slots. It read back 842
+per-car image members, checked valid `BM` dimensions/size and source-decoded
+payload hashes, and found zero ambiguous image names. All **56/56 geometry
+GTRs** retain their pre-repair SHA-256 hashes. The installed-car dry run
+planned 56 items with two local archives each, **zero conflicts and zero
+package problems**. Total rebuilt output is 26,291,907 bytes, under the 1 GiB
+cap. Reports, registration, exact audit method and normal log are in
+`../gtr2-project-archive/conversion-reports/vehicles/scgt-car-material-20261230.imkgft7e/`.
+This establishes offline dependency
+closure for the emitted packages, not Wine loading, motion, physics fidelity,
+pixel fidelity or native-Windows acceptance. The older 2026-12-16 claim that
+SCGT car VRLs lacked texture names and had no non-stock image refs is
+superseded. The §13 queue should now advance to the earliest unblocked
+breadth/runtime package after this SCGT media item; retain old-schema SCGT
+AIW and track FLGB/road-render issues as separate blockers. Continue through
+the ordered steps autonomously, as far as prerequisites, authorization,
+resource limits and evidence allow; if one item blocks, record the exact
+blocker and move to the next eligible item without waiting for another plan.

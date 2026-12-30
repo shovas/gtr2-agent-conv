@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 07:00:00 -0500
+
+- Sports Car GT car conversion now packages exact source Cmaps BMPs in car-local mounted archives. A fresh 56-car batch parsed 336/336 emitted GMTs and resolved 3,417/3,417 active image slots offline, including 779/779 primary body slots, with unchanged geometry archives and a collision-free 56-car install dry run. Runtime loading and fidelity remain unverified.
+
 ## 2026-12-30 06:30:15 -0500
 
 - Added an explicit GT Legends stock TeamMaps2 truck texture alias option with mount, readability, exact-name and competing-image guards. Six affected roots gained 162 resolved active slots; the 11-root offline result is 60,530/60,540 with the option, with 6,879/6,879 referenced GMTs parsed. Stock images differ from GTL source bytes, ten slots remain, and strict GMT-name collisions and runtime acceptance remain open.
