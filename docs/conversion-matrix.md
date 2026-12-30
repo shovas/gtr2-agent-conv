@@ -244,6 +244,22 @@ raceroom2-five-root-selected-material-20261230.fh1h7gkx/` and
 `../gtr2-project-archive/conversion-reports/vehicles/
 rr-texture-provenance-20261230.27_4x4oq/`.
 
+## F1 Challenge 99–02 Albert Park material pilot (2026-12-30, offline)
+
+A fresh `Australia/1999_Albert_Park` package is structurally and
+metadata clean, with seven output GTR archives and 1,453 written members.
+The full package-wide audit parses 745/745 referenced GMTs plus ten stock
+sky meshes and resolves 2,570/2,570 active image refs with zero unproven
+shader stages. A separate strict selected-TRK mount audit parses 720/720
+unambiguous GMTs and resolves 2,370/2,370 active refs in that subset,
+but withholds 25 same-basename GMT collisions with differing mounted
+payloads. The package-wide result therefore does not prove complete
+strict mounted closure or runtime fidelity. Source/config hashes stayed
+unchanged. Current TRK/AIW counts differ from the older batch under
+documented skybox/sentinel transforms; no historical output byte
+comparison was made. Evidence: `../gtr2-project-archive/conversion-reports/
+tracks/f1c-albert-full-material-20261230.HkOIJ0/`.
+
 ## RaceRoom The Game selected-car material census (2026-12-30, offline)
 
 A fresh serial build of all three RaceRoom1 car roots matches the 38-car,

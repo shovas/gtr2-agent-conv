@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 12:24:45 -0500
+
+- A fresh F1 Challenge 99–02 Albert Park track package resolves all 2,570 active image refs across 745 parsed referenced GMTs in a package-wide offline audit. A stricter selected-mount check resolves 2,370/2,370 refs on its unambiguous subset but withholds 25 duplicate-GMT names, so complete mounted closure and runtime fidelity remain unverified.
+
 ## 2026-12-30 12:14:51 -0500
 
 - The missing FormulaRR and SafetyCar image names were checked across both complete RaceRoom source products and stock GTR2 GameData. None appears as a loose file or in any of 623 readable stock archive tables, so these exact-name gaps remain source-data limitations for the measured corpora; no substitute image was packaged.

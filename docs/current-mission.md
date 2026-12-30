@@ -18462,3 +18462,92 @@ Keep the FormulaRR/SafetyCar image gaps classified as source-absent
 for the measured corpora. Reconsider only with newly supplied source
 assets or a controlled semantic mapping; do not fabricate/borrow
 images. Continue other unblocked conversion/coverage items.
+
+**Next F1 Challenge 99–02 track material-closure pilot (registered
+2026-12-30).** The archived 67-layout F1C config-overlay batch
+`../gtr2-project-archive/conversion-reports/tracks/
+f1c_track_config_overlay_20261216.json` (SHA-256
+`1e5c0880a001c8bb4ffe969f48dfe34923c402a3f95ffa6e3d76136e00d0e2da`)
+has 67/67 structurally clean track packages and 37,630 TRK mesh refs,
+but audits only five GMTs per layout (335 total). No full F1C track
+material report was found. This 67-layout denominator offers larger
+coverage gain than another sampled car root, while the RaceRoom exact
+image gaps and Wine branch have explicit blockers. Start with
+`Australia/1999_Albert_Park`: its baseline has one TRK, 753 mesh refs,
+seven output archives, 1,453 written members, zero structural problems
+and an old ~6.9 s conversion. Register source tree and parent
+`Australia.mas`/`Australiamap.mas` identity, plus
+`../isimotor/F1C/main.dmp` SHA-256
+`6f5db465ee3ac02aab011f5f577048d2cefee3b795e40a7871877ecaec473033`.
+After a scoped quick gate on unchanged harness/converter/auditor code,
+run one serial `track_audit_harness.py --family f1c --converter f1c
+--source ../isimotor/F1C/SeasonData/Circuits --layout
+Australia/1999_Albert_Park --name 1999_Albert_Park
+--full-material-closure --keep --report <new archive>/pilot.json`
+in secure task-owned scratch, with ≤300 s conversion+audit and ≤1 GiB
+new scratch, no Wine or parallel heavy job. Preserve exact report,
+source/config/output manifests and post-run source hashes. Acceptance
+requires the baseline structural counts, full *package-wide* referenced
+GMT and active-image denominators, exact unresolved/ambiguous names,
+shader-stage diagnostics and metadata deltas. If a bounded strict
+selected-TRK mount audit is available, run it separately and label its
+denominators distinctly; the harness full-material flag alone does
+not prove strict mounted closure. Stop on source drift, structural
+regression, unsupported semantics, or budget. If the pilot yields a
+stable denominator, register a separate bounded 66-layout sweep with
+per-layout stop gates; do not silently launch an unbounded family run.
+If it reveals a source-backed reusable fix, plan the narrowest change
+with quick and normal tests before regeneration. Continue eligible
+ordered work autonomously.
+
+**F1C Albert Park full-material pilot result (2026-12-30).** Scoped
+quick passed 55/55 in 11.904 s. Fresh conversion completed in 13.64 s,
+with seven GTR archives, 1,453 written members, 832 converted and zero
+failed. One TRK, AIW/GDB and metadata delta audit are structurally clean.
+The *package-wide* full audit parses 745/745 referenced GMTs plus ten
+stock sky meshes, resolves 2,570/2,570 active refs and finds zero
+unproven shader stages. The separate strict selected-TRK mount audit
+parses 720/720 unambiguous referenced GMTs and resolves 2,370/2,370
+active refs in that subset, but **withholds 25 byte-distinct
+same-basename GMT candidates** across selected mounts; strict full
+closure is therefore **not** established. The package-wide denominator
+is an availability upper bound for those collisions.
+
+Source/config manifest (11 files, 48,368,937 B) stayed unchanged.
+The current TRK has 755 mesh refs versus 753 in the December baseline:
+relative to the source SCN, ten stock sky refs were added and three
+cloud plus five invisible X-marker refs removed (net +2). Current
+TRK MAS refs are nine versus eight historically (current generated
+`Misc.gtr` plus `skies_north.gtr`); AIW waypoints are 1,171 versus
+1,170 (current branch-157 sentinel). Current code/input/output explain
+these differences, but there was no bytewise historical package
+comparison, so do not claim a proven historical causal timeline.
+Conversion+strict audit used 116,168,698 B scratch (<1 GiB), zero
+source drift. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/
+f1c-albert-full-material-20261230.HkOIJ0/`. This is offline
+package-wide closure for one layout and partial strict closure;
+runtime/fidelity remain unproven.
+
+**Next F1C stratified breadth chunk (registered 2026-12-30).** The
+Albert Park pilot provides a stable package-wide denominator but
+exposes strict duplicate-GMT uncertainty. Select eight deterministic,
+roughly evenly spaced non-Albert layouts from the archived 67-layout
+ordered list, recording their keys and baseline report rows before
+execution. For each, serially run the same full-material harness and a
+separately labeled strict selected-TRK mount audit, using secure
+per-layout scratch and keeping only compact reports/output manifests
+after verification. Do not change converter code or source assets.
+Reuse the passing 55/55 quick gate only while code/source identity is
+unchanged; check process/df/ulimit before the chunk. Budget: ≤300 s
+combined, ≤1 GiB new scratch peak, one worker, no Wine or parallel
+heavy job; stop the chunk on source drift, structural regression,
+unreadable archives, or budget. For each layout record source/config
+hash, current versus historical TRK/MAS/AIW count drift, parsed GMT
+and active-ref denominators for *both* package-wide and strict subsets,
+missing image names, shader-stage residuals and distinct ambiguous
+GMT basenames. If outcomes are stable and cost remains bounded,
+register a 58-layout completion sweep with a fresh aggregate budget;
+otherwise classify the gap and choose a new converter/coverage item.
+Do not promote F1C family closure or runtime from this sample.
+Continue through eligible ordered work autonomously.
