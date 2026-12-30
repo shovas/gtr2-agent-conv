@@ -15788,3 +15788,28 @@ runner's `--preflight-only` returned `PREFLIGHT_OK` without mutation.
 No Wine run is included in these facts. Launch only the one registered
 condition with a private `:79` Xvfb and owned cleanup, then record the
 measured outcome before any further runtime decision.
+
+**One-condition result (2026-12-30).** The registered Wine 11.22 run reached
+`PlayerFile::Restart`, loaded the selected Ferrari CAS and a nonblack drive
+view (41.78%), with zero CUBE errors or minidumps. The short probe ended
+`PROBE_ABORT_NEUTRAL_CONTROL_RPM_NOT_REACHED` before selecting first gear:
+133 telemetry rows (120 neutral-target rows) stayed in gear 0, max RPM
+**1,752.4** versus the 3,700 lower control threshold, max measured throttle
+**0.25** versus the >0.3 gate, even though throttle was commanded on in
+119 neutral-target rows and its physical key was down in 82. Clutch remained
+released/neutral; the target engagement gate was never exercised, distance
+was 0.0 m and sampled speed at most 0.002 m/s. The 0.25–0.40 pulse-duty
+controller was too weak in this environment, so this run neither confirms
+nor refutes Ferrari launch physics. The prior 0.55-duty condition did measure
+throttle up to 0.925 and reached the source launch band, but did not release
+clutch far enough; those are distinct control limitations. Registered code,
+full telemetry, trace, screenshots and `outcome_review.json` are in
+`../gtr2-project-archive/runtime-evidence/
+gtr1-f550-clutch-discriminator-20261230.069vgjv4/`. Source and selected
+sandbox hashes remained unchanged, PLR restored, and no Wine/game/private
+Xvfb process remained. This condition is spent. A future retry requires a
+new immutable controller and registration that combines **measured sufficient
+neutral throttle** with a separate safe clutch-release discriminator; do
+not repeat the low-duty condition or launch a full lap yet. Pivot now to
+another unblocked converter or package category. Sibling archive
+MANIFEST/README now match **7,726 files / 5,961,320,646 bytes**.

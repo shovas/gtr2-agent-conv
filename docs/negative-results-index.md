@@ -864,3 +864,17 @@ separate 1,442 divergent-GMT per-TRK occurrences are outside this
 package-union denominator. Evidence:
 `gtr1_residual_provenance_survey_20261230/report.json` in the sibling
 track-report archive.
+
+**2026-12-30 GTR1 Ferrari low-duty launch control did not reach neutral
+RPM target:** A separately registered Wine condition used a 3,700–4,300 RPM
+controller with 0.25–0.40 throttle pulse duty. It reached GTR2
+`PlayerFile::Restart` and a nonblack drive view with no dump/CUBE error,
+but in 120 neutral-target samples measured throttle never exceeded 0.25
+and RPM never exceeded 1,752.4. First gear and clutch release were never
+attempted; 0.0 m motion is a control-limit result, not a car/physics
+failure. Do not repeat the same low-duty band. The prior 0.55-duty probe
+did reach launch RPM but never lowered measured clutch below 0.875; a
+future attempt requires a fresh immutable, registered controller combining
+evidence-backed sufficient neutral throttle with a distinct safe clutch
+release law. Evidence: sibling archive
+`runtime-evidence/gtr1-f550-clutch-discriminator-20261230.069vgjv4/`.
