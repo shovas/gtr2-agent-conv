@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 17:05:32 -0500
+
+- F1 Challenge car conversion now maps exact source-material `BRIDGESTONE` and `LCD` texture tokens to byte-verified images in selected mounts. A fresh 44-root/88-car sweep retained 5,154 meshes and 18,174 archive members with no structural problems; full selected-CAS audits resolve 8,284/12,172 active image refs, up from 7,814. The remaining 3,888 `RMBLA.DDS` slots, runtime playability, and fidelity remain unverified.
+
 ## 2026-12-30 16:16:31 -0500
 
 - Full selected-CAS audits now cover all 44 F1 Challenge car roots (88 cars). Every one of 6,600 selected GMT occurrences parses, but 4,358 of 12,172 active image refs still request unresolved `RMBLA.DDS`; the batch remains structurally clean. A source check separates target-template fields from extensionless source texture tokens, so no unverified stock image was copied. Runtime and fidelity remain unverified.

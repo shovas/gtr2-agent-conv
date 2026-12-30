@@ -2464,5 +2464,99 @@ def gtl_key_values(data: bytes) -> dict:
     return gtl.gdb_key_values(data)
 
 
+class SourceStemAliasTest(unittest.TestCase):
+    def test_source_material_alias_requires_unique_selected_mount(self):
+        import gmt_format
+        import track_to_gtr2
+
+        root = CORPUS_ROOT / "F1C" / "SeasonData" / "Vehicles"
+        if not (root / "cdb.mas").is_file() or not (root / "cmaps.mas").is_file():
+            self.skipTest("F1C source corpus unavailable")
+        _, cdb = mas_tool.read_archive(root / "cdb.mas")
+        _, cmaps = mas_tool.read_archive(root / "cmaps.mas")
+        mts = next(e for e in cdb if e.name.upper() == "TLFS.MTS")
+        bmp = next(e for e in cmaps if e.name.upper() == "BRIDGESTONE.BMP")
+        converted = track_to_gtr2._convert_member_bytes(mts.name, mts.data)
+        self.assertIsNotNone(converted)
+
+        def put_archive(path, members):
+            mas_tool.write_archive(path, [mas_tool.Entry(
+                name=name, offset=0, size=len(data), zsize=0, data=data)
+                for name, data in members], mas_type=0)
+
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            src, dst = base / "source", base / "package"
+            src.mkdir()
+            dst.mkdir()
+            put_archive(src / "cdb.mas", [(mts.name, mts.data)])
+            put_archive(src / "cmaps.mas", [(bmp.name, bmp.data)])
+            put_archive(dst / "cdb.gtr", [("TLFS.GMT", converted)])
+            put_archive(dst / "cmaps.gtr", [(bmp.name, bmp.data)])
+            (dst / "test.car").write_text("Graphics=test.cas\n", encoding="latin-1")
+            cas = dst / "test.cas"
+            cas.write_text("MASFile=cdb.gtr\nMASFile=cmaps.gtr\n", encoding="latin-1")
+            origins = [
+                {"source": str(src / "cdb.mas"), "target": "cdb.gtr",
+                 "source_sha256": hashlib.sha256(
+                     (src / "cdb.mas").read_bytes()).hexdigest(),
+                 "outcomes": [{"member_index": 0, "source_member": mts.name,
+                               "disposition": "converted", "target_member": "TLFS.GMT"}]},
+                {"source": str(src / "cmaps.mas"), "target": "cmaps.gtr",
+                 "source_sha256": hashlib.sha256(
+                     (src / "cmaps.mas").read_bytes()).hexdigest(),
+                 "outcomes": [{"member_index": 0, "source_member": bmp.name,
+                               "disposition": "copied", "target_member": bmp.name}]},
+            ]
+            before = (dst / "cdb.gtr").read_bytes()
+            self.assertEqual(pipeline._alias_source_material_stems(dst, []), [])
+            self.assertEqual((dst / "cdb.gtr").read_bytes(), before)
+            cas.write_text("MASFile=cdb.gtr\n", encoding="latin-1")
+            self.assertEqual(pipeline._alias_source_material_stems(dst, origins), [])
+            self.assertEqual((dst / "cdb.gtr").read_bytes(), before)
+            cas.write_text("MASFile=cdb.gtr\nMASFile=cmaps.gtr\n", encoding="latin-1")
+            put_archive(dst / "cmaps.gtr", [(bmp.name, bmp.data),
+                                           (bmp.name.lower(), bmp.data)])
+            self.assertEqual(pipeline._alias_source_material_stems(dst, origins), [])
+            self.assertEqual((dst / "cdb.gtr").read_bytes(), before)
+            put_archive(dst / "cmaps.gtr", [(bmp.name, bmp.data)])
+            bad = [dict(origins[0]), origins[1]]
+            bad[0]["outcomes"] = [{**origins[0]["outcomes"][0],
+                                   "source_member": "OTHER.MTS"}]
+            self.assertEqual(pipeline._alias_source_material_stems(dst, bad), [])
+            self.assertEqual((dst / "cdb.gtr").read_bytes(), before)
+            loose = dst / "extra" / "BRIDGESTONE.TGA"
+            loose.parent.mkdir()
+            loose.write_bytes(b"competing loose image")
+            self.assertEqual(pipeline._alias_source_material_stems(dst, origins), [])
+            self.assertEqual((dst / "cdb.gtr").read_bytes(), before)
+            loose.unlink()
+            original_source = (src / "cdb.mas").read_bytes()
+            put_archive(src / "cdb.mas", [(mts.name, mts.data),
+                                          ("UNRELATED.TXT", b"changed")])
+            self.assertEqual(pipeline._alias_source_material_stems(dst, origins), [])
+            self.assertEqual((dst / "cdb.gtr").read_bytes(), before)
+            (src / "cdb.mas").write_bytes(original_source)
+            original_images = (src / "cmaps.mas").read_bytes()
+            put_archive(src / "cmaps.mas", [("OTHER.BMP", bmp.data)])
+            renamed = [origins[0], dict(origins[1])]
+            renamed[1]["source_sha256"] = hashlib.sha256(
+                (src / "cmaps.mas").read_bytes()).hexdigest()
+            renamed[1]["outcomes"] = [{**origins[1]["outcomes"][0],
+                                       "source_member": "OTHER.BMP"}]
+            self.assertEqual(pipeline._alias_source_material_stems(dst, renamed), [])
+            self.assertEqual((dst / "cdb.gtr").read_bytes(), before)
+            (src / "cmaps.mas").write_bytes(original_images)
+            changes = pipeline._alias_source_material_stems(dst, origins)
+            self.assertEqual(len(changes), 1)
+            self.assertEqual(changes[0]["source_token"], "BRIDGESTONE")
+            _, final = mas_tool.read_archive(dst / "cdb.gtr")
+            refs = [r["name"] for m in gmt_format.parse_gmt(
+                "TLFS.GMT", final[0].data).materials
+                for r in gmt_format.material_texture_records(m)]
+            self.assertEqual(refs, [bmp.name])
+            self.assertEqual(pipeline._alias_source_material_stems(dst, origins), [])
+
+
 if __name__ == "__main__":
     unittest.main()

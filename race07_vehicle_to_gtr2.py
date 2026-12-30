@@ -925,6 +925,299 @@ def _clean_rel_ref(raw) -> str:
     return text
 
 
+def _alias_source_material_stems(dst: Path, origins: list[dict]) -> list[dict]:
+    """Resolve inherited template image fields using proven mounted source BMPs.
+
+    This deliberately declines incomplete provenance. In particular, a stem
+    seen somewhere in the source tree is not evidence that a selected CAS can
+    load that image, or that it belongs to this source material.
+    """
+    import mts_format
+    import track_to_gtr2
+    from gtl_to_gtr2 import gdb_key_values
+
+    template = track_to_gtr2._gtr2_track_template()
+    if not template:
+        return []
+    base = parse_gmt("source-stem-template.gmt", template)
+    if not base.materials:
+        return []
+
+    # A reference is accepted only when one real package path matches it.
+    paths = list(dst.rglob("*"))
+    files = [p for p in paths if p.is_file() and not p.is_symlink()]
+    # A loose image may win lookup over a mounted archive image. Package-wide
+    # veto is intentionally conservative because the client's search order is
+    # not established for every CAR/CAS layout.
+    loose_image_stems = {
+        p.stem.upper() for p in paths
+        if p.suffix.lower() in _IMAGE_EXT and (p.is_file() or p.is_symlink())
+    }
+    by_rel: dict[str, list[Path]] = {}
+    for path in files:
+        by_rel.setdefault(path.relative_to(dst).as_posix().lower(), []).append(path)
+
+    def resolve(base_dir: Path, value: str, extension: str) -> Path | None:
+        rel = _clean_rel_ref(value)
+        if (not rel or rel.startswith("/") or ":" in rel or
+                any(x in ("", ".", "..") for x in rel.split("/")) or
+                Path(rel).suffix.lower() != extension):
+            return None
+        key = (base_dir.relative_to(dst) / rel).as_posix().lower()
+        found = by_rel.get(key, [])
+        return found[0] if len(found) == 1 else None
+
+    selected: dict[Path, list[list[Path]]] = {}
+    for car in (p for p in files if p.suffix.lower() == ".car"):
+        graphics = gdb_key_values(car.read_bytes()).get("graphics")
+        cas = resolve(car.parent, graphics or "", ".cas")
+        if cas is None:
+            return []
+        mounts = []
+        for match in re.finditer(r"(?im)^[ \t]*MASFile[ \t]*=[ \t]*([^\r\n]+)",
+                                 cas.read_text(encoding="latin-1")):
+            mounted = resolve(cas.parent, match.group(1), ".gtr")
+            if mounted is None:
+                return []
+            mounts.append(mounted)
+        if not mounts:
+            return []
+        selected.setdefault(cas, []).append(mounts)
+    if not selected:
+        return []
+
+    archive_cache: dict[Path, list[mas_tool.Entry]] = {}
+
+    def entries(path: Path) -> list[mas_tool.Entry]:
+        if path not in archive_cache:
+            _kind, archive_cache[path] = mas_tool.read_archive(path)
+        return archive_cache[path]
+
+    if len({str(row["target"]).lower() for row in origins}) != len(origins):
+        return []
+
+    def source_is_stable(origin: dict) -> bool:
+        source = Path(origin["source"])
+        expected = origin.get("source_sha256")
+        if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
+            return False
+        try:
+            return hashlib.sha256(source.read_bytes()).hexdigest() == expected
+        except OSError:
+            return False
+
+    # Only byte-identical source BMP members in mapped, mounted archives count.
+    source_images: dict[tuple[Path, int], tuple[str, bytes]] = {}
+    for origin in origins:
+        target = resolve(dst, str(origin["target"]), ".gtr")
+        source = Path(origin["source"])
+        if (target is None or not source.is_file() or source.is_symlink()
+                or not source_is_stable(origin)):
+            continue
+        try:
+            _kind, src_entries = mas_tool.read_archive(source)
+            tgt_entries = entries(target)
+        except (OSError, ValueError):
+            continue
+        if not source_is_stable(origin):
+            continue
+        for outcome in origin["outcomes"]:
+            i = outcome.get("member_index")
+            name = outcome.get("target_member")
+            if (not isinstance(i, int) or i < 0 or i >= len(src_entries) or
+                    not name or Path(name).suffix.lower() != ".bmp" or
+                    src_entries[i].name != outcome.get("source_member") or
+                    src_entries[i].name.lower() != name.lower() or
+                    sum(e.name.lower() == src_entries[i].name.lower()
+                        for e in src_entries) != 1):
+                continue
+            matches = [(j, e) for j, e in enumerate(tgt_entries)
+                       if e.name.lower() == name.lower()]
+            if len(matches) != 1 or src_entries[i].data != matches[0][1].data:
+                continue
+            data = src_entries[i].data or b""
+            if len(data) < 54 or not data.startswith(b"BM"):
+                continue
+            size, pixel_start, dib = (struct.unpack_from("<I", data, 2)[0],
+                                      struct.unpack_from("<I", data, 10)[0],
+                                      struct.unpack_from("<I", data, 14)[0])
+            width, height, planes, bpp, compression = struct.unpack_from(
+                "<iiHHI", data, 18)
+            row_bytes = ((width * bpp + 31) // 32) * 4
+            if (size != len(data) or dib < 40 or width <= 0 or height == 0 or
+                    planes != 1 or bpp not in (8, 24, 32) or compression != 0 or
+                    pixel_start < 54 or pixel_start + row_bytes * abs(height) > len(data)):
+                continue
+            source_images[(target, matches[0][0])] = (name, data)
+
+    changed: list[dict] = []
+    for origin in origins:
+        target = resolve(dst, str(origin["target"]), ".gtr")
+        source = Path(origin["source"])
+        if (target is None or not source.is_file() or source.is_symlink()
+                or not source_is_stable(origin)):
+            continue
+        applicable = [mounts for cases in selected.values() for mounts in cases
+                      if target in mounts]
+        if not applicable:
+            continue
+        try:
+            _kind, src_entries = mas_tool.read_archive(source)
+            target_entries = entries(target)
+        except (OSError, ValueError):
+            continue
+        if not source_is_stable(origin):
+            continue
+        for outcome in origin["outcomes"]:
+            i = outcome.get("member_index")
+            name = outcome.get("target_member")
+            if (outcome.get("disposition") != "converted" or
+                    not isinstance(i, int) or i < 0 or i >= len(src_entries) or
+                    not name or Path(name).suffix.lower() != ".gmt" or
+                    src_entries[i].name != outcome.get("source_member") or
+                    sum(e.name.lower() == src_entries[i].name.lower()
+                        for e in src_entries) != 1 or
+                    Path(src_entries[i].name).suffix.lower() != ".mts"):
+                continue
+            matches = [(j, e) for j, e in enumerate(target_entries)
+                       if e.name.lower() == name.lower()]
+            if len(matches) != 1 or matches[0][1].data is None:
+                continue
+            j, entry = matches[0]
+            source_data = src_entries[i].data
+            try:
+                source_materials = mts_format.read_cube_materials(source_data)
+                gmt = parse_gmt(name, entry.data)
+            except (TypeError, ValueError, IndexError):
+                continue
+            if len(source_materials) != len(gmt.materials):
+                continue
+            expected_tail = mts_format.build_material_tail(base, source_materials)
+            if expected_tail is None:
+                continue
+            stride = len(base.materials[0].raw)
+            patches = []
+            for mi, material in enumerate(gmt.materials):
+                sm = source_materials[mi]
+                tokens = sm.get("textures") or []
+                if (material.name != sm.get("name") or len(tokens) != 1 or
+                        not re.fullmatch(r"[A-Za-z0-9_]+", tokens[0]) or
+                        tokens[0].upper() == "RMBLA" or
+                        tokens[0].upper() in loose_image_stems or
+                        material.raw != expected_tail[8 + mi * stride:
+                                                      8 + (mi + 1) * stride]):
+                    continue
+                refs = [r for r in gmt_format.material_texture_records(material)
+                        if r["name"].upper() == "RMBLA.DDS"]
+                if len(refs) != 1 or len(refs[0]["field_bytes"]) != 64:
+                    continue
+                candidates = []
+                for mounts in applicable:
+                    available = []
+                    for mounted in mounts:
+                        try:
+                            mounted_entries = entries(mounted)
+                        except (OSError, ValueError):
+                            available = []
+                            break
+                        for k, image in enumerate(mounted_entries):
+                            if (Path(image.name).stem.upper() == tokens[0].upper()
+                                    and Path(image.name).suffix.lower() in _IMAGE_EXT):
+                                available.append((mounted, k))
+                    if len(available) != 1 or available[0] not in source_images:
+                        candidates = []
+                        break
+                    candidates.append(available[0])
+                if not candidates or len(set(candidates)) != 1:
+                    continue
+                image_name, image_data = source_images[candidates[0]]
+                try:
+                    encoded = image_name.encode("ascii", "strict")
+                except UnicodeEncodeError:
+                    continue
+                if len(encoded) >= 64 or b"/" in encoded or b"\\" in encoded:
+                    continue
+                field = refs[0]["field_bytes"]
+                new_field = encoded + b"\0" * (64 - len(encoded))
+                offset = entry.data.find(material.raw)
+                if offset < 0 or entry.data.count(material.raw) != 1:
+                    continue
+                absolute = offset + refs[0]["field_offset"]
+                if entry.data[absolute:absolute + 64] != field:
+                    continue
+                patches.append((absolute, field, new_field, mi, tokens[0],
+                                image_name, candidates[0]))
+            if not patches:
+                continue
+            updated = bytearray(entry.data)
+            for absolute, old, new, *_rest in patches:
+                if bytes(updated[absolute:absolute + 64]) != old:
+                    break
+                updated[absolute:absolute + 64] = new
+            else:
+                try:
+                    check = parse_gmt(name, bytes(updated))
+                    if len(check.materials) != len(gmt.materials):
+                        continue
+                    if any([r["name"] for r in
+                            gmt_format.material_texture_records(check.materials[mi])]
+                           != [image_name if r["name"].upper() == "RMBLA.DDS"
+                               else r["name"] for r in
+                               gmt_format.material_texture_records(gmt.materials[mi])]
+                           for _, _, _, mi, _, image_name, _ in patches):
+                        continue
+                except ValueError:
+                    continue
+                entry.data = bytes(updated)
+                for _, _, _, mi, token, image_name, candidate in patches:
+                    changed.append({"archive": target.relative_to(dst).as_posix(),
+                                    "source_archive": str(source),
+                                    "source_member_index": i,
+                                    "source_member": src_entries[i].name,
+                                    "target_member_index": j,
+                                    "target_member": name,
+                                    "material_index": mi,
+                                    "source_token": token,
+                                    "image": image_name,
+                                    "image_sha256": hashlib.sha256(
+                                        source_images[candidate][1]).hexdigest()})
+    import os
+    import tempfile
+    verified = []
+    for path, arc_entries in archive_cache.items():
+        rows = [row for row in changed
+                if row["archive"] == path.relative_to(dst).as_posix()]
+        if not rows:
+            continue
+        temporary = None
+        try:
+            kind, original = mas_tool.read_archive(path)
+            touched = {row["target_member_index"] for row in rows}
+            if kind != 0 or len(original) != len(arc_entries) or any(
+                    a.name != b.name or (k not in touched and a.data != b.data)
+                    for k, (a, b) in enumerate(zip(original, arc_entries))):
+                continue
+            with tempfile.NamedTemporaryFile(
+                    dir=path.parent, prefix=".alias-", suffix=".gtr",
+                    delete=False) as handle:
+                temporary = Path(handle.name)
+            mas_tool.write_archive(temporary, arc_entries, mas_type=0)
+            _kind, readback = mas_tool.read_archive(temporary)
+            if (len(readback) != len(arc_entries) or any(
+                    a.name != b.name or a.data != b.data
+                    for a, b in zip(readback, arc_entries))):
+                continue
+            os.replace(temporary, path)
+            temporary = None
+            verified.extend(rows)
+        except (OSError, ValueError):
+            continue
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+    return verified
+
+
 def _ancestor_graphics_gen_configs(configs: dict[Path, bytes],
                                    src: Path,
                                    levels: int = 2) -> dict[Path, bytes]:
@@ -2464,6 +2757,7 @@ def convert_car(source: str | Path, target: str | Path,
     mas_by_name: dict[str, list[Path]] = {}
     mas_member_names: set[str] = set()
     proven_template_members: list[dict] = []
+    source_stem_origins: list[dict] = []
     available_image_stems: set[str] = set()
 
     def _collect_archive_image_stems(archive_path: Path) -> None:
@@ -2531,6 +2825,8 @@ def convert_car(source: str | Path, target: str | Path,
                 archive_target = dst / (rel.stem + "_src.gtr")
             archive_target.parent.mkdir(parents=True, exist_ok=True)
             if path is not None:
+                source_archive_sha256 = hashlib.sha256(
+                    Path(path).read_bytes()).hexdigest()
                 arc_report = track_to_gtr2.convert_mas(
                     path, archive_target, image_stems=available_image_stems,
                     collect_template_provenance=True)
@@ -2546,6 +2842,12 @@ def convert_car(source: str | Path, target: str | Path,
                     member_names = _collect_mas_member_names(temp_path)
             source_rel = rel
             target_rel = archive_target.relative_to(dst)
+            if (path is not None and hashlib.sha256(
+                    Path(path).read_bytes()).hexdigest() == source_archive_sha256):
+                source_stem_origins.append({
+                    "source": str(path), "target": target_rel.as_posix(),
+                    "source_sha256": source_archive_sha256,
+                    "outcomes": arc_report.get("member_outcomes", [])})
             for proof in arc_report.get("proven_template_fallback_members", []):
                 proven_template_members.append({
                     **proof, "target_archive": target_rel.as_posix()})
@@ -3088,12 +3390,18 @@ def convert_car(source: str | Path, target: str | Path,
             target_rel = Path(f"{stem}_shared{n if n > 2 else ''}.gtr")
         archive_target = dst / target_rel
         archive_target.parent.mkdir(parents=True, exist_ok=True)
+        source_archive_sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
         arc_report = track_to_gtr2.convert_mas(
             path, archive_target, image_stems=available_image_stems,
             collect_template_provenance=True)
         for proof in arc_report.get("proven_template_fallback_members", []):
             proven_template_members.append({
                 **proof, "target_archive": target_rel.as_posix()})
+        if hashlib.sha256(path.read_bytes()).hexdigest() == source_archive_sha256:
+            source_stem_origins.append({
+                "source": str(path), "target": target_rel.as_posix(),
+                "source_sha256": source_archive_sha256,
+                "outcomes": arc_report.get("member_outcomes", [])})
         used_archive_rel.add(target_rel.as_posix().lower())
         external_mas_cache[key] = target_rel
         mas_member_names.update(_collect_mas_member_names(path))
@@ -3699,6 +4007,9 @@ def convert_car(source: str | Path, target: str | Path,
     wheel_recenter = _relocate_centered_wheel_gmt(dst)
     if wheel_recenter.get("translated_meshes"):
         report["wheel_mesh_recenter"] = wheel_recenter
+    source_stem_aliases = _alias_source_material_stems(dst, source_stem_origins)
+    if source_stem_aliases:
+        report["source_stem_aliases"] = source_stem_aliases
     proven_template_members = _revalidate_final_template_members(
         dst, proven_template_members)
     _resolve_package_gmt_textures(

@@ -9,14 +9,16 @@ selected same-name GMT occurrences remain ambiguous, so strict
 selected-CAS closure and runtime/source fidelity are not promoted.
 See the latest §13.5 result and archived full-family evidence.
 
-**Current F1C car material update (2026-12-30):** A fresh
-44-root/88-car batch retains 5,154 meshes and 18,174 archive
-members. Full selected-CAS audits parse 6,600/6,600 GMT
-occurrences but resolve only 7,814/12,172 active image refs; all
-4,358 misses request `RMBLA.DDS`. No selected mesh ambiguity was
-found. This is an offline material gap, not a runtime result. The
-latest §13.5 card distinguishes template-only fields from source
-materials with extensionless texture tokens.
+**Current F1C car material update (2026-12-30):** A proof-gated
+source-material stem alias pass resolves mounted `BRIDGESTONE.BMP`
+and `LCD.BMP` in the 44-root/88-car batch, preserving 5,154 meshes
+and 18,174 archive members with zero structural problems. Full
+selected-CAS audits parse 6,600/6,600 GMT occurrences and now
+resolve 8,284/12,172 active image refs, up from 7,814. All 3,888
+remaining misses request `RMBLA.DDS`; no selected image ambiguity
+was found. This is an offline material improvement, not runtime
+playability or source-image fidelity acceptance. See the latest §13.5
+result and archived full-family evidence.
 
 **Current NT2003 car material update (2026-12-30):** A fresh
 five-root batch for 69 regular cars retains the prior structure and
@@ -419,9 +421,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 674 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
-| Normal | 903 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 903 tests, 0 failures/errors, 3 optional skips in 761.2 s under a registered 900 s cap. |
-| Full | 1,618 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 675 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 675 tests, 0 failures/errors, 1 optional skip in 172.7 s. |
+| Normal | 904 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 904 tests, 0 failures/errors, 3 optional skips in 621.1 s under a registered 900 s cap. |
+| Full | 1,619 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -19498,3 +19500,35 @@ regression. Update mission/matrix/negative results and commit only
 verified improvements. If blocked, preserve the exact failing proof
 and move to the next eligible work card. Continue autonomously
 through ordered steps within prerequisites and resources.
+
+**F1C source-material stem alias production result (2026-12-30).** The
+proof-gated postpass is implemented. Loader-authoritative quick tier
+passed 675 tests/66 modules in 172.7 s with one optional skip; normal
+passed 904 tests/89 modules in 621.1 s with three optional skips. Both
+had zero failures/errors under registered caps; generic tier budget
+warnings remain. A fresh Arrows/1999_A20 conversion changed only
+`cdb.gtr`, and exactly five GMT member payloads. Its full selected
+audit retained 150/150 parsed GMT occurrences, raised resolved active
+refs 160→170/252, and left 82 unresolved `RMBLA.DDS` slots. A fresh
+serial full F1C sweep completed 44/44 roots and 88/88 cars in 124.63 s,
+with 5,154 meshes, 18,174 archive members, 352 textures, zero
+errors/invalid/audit problems, and 44/44 source comparisons without
+differences. All 6,600 selected GMT occurrences parse; 8,284/12,172
+active image refs resolve, exactly 470 above the prepass baseline;
+3,888 remain unresolved. All 44 root audits had no loss of resolved
+refs or new ambiguity, parse, material-record, or unsupported-slot
+errors. Independent read-only comparison found 250 changed GMT payloads
+across 59 archives: 74 unique `RMBLA.DDS→LCD.BMP` and 176 unique
+`RMBLA.DDS→BRIDGESTONE.BMP` material fields; no other archive member
+payload changed. The source BMP hashes and mounted `cmaps.gtr` payloads
+match the archived controls. Source `cdb.mas` and `cmaps.mas` hashes
+matched before and after. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/f1c-source-stem.X4qek2/`
+(batch and per-root selected audits, test logs, raw aggregate) and
+the prepass `f1c-selected-material.V0lWfb/` control. This is an
+offline structural and lookup improvement. It does not prove GTR2
+runtime load, playability, or visual fidelity; no Wine run occurred.
+Leave the 3,888 unmatched slots to a new source-backed work card, not
+a blanket stock image fallback. Continue through ordered steps
+autonomously within prerequisites and resources; if one is blocked,
+record the exact blocker and move to the next eligible card.
