@@ -15884,3 +15884,53 @@ the next eligible runtime controller discriminator; do not repeat the grammar
 scan merely to accumulate more examples.
 The sibling archive manifest and README now match **7,727 files /
 5,961,324,083 bytes**.
+
+#### Next bounded runtime card — Ferrari measured-throttle acquisition then clutch (2026-12-30)
+
+**Evidence and competing explanation.** The first stock-Anderstorp
+Ferrari_550 probe used duty 0.55 and reached neutral RPM 6,535.8, but its
+release gate was eligible in only 22/160 samples and measured clutch never
+fell below 0.875. The second probe capped duty at 0.40, measured throttle
+at most 0.25 and RPM at most 1,752.4 in neutral, so it never selected first.
+These bracket an input-law transition; neither run tested meaningful clutch
+engagement or the car's movement under load. A third short condition should
+learn a sufficient duty **from measured neutral response** before trying the
+same car. A full lap or a physics edit has no evidential basis yet.
+
+**Plan, scope and owner.** Primary agent reviews code, hashes, registration,
+preflight, outcome and cleanup. One delegate may prepare private task-owned
+runner/probe copies and deterministic pure-controller tests; no tracked
+production code or game-source edits. Use the existing full-copy sandbox only
+after exact selected CAR/CAS/HDC/ENG, stock TRK/AIW/HAT, GTR2/Config/PLR,
+source chain, zero-symlink, disk, Wine environment and host-wide idle slot
+checks pass. Save immutable runner/probe/test hashes and a single
+preregistration before launch. Run focused quick controller/runtime/PLR
+checks; read `docs/testing-protocol.md` and check `ulimit -a`/`df -h` before
+the Wine run. Exactly one game instance, one private Xvfb, process cap 400,
+nice 5/ionice 2:6, no-op debugger, owned-PID cleanup. Outer game cap ≤200 s,
+active probe ≤22 s, no full lap, and no retry under the same registration.
+
+**Controller.** In neutral after a 0.6 s baseline, start physical throttle
+pulse duty 0.40; increase by exactly 0.01 every 0.25 s only while RPM <3,700,
+measured throttle ≤0.30 and no motion, capped at 0.50. Physically gate
+throttle off above 4,300 RPM until RPM falls below 3,700. Require measured
+gear 0, RPM 3,700–4,300 and throttle >0.30 continuously for ≥0.4 s; abort
+before shifting if not achieved within six seconds or after reaching the cap
+without qualifying feedback. Then hold full clutch, select first, reacquire
+the same measured RPM/throttle gate using **no more than the learned neutral
+duty**, and release clutch in monotonic 0.05 duty steps at most every 0.35 s
+only while telemetry, gear 1, RPM band and measured throttle remain valid.
+The engagement discriminator is measured clutch <0.75 for ≥0.25 s with
+measured throttle >0.30 in first. Preserve 20 Hz telemetry plus command trace.
+
+**Stop and acceptance.** Abort on RPM <400, >5,000 for 0.2 s (immediately
+above 5,500), invalid/frozen telemetry, throttle mismatch >1.5 s, gear loss,
+>0.15 m motion before release, >3 m after release, crash, or phase timeouts
+(neutral ≤6 s, first-gear preparation ≤6 s, release ≤8 s). Preserve trace,
+HAT identity, screenshots, minidump check, positions, speed, RPM, measured
+and commanded pedal/clutch, and exact cleanup. A gate failure classifies
+input control only; measured engagement plus plausible movement is a short
+motion result, **not Level 6 or source-physics fidelity**. If engagement
+occurs without movement, report the measured stall/no-motion facts without
+assigning converter fault. Update mission/negative results and archive
+manifest, commit verified findings, then continue to the next breadth item.
