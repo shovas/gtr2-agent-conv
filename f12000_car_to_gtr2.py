@@ -341,6 +341,7 @@ def build_configs(vehicle: F12000Vehicle, templates: dict[str, bytes],
         f"// F1 2000 {vehicle.name} converted by f12000_car_to_gtr2.py\r\n"
         f"SearchPath=<TEAMDIR>\r\n"
         f"MASFile={code}.gtr\r\n"
+        f"MASFile=TALENT.GTR\r\n"
         f"Instance=SLOT<ID>\r\n{{\r\n"
         f"  Moveable=True\r\n"
         f"  MeshFile={code}VA.gmt CollTarget=True HATTarget=False "

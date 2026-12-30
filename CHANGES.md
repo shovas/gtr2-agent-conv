@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 14:52:49 -0500
+
+- F1 2000 and F1 Championship Season 2000 legacy car packages now explicitly mount the stock GTR2 `TALENT.GTR` archive for template driver-arm materials. Fresh full batches convert 50/50 cars; selected-CAS audits parse 50/50 referenced GMTs and resolve 150/150 active image refs with zero ambiguity or structural issues. The normal test tier passed 901/901 tests. Stock GTR2 content remains required; runtime and fidelity are unverified.
+
 ## 2026-12-30 12:55:49 -0500
 
 - Offline full material audits now cover all 67 F1 Challenge 99–02 track layouts: 63 have complete package-wide image-reference closure, while four Suzuka years each lack one `GRASS.BMP` reference. Only six layouts pass the separate strict selected-mount gate; differing same-name GMT candidates remain unresolved elsewhere. Runtime and fidelity are unverified by this sweep.

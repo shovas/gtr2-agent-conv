@@ -1,5 +1,14 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
+**Current F1 2000/F1CS2000 car material update (2026-12-30):** The
+legacy car adapter now mounts the stock GTR2 `TALENT.GTR` dependency in
+its selected CAS. Fresh full batches for both titles converted 50/50
+`.VEH` cars across 13 roots per title, parsed 50/50 selected GMTs and
+resolved 150/150 selected active texture refs with no structural or
+mount ambiguity. This is offline selected-CAS closure with an explicit
+stock Teams content root; it does not establish runtime playability or
+source-image fidelity. See the latest §13.5 evidence card.
+
 **Current F1C track material update (2026-12-30):** A bounded full
 offline audit now covers all 67 layouts. Package-wide availability is
 complete for 63/67; four Suzuka years each lack one source-absent
@@ -383,9 +392,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 671 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
-| Normal | 900 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 900 tests, 0 failures/errors, 3 optional skips in 449.4 s. |
-| Full | 1,615 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 672 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 178.9 s. |
+| Normal | 901 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 901 tests, 0 failures/errors, 3 optional skips in 813.9 s under a registered 900 s cap. |
+| Full | 1,616 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -18668,3 +18677,348 @@ target evidence. Retain the 940 strict GMT collisions as unproven
 until authoritative loader precedence or a controlled target
 discriminator exists. Resume the earliest unblocked breadth work card
 in §13.4.3; do not wait for another planning run.
+
+**Current ordered work card — resume proven MTS template fallback image
+packaging (registered 2026-12-30 13:58 -0500).** This is the next
+unblocked converter gain after the F1C breadth sweep: the NT2004
+Aarons99 selected package has 16 `RMBLA.DDS` misses that arise in
+stock-template MTS material tails. The prior guarded implementation
+patch (SHA-256 `927d58e759365d1bc4314f10bb59af859ed46bfc7c8d418897b90602b9512824`)
+applies cleanly to the current tree, and the source car and exact
+stock Anderstorp member are present. The earlier patch-specific normal
+suite was interrupted by shared corpus I/O; a later normal suite on
+different code passed 900 tests but does **not** verify this patch.
+Competing choices are an unsafe same-name NT2004 image copy, an
+unproven global fallback, and the prepared emit-time provenance guard;
+only the last preserves the distinction between source-authored and
+template-generated material. F1C's `GRASS.BMP` source absence and the
+i386 Vulkan runtime blocker do not justify staying on those lanes.
+
+Execution order: (1) Independently review the four-file archived diff
+against current code and source/stock identities; revise only if a
+specific flaw is found. The coordinator owns `mts_format.py`,
+`track_to_gtr2.py`, `race07_vehicle_to_gtr2.py`, focused tests and
+mission/docs integration; read-only reviewers own no files. (2) Apply
+the reviewed patch and run focused quick tests, then a complete
+shared-code normal tier before any conversion. Register a 720 s cap
+for normal (the last complete tier took 596.4 s); one test run at a
+time, no full tier. On an I/O stall or failure, preserve logs, revert
+only this unverified patch and pivot to the next independent offline
+item. (3) Only after the gate passes, run a fresh one-car
+`vehicle_batch.py --family nt2004 --only Chevy/Aarons99 --no-resume
+--jobs 1` in secure task-owned scratch, then its opt-in full selected
+CAS material audit. Cap conversion plus audit at 300 s, added scratch
+at 1 GiB, with several GiB `/tmp` headroom; no Wine, no family sweep.
+Record source/output hashes, stock fallback member identity, package
+readback, audit denominators and any changed files. Stop on source
+drift, template hash/role mismatch, unrelated package change, parser
+or mount ambiguity, resource cap, or new structural failure. Accept
+only if the one-car package remains 141 GMTs/268 archive members with
+zero package problems and the 16 proven template-image misses close
+without changing source-authored material fields; keep 15 ambiguous
+selected mesh occurrences separate. (4) Update mission, matrix,
+negative results and user-facing docs proportionally, sync the
+evidence archive, run targeted documentation checks and commit the
+verified change. If successful, queue a separately bounded affected-
+root sweep; do not claim title-wide closure from Aarons99. Continue
+the ordered work autonomously; if this item blocks, record the exact
+reason and move to the next eligible item without waiting for a new
+planning run.
+
+**Pre-implementation review amendment (2026-12-30).** The archived
+patch's `RMBLA.DDS` branch precedes the existing exact loose-ancestor
+and package-alias lookups. That would silently change resolution of an
+authentic source image. Preserve those existing paths first, invoke
+the stock-template fallback only after they fail, and add an exact
+ancestor `RMBLA.DDS` regression. Keep the same normal-tier and one-car
+gates; the stock fallback must remain provenance-only. If this item
+blocks at its shared-code gate, the next independent offline card is
+a bounded F1 2000 selected-CAS full-material pilot on one model root,
+followed by a separately registered family sweep only if useful; do
+not repeat the rejected `0x40000` runtime-material guess.
+
+**First resumed gate (2026-12-30):** The amended provenance test passed
+1/1 focused quick. The complete normal tier ran 901 tests in 633.3 s,
+with three optional skips and two metadata failures: the newly created
+archive test log had not yet been added to the archive manifest, and
+the test-count docs still said 671/900/1,615 rather than loader-
+authoritative 672/901/1,616. No converter test failure was reported;
+the normal tier is still **failed**, and no conversion followed.
+Correct the count claims, sync the archive, then rerun the full normal
+tier with its active log outside the archive so its manifest remains
+stable during testing. Preserve both logs and stop at the same 720 s
+per-run cap. A metadata-only repair does not waive the normal gate.
+
+**Resumed gate stop and pivot (2026-12-30).** The archive manifest and
+loader-authoritative 672/901/1,616 temporary-patch test counts were
+corrected; nine focused docs/count checks passed. The second complete
+normal attempt used a live log outside the archive, but the four-worker
+runner remained active through the registered 720 s cap and exited
+without an aggregate test result (outer exit 137 after timeout's
+interrupt/kill). Neither normal attempt passed, so **no Aarons99
+conversion was run and the fallback image change is not shipped**.
+The source/test files were restored to their prior HEAD state and
+published counts returned to 671/900/1,615. Preserve the reviewed
+amended patch (SHA-256 `798709ce067c3ea8fe70483918969ba51bbd8fc9ba18740dae27c9b4cb90b176`)
+and both failed-run logs at `../gtr2-project-archive/conversion-reports/
+vehicles/nt2004-template-resume-20261230.bHKUz6/`. Reconsider only
+when the shared normal tier can complete within a registered bound;
+do not substitute focused tests for the required shared-code gate.
+The next independent offline work is the F1 2000 selected-CAS material
+pilot specified below.
+
+**Historical, completed pilot card — F1 2000 ARROWS selected-CAS material
+pilot (registered 2026-12-30).** The archived F1 2000 car batch is
+structurally clean for 25 cars across 13 model roots, but its selected
+CAR/CAS GMT and image denominators are not measured; the earlier
+representative Wine failure at `WC_DRIVER_ARMS` is not explained by a
+five-GMT or structural audit. `ARROWS` is a two-car, 21-VRL-per-car
+root with an existing clean baseline and shared source assets. A
+targeted, unchanged-code full-material audit can distinguish absent
+image names, selected mount collisions and stock-template fields
+without guessing a runtime fix. Competing approaches are another
+Wine launch or an unregistered family sweep; the two-car offline
+pilot gives a cheaper, falsifiable denominator first. This work does
+not depend on the blocked NT2004 shared-code test tier.
+
+The coordinator owns the task scratch, evidence and mission/docs;
+the independent reviewer is read-only. Verify `f12000` family root,
+`ARROWS` selection, baseline report SHA-256
+`9210a91a14e87f162d988bd4937f68721529d94a2c627b09f0501eb17724ab81`,
+source archive/config hashes and current resource limits. Run focused
+quick tests for the unchanged vehicle batch/auditor, then serially run
+`vehicle_batch.py --family f12000 --only ARROWS --no-resume --jobs 1`
+with explicit source content root and private output/report paths.
+Audit both generated car packages with opt-in
+`vehicle_package_report.py --full-material-closure` and the correct
+source content root. Budget: ≤300 s for conversion plus audits,
+≤1 GiB new scratch, one worker, no Wine or normal/full tier unless
+code changes. Preserve package readback, source post-hashes, selected
+and mounted-inventory GMT/image denominators, exact missing/ambiguous
+names and source/stock candidates; keep material closure separate
+from runtime and fidelity. Stop on source drift, malformed or ambiguous
+mounts, structural regression, resource cap or unsupported parser
+semantics. Accept a measured result only if both cars retain the
+baseline structure and the full selected image census completes;
+partial image closure is still a useful classified result. If a
+reusable source-backed gap appears, register a separate narrow fix;
+otherwise queue a bounded 13-root F1 2000 sweep, then consider the
+related F1 Championship Season 2000 title. Document and commit the
+verified result, then continue through eligible work autonomously.
+
+**F1 2000 pilot routing correction (2026-12-30).** The first registered
+`vehicle_batch.py --family f12000 --only ARROWS` attempt stopped after
+1.74 s with `invalid=1`: it emitted two CAR stubs and 48 meshes but
+no CAS/HDC/ENG, so no full-material audit followed. Source hashes
+remained unchanged. This is a **wrong converter path in the plan**, not
+a regression against the cited baseline: archived
+`f12000_all_vehicles_20261216.json` was produced by the separate
+`f12000_car_to_gtr2.py` legacy `.VEH` package converter, which reports
+25/25 converted and 25 clean audits. Do not compare the two outputs
+as if they were the same pipeline or claim the current generic batch
+is F1 2000 package-complete. Preserve the invalid attempt and
+manifest in the pilot evidence folder; a future shared-facade routing
+fix requires a separate code/test gate.
+
+For the present no-code material pilot, use
+`f12000_car_to_gtr2.py --veh <ARROWS/G18GPXA.VEH> --target <private/G18GPXA>`
+and the analogous G19 file, serially, rather than `vehicle_batch`.
+The already passed focused F1 2000 real-conversion quick test covers
+this adapter. Recheck the same source hashes and resource limits;
+keep the combined ≤300 s/≤1 GiB/no-Wine bounds and audit both true
+legacy packages with `vehicle_package_report.py --full-material-closure`.
+Stop on any validation regression or ambiguous/unreadable mount.
+
+**F1 2000 ARROWS corrected-pilot result and next decision (2026-12-30).**
+The dedicated `f12000_car_to_gtr2.py` route converted G18GPXA and
+G19GPXA serially in 1.46 s with unchanged source hashes. Each package
+has one CAR, one CAS, one GTR with 21 GMTs; both structural audits have
+zero problems. The opt-in selected-CAS audit parsed its one referenced
+GMT and found 3/3 active image refs unresolved, with no ambiguity:
+`DRIVER_ARMS.DDS`, `DRIVER_ARMS_MASK.DDS`, `DRIVER_ARMS_BUMP2.DDS`.
+The 20 other mounted GMTs per car are not selected; their 63 image
+refs form a separate inventory, not a CAS closure claim. Stock GTR2
+`TALENT.GTR` contains one readable member of each missing name, and
+stock car CAS examples explicitly mount `MASFile=TALENT.GTR`. This is
+a candidate packaging dependency, not yet proven reachable or playable.
+
+Next, perform one bounded no-code scratch A/B for each car: retain the
+exact generated package as control, copy it into private scratch and
+add only `MASFile=TALENT.GTR` to the selected CAS as treatment; run
+the opt-in full-material audit with explicit stock Teams content root.
+Record exact CAS diff, stock archive/member hashes, selected closure,
+mount ambiguity, structural problems, and control behavior. Keep the
+combined audit under 30 s and added scratch under 100 MiB; no Wine,
+no source edits, no converter code. Stop on unreadable stock archive,
+unexpected CAS/structural drift, ambiguity or cap. Accept the offline
+mount hypothesis only if treatment resolves 3/3 in both cars while
+control remains 0/3, all referenced GMTs parse, and no new structural
+problem appears. A subsequent converter implementation needs its own
+shared-code test gate, currently unavailable after the NT2004 normal
+tier timed out. If this A/B fails, classify the exact failure and
+pivot to an independent unblocked breadth item. Continue through the
+ordered steps autonomously as far as prerequisites and evidence allow;
+if blocked, record the precise blocker and move to the next eligible
+item without waiting for another planning run.
+
+**F1 2000 stock-mount A/B result and breadth card (2026-12-30).** In
+private scratch, a one-line selected-CAS `MASFile=TALENT.GTR` addition
+closed each ARROWS car's selected image refs from 0/3 to 3/3. Both
+treated audits exited zero, parsed 1/1 selected GMT, found zero image
+or archive ambiguity and an empty structural issue taxonomy; the
+unchanged controls remained 0/3. The test used explicit stock Teams
+content root. The stock archive SHA-256 is
+`621b372f3692832ac0c0898db9e7b96acbf8352b87c4f955935bcef57f575bdb`;
+exact stock member hashes and the CAS diffs are in the evidence archive.
+This establishes offline closure in two cars, not Wine acceptance or
+the proper placement of a converter-level CAS change. At this A/B stage, the shared-code normal gate remained unpassed after
+the 720 s timeout. The later guarded implementation below passed 901
+normal tests and supersedes that temporary gate status.
+
+Next unblocked no-code breadth step: sample one `.VEH` from each of
+the other 12 F1 2000 vehicle roots, using the dedicated legacy car
+converter, then audit the selected CAS with the explicit stock Teams
+content root. For the three stock driver-arm misses, repeat the
+scratch-only one-line CAS-mount A/B; do not alter converter output.
+Choose the lexicographically first `.VEH` per root and
+record exact source paths/hashes and the archived 25-car baseline
+identity. One serial worker, ≤300 s total, ≤100 MiB new scratch, no
+Wine, no source/code changes. Stop on source drift, invalid package,
+unreadable mount, ambiguity, cap, or mismatch in audit semantics.
+Accept measured denominators only for these 12 representatives, with
+separate selected-CAS and mounted-inventory fields; compare exact
+missing names and mounted stock candidates. If all share the same
+three-image-only gap, a future guarded CAS-mount implementation is
+stronger; if other gaps appear, classify them by root and queue the
+highest-coverage resolvable class. Document evidence and queue the
+remaining 11 cars only if the representative scan demonstrates value.
+Continue autonomously through eligible work; do not wait for another
+planning run when a local task blocks.
+
+**F1 2000 representative-root result and completion card (2026-12-30).**
+The 12 other vehicle roots each produced one valid legacy car package
+in a 17.7 s serial run (11.0 MiB scratch); selected source hashes
+remained unchanged. In every one, the selected CAS parsed 1/1 GMT,
+its three active texture refs were precisely the same stock driver-arm
+names, the unchanged output resolved 0/3, and a scratch-only
+`TALENT.GTR` CAS mount resolved 3/3 with no structural issue or mount
+ambiguity. Together with both ARROWS cars, this proves the same
+offline selected-CAS dependency in 14/25 cars spanning 13/13 roots.
+The stock mount also adds unselected GMTs to mounted inventory; do not
+misstate that larger denominator as selected closure.
+
+Next no-code completion step: convert and audit the 11 unassessed
+`.VEH` cars from the archived 25-car set with the same dedicated
+adapter, comparing unchanged control and scratch-only stock mount.
+Verify source identities first, use one serial worker, ≤300 s total,
+≤100 MiB additional scratch, no Wine or code edits. Preserve
+per-car structural and selected-material JSON, exact missing names,
+source post-hashes and denominator counts. Stop on any invalid
+package, changed source, ambiguous archive/member, parser error,
+resource cap or result differing from the 14-car pattern; classify
+the outlier rather than claiming family closure. If all 25 show
+0/3 → 3/3 with clean structure, record family-wide **offline
+selected-CAS** closure for the scratch treatment only, then queue a
+guarded minimal converter CAS mount change for after the shared normal
+test gate can finish. Runtime and nonselected geometry remain
+separate. Continue autonomously through eligible work.
+
+**F1 2000 complete selected-CAS A/B and guarded implementation card
+(2026-12-30).** The remaining 11 `.VEH` cars exactly matched the
+archived baseline's unassessed source set; they rebuilt serially in
+15.9 s (9.8 MiB scratch) with unchanged source hashes, zero structural
+issues, 1/1 selected GMT parsed per car and no mount ambiguity. For
+each, the unchanged selected CAS resolved 0/3 active image refs and
+the scratch-only `TALENT.GTR` mount resolved 3/3. Across the exact
+25/25 archived F1 2000 cars, the selected-GMT denominator is 25/25
+parsed and active image closure is **0/75 control versus 75/75
+scratch treatment**, spanning all 13/13 model roots. This is an
+offline mounting experiment; converter output remains unchanged, and
+Wine rendering/playability are untested. The wider mounted archive
+inventory is not a selected-CAS denominator.
+
+Next guarded implementation: inspect the dedicated
+`f12000_car_to_gtr2.py` CAS writer and stock CAS convention, then add
+only the minimum `TALENT.GTR` mount needed for its stock-template
+driver-arm materials. This adapter also serves F1CS2000, so scope
+tests to both sources and preserve every other generated file/field.
+Competing alternatives (copy stock images, rewrite material names,
+global source resolver fallback) carry more provenance or scope risk
+than an explicit CAS mount already proven in scratch. Coordinator owns
+converter, focused tests, docs and integration; reviewer is read-only.
+Before editing, verify the archive source hash and that the stock
+mount is a valid GTR2 CAS convention. Define a focused regression for
+the emitted CAS and one F1 2000 plus one F1CS2000 real package with
+explicit stock Teams content root. Run quick focused first, then the
+shared normal tier **serially** under a fresh ≤900 s cap with live
+log outside the evidence archive. The earlier 720 s rerun timed out;
+its failed gate does not authorize skipping normal. Permit ≤1 GiB
+added scratch and one converter worker; no Wine/full tier. Stop on
+any test failure, source drift, structural difference beyond the CAS
+mount, archive ambiguity, or cap. Only after passing tests, run fresh
+one-car conversions for both titles, compare outputs against
+unchanged controls, verify selected 3/3 per car and zero package
+problems, update matrix/mission/negative-results as needed, sync
+archive metadata, and commit the coherent verified change. If normal
+cannot pass under the new bound, restore unverified code/tests and
+record the exact gate failure; continue with the next eligible item.
+Do not infer native or Wine acceptance from offline closure. Continue
+through the ordered work autonomously as prerequisites and evidence
+allow.
+
+**F1 2000/F1CS2000 stock-mount gate and next breadth step
+(2026-12-30).** The dedicated adapter's one-line CAS mount passed the
+focused quick module (3/3 tests, 1.76 s), docs checks (8/8, 14.5 s),
+and the full normal tier (901 tests, zero failures/errors, three
+documented optional skips, 813.9 s within its 900 s registered cap).
+A fresh post-gate Arrows car from each title converted validly in
+1.52 s combined; each selected CAS parsed 1/1 GMT, resolved 3/3
+active image refs from the explicitly mounted stock archive, had no
+ambiguity or structural issue, and differed from the unchanged F1
+2000 control only in the CAS file. Both source `.VEH` hashes remained
+unchanged. The converter's older sampled residual list is local-only
+and may still enumerate stock driver-arm names; use the opt-in full
+selected-CAS audit for mounted closure. No Wine claim follows.
+
+Now run a bounded fresh full-car breadth confirmation for both
+F1 2000 and F1CS2000 through the dedicated adapter (25 `.VEH` each),
+serially, with explicit stock Teams-root full-material audits and
+per-title baseline source-set reconciliation. Budget ≤180 s and
+≤100 MiB added scratch, one worker, no Wine/full test tier; the
+required code test gate has passed. Capture per-car conversion and
+audit reports, selected GMT/image denominators, ambiguities, source
+post-hashes, and package structure. Stop on invalid package, source
+drift, parser/mount ambiguity or cap; preserve partial evidence and
+do not assert a full-title result if stopped. If all 50 pass, update
+mission, matrix, negative-results and user-facing docs; sync the
+archive and run targeted documentation checks before committing.
+Keep stock-archive dependency, runtime and fidelity limitations
+explicit. Continue through the ordered steps autonomously.
+
+**F1 2000/F1CS2000 50-car production result and queue (2026-12-30).**
+The freshly gated dedicated adapter rebuilt the exact 25-car archived
+source set from each title, 50/50 valid packages in 40.6 s and
+22.3 MiB scratch. Per-car opt-in selected-CAS audits with explicit
+stock Teams content root parsed **50/50 referenced GMTs and resolved
+150/150 active image refs** from `TALENT.GTR` with zero ambiguity,
+missing archives or structural issues. Each source `.VEH` was
+unchanged after its conversion. This verifies offline selected-CAS
+material closure for those 50 cars. It does not cover unselected
+mounted GMTs, runtime rendering, driving, source texture fidelity or
+native-Windows acceptance. Reports are under
+`../gtr2-project-archive/conversion-reports/vehicles/
+f12000-arrows-material-20261230.9B17S4/` including
+`full-f12000-f1cs2000-summary.json`, per-car convert/audit JSON and
+`f12000-normal-901.log`.
+
+The next eligible work should follow the current §13.4.3 breadth
+queue, with emphasis on a measurable unresolved simulator/content
+class rather than repeating this finished stock-mount census. For
+F1 2000 specifically, a separately registered Wine run may test
+whether the mount changes the earlier `WC_DRIVER_ARMS` failure, but
+that one case must not displace broader conversion work without a
+runtime discriminator and a matched stock control. If the next
+selected item is blocked, record its exact prerequisite and move to
+the next eligible item. Continue through ordered work autonomously
+as far as prerequisites, authorization, resources and evidence allow;
+do not wait for another planning run.

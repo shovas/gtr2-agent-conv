@@ -93,6 +93,44 @@ class F12000CarTest(unittest.TestCase):
             self.assertIn('classes="FormulaOne"', car)
             self.assertIn("HDVehicle=G18G.hdc", car)
 
+    def test_stock_driver_arm_mount_closes_selected_materials(self):
+        from corpus_paths import CORPUS_ROOT
+        import vehicle_package_report as vpr
+
+        teams = CORPUS_ROOT / "GTR2Steam/GameData/Teams"
+        if not (teams / "TALENT.GTR").is_file():
+            self.skipTest("GTR2 stock TALENT archive not present")
+        templates = f1car.scgt_car._template_paths()
+        if not all(p.is_file() for p in templates.values()):
+            self.skipTest("GTR2 stock car templates not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            for title in ("F12000", "F1CS2000"):
+                veh = (CORPUS_ROOT / title / "SEASON00/VEHICLES/ARROWS"
+                       / "G18GPXA.VEH")
+                if not veh.is_file():
+                    self.skipTest(f"{title} Arrows corpus not present")
+                dst = Path(td) / title
+                result = f1car.convert_vehicle(veh, dst)
+                self.assertEqual(result["status"], "converted", result["errors"])
+                cas = (dst / "G18G.cas").read_text(encoding="latin-1")
+                self.assertEqual(cas.count("MASFile=TALENT.GTR"), 1)
+                self.assertEqual(cas.count("MASFile=G18G.gtr"), 1)
+                audit = vpr.audit_vehicle_package(
+                    dst, content_roots=(teams,), full_material_closure=True)
+                self.assertEqual(audit["issue_taxonomy"], {})
+                closure = audit["material_closure"]
+                self.assertTrue(closure["complete"], closure)
+                self.assertEqual(closure["referenced_gmt_files_parsed"], 1)
+                self.assertEqual(closure["active_texture_refs"], 3)
+                self.assertEqual(closure["resolved_shared_texture_refs"], 3)
+                self.assertEqual(closure["ambiguous_active_texture_slots"], 0)
+                self.assertEqual(closure["missing_archives"], [])
+                self.assertEqual(
+                    {name.split("::", 1)[1] for name in closure["image_sources"]},
+                    {"driver_arms.dds", "driver_arms_mask.dds",
+                     "driver_arms_bump2.dds"})
+
 
 if __name__ == "__main__":
     unittest.main()
