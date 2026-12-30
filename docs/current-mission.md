@@ -14905,3 +14905,99 @@ three JUMBO GMTs' binaryish diagnostics, but only if it improves a
 conversion acceptance gate. Continue autonomously to the next eligible
 work item; record a local blocker and pivot rather than waiting for a new
 planning run.
+
+**Selected next breadth card — RaceRoom The Game Hockenheim three-layout
+material census (2026-12-29).** The existing standalone report documents
+4,009 converted GMTs and zero failures for a Hockenheim conversion, but is
+only a conversion-count report; there is no retained full material census
+for RaceRoom1's three source TRKs. Source
+`RaceRoomTheGame/GameData/Locations/Hockenheim` has GP, National and Short
+layout directories. Competing paths are (A) read-only audit of the older
+package, if retained, versus (B) current `raceroom_track_to_gtr2.build`
+with `exact_source_only=True` followed by full audit. Prefer (B) to measure
+the current production path and source-backed exact additions. First run
+the focused quick converter/material-closure tests; check `ulimit`, free
+disk and idle process state. Convert GP only with one worker, nice/ionice,
+secure disposable scratch and ≤300 s cap. Verify structural report, exact
+source member/SHA provenance, selected TRK archive mount, all referenced
+GMTs, active texture refs, shader diagnostics and metadata delta. If GP
+completes within cap and disk headroom remains ≥4 GiB, do National and
+Short serially, each ≤300 s, total ≤1,200 s. Preserve per-layout reports
+and aggregate in the sibling evidence archive, then delete only owned
+scratch. Success means all three selected layouts measured with zero
+conversion failures, missing TRK meshes and GMT parse errors; any
+unresolved texture or shader class remains review rather than invented
+coverage. Do not sum shared 4,009-GMT copies as unique source assets or
+promote runtime/fidelity. Stop on source read failure, unexpected output
+contract, test failure, time/disk cap or ambiguous exact-source bytes;
+record the precise blocker and pivot. Primary agent owns reports/docs;
+read-only subagent supplied independent candidate review. Continue
+through the ordered steps autonomously and then move to the next eligible
+work item.
+
+**RaceRoom1 GP pilot and corrected continuation (2026-12-29).** Focused
+converter/material-closure tests passed 26/26 in 9.13 s. The current
+exact-source-only GP conversion completed in 48.71 s: 4,009 GMTs
+converted, zero failures/errors; 16 exact source members added and mounted
+through the selected TRK. Full audit parses 3,524/3,524 referenced GMTs
+and resolves 14,930/15,197 active texture refs; 267 remain across 30
+names. There are zero missing MAS, GMT parse, AIW/GDB or metadata-delta
+problems, but one missing mesh name, `3d_l_people48.gmt`; the pilot stopped
+under its registered rule. An exact filename inventory of the entire
+RaceRoom1 Locations tree finds no such source GMT, matching the previously
+documented RaceRoom2 Hockenheim gap. This is not evidence of a new
+converter failure, so the corrected acceptance is: permit only this
+source-absent mesh as a classified advisory, stop on any other missing mesh
+or structural regression. Complete National and Short serially with the
+same ≤300 s/layout and ≥4 GiB disk guards, and preserve separate reports.
+The GP audit also records one DX9 capacity warning, 26 stage-sequence
+mismatches and three unproven shader names; do not call it material clean.
+Evidence: sibling archive
+`conversion-reports/tracks/raceroom1_hockenheim_full_material_20261229/hockenheimgp.json`.
+
+**RaceRoom1 three-layout census result (2026-12-29 22:35 -0500).** GP,
+National and Short completed serially in 48.71, 45.19 and 43.21 s. Each
+converted 4,009 source GMTs with zero conversion failures/errors and
+mounted 16 byte-verified exact source image members on its selected TRK.
+The 16 member identities are identical across layout outputs (48
+placements, not 48 unique source images). Full selected-layout audits parse
+3,524/3,524, 3,214/3,214 and 2,419/2,419 referenced GMTs and resolve
+14,930/15,197, 14,517/14,770 and 11,782/12,001 active texture refs.
+**Aggregate layout-instance totals: 9,157/9,157 parsed GMTs and
+41,229/41,968 refs resolved; 739 refs remain; all 3 layouts are `review`.**
+Shared 4,009-GMT files repeat across layouts. Each has zero missing MAS,
+GMT parse, AIW/GDB and unexplained metadata-delta problems, with the
+same source-absent `3d_l_people48.gmt` TRK mesh. Each retains one DX9
+capacity warning, 26 sequence mismatches and three unproven shader names.
+The exact residual union has 27 basenames; a filename-only source inventory
+finds same-stem DDS files for 23 of them (663 layout-instance refs), while
+`generic_truck_01.dds`, `vehicle_lift_01.dds`, `road1_b.tga` and
+`road1_s.tga` have no same-stem source DDS (76 refs). These are candidates,
+not proven payload/semantic aliases. Evidence: sibling archive
+`conversion-reports/tracks/raceroom1_hockenheim_full_material_aggregate_20261229.json`
+and three per-layout conversion, provenance, audit and metadata reports.
+Track maturity is Level 3 partial, since complete dependency resolution
+and material closure do not hold; runtime/fidelity are unchanged.
+
+**Next ordered RaceRoom1 card — provenance-checked same-stem DDS bridge.**
+The 663 TGA-named slots with a same-stem source DDS are the largest
+measured exact-data opportunity in this title. Compare (A) a narrow
+RaceRoom1 opt-in field rewrite from TGA to mounted DDS against (B) adding
+DDS bytes under TGA names, which risks extension/decoder mismatch; prefer
+(A) only where source DDS payload is decryptable, unique across all
+selected mount contexts, and byte-identical to the converter's output.
+First inventory each of the 23 candidates' case-insensitive source paths,
+decoded media magic, hash multiplicity and selected GMT field width.
+Pilot `METALGREY.TGA` (412 refs across layouts) with a negative ambiguous
+or absent control. If provenance holds, add the minimal title-scoped
+opt-in remap and exact source DDS placement without changing other titles;
+test the field rewrite and mount/readback, then quick and normal gates
+for shared code before one GP rebuild/full audit. Limit analysis to 23
+candidate names and GP conversion to ≤300 s; require zero new structural
+or parse problems, resolved-ref gain attributable only to proven members,
+and no guessed aliases for the other four names. Do not infer shader
+equivalence from texture resolution. If the pilot works, rerun National
+and Short under separate ≤300 s caps, update family coverage and preserve
+per-member provenance. Stop and classify ambiguous or incompatible
+candidate payloads; pivot to another eligible workstream if no safe gain.
+Continue through the steps autonomously.

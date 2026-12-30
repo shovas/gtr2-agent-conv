@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-29 22:35:41 -0500
+
+- A fresh exact-source RaceRoom The Game Hockenheim census measured all three converted layouts. Full offline audits parsed 9,157/9,157 referenced GMT instances and resolved 41,229/41,968 active texture refs. Each layout retains one source-absent mesh and shader diagnostics, so all three remain review; runtime and fidelity are unverified. Sixteen exact source textures were added to each selected layout, while 23 residual TGA names have same-stem source DDS candidates for a provenance-checked follow-up.
+
 ## 2026-12-29 22:27:05 -0500
 
 - A post-gate sweep of all 16 rFactor location roots retained structural validity and complete offline texture resolution across 39 layouts. The stricter material audit still marks 12 layouts clean and 27 for review: known shader capacity/sequence warnings fell to zero, but 9,588 layout-instance occurrences of the source specular-map shader are now explicitly unproven in GTR2. No equivalent stock shader or runtime fidelity has been demonstrated.
