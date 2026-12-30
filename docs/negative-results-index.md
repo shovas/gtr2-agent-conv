@@ -816,3 +816,15 @@ stock candidate merely to clear the unproven-name audit. Reconsider only
 with a tested compatible shader implementation or controlled runtime
 evidence establishing acceptable fallback/fidelity. The 23 retained source
 occurrences remain explicit review items.
+
+**2026-12-29 RaceRoom1 Hockenheim residual texture name substitutions
+rejected:** The four remaining names (`GENERIC_TRUCK_01.DDS`,
+`VEHICLE_LIFT_01.DDS`, `ROAD1_B.TGA`, `ROAD1_S.TGA`) have no exact filename
+or same-stem DDS in the 6,756-file source title. None has an exact filename
+in 3,868 stock GTR2 GameData files (623 archives inspected). Similar truck,
+lift, and road images are not proven equivalent; the latter have multiple
+different stock payloads outside Hockenheim's mounts. Do not rename these
+76 active-reference layout instances merely to clear the audit. Reconsider
+only with exact source bytes, a unique compatible mounted asset, or
+controlled visual/semantic evidence. See `docs/current-mission.md` RaceRoom1
+four-name discriminator and the archived Hockenheim material reports.

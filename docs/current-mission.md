@@ -15070,3 +15070,23 @@ path; otherwise record the source gap and pivot to another simulator's
 unblocked conversion or runtime gate. The source-missing Hockenheim mesh
 is independently documented and should not trigger repeated conversion
 attempts without new source evidence. Continue autonomously.
+
+**RaceRoom1 four-name source and stock discriminator (2026-12-29).** A
+case-insensitive filename and same-stem DDS inventory of all 6,756 files in
+the RaceRoom The Game source title found no exact occurrence of
+`GENERIC_TRUCK_01.DDS`, `VEHICLE_LIFT_01.DDS`, `ROAD1_B.TGA`, or
+`ROAD1_S.TGA`. The source title has no archive-like files to inspect beyond
+that loose tree. The first two names account for 36 active reference
+instances each in `Models/crane01.gmt`; the road names account for two each
+in GP corner GMTs. Related source images (`vehicle_big_truck_01.dds`,
+`vehicle_lift_03.dds`, `ROAD1B.DDS`, `ROAD_B.DDS`, `ROAD_S.DDS`) do not
+establish byte or material-role equivalence. An inventory of 3,868 stock
+GTR2 GameData files, including 623 archives, found no exact filename match
+for any of the four. Unrelated stock tracks contain `ROAD1_B.DDS` and
+`ROAD1_S.DDS`, but respectively have nine and six distinct payload hashes
+and are outside the selected Hockenheim mounts. Preserve all 76 unresolved
+active reference instances and the three `review` outcomes. Reconsider a
+rewrite only when exact source bytes, a unique compatible selected-mount
+asset, or controlled visual/semantic evidence identifies the intended image.
+The next work unit should come from another unblocked queue card; do not
+repeat name-based replacement experiments on these four fields.
