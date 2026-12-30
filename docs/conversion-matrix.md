@@ -237,6 +237,23 @@ hashes were unchanged. Evidence:
 `conversion-reports/tracks/sce_interlagos1_full_material_20261230/`.
 This offline result does not change SCE's runtime or fidelity maturity.
 
+## GTR1 track residual provenance (2026-12-30)
+
+A read-only selected-mount inventory reconciled all **6,456/6,456**
+unresolved package-union active texture slot occurrences across 14 GTR1
+location roots. None has an exact-name image member in its selected source
+TRK mounts. For nine roots, 3,945 slots are also absent in the checked
+stock shared mounts; the five earlier roots' 2,511 slots have **unverified
+stock-shared availability** because their retained output-mount lists are
+missing. Different-extension same-stem source table entries exist for
+5,880 slots but do not establish material-role equivalence. Spa's five
+variants have no variant-dependent exact-name result. This excludes a
+simple exact-name source carryover fix, while the 1,442 divergent duplicate
+GMT per-TRK occurrences and source secondary texture roles remain separate
+unknowns. See
+`conversion-reports/tracks/gtr1_residual_provenance_survey_20261230/`.
+No GTR1 runtime/fidelity or track-level promotion follows.
+
 ## Declared simulators without a local corpus
 
 The declared scope list (`knowledge/topics/simulator-inventory.md`) is reconciled against

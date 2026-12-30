@@ -15475,3 +15475,99 @@ member-count checks. This card is closed; retain the two names and five
 shader names as review items, and select the next breadth item by expected
 cross-family conversion gain rather than repeating similar single-layout
 audits.
+
+**Next GTR1 source-provenance discriminator (registered 2026-12-30).** The
+14-root broad package union still has 6,456 unresolved active texture slots;
+the strict selected-mount audit separately withholds 1,442 divergent-GMT
+per-TRK occurrences. Before another texture rewrite, distinguish a real
+mounted-source carryover gap from absent/ambiguous names. Compare (A) exact
+image member exists in the selected source TRK mounts but was not carried,
+(B) the name is absent there, (C) duplicate selected source members differ
+in bytes, and (D) an exact shared-stock member is verified. Do not infer a
+missing alias from a similar stem or cross-location donor. Source-material
+secondary texture grammar is undecoded for the 133 Estoril three-texture
+materials, so source role/count context must be marked unknown where the
+existing reader cannot establish it.
+
+**Scope and order:** First pilot Estoril's 447 unresolved slot occurrences
+across 67 names using the retained full-audit report, exact source TRK
+`MASFile` mounts and source archive member names/hashes. Check source archive
+hashes before/after, compare per-name counts to the 447 denominator, and
+record exact source member provenance and ambiguity. This is a read-only
+inventory and report in the sibling archive, no package regeneration, code
+change, Wine or full test tier. Bound the pilot to 180 s, one process and
+small report output; stop on unresolvable mount identity, archive read
+error, or slot/name reconciliation failure. If the method is complete and
+produces an actionable unique mounted-payload class, extend it serially to
+the 14 roots/18 TRK variants with a separate total-unit reconciliation to
+the 6,456 **package-union** slots; do not mix that denominator with per-TRK
+repeated counts or classify withheld divergent GMTs as resolved. If the
+retained reports contain only sampled per-slot context, state that limit
+and classify at name/count granularity, not invented per-slot roles.
+Success is an evidence-backed partition and a specific converter/no-go
+decision, with selected-source hashes and absent/ambiguous cases preserved.
+Update mission/matrix/negative-results only for verified findings. The
+primary agent owns the classification/decision and documentation; a
+delegate may own a separate private report/script without editing source,
+converter or repository docs. Continue through eligible queue steps
+autonomously; a local ambiguous source does not block other families.
+
+**Estoril pilot result and adjusted next step (2026-12-30).** The retained
+full audit's **447/447** residual slot occurrences across **67/67** names
+reconcile. The source Estoril TRK selected eight uniquely resolved archives;
+the three converted stock shared mounts were also checked. No residual name
+occurs as an exact image member in those selected source/stock archives.
+Selected source TRK/archive hashes matched before/after. A **table-only**
+same-stem candidate with a different image extension exists for 60 names /
+390 slots; seven names / 57 slots lack even that lead. This does not prove
+source material-role equivalence or justify a filename rewrite, and the
+retained audit has sampled, not complete, per-slot context. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/
+gtr1_estoril_residual_provenance_20261230/report.json` and `probe.py`.
+The pilot found no unique exact-name payload, so its planned conditional
+converter repair is closed as ineligible. Because the read-only method took
+under two seconds and other roots could differ, the adjusted next step is
+to extend **name/count-level exact selected-mount classification** through
+the other 13 roots under a 180 s processing cap, one process, no conversion
+or tests. Reconcile root package-union counts to 6,456, report per-root
+selected mounts and source hashes, and separate Spa's five TRK variants:
+do not treat a name available in one variant as available in all five.
+Classify ambiguous mounts or unreadable members as unknown, never absent;
+stop a root on count or identity mismatch and preserve partial results.
+This survey can expose a unique exact member elsewhere or establish that
+the residuals chiefly require source-role evidence rather than a carryover
+fix. Continue autonomously through unblocked steps after recording its
+decision.
+
+**GTR1 14-root residual provenance result (2026-12-30).** The read-only
+survey reconciled all **6,456/6,456 package-union unresolved slot
+occurrences** across 14 retained root reports, with zero root errors and
+unchanged source/checked-stock TRK/archive hashes. **No exact-name image
+member occurs in any selected source TRK mount** for any of those residual
+names. For nine roots, retained emitted-TRK mount lists also let the survey
+check exact stock shared mounts: 396 root-name counts / 3,945 slots are
+absent in both selected source and those stock mounts. For the five earlier
+roots Anderstorp, Barcelona, Brno, Donington and Enna, 292 root-name counts /
+2,511 slots are absent in selected source mounts, while stock shared
+availability remains **unverified** because the retained output-mount list
+is missing. Spa's five TRK variants have no variant-dependent exact-name
+availability across its 88 residual names / 1,596 package-union slots.
+Selected-source archive tables contain a different-extension same-stem image
+for 644 root-name counts / 5,880 slots, but those entries were not
+role-verified and are **not** aliases or repair authority. The other 44
+root-name counts / 576 slots lack even that table lead. The survey's
+name/count granularity does not recover every source material role, and
+the separate 1,442 per-TRK divergent-GMT occurrences remain withheld.
+Evidence: `../gtr2-project-archive/conversion-reports/tracks/
+gtr1_residual_provenance_survey_20261230/report.json` and `survey.py`;
+independent checks confirmed all root denominators/hashes, all source exact
+member lists empty, Spa's five variants, and Brno's `BRBLK.DDS` versus
+missing `BRBLK.BMP`. This **rules out a simple exact-name source carryover
+fix** for the retained residuals. Do not use arbitrary stem/extension
+rewrites. Reopen a GTR1 residual repair only with decoded secondary texture
+roles, unique mount-compatible payload semantics, or controlled runtime/
+visual evidence. Pivot to a different unblocked conversion category in the
+current queue; no GTR1 track runtime, material fidelity, or level promotion
+follows from this survey. Sibling archive MANIFEST/README were synchronized
+after the Ferrari, SCE and GTR1 evidence: **7,673 files / 5,957,994,076
+bytes**.

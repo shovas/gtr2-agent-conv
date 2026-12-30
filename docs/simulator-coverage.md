@@ -20,6 +20,15 @@ material denominator, not a change to the 70/70 scene-complete family
 denominator or SCE's runtime maturity; see
 `conversion-reports/tracks/sce_interlagos1_full_material_20261230/`.
 
+The 2026-12-30 GTR1 selected-source inventory reconciled the existing
+6,456/6,456 unresolved package-union texture slots across 14 roots. None
+has an exact-name image in its source TRK mounts. Stock-shared exact-name
+absence is verified for 3,945 slots and unverified for 2,511 slots whose
+older reports lack emitted mount lists. Same-stem image entries are only
+table leads. This clarifies provenance without changing the 14/14 offline
+track-package denominator or its Level 3 partial status; see
+`conversion-reports/tracks/gtr1_residual_provenance_survey_20261230/`.
+
 Runtime Level 5 results for Wave 1 (Volvo, Copa, TC 2000, Lexus, Superleague, and **Top Race 2009 track `Cabalen`** zero-edit PASS on 2026-12-26 after removing stale `Cabalen2`; Top Race representative car FAIL) are tabulated in `docs/conversion-matrix.md` under "Level 5 breadth sweep — Wave 1". Cabalen's two separately registered Level 6 candidates both failed after passing Level 5 (converted Ferrari box stall; stock Ferrari driver-corridor failure at waypoint 486); see the dated Level 6 section in the matrix. Wave 2 results (2026-12-25/26; **3 MTS-era cars at Level 5 PASS: NSR `2004 CTS #105`, NT2004 `Chevy/Aarons99 #99`, NT2003 `Chevy/ACDelco2 #2`**; **NSR track `IRP/Kroger_200` PASS**; paired 3×2 MTS×`Kroger_200` matrix tracked separately as FAIL post-restart `0x51d61f`) are tabulated under "Level 5 breadth sweep — Wave 2" in the same file; see also `memory/planner-blocker-20261225.md`. Wave 2 has 0 unrun Level 5 halves remaining.
 
 ## Declared simulator -> local corpus reconciliation

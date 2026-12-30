@@ -846,3 +846,21 @@ RPM, input-feedback and stall guards; do not infer Level 6 from a short
 probe. The exact executed runner bytes match the preregistered SHA-256 in
 `run_launch_probe_executed.py`. See
 `runtime-evidence/gtr1-f550-launch-probe-20261230/run1/`.
+
+**2026-12-30 GTR1 exact-name source carryover explanation rejected for
+remaining track texture slots:** A read-only survey reconciled all 6,456
+unresolved package-union active slots across 14 location roots. Zero
+residual names have an exact image member in their selected source TRK
+mounts. Nine roots also have retained output mount lists: their 3,945 slots
+are absent from the checked stock shared archives; stock visibility for
+2,511 slots in five older roots remains unverified. Spa's five TRK variants
+show no exact-name availability difference. Source tables contain a
+different-extension same-stem image for 5,880 slots, but the undecoded
+source material roles do not prove those images are interchangeable.
+Do not add an exact-name carryover or guess extension substitutions to
+clear these residuals. Reconsider with source-role decoding, exact selected
+mount payload semantics, or controlled runtime/visual evidence. The
+separate 1,442 divergent-GMT per-TRK occurrences are outside this
+package-union denominator. Evidence:
+`gtr1_residual_provenance_survey_20261230/report.json` in the sibling
+track-report archive.
