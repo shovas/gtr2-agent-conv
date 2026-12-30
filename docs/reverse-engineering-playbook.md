@@ -353,6 +353,16 @@ minidump). The Kroger v6 NSR capture at `0x51d61f` missed because its temporary
 wrapper reported `0xbe0000` while the dump listed `0x230000`; that no-hit says
 nothing about call-site execution. See `knowledge/topics/gtr2-runtime-re.md`.
 
+When interpreting archive-member precedence, trace both the *inner* member
+scan and the *outer* archive-list traversal, then verify how the relevant
+CAS/TRK parser inserts handles and whether the target asset loader reaches
+that file-open path. The stock GTR2 static path at `0x5ecaf0` chooses the
+first matching member within one archive; `0x5d9e35` chooses the first
+matching archive in list order, but neither proves CAS line order or texture
+and mesh applicability. See `knowledge/topics/gtr2-runtime-re.md`
+§2026-12-30; retain ambiguous conversion results until a scoped caller or
+runtime discriminator closes those gaps.
+
 When a runtime log prints a global-material name during a texture investigation,
 separate three observations: the static error-string xref and caller path, OS
 file-open probes, and archive-member reads. A string xref only establishes what

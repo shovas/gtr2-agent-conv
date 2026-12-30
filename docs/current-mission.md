@@ -17603,3 +17603,43 @@ production resolver precedence. A passing control plus reproducible
 winner can justify a narrowly gated auditor mode before any converter
 rewrite. This is a separate registered work unit, not authorization to
 infer precedence from the current offline reports.
+
+**Next ordered work card — bounded static MAS lookup-order feasibility
+(registered 2026-12-30).** The F1 2001/2002, Opala and StockV8 selected-CAS
+audits expose different same-name mounted images (and Opala meshes), so a
+proven GTR2 member-lookup rule could classify many residuals. Existing indexed
+GTR2.exe evidence names the archive-handle list at static VA `0xf3aec0`, a
+handle-field reader at `0x5ecaf0`, and a member-name compare at `0x63cfec`,
+but comes from a corruption crash and proves no winner. First inspect that
+indexed RE record and the exact stock GTR2.exe identity. Within a read-only,
+≤15-minute static pass, trace the compare caller and list traversal just far
+enough to determine whether archive iteration direction, first/last match,
+and caller applicability to CAS image lookup are demonstrable. Record exact
+PE hash, preferred base, RVA/file offsets and tool commands for any new
+claim. Stop if the chain cannot be proven within the bound; a candidate
+disassembly is not production precedence evidence. Independently review the
+trace before changing any resolver. If static proof is inconclusive, return
+to the registered single-variable Wine image A/B above. Its full-copy
+sandbox requires ≥6 GiB plus safe headroom: `/tmp` had only ~7 GiB free at
+registration, so check `df`, scratch ownership and runtime guards before
+copy/launch; do not evict pinned or other-user assets. Preserve a precise
+capacity blocker or use a compliant spacious `TMPDIR` only after checking the
+repo scratch policy. Success is either a verified scoped lookup rule or a
+documented inconclusive trace and executable A/B prerequisite. Keep mesh and
+image paths separate. Continue to the next eligible work autonomously.
+
+**Static feasibility result (2026-12-30).** On stock GTR2.exe SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`,
+read-only disassembly verified that the generic file-open path at preferred
+VA `0x5d9e35` traverses archive handles from list head and returns the first
+nonnull member stream; `0x5ecaf0` selects the first name match inside a
+single archive, and `0x5ed266` inserts handles through a tail-append helper.
+Exact PE VA/RVA/file offsets and control flow are in
+`knowledge/topics/gtr2-runtime-re.md` §2026-12-30. This supports earliest
+mounted archive **within that path**, but CAS line-to-handle insertion order,
+list selection and image/mesh caller reachability remain unproven. No
+production resolver order or closure denominator changed. Next eligible
+discriminator is a single-variable, known-loading-car Wine image A/B under
+the runtime and capacity guards above, or a bounded CAS/image call-chain
+proof if the runtime cannot be prepared. Do not repeat the verified inner
+member scan; continue autonomously.

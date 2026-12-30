@@ -454,6 +454,39 @@ Negative controls: `AlignWheels=0`, `AdjustSuspRates=1`, compact/`*10` HDC
 acceptance only (no full-lap / `LAP COMPLETE` claim).
 
 
+## 2026-12-30 stock GTR2 archive-member traversal (static, scoped)
+
+**Identity and method.** Read-only `objdump -h` and `objdump -d -Mintel
+--start-address=... --stop-address=...` of
+`../isimotor/GTR2Steam/GTR2.exe`, SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`.
+PE32 preferred image base is `0x400000`; `.text` VA `0x401000` maps to file
+offset `0x400`, so the offsets below are `VA - 0x400c00`. These are static
+preferred VAs, **not Wine live addresses**; rebase by the measured module base
+before any runtime breakpoint. The prior archive-handle corruption trace
+identified list `0xf3aec0` and compare fault `0x63cfec`; this pass follows
+normal control flow without claiming a live duplicate-asset result.
+
+| Function / operation | Preferred VA | RVA | File offset | Static observation |
+|---|---:|---:|---:|---|
+| Generic archive file-open path | `0x5d9e35` | `0x1d9e35` | `0x1d9235` | Gets first handle from list `0xf3aec0`; `0x5d9e4e` calls member-open on the current handle, `0x5d9e56-58` branches on nonnull to return stream at `0x5d9ca1`, else `0x5d9e5f` advances; after exhaustion tries second list `0xf3aed0` at `0x5d9e74`. |
+| List first / next | `0x4bfa20` / `0x48b0b0` | `0x0bfa20` / `0x08b0b0` | `0x0bee20` / `0x08a4b0` | First reads list head `[ecx]`; next follows node `+4`. |
+| Per-archive member-open | `0x5eced0` | `0x1eced0` | `0x1ec2d0` | Calls `0x5ecaf0`; on success uses saved member index `[archive+0x120]` to access the payload. |
+| Per-archive member-name scan | `0x5ecaf0` | `0x1ecaf0` | `0x1ebef0` | Starts index `ebx=0`; at `0x5ecb70` walks 0x100-byte entries from `[archive+0x124]` up to count `[archive+0x114]`; `0x5ecb84` calls case-insensitive compare wrapper `0x63d0c9`; first equal branches at `0x5ecb8e` to `0x5ecbc6` and saves index at `[archive+0x120]`; no match returns `-2`. |
+| Archive-handle insertion / list append | `0x5ed266` / `0x61d110` | `0x1ed266` / `0x21d110` | `0x1ec666` / `0x21c510` | Insertion calls list helper with the chosen list; helper writes new node to old tail at `0x61d159-5f`. |
+| Prior name-compare fault | `0x63cfec` | `0x23cfec` | `0x23c3ec` | Case-insensitive comparison path, earlier corrupted-handle crash. |
+
+**Conclusion and boundary.** For this generic file-open path, the first
+matching member in the first matching archive *in list order* wins; the
+archive list appends handles at its tail. This is high-confidence static
+control-flow evidence. It does **not** yet prove that CAS `MASFile=` line order
+equals insertion order, which of the two global lists a selected CAS uses,
+or that image and mesh loaders both call this path. Thus the F1, Opala and
+StockV8 divergent mounted duplicates remain ambiguous in the offline
+auditor. Next discriminate CAS parser-to-insert call order and image/mesh
+caller reachability, preferably with a controlled Wine A/B image probe; a
+successful case must be scoped to the proven loader path and asset class.
+
 ## 2026-12-23 GTR1 loader crashes localized (multi-stream flags, archive handles, shadow projector)
 
 - **Mesh flags vs stream layout (`0x5e7036`):** `M-FPDriver2.gmt` template mesh flags

@@ -2522,6 +2522,16 @@ Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed c
   1/2 to specular/bump. No converter stage mapping was changed. Exact samples,
   offsets and hashes: `../gtr2-project-archive/conversion-reports/tracks/
   gtr1_multitexture_grammar_20261230/report.json`.
+- **Stock GTR2 archive-member search (2026-12-30, static):** the stock
+  executable's generic file-open path (`0x5d9e35`) walks archive-handle list
+  `0xf3aec0` from its head and returns the first nonnull member stream;
+  member-open (`0x5eced0`) selects the first matching 0x100-byte record in
+  one archive (`0x5ecaf0`). The handle insertion path (`0x5ed266`) appends
+  nodes. This establishes first-match behavior for that path only. CAS
+  `MASFile=` mount order and image/mesh caller reachability remain unproven,
+  so divergent F1/Opala/StockV8 duplicate names remain ambiguous. Exact PE
+  identity, VA/RVA/file offsets and control flow are indexed in
+  `knowledge/topics/gtr2-runtime-re.md` §2026-12-30.
 - **CAS MASFile over-injection corrupted GTR2 archive handles (`0x63cfec`):**
   the converter inserted every converted source archive (including sibling
   team/livery `.gtr` files under the same model folder) into each source
