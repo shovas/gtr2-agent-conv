@@ -368,7 +368,7 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 |---|---|---|---|
 | Quick | 646 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-29; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 167.9 s. |
 | Normal | 866 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-29; latest passing run was 866 tests, 0 failures/errors, 5 skips in 639.5 s. |
-| Full | 1,573 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,575 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -14792,3 +14792,57 @@ for the other 26 layouts; do not conflate lower-tier warnings with the
 three Jacksonville DX9 warnings. Preserve provenance and failed controls.
 Continue through the ordered steps autonomously; if this item blocks,
 record the exact blocker and move to the next eligible item.
+
+**Card registration and read-only controls (2026-12-29 22:03 -0500).**
+Source `JACKSONVILLE.mas` directly parses the three named `WIRES` GMTs as
+`L0SPECULARMAPT0`, `t1=(0,2)`, names `WIREA.DDS` and `WIREA_S.DDS`; L1/L2
+are vertex sentinels, so L0 is the selected/fallback stage. Stock `gfx.gtr`
+defines `L0SpecularT0` with pass-0 capacity one and also defines two-slot
+specular variants whose blend semantics have not been proved equivalent.
+The existing stock invariant report
+`conversion-reports/materials/shader_stage_invariant_20261224.json` covers
+Anderstorp, Barcelona and Monza (2,426 GMTs/7,145 materials) with zero
+lower-tier and zero DX9 capacity warnings. Thus the RF1 lower-tier warnings
+are anomalous to this control, but not established DX9 crashes. The narrow
+implementation assignment is `text_convert.py` plus its focused tests;
+preserve an over-capacity source shader as explicitly unproven, and keep the
+zero-slot pass control. Primary agent owns integration, a Jacksonville-only
+scratch rebuild/full material audit and documentation. Runtime budget is
+≤300 s, serial nice/ionice, with success requiring the three active
+capacity/sequence warnings to clear without parse/texture/structural
+regression; remaining unproven names are reported, not hidden. Do not run
+Wine for this card.
+
+**Jacksonville shape-gate result (2026-12-29 22:16 -0500).** A field-scoped
+guard in `text_convert.remap_gtr2_shader_names` now applies the L0 stock
+name only when a proven sequential material record has an in-bounds
+zero/one-slot L0 tier; ambiguous tables and two-slot tiers retain their
+source name. Other shader maps and non-GMT helper behavior remain as before.
+The focused `test_text_convert` module passed 28 tests (one optional skip),
+and normal passed 874 tests in 478.4 s (zero failures/errors, three optional
+skips; above 300 s soft budget). The 300 s-capped, serial Jacksonville-only
+rebuild took 19.08 s and passed structural validation; 379/379 referenced
+GMTs parse and 4,617/4,617 active refs resolve. Compared with the prior
+same-location sweep, DX9 capacity warnings fell 3→0, lower-tier capacity
+warnings 20→0 and stage-sequence mismatches 3→0; no bounds overflow arose.
+The original `L0SPECULARMAPT0` is now explicitly unproven in 23 material
+occurrences, including the three `WIRES` cases. Its DX9 fallback may still
+ignore the source's second specular texture; no equivalent stock shader or
+rendering fidelity is established. The layout stays `review`, not `clean`.
+Evidence: `../gtr2-project-archive/conversion-reports/tracks/rf1_jacksonville_shader_shape_gate_20261229.json`.
+
+**Next ordered discriminator — RF1 two-slot specular semantics.** Compare the
+23 retained Jacksonville source materials by unique GMT/material/texture
+shape, plus a zero/one-slot remap pass control, against exact source shader
+definitions (if present) and stock `gfx.gtr` candidate pass-0 roles and
+blend equations. Do not infer equivalence from equal slot counts alone.
+Bound read-only investigation to these 23 occurrences and two target
+candidates; preserve source/member hashes and definitions/absence evidence.
+If a genuinely equivalent stock shader is proved, add a material-shape
+specific map with targeted tests, normal gate and Jacksonville-only audit;
+otherwise retain the source name and document the exact runtime/fidelity
+question. Then pivot to another eligible breadth task rather than looping
+on this shader. Separately classify the eight existing binaryish unproven
+names by raw material-table validity before changing parser or clean rules.
+Continue through the ordered steps autonomously; if blocked, record the
+reconsideration evidence and move to the next eligible item.

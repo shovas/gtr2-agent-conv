@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-29 22:16:12 -0500
+
+- The rFactor shader-name bridge now checks material tier shape before mapping `L0SPECULARMAPT0` to the one-slot stock shader. Jacksonville's three DX9 capacity and sequence warnings clear on a fresh offline rebuild, with all 379 referenced GMTs parsed and 4,617 active texture refs resolved. The 23 two-slot source-shader occurrences remain explicitly unproven; no rendering or runtime acceptance follows.
+
 ## 2026-12-29 22:01:04 -0500
 
 - rFactor whole-game track conversion now applies a source-backed, mount-aware same-stem DDS remap to active TGA/BMP material fields. A fresh sweep of all 16 location roots passed structural validation; all 39 layouts parsed 18,885/18,885 referenced GMT instances and resolved 309,852/309,852 active texture-reference instances. Twelve layouts pass the stricter full-material audit; 27 retain shader diagnostics. Shared assets repeat across layout-instance totals. This is offline evidence; runtime and fidelity remain open.

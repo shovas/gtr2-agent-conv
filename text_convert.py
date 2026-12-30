@@ -8,15 +8,15 @@ from __future__ import annotations
 from corpus_paths import CORPUS_ROOT
 
 import re
+import struct
 import sys
 from pathlib import Path
 
 from simbin_text_tool import aiw_for_simbin
 
 
-# rF1 material shaders absent from stock GTR2. Only remap names whose level
-# block has the same texture-slice count in both corpora: stock L0SPECULART0
-# and converted L0SPECULARMAPT0 both carry 0 L0 textures (576/719 materials).
+# rF1 material shaders absent from stock GTR2. The L0 remap is guarded below:
+# stock L0SPECULART0 has one Pass=(0) slot, while some rF1 materials carry two.
 _SHADER_REMAPS = (
     (b"L0SPECULARMAPT0\x00", b"L0SPECULART0\x00"),
     # GTL stage at index 1 is byte-identical to stock L1DIFFUSET0XT1T2 apart
@@ -40,7 +40,45 @@ _GSC_NEW = b"L2BUMPCMAPSPECMAPADDALPHAREFLECTT0"
 
 def remap_gtr2_shader_names(data: bytes) -> bytes:
     """Patch exact null-terminated shader fields without changing GMT length."""
-    for old, new in _SHADER_REMAPS:
+    import gmt_format
+
+    old, new = _SHADER_REMAPS[0]
+    if data[8:24] == gmt_format.GMT_MAGIC:
+        # Only material shader fields count. A raw bytes.replace could rename a
+        # two-texture L0 tier to stock L0SpecularT0 (one pass-0 stage), which
+        # becomes unsafe if DX9 falls back to this tier (Jacksonville WIRES).
+        try:
+            obj_off = struct.unpack_from("<I", data, 0)[0]
+            if obj_off < 0x174 or obj_off + 8 > len(data):
+                raise ValueError("invalid material table offset")
+            tail = data[obj_off:]
+            count = struct.unpack_from("<I", tail, 4)[0]
+            if count > 4096:
+                raise ValueError("invalid material count")
+            starts = gmt_format._sequential_material_starts(tail, count)
+            if starts is None:
+                raise ValueError("ambiguous material boundaries")
+            out = bytearray(data)
+            for start in starts:
+                base = obj_off + start
+                field = base + gmt_format.MATERIAL_SHADER_OFF
+                if data[field:field + len(old)] != old:
+                    continue
+                t1_start, t1_count = struct.unpack_from("<II", data, base + 0x90)
+                texture_count = struct.unpack_from(
+                    "<I", data, base + gmt_format.MATERIAL_TEXCOUNT_OFF)[0]
+                if t1_count > 1 or (t1_count and t1_start + t1_count > texture_count):
+                    continue
+                padded = new + b"\x00" * (len(old) - len(new))
+                out[field:field + len(old)] = padded
+            data = bytes(out)
+        except (ValueError, struct.error):
+            pass  # malformed GMT: leave this safety-sensitive remap untouched
+    else:
+        # Keep the historical exact-string helper behavior for non-GMT callers.
+        padded = new + b"\x00" * (len(old) - len(new))
+        data = data.replace(old, padded)
+    for old, new in _SHADER_REMAPS[1:]:
         if old in data:
             padded = new + b"\x00" * (len(old) - len(new))
             data = data.replace(old, padded)

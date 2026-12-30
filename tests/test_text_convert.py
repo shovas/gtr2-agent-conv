@@ -106,6 +106,55 @@ class TextConvertTest(unittest.TestCase):
         self.assertEqual(len(patched_gtl), len(gtl))
         self.assertIn(b"L1DIFFUSET0XT1T2\x00", patched_gtl)
 
+    def test_l0_specular_remap_respects_material_tier_capacity(self):
+        import struct
+        import gmt_format
+
+        def material(name, t1_count):
+            raw = bytearray(0x3CC + t1_count * 172)
+            raw[:len(name)] = name.encode('ascii')
+            raw[0x98:0x98 + len(b'L0SPECULARMAPT0\0')] = b'L0SPECULARMAPT0\0'
+            struct.pack_into('<II', raw, 0x90, 0, t1_count)
+            struct.pack_into('<I', raw, 0x3C8, t1_count)
+            for i in range(t1_count):
+                off = 0x3CC + i * 172
+                texture = (b'WIREA.DDS', b'WIREA_S.DDS')[i]
+                raw[off:off + len(texture)] = texture
+                struct.pack_into('<I', raw, off + 72, 1)
+            return raw
+
+        header = bytearray(0x174)
+        struct.pack_into('<I', header, 0, len(header))
+        header[8:24] = gmt_format.GMT_MAGIC
+        struct.pack_into('<II', header, 0x16C, 0, 0x174)
+        # A zero-slot safe case precedes a Jacksonville-shaped two-slot case.
+        tail = struct.pack('<HHI', 0, 0, 2) + material('SAFE', 0) + material('WIRES', 2)
+        original = bytes(header) + tail
+        patched = tc.remap_gtr2_shader_names(original)
+        self.assertEqual(len(patched), len(original))
+        before = gmt_format.parse_gmt('synthetic.gmt', original)
+        after = gmt_format.parse_gmt('synthetic.gmt', patched)
+        self.assertEqual([m.name for m in after.materials], ['SAFE', 'WIRES'])
+        self.assertEqual(before.materials[1].raw, after.materials[1].raw)
+        self.assertEqual(after.materials[0].stages[0].name, 'L0SPECULART0')
+        self.assertEqual(after.materials[1].stages[0].name, 'L0SPECULARMAPT0')
+        self.assertEqual(tc.remap_gtr2_shader_names(patched), patched)
+
+    def test_l0_specular_remap_refuses_ambiguous_gmt_material_table(self):
+        import struct
+        import gmt_format
+
+        data = bytearray(0x174 + 8 + 0x3CC)
+        struct.pack_into('<I', data, 0, 0x174)
+        data[8:24] = gmt_format.GMT_MAGIC
+        struct.pack_into('<II', data, 0x16C, 0, 0x174)
+        struct.pack_into('<HHI', data, 0x174, 0, 0, 1)
+        old = b'L0SPECULARMAPT0\0'
+        data[0x174 + 8 + 0x98:0x174 + 8 + 0x98 + len(old)] = old
+        # A bogus texture count means sequential material boundaries are not proven.
+        struct.pack_into('<I', data, 0x174 + 8 + 0x3C8, 129)
+        self.assertEqual(tc.remap_gtr2_shader_names(bytes(data)), bytes(data))
+
     def test_remap_gsc_stage_maps_preserve_slice_counts(self):
         import struct
 
