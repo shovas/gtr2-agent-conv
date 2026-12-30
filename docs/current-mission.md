@@ -16066,3 +16066,35 @@ sandbox symlinks. This is an offline package/install gate only. Additional
 reports in the same archive folder: `offline_gate.json`, `table_a_check.json`,
 `install.json`, `installed_gate.json` (the latter SHA-256
 `78e31d865d004027ebbfdf6f6a55f4aca096a53d5b9736f3242ac6bcb7fd70eb`).
+
+**Registered one-shot Wine condition (2026-12-30 03:39 -0500; not yet
+launched).** The private full-copy installed pair passed the offline gate
+above, and the read-only Wine 11.22 environment check passed with the
+native/Wow6432Node no-op debugger and no active `:79` display. The exact
+private evidence folder is `../gtr2-project-archive/runtime-evidence/
+f12002-ferrari-hungary-20261230.BdNBZC/`; frozen registration SHA-256
+`367b0e83d27935c8c5356ed348950b6e0a97621a688d2ab187438b04b4f0d3ed`,
+launcher SHA-256 `fc22f7c26b89eae0ac4e48ebe85824ffbdb3ab658fe291a8791f1437660c9ce4`,
+and smoke code SHA-256 `040b12f8dce12c17f74185ff5ea3b843494079728be1af3921a86dc0e62817df`.
+The registration binds 18 input hashes (including EXE, config, PLR, selected
+car/CAS/HDC/ENG/TRK/AIW/GDB, source car/scene, Wine binaries and prefix
+registry). The final `--preflight-only` passed and a private focused runner
+check passed 9/9, with no launch or sandbox mutation. Exact one-run command:
+`python3 ../f12002-pair.zB48CISy/private_smoke/launch_once.py --registration
+../gtr2-project-archive/runtime-evidence/f12002-ferrari-hungary-20261230.BdNBZC/preregistration.json
+--evidence ../gtr2-project-archive/runtime-evidence/f12002-ferrari-hungary-20261230.BdNBZC
+--run`. Bound to one private Xvfb `:79`, one game, process cap 400, nice 5,
+ionice class 2 level 6, 200 s outer cap and owned cleanup. No input-driving
+trial or retry is registered.
+
+PASS requires `PlayerFile::Restart`, selected `f1car__Bg01gpxa.cas` in
+`VehGraphics::Init`, a newly rebuilt nonempty `Hungary.hat` with PLR paths to
+Hungary TRK/AIW, no minidump or blocking CUBE/loader error, drive screenshot
+>10% nonblack, and live stationary telemetry with a Ferrari/Schumacher/
+Bg01gpxa identity, RPM 100–12,000, speed <3 and a 3-vector position. Only
+the known optional `SteeringAnim Error loading ExtDriver-*.lma` is retained
+as a nonblocking loader warning; all other `Error loading` and CUBE lines
+block PASS. If any gate fails, preserve the first discriminating observation
+and stop this condition. The earlier successful Hungary trace lacked
+`CIRCUIT`/`Loading track` lines, so fresh HAT plus exact selected PLR paths
+are the bounded track proof; no timing/pit or lap claim follows.
