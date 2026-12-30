@@ -16700,3 +16700,64 @@ index for rejected assumptions and archive manifest with the measured
 result. Continue through the ordered steps autonomously while prerequisites
 and resources allow; on a precise blocker, record it and move to the next
 eligible item without waiting for another planning run.
+
+**Anderstorp pilot result and adjusted repair gate (2026-12-30):** the focused
+quick gate passed 49 tests in 60.239 s (0 failures/errors). A fresh one-root
+GTL build completed in 3.28 s, with one converted root, zero invalid or
+error results, and no new structural problems. Full package-wide closure
+parses **503/503** referenced GMTs and resolves **1,899/2,919** active
+texture slots; **76** `.TGA` basenames account for all 1,020 unresolved
+slots, with zero unproven shader stages. All 76 have exactly one same-stem
+`DDS ` image in the selected source `Anderstorpmap.gtl`; the output map
+member bytes match the source, and none of the exact TGA names is in the
+selected source local/shared or emitted local mounts. Source material
+examples already use some of these DDS basenames in other slots. This is
+source-backed alias evidence, not visual equivalence proof. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/
+gtl-full-closure-20261230.l8rjfzl3/` (`pilot_registration.json`,
+`pilot_build_result.json`, `anderstorp_full_strict.json`).
+
+The three TRKs all mount `Anderstorp_P1.gtr` before `Anderstorp.gtr`, as
+their source TRKs do. **81 GMT names occur in both selected archives and
+all 81 source payload pairs differ**; 72 pairs add an active `CONE2.DDS`
+slot in P1, while nine have identical material/texture signatures but
+different geometry bytes. The strict auditor therefore withholds 25/29/27
+referenced GMT names by GP/North/South. These are collision-withheld,
+**not absent** files. The strict partial denominator is 4,934/7,103
+resolved active refs among the GMTs it could select; it omits the withheld
+members and cannot be called full strict closure. No selected archive mount
+is missing or ambiguous. Do not infer that first TRK mount order determines
+GTR2's GMT winner, or discard P1. Geometry identity requires loader
+precedence evidence; for material closure, equal-signature pairs may be
+accounted for separately, and the other pairs require branch bounds.
+
+**Next code package, before family expansion:** reuse the existing
+`rf1_whole_game._rf1_texture_extension_postpass` with GTL's source/output
+archive mapping in `gtl_whole_game.convert_one()`. It already supports
+`.gtl` source archives, checks exact source/output DDS bytes, all selected
+TRK mount contexts, exact-name veto, unique same-stem candidate and
+parse-after-patch. First extend its readable exact stock-mount allowlist
+to `teammaps2.gtr`, which each GTL TRK mounts; retain fail-closed behavior
+if that archive is absent/unreadable or holds the exact legacy name. Add
+a synthetic TeamMaps2 positive/exact-name-veto/absent-mount test and a GTL
+driver test verifying the postpass report and source-backed output bytes.
+The postpass itself is a shared helper, so run focused quick tests and then
+normal tier before any regenerated corpus output. Implementation file owner:
+`rf1_whole_game.py`, `gtl_whole_game.py` and focused tests. Primary agent
+owns docs, source-identity registration, measured corpus runs and commit.
+Alternative manual postpass would repeat the Lexus nonreproducible workflow;
+blind TGA→DDS renaming or archive-order selection is rejected.
+
+After tests, rebuild Anderstorp once and require the same 503 referenced
+GMTs parse, zero selected scene/mesh/MAS/AIW/GDB regressions, all remapped
+fields backed by a uniquely mounted source DDS hash, zero unproven shader
+stages, and a measured improvement over 1,899/2,919 broad active refs.
+Keep the 81 selected GMT collisions visible in strict results; do not
+promote to full strict clean. If the pilot improves and has no regression,
+continue the other ten GTL roots serially within the existing ≤600 s/root,
+one-worker and ≤2 GiB scratch bounds, reporting per-layout broad closure
+and strict lower bounds plus collision counts. Stop the repair if a mount,
+source payload or field is ambiguous, or if tests fail. Archive compact
+evidence, update matrix/queue/negative results with exact denominators, and
+commit each verified coherent change. Continue through the ordered steps
+autonomously; pivot when a precise prerequisite blocks a branch.
