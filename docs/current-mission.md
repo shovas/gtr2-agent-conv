@@ -14846,3 +14846,62 @@ on this shader. Separately classify the eight existing binaryish unproven
 names by raw material-table validity before changing parser or clean rules.
 Continue through the ordered steps autonomously; if blocked, record the
 reconsideration evidence and move to the next eligible item.
+
+**RF1 specular semantic discriminator result (2026-12-29).** Source
+`RF1Vanilla/GameData/Shared/coreshaders.mas::SPECULAR.GFX` has an active
+`L0SpecularMapT0` definition: pass 0 binds diffuse/modulate then
+specular-map/specular-map with `FixedSpecMA` and
+`vs11_gouraudSpecMap.vsh`. Target `GTR2Steam/gfx.gtr::SPECULAR.GFX`
+comments that shader out. Target `L0SpecularT0` has one diffuse stage;
+`L0SpecularT0xT1` has two diffuse/modulate stages. Among all 115 active
+target definitions, zero two-stage pass-0 definitions include a
+`SpecularMap` role. No exact stock substitute is supported by this
+evidence. Retain the source name as unproven; a compatible custom shader
+or controlled runtime comparison is the reconsideration condition. Direct
+source inspection also finds the three JUMBO GMTs' material-boundary walk
+fails before conversion, producing the same class of binaryish fallback
+names. Do not treat those as authored shader names without decoding the
+source record variant. See `docs/format-findings.md` and negative index.
+
+**Next ordered breadth verification — post-gate RF1 family sweep.** The
+39-layout family closure report predates the shared shape gate, so measure
+the current converter rather than extrapolating Jacksonville. Reconvert
+all 16 location roots serially in separate secure scratch directories,
+each ≤300 s and total ≤1,800 s under nice/ionice, after free-space and
+process checks. Full-audit every emitted layout and preserve per-root
+source hashes, conversion validation, alias provenance and compact
+material closure in the sibling archive; delete only each owned scratch.
+Accept unchanged 16/16 structural validation and 309,852/309,852
+layout-instance texture closure with no new GMT parse/mount problems;
+report actual shader-warning deltas and unproven names, not a presumed
+increase in clean layouts. Stop on unexplained exception, disk headroom
+loss, or cap. Update matrix/coverage from measured data; do not promote
+runtime or fidelity. Continue autonomously to the next eligible item.
+
+**Post-gate RF1 family result (2026-12-29 22:27 -0500).** The registered
+serial 16-root sweep completed in 362.85 s, below 300 s per root and
+1,800 s total. Every root passed structural validation. Across 39 layouts,
+18,885/18,885 referenced GMT instances parse and 309,852/309,852 active
+texture-ref instances resolve; zero missing MAS, TRK mesh, or GMT parse
+problems. These layout-instance sums repeat shared assets. DX9 capacity,
+lower-tier capacity, and stage-sequence warnings are all **zero** (prior
+output had 3, 9,585 and 3 occurrences respectively). The same **12/39**
+layouts are strictly full-material clean; 27 remain review because source
+shader names are unproven. `L0SPECULARMAPT0` accounts for 9,588 unproven
+layout-instance occurrences (the prior 9,585 lower-tier warnings plus
+Jacksonville's three active cases). The shape gate changes a known
+capacity-mismatched target name into an explicit unknown; it does not
+prove an equivalent GTR2 shader, texture fidelity, or playability. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/rf1_whole_texture_postgate_aggregate_20261229.json`
+and 16 per-root reports with source hashes. The earlier unguarded aggregate
+remains a baseline, not the current converter's shader classification.
+
+**Next eligible work:** prioritize a measured Wine Level 5/6 conversion pair
+or an unaddressed simulator content category from the live §13.4 queue.
+Do not keep remapping RF1's 9,588 source shader occurrences by name; the
+stock catalog provides no exact two-stage specular-map replacement. A
+separate small source-material-record parser investigation may classify the
+three JUMBO GMTs' binaryish diagnostics, but only if it improves a
+conversion acceptance gate. Continue autonomously to the next eligible
+work item; record a local blocker and pivot rather than waiting for a new
+planning run.

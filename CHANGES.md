@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-29 22:27:05 -0500
+
+- A post-gate sweep of all 16 rFactor location roots retained structural validity and complete offline texture resolution across 39 layouts. The stricter material audit still marks 12 layouts clean and 27 for review: known shader capacity/sequence warnings fell to zero, but 9,588 layout-instance occurrences of the source specular-map shader are now explicitly unproven in GTR2. No equivalent stock shader or runtime fidelity has been demonstrated.
+
 ## 2026-12-29 22:16:12 -0500
 
 - The rFactor shader-name bridge now checks material tier shape before mapping `L0SPECULARMAPT0` to the one-slot stock shader. Jacksonville's three DX9 capacity and sequence warnings clear on a fresh offline rebuild, with all 379 referenced GMTs parsed and 4,617 active texture refs resolved. The 23 two-slot source-shader occurrences remain explicitly unproven; no rendering or runtime acceptance follows.

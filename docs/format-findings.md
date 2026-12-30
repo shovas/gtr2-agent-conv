@@ -2769,3 +2769,28 @@ diffuse/math/math role order. No exact fidelity-preserving remap or reorder is
 established. Detailed GMT/GFX member offsets and source context:
 `knowledge/topics/volvo-track-materials.md`; refreshed report:
 `../gtr2-project-archive/conversion-reports/tracks/volvo_stock_gfx_catalog_reaudit_20261229.json`.
+
+## 2026-12-29 RF1 two-slot L0 specular-map shader and Jacksonville material tables
+
+Read-only source comparison: `RF1Vanilla/GameData/Shared/coreshaders.mas::SPECULAR.GFX`
+has an active `ShaderName=L0SpecularMapT0` definition (line 626). Its DX7
+pass 0 binds `(0, DiffuseMap, Modulate)` and `(1, SpecularMap, SpecularMap)`
+with `PixelShader=FixedSpecMA` and `vs11_gouraudSpecMap.vsh`; pass 1 repeats
+the two texture roles. In `GTR2Steam/gfx.gtr::SPECULAR.GFX`, the same source
+definition is commented out. Active `L0SpecularT0` has one diffuse stage and
+`PixelShader=FixedM`; active `L0SpecularT0xT1` has two diffuse/modulate stages
+and `PixelShader=FixedMM`. The parsed stock catalog contains 115 active
+shader names and zero two-stage pass-0 definitions with a `SpecularMap`
+role. Equal capacity alone cannot justify either target name for
+Jacksonville's two-slot `WIRES` materials. The retained source name is an
+explicit compatibility/fidelity unknown, not proof of specular rendering.
+
+Direct source parse of `JACKSONVILLE.mas::{BLIMPTETHERS,PHONEPOLES01,PHONEPOLES02}.GMT`
+finds `WIRES` with `t1=(0,2)` and `WIREA.DDS`, `WIREA_S.DDS`; L1/L2 are
+vertex sentinels. The shape-gated output preserves this stage in all three
+GMTs. Separate `JUMBO01.GMT`, `JUMBO02.GMT`, `JUMBOTRUCK01.GMT` already
+fail the parser's sequential material-boundary walk in the source:
+declared material counts 6, 6, 7 and fallback-parsed binaryish names. The
+output audit's binaryish unproven names cannot yet be classified as real
+authored shader strings; resolve this source record variant first. Evidence:
+`../gtr2-project-archive/conversion-reports/tracks/rf1_jacksonville_shader_shape_gate_20261229.json`.

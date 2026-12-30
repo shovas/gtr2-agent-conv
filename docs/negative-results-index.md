@@ -805,3 +805,14 @@ two-slot `WIRES` materials remapped to a one-slot stock shader. Reconsider
 texture provenance only if a new source archive or mount context invalidates
 the same-stem byte-identity control. Evidence:
 `../gtr2-project-archive/conversion-reports/tracks/rf1_whole_texture_sweep_aggregate_20261229.json`.
+
+**2026-12-29 Jacksonville specular-stage substitution rejected:** RF1
+`coreshaders.mas::SPECULAR.GFX` defines `L0SpecularMapT0` as a two-stage
+diffuse/specular-map shader; target `gfx.gtr` comments it out. Target
+`L0SpecularT0` has one diffuse stage and `L0SpecularT0xT1` has two diffuse
+stages; none of the 115 active target shader definitions has exactly two
+stages including `SpecularMap`. Do not replace the source name with either
+stock candidate merely to clear the unproven-name audit. Reconsider only
+with a tested compatible shader implementation or controlled runtime
+evidence establishing acceptable fallback/fidelity. The 23 retained source
+occurrences remain explicit review items.
