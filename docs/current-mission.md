@@ -45,7 +45,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 ---
 
-## 2. Verified state (updated 2026-12-28)
+## 2. Verified state (updated 2026-12-29)
 
 Hierarchical numeric snapshot: `python3 progress_report.py`; filter with
 `--game <id>` or `--category <id>`. Refresh archived evidence with
@@ -154,6 +154,15 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
   gtr2-layout); reports `${TMPDIR:-/tmp}/opencode/rr_full/*_report.txt`, summary
   `${TMPDIR:-/tmp}/opencode/rr_full/MEASUREMENT.md`; regression tests in
   `tests/test_raceroom_to_gtr2.py`.
+- **RaceRoom 2 exact-source track packages (2026-12-29):** five fresh opt-in
+  production packages parse 11,270/11,270 referenced GMTs and resolve
+  58,059/59,740 active texture refs (+1,957 over baseline), with 61 exact
+  member placements across 30 unique source names. Each added archive sits
+  on a selected-TRK SearchPath and is mounted only by that TRK; source/member
+  SHA readback and unchanged sibling TRKs were checked. Three Hockenheim
+  layouts retain one source-missing mesh each; texture/shader residuals and
+  Wine runtime lookup remain open. Evidence: `rr2_exact_source_packager_five_layout_20261229.json`
+  in the sibling archive and the detailed result in §13.
 - **Top Race 2009**: 118/118 GMTs decodable via `read_gsc_geometry()` with `skip=4`; full corpus 18,190/18,311 written. Fresh 2026-12-27 N28 regeneration + audit covers 24/24 layouts: 36,590 converted, 0 failed, 49,208 members written, 0 package-audit problems (5 GMTs sampled/layout). Baires dry/wet both now pass with 0 failed, replacing the duplicate stale failure total. The retained 24 metadata reports were reclassified with the current comparator: all 13 `*RGB`/`NorthDirection` to `*Colour`/`NorthDir` GDB aliases match, leaving 0 unexplained metadata drops. Packages were not regenerated for this reporting-only correction; GDB semantic equivalence and runtime acceptance remain separate. Evidence: `../gtr2-project-archive/conversion-reports/tracks/toprace_track_harness_aggregate_20261227.json` plus 24 per-layout reports.
 - **BMW M3 Challenge**: 26/26 same-name GMTs byte-identical to GTR2; `.bmw` = GMOTORMAS10
   (identical to `.gtr`); GSM discovery blocked by `.scn`-only discovery (see §3 WS8).
@@ -339,9 +348,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 644 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-29; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 167.9 s. |
-| Normal | 864 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-29; latest passing run was 864 tests, 0 failures/errors, 3 skips in 643.7 s. |
-| Full | 1,564 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 646 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-29; latest passing whole quick run predates added cases: 636 tests, 0 failures/errors, 1 optional skip, 167.9 s. |
+| Normal | 866 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-29; latest passing run was 866 tests, 0 failures/errors, 5 skips in 639.5 s. |
+| Full | 1,567 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-29. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -13952,6 +13961,7 @@ authorization, resource limits, and evidence allow. If an item is blocked,
 record the exact blocker and move to the next eligible item; do not wait for
 another planning run.
 
+
 **Verified result:** The focused classification/count guards passed 2/2.
 An initial normal run reached 864 tests with one stale documented-count guard
 failure and three optional skips; the counts were corrected at both required
@@ -14003,7 +14013,11 @@ builds. Run a focused quick packager test before generation. Use secure random
 private `/home` scratch, process cap 400, nice 5/ionice class 2:6, one build
 at a time, `jobs=1`, 300 s outer cap per case with bounded termination grace.
 Check `ulimit -a` and `df -h` before each case; keep `/tmp` above the registered
-8 GiB floor and `/home` with adequate headroom. Preserve compact reports and
+8 GiB floor when it is used for scratch. If `/tmp` is below that floor,
+use the already demonstrated private `/home` fallback: set task-specific
+`TMPDIR` to the secure random `/home` scratch root, keep `/tmp` read-only,
+and verify no outputs are directed there. Stop if an unavoidable `/tmp` write
+would breach the floor. Keep `/home` with adequate headroom. Preserve compact reports and
 failure evidence in the sibling archive; clean only task-owned transient
 packages after reporting. No Wine launch.
 
@@ -14024,3 +14038,270 @@ Continue through the ordered steps autonomously, as far as prerequisites,
 authorization, resource limits, and evidence allow. If an item is blocked,
 record the exact blocker and move to the next eligible item; do not wait for
 another planning run.
+
+**Execution correction (2026-12-29):** The first National production build
+stopped during readback after 42.97 s, before a valid acceptance report.
+`raceroom_track_to_gtr2.build` invoked the exact-only resolver at the
+Hockenheim **location root** even though `Hockenheim_National.trk` resides in
+the selected layout subfolder. It wrote `ResolvedTextures.gtr` to the root;
+`_append_trk_masfile()` visits only immediate TRKs, so no layout TRK mounted
+the new archive. The earlier exact-only probes and GP integration counted
+the root archive through `content_dir=target`, which proves offline payload
+presence but **not runtime-visible lookup** for nested layouts. The first
+wrapper launch also failed before conversion because its private script lacked
+the repo `PYTHONPATH`; correcting that setup allowed the build. No source or
+retained package was edited. Preserve the stopped report and private package
+until the fix is independently checked.
+
+**Revised implementation plan:** In RaceRoom's opt-in packager, call the
+resolver on `target / layout.relative_to(location)` for a nested selected
+layout, passing `content_dir=target` so shared location GMT/texture refs remain
+visible; retain `target` itself for same-folder layouts. Add a focused nested
+fixture proving the added archive is placed beside and mounted by the
+selected TRK, with unrelated sibling TRKs untouched, and that the flat case
+still works. Keep default mode unchanged. Run focused quick then normal
+because this alters package output; only after passing tests regenerate the
+four selected layouts, and recheck GP as the earlier production report has
+the same visibility defect. Compare actual resolved counts, source/target
+member hashes, stage metrics and source-side missing geometry with the probes,
+but permit precisely the new `MASFile=ResolvedTextures.gtr` line in selected
+TRKs. Inspect mount paths directly; do not infer runtime visibility from an
+auditor's `content_dir` scan alone. Runtime lookup remains untested until a
+separate Wine cell. If selected-layout package assembly cannot preserve shared
+GMT resolution, stop and record the precise limitation instead of relabeling
+the old probe as a pass.
+
+**Second correction before regeneration:** Independent review of the real
+National TRK found its SearchPaths include the Hockenheim location root, not
+the layout folder itself. The first proposed selected-folder archive placement
+passes a local mount-name test but does not establish GTR2 can find that
+archive. Supersede the selected-folder placement above: keep the resolver's
+archive in the existing searched location root, append its `MASFile` line to
+only the selected layout TRK, and verify the archive's directory is reachable
+through an actual `SearchPath` in that TRK. Keep sibling TRKs byte-identical.
+For flat layouts, the package root is both location and layout. Add an
+end-to-end synthetic test with a root SearchPath, sibling TRK and readback;
+independently inspect the real Hockenheim SearchPath before accepting any
+report. The just-started normal run on the superseded placement was stopped
+after 2 minutes without a result; rerun focused quick then normal after this
+correction. Retain the initial National failure report, and use a fresh output
+directory for every retry so an unmounted archive cannot contaminate an audit.
+
+**Third correction after National/Short:** National passed the production
+readback and probe reconciliation with the root archive (14,541/14,770 active
+refs, all 3,214 referenced GMTs, exact member hashes, selected-only TRK mount
+and unchanged sibling TRKs). Short stopped before resolution: its real TRK
+does **not** search the location root, but does search
+`GAMEDATA\\LOCATIONS\\Hockenheim\\TEXTURES`. A single root placement therefore
+cannot serve every nested Hockenheim layout. Select a package directory
+that every selected TRK explicitly searches: prefer the existing location
+`Textures` subdirectory, then the root only when listed, else stop with the
+missing SearchPath. Put `ResolvedTextures.gtr` there, add its `MASFile` only
+to the selected layout TRK, and assert the chosen directory is actually in
+that TRK's SearchPaths. For flat layouts keep the package root. Verify both
+National and Short after this correction; the National root result is valid
+for its own layout but is not evidence for Short. The new Short stop report is
+preserved separately. Run focused quick then normal before regeneration,
+using fresh package directories and synchronized archive manifest.
+
+**Fourth correction before regeneration:** Read-only inspection of flat
+Nurburgring found the same root-visibility trap: its TRK searches its
+`Textures` and `Models` subdirectories but not the Nurburgring root. Laguna
+Seca does list its root. Remove the unconditional flat-layout root shortcut;
+for **every** selected layout choose an existing directory explicitly named
+in every selected TRK's SearchPaths (prefer `Textures`, then root). After
+resolution, append the archive's `MASFile` to selected TRKs regardless of
+flat/nested layout; the append helper is idempotent. Add a flat fixture with
+only the `Textures` SearchPath and verify its archive/mount/readback. The
+normal suite on the superseded flat shortcut was stopped after about one
+minute without a result; rerun focused quick and normal on the corrected
+code. The production runner must compare archive placement against the
+actual parsed SearchPaths rather than treating flat layout equality as
+visibility evidence.
+
+**Fifth correction before normal:** Nurburgring has an existing uppercase
+`TEXTURES` directory and a matching uppercase TRK SearchPath, but Linux
+case-sensitive `target / "Textures"` misses it. Select the actual copied
+directory with a case-insensitive basename match and preserve its on-disk
+spelling; no new directory or path rewrite is needed. Extend the flat fixture
+to use uppercase `TEXTURES` with no root SearchPath. Static source inspection
+confirmed Hockenheim GP/National/Short and Laguna Seca use `Textures`, while
+Nurburgring uses `TEXTURES`; all five list their respective texture directory
+in the selected TRK. Do not run normal or conversions until this case passes
+the focused test.
+
+**Sixth correction after National readback:** The uppercase-directory fixture
+passed focused quick (6/6), and the normal gate passed 864 tests, zero failures,
+five optional skips in 712.0 s. A fresh National build then wrote 18 exact
+members with the same source/member hashes as the probe; the selected TRK
+mounted the archive on its searched `Textures` path, and all three TRK hashes
+matched the allowed selected mount edit. The full material audit nevertheless
+reported 14,229/14,770 instead of 14,541/14,770: precisely the 312 slots
+provided by those new members were absent from its texture index. The audit
+helper recursively indexed loose content but only top-level GTR/MAS archives,
+so it missed `Textures/ResolvedTextures.gtr` under the content root. Its
+`missing_mas=[]` check only checks archive basenames and could not detect this
+false negative. The stopped diagnostic report is preserved as
+`rr2_hockenheim_national_nested_archive_audit_stop_20261229.json`; no runtime
+acceptance is inferred. Recursively index archives in the supplied content
+tree, with a focused nested-archive audit regression, then run quick and normal
+before new serial builds. Keep the physical archive on a TRK SearchPath and
+keep the selected TRK mount; do not restore the unsearched root placement just
+to satisfy the old auditor. Use fresh output/report paths and preserve this
+failed case separately. Continue with the remaining layouts after reconciliation.
+
+**Seventh correction after Laguna readback:** The nested-archive index fix
+passed focused quick (7/7) and normal (865 tests, zero failures/errors, five
+skips, 497.3 s). National and Short then reproduced 14,541/14,770 and
+11,822/12,025 with exact archive readback and selected-only TRK changes.
+Laguna's fresh package also reproduced 7,029/7,217, all 1,011 referenced
+GMTs, its residual names and TRK hash; its readback stopped because the
+resolver added **19** exact members versus the probe's **16**. The three
+extras (`DRYINGLINE.DDS`, `REFLECTNOISE.DDS`, `RREFLECT00.DDS`) are already
+visible through the selected TRK's mounted stock shared archives (verified by
+`_mounted_stock_shared_members`), but the resolver was invoked on the
+`Textures` directory with no TRK and therefore missed that mount. They add
+no resolved slots and could override stock payloads. The stock `gfx.gtr`
+catalog correction also reduced Laguna's unproven stage counts from 3/2 to
+1/1; active denominator and texture closure did not change. Preserve the
+stopped report as `rr2_laguna_seca_shared_mount_stop_20261229.json`. Supply
+the selected TRK directory explicitly for mounted-shared lookup while keeping
+the output archive on the searched texture path; add a focused regression
+that a mounted shared name is not copied from a different source payload.
+Rerun quick then normal because the shared resolver changes, then reconcile
+fresh serial builds of all five layouts. Accept only exact payload/source
+hashes matching the registered probe, unchanged texture denominators and
+residual names, and independently explained stock-catalog shader-warning
+drift. Do not infer runtime lookup or fidelity from offline closure.
+
+**Eighth correction to provenance comparison:** The selected-TRK mount
+regression passed focused quick (8/8) and normal (866 tests, zero
+failures/errors, five skips, 582.1 s). Fresh National still reproduced
+14,541/14,770 with unchanged residual map and exact hash/readback for all
+15 members it added, but the old probe listed 18 members because it ran from
+the Hockenheim root without the selected TRK's stock mounts. The three
+omitted old-probe names are exactly `DRYINGLINE.DDS`, `REFLECTNOISE.DDS`, and
+`RREFLECT00.DDS`; all three are independently confirmed in stock shared
+archives mounted by the National TRK. The initial readback wrapper stopped
+only because it required the obsolete 18-member set. Preserve the stopped
+report as `rr2_hockenheim_national_stock_omission_check_stop_20261229.json`.
+For the fresh replay, compare every retained source/member hash and reject
+new names; permit an old-probe member to be omitted **only** if that name is
+in the selected TRK's mounted stock inventory. Report these omissions
+explicitly. Keep the closure denominator, residual map, selected mount and
+TRK hashes exact. This changes only the private evidence comparator, not
+converter code, and needs no additional test gate. Resume all five cases
+serially with fresh output paths.
+
+**Ninth evidence-comparator correction:** National and Short passed their
+fresh production readbacks at 14,541/14,770 and 11,822/12,025, respectively,
+with 15 added members each, three stock-mounted omissions each, exact
+retained-member hashes, and selected-only TRK mounts. Laguna then reproduced
+7,029/7,217, unchanged residual names and 1,011/1,011 referenced GMTs,
+and the same 16 added member names/hashes as the probe. Its old/new resolver
+`occurrences` differ for `REK_SET20.DDS` (19→42), `REK_SET21.DDS` (18→29),
+and `SEATED1.DDS` (690→738) because the old flat-root resolver had a TRK
+and counted only selected refs, whereas the new output archive directory
+has no TRK and enumerates all converted GMTs. The full referenced-GMT audit
+and payload hashes are unchanged. Preserve the stopped report as
+`rr2_laguna_seca_occurrence_scope_stop_20261229.json`. Compare resolver
+source names and hashes, report occurrence drift explicitly, and keep
+referenced-GMT/active-ref counts exact. This is a private comparator change,
+not a new converter change; resume Laguna, Nurburgring, GP serially.
+
+**Tenth correction after Nurburgring:** Laguna passed at 7,029/7,217 after
+separating resolver occurrence counters from referenced-GMT material closure.
+Nurburgring produced the expected 9,705/10,531, all 1,096 referenced GMTs
+parsed, correct uppercase searched archive path and selected TRK mount, but
+added three extra exact source images (`DEF_IGA_BILLBOARD_4X1.DDS`,
+`DEF_IGA_BRANDSIGN_8X1.DDS`, `IGA_BANNER_GENERIC_BACKSIDE.DDS`) absent from
+the old probe. A selected-TRK active-ref scan confirmed none of those names
+is referenced by its selected mesh set; the new archive directory has no TRK,
+so the resolver had scanned every converted GMT in the content root. The
+same scan found one old Hockenheim probe addition,
+`DUILD_06_DEN_ALPHA.DDS`, unreferenced by National. Preserve the stopped
+Nurburgring report as `rr2_nurburgring_unreferenced_texture_stop_20261229.json`.
+Pass the selected TRK's mesh-reference set to the resolver so it packages
+only textures used by that layout; add an unreferenced-GMT fixture to the
+existing selected-layout test. Compare old-probe member omissions only when
+the name is stock-mounted or absent from selected active refs; record both
+categories separately. Nurburgring's unproven shader-name count falls from
+five to three because stock `gfx.gtr` proves `L0SKYMAPT0` and
+`L1BUMPT0XT1`; the three remaining names stay unproven. Keep all referenced
+closure denominators and residual names exact. Run focused quick then normal
+before fresh serial five-layout replay; no Wine claim follows.
+
+**Final five-layout production result (2026-12-29):** The selected-reference
+fixture passed focused quick **8/8** and the last normal run passed **866/866**
+with zero failures/errors and five optional skips in 525.4 s. Five fresh
+`raceroom_track_to_gtr2.build(..., exact_source_only=True)` packages then
+passed serial offline readback with zero converter errors or field remaps:
+
+| Layout | Referenced GMTs parsed | Resolved active refs | Exact members added | Probe members deliberately omitted |
+|---|---:|---:|---:|---|
+| Hockenheim GP | 3,524/3,524 | 14,962/15,197 | 14 | 3 stock-mounted + 1 unreferenced |
+| Hockenheim National | 3,214/3,214 | 14,541/14,770 | 14 | 3 stock-mounted + 1 unreferenced |
+| Hockenheim Short | 2,425/2,425 | 11,822/12,025 | 14 | 3 stock-mounted + 1 unreferenced |
+| Laguna Seca | 1,011/1,011 | 7,029/7,217 | 16 | none |
+| Nurburgring | 1,096/1,096 | 9,705/10,531 | 3 | none |
+| **Five-layout total** | **11,270/11,270** | **58,059/59,740** | **61 records / 30 unique names** | — |
+
+Every accepted case matched the old probe's active-ref denominator, resolved
+count and residual-name map; each retained source/member SHA matched and the
+new archive read back with exact bytes. The archive was physically placed on
+the selected TRK's searched `Textures`/`TEXTURES` path and mounted by that
+TRK; sibling TRK hashes stayed unchanged, while the selected TRK differed
+only by the one allowed `MASFile` line. The three Hockenheim layouts still
+each reference source-missing `3d_l_people48.gmt`. Laguna's and Nurburgring's
+lower unproven-shader-name counts are explained by stock `gfx.gtr` catalog
+names; remaining shader/texture gaps are not repaired. This measures a
+**+1,957** active-slot gain over the five baseline packages; it is offline
+structural/material evidence only, without Wine lookup, playability or
+fidelity acceptance. Compact individual reports and
+`rr2_exact_source_packager_five_layout_20261229.json` live in the sibling
+archive; earlier stopped diagnostics remain separate. The sibling archive
+MANIFEST/README were synchronized to **7,441 files / 5,854,374,735 bytes**.
+The next eligible work should follow §13.4.3's breadth order, using the fresh package evidence
+to choose a discriminating runtime cell only when it isolates archive lookup
+from the existing RaceRoom texture/shader/source-mesh residuals. Do not
+repeat these five offline builds without changed source, converter or audit
+evidence. Continue through ordered work autonomously; if one candidate is
+blocked, record its exact prerequisite and move to the next eligible item.
+
+**Independent review correction — selected GMT basename precedence:** Review
+of the five accepted reports found that the resolver used `Textures` as its
+package root and then deduplicated all loose GMTs in the location by basename.
+For National/Short, a GP variant of `XCORNERL2.gmt` could win over the
+selected variant. The old resolver therefore listed `road1*.tga` residuals
+absent from the selected-layout full material audit. All 14 added Hockenheim
+member names were independently found among each selected TRK's active refs,
+so this does **not** refute the measured 58,059/59,740 aggregate or exact
+member hashes, but it does refute an unqualified claim that the resolver's
+entire residual report used selected GMT data. Treat the existing five
+reports as provisional for resolver fidelity. Give selected-layout GMTs
+precedence when building the resolver's basename map; add a synthetic
+same-basename sibling fixture and assert the selected texture wins. Keep
+archive output on the searched path and selected TRK mounts. After focused
+quick and normal, rerun the five packages with a new check that resolver-only
+residual names are limited to the known frame-sequence names
+`flag_adac.dds`, `marbles.dds`, `ptlit.tga`, `stlit.tga`; reject any
+`road1*.tga` divergence or new audit-only residual. Preserve old reports
+under explicit pre-precedence names before new writes. Do not promote runtime
+or fidelity claims from this correction.
+
+**Selected-GMT precedence verified:** The duplicate-basename fixture passed
+focused quick **8/8**, and normal passed **866/866**, zero failures/errors,
+five optional skips in **639.5 s**. All five fresh packages passed independent
+readback again with unchanged **58,059/59,740** active refs,
+**11,270/11,270** referenced GMTs, **61** added member records across
+**30** unique names, exact source/member hashes and selected-only mounts.
+National and Short no longer report GP-only `road1*.tga` residuals. Their
+resolver-only names are now limited to the documented frame-sequence set;
+no audit-only residuals appeared in any case. The final aggregate is
+`rr2_exact_source_packager_five_layout_20261229.json` with status
+`accepted_offline_only_selected_gmt_precedence`; the prior five case reports
+and aggregate are preserved under `*_pre_gmt_precedence_20261229.json`.
+The sibling archive MANIFEST/README now match **7,447 files /
+5,854,431,230 bytes**.
+This closes the selected-layout resolver discrepancy without changing the
+offline texture total or establishing runtime/fidelity acceptance.

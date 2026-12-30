@@ -264,6 +264,26 @@ class Stage2CompatTest(unittest.TestCase):
 
 
 class FullClosureAuditTest(unittest.TestCase):
+    def test_full_closure_indexes_nested_content_archive(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = _package(root, {"m.gmt": _gmt([
+                ("M", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                 ("NESTED.DDS",), b"")])}, {})
+            content = root / "content"
+            textures = content / "TEXTURES"
+            textures.mkdir(parents=True)
+            _write_archive(textures / "ResolvedTextures.gtr",
+                           {"NESTED.DDS": b"source"})
+            with mock.patch.object(tmc, "_mounted_stock_shared_members",
+                                   return_value={"day.gmt"}):
+                full = reporter.audit_package(
+                    pkg, content_dir=content, sample_gmt=0,
+                    full_material_closure=True)
+            self.assertEqual(full["material_closure"]["active_texture_refs"], 1)
+            self.assertEqual(full["material_closure"]["resolved_active_texture_refs"], 1)
+
     def test_full_closure_recognizes_stock_gfx_names_missing_from_static_catalog(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
@@ -418,6 +438,28 @@ class FullClosureAuditTest(unittest.TestCase):
 
 
 class TextureResolverTest(unittest.TestCase):
+    def test_archive_directory_uses_selected_trk_shared_mounts(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            selected = _package(root, {"m.gmt": _gmt([
+                ("M", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                 ("SHARED.DDS",), b"")])}, {})
+            archive_dir = selected / "Textures"
+            archive_dir.mkdir()
+            source = root / "source"
+            source.mkdir()
+            (source / "SHARED.DDS").write_bytes(b"different source payload")
+            with mock.patch.object(
+                    tmc, "_mounted_stock_shared_members",
+                    side_effect=lambda p: {"shared.dds"} if p == selected else set()):
+                result = tmc.resolve_package_active_textures(
+                    archive_dir, [source], content_dir=selected,
+                    mounted_shared_from=selected, exact_source_only=True)
+            self.assertEqual(result["added_members"], [])
+            self.assertEqual(result["unresolved"], [])
+            self.assertFalse((archive_dir / "ResolvedTextures.gtr").exists())
+
     def test_animated_gate_keeps_base_name_and_resolves_frames(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

@@ -16,8 +16,11 @@ sys.path.insert(0, str(ROOT))
 
 from corpus_paths import CORPUS_ROOT  # noqa: E402
 import gmt_format  # noqa: E402
+import mas_tool  # noqa: E402
 import raceroom_track_to_gtr2  # noqa: E402
+import track_material_closure as tmc  # noqa: E402
 import simbin_text_tool as stt  # noqa: E402
+from tests.test_track_material_closure import _gmt  # noqa: E402
 
 RR = CORPUS_ROOT / "RaceRoomTheGame" / "GameData" / "Locations" / "Hockenheim"
 
@@ -88,10 +91,89 @@ class RaceRoomTrackPackageTest(unittest.TestCase):
                 report = raceroom_track_to_gtr2.build(
                     RR, layout, target, limit=1, exact_source_only=True)
             resolver.assert_called_once_with(
-                target, [RR.parent], content_dir=target,
+                target / "Textures", [RR.parent], content_dir=target,
+                mounted_shared_from=target / "HockenheimGP",
+                gmt_precedence_from=target / "HockenheimGP",
+                trk_refs=tmc._package_trk_refs(target / "HockenheimGP"),
                 source_media_key="volvo", exact_source_only=True)
             self.assertTrue(report["exact_source_only"])
             self.assertEqual(report["exact_texture_resolution"], expected)
+
+    def test_exact_source_archive_uses_selected_layout_searchpath(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            locations = root / "Locations"
+            source = locations / "Example"
+            selected = source / "Selected"
+            other = source / "Other"
+            selected.mkdir(parents=True)
+            other.mkdir(parents=True)
+            (locations / "shared").mkdir()
+            (locations / "shared" / "MISSING.DDS").write_bytes(b"exact-source")
+            (locations / "shared" / "EXTRA.DDS").write_bytes(b"unused-source")
+            (source / "Models").mkdir()
+            (source / "Textures").mkdir()
+            (source / "Textures" / "UNUSED.DDS").write_bytes(b"unreferenced")
+            raw = _gmt([("M", ("L0DIFFUSET0", "L1DIFFUSET0",
+                               "L2DIFFUSET0"), ("MISSING.DDS",), b"")])
+            (selected / "M.gmt").write_bytes(raw)
+            unused = _gmt([("U", ("L0DIFFUSET0", "L1DIFFUSET0",
+                                   "L2DIFFUSET0"), ("EXTRA.DDS",), b"")])
+            (source / "Models" / "M.gmt").write_bytes(unused)
+            (source / "Models" / "UNUSED.gmt").write_bytes(unused)
+            trk = (b"CUBEASF\r\nSearchPath=GAMEDATA\\LOCATIONS\\Example\r\n"
+                   b"SearchPath=GAMEDATA\\LOCATIONS\\Example\\Textures\r\nMeshFile=M.gmt\r\n")
+            (selected / "Selected.trk").write_bytes(trk)
+            (other / "Other.trk").write_bytes(trk)
+            target = root / "out"
+            with patch("raceroom_to_gtr2.decrypt_gmt", side_effect=lambda data: data), \
+                 patch("raceroom_to_gtr2.convert_bytes",
+                       side_effect=lambda data, _template: (data, "converted")):
+                report = raceroom_track_to_gtr2.build(
+                    source, selected, target, exact_source_only=True)
+            resolution = report["exact_texture_resolution"]
+            self.assertEqual(report["gmt_failed"], 0)
+            self.assertEqual(len(resolution["added_members"]), 1)
+            self.assertEqual(resolution["added_members"][0]["name"],
+                             "MISSING.DDS")
+            self.assertNotIn("EXTRA.DDS",
+                             [entry["name"] for entry in resolution["added_members"]])
+            archive = target / "Textures" / "ResolvedTextures.gtr"
+            self.assertTrue(archive.is_file(), resolution)
+            self.assertFalse((target / "Selected" / "ResolvedTextures.gtr").exists())
+            self.assertFalse((target / "ResolvedTextures.gtr").exists())
+            self.assertIn("MASFile=ResolvedTextures.gtr",
+                          (target / "Selected" / "Selected.trk").read_text())
+            self.assertEqual(raceroom_track_to_gtr2._selected_texture_archive_dir(
+                target, target / "Selected", source.name), archive.parent)
+            self.assertNotIn("ResolvedTextures.gtr",
+                             (target / "Other" / "Other.trk").read_text())
+            _mt, entries = mas_tool.read_archive(archive)
+            self.assertEqual([(e.name, e.data) for e in entries],
+                             [("MISSING.DDS", b"exact-source")])
+
+            flat = locations / "Flat"
+            flat.mkdir()
+            (flat / "TEXTURES").mkdir()
+            (flat / "TEXTURES" / "UNUSED.DDS").write_bytes(b"unreferenced")
+            (flat / "Flat.trk").write_bytes(
+                b"CUBEASF\r\nSearchPath=GAMEDATA\\LOCATIONS\\Flat\\TEXTURES\r\n"
+                b"MeshFile=M.gmt\r\n")
+            (flat / "M.gmt").write_bytes(raw)
+            flat_target = root / "flat_out"
+            with patch("raceroom_to_gtr2.decrypt_gmt", side_effect=lambda data: data), \
+                 patch("raceroom_to_gtr2.convert_bytes",
+                       side_effect=lambda data, _template: (data, "converted")):
+                flat_report = raceroom_track_to_gtr2.build(
+                    flat, flat, flat_target, exact_source_only=True)
+            self.assertEqual(len(flat_report["exact_texture_resolution"]["added_members"]), 1)
+            self.assertTrue((flat_target / "TEXTURES" / "ResolvedTextures.gtr").is_file())
+            self.assertFalse((flat_target / "ResolvedTextures.gtr").exists())
+            self.assertIn("MASFile=ResolvedTextures.gtr",
+                          (flat_target / "Flat.trk").read_text())
+            self.assertEqual(raceroom_track_to_gtr2._selected_texture_archive_dir(
+                flat_target, flat_target, flat.name), flat_target / "TEXTURES")
 
     def test_parallel_jobs_match_serial(self):
         """jobs>1 converts the same GMT outputs as a serial run."""

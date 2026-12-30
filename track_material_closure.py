@@ -219,10 +219,8 @@ def collect_package_texture_index(package: Path,
         for path in root.rglob('*'):
             if path.is_file() and path.suffix.lower() not in ('.gtr', '.mas'):
                 names.add(path.name.lower())
-        for archive in sorted(list(root.glob('*.gtr'))
-                              + list(root.glob('*.GTR'))
-                              + list(root.glob('*.mas'))
-                              + list(root.glob('*.MAS'))):
+        for archive in sorted(p for p in root.rglob('*')
+                              if p.is_file() and p.suffix.lower() in ('.gtr', '.mas')):
             try:
                 _mt, entries = mas_tool.read_archive(archive, read_data=False)
             except Exception:
@@ -523,6 +521,8 @@ def _patch_gmt_remaps(data: bytes, label: str, pending_remaps: dict[str, dict],
 def resolve_package_active_textures(
         package: Path, source_roots: list[Path] | tuple[Path, ...],
         *, content_dir: Path | None = None,
+        mounted_shared_from: Path | None = None,
+        gmt_precedence_from: Path | None = None,
         fallback_map: dict[str, dict] | None = None,
         target_archive: Path | None = None,
         trk_refs: set[str] | None = None,
@@ -535,13 +535,19 @@ def resolve_package_active_textures(
     only unambiguous exact same-title source archive or loose-image members are
     added; animation sequences, counter aliases, same-stem extensions and
     fallback field patches are skipped and unresolved names remain unchanged.
+    ``mounted_shared_from`` identifies the selected TRK directory when the
+    output archive lives on a separate SearchPath.
+    ``gmt_precedence_from`` places that selected layout's GMTs before sibling
+    content with colliding basenames.
     """
     package = Path(package)
     fallback = fallback_map if fallback_map is not None else FALLBACK_TEXTURE_MAP
     trk_refs = trk_refs if trk_refs is not None else _package_trk_refs(package)
-    by_name = _active_refs_by_name(package, content_dir, trk_refs)
+    gmt_package = gmt_precedence_from if gmt_precedence_from is not None else package
+    by_name = _active_refs_by_name(gmt_package, content_dir, trk_refs)
     package_texture_index = collect_package_texture_index(package, content_dir)
-    mounted_shared_index = _mounted_stock_shared_members(package)
+    mounted_shared_index = _mounted_stock_shared_members(
+        mounted_shared_from if mounted_shared_from is not None else package)
     texture_index = package_texture_index | mounted_shared_index
     frame_index = texture_index
     source_index = _source_archive_index(source_roots) if source_roots else {}
@@ -808,7 +814,8 @@ def resolve_package_active_textures(
             })
 
     # Re-scan to confirm closure and reject any silent unresolved leftovers.
-    mounted_shared_after = _mounted_stock_shared_members(package)
+    mounted_shared_after = _mounted_stock_shared_members(
+        mounted_shared_from if mounted_shared_from is not None else package)
     texture_index_after = (collect_package_texture_index(package, content_dir)
                            | mounted_shared_after)
     frame_index_after = texture_index_after
@@ -818,7 +825,7 @@ def resolve_package_active_textures(
     # second full read/decompression of every package GMT in this mode. The
     # default path may patch fields, so it must rebuild the index after edits.
     by_name_after = (by_name if exact_source_only else
-                     _active_refs_by_name(package, content_dir, trk_refs))
+                     _active_refs_by_name(gmt_package, content_dir, trk_refs))
     still_missing = sorted(
         name for name in by_name_after
         if name not in texture_index_after

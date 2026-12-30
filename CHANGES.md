@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-29 19:48:02 -0500
+
+- RaceRoom 2's opt-in exact-source track packaging now places its texture archive on the selected TRK's searched path, mounts it in that TRK, and uses the selected layout's GMTs first when names collide. Additions follow referenced meshes and respect mounted stock textures. Fresh offline readback of five layouts parsed 11,270/11,270 referenced GMTs and resolved 58,059/59,740 active texture refs, a gain of 1,957. Texture and shader residuals remain; runtime and fidelity were not tested.
+
 ## 2026-12-29 16:20:38 -0500
 
 - A fresh ATLN4 conversion through the normal SCGT track entry point reproduced the exact map archive used in the successful Wine load. All six package files were generated, 422 referenced local GMTs and ten stock sky meshes resolve, and all 1,604 active local texture references resolve. Surface appearance and sustained driving remain unverified.
@@ -14,7 +18,7 @@
 
 ## 2026-12-29 00:26:29 -0500
 
-- Added the opt-in `raceroom_track_to_gtr2.py --exact-source-only` path. A matched Hockenheim GP package added 18 exact source textures and cleared 323 active refs (14,962/15,197); 235 texture refs, one missing GMT, and shader diagnostics remain. This is offline package evidence only; default packaging and runtime/fidelity status are unchanged.
+- Added the opt-in `raceroom_track_to_gtr2.py --exact-source-only` path. The initial Hockenheim GP probe counted 18 exact source textures and 323 cleared active refs (14,962/15,197), but its root archive was not mounted by the selected nested TRK; the later searched-path correction above supersedes that package evidence. The 235 texture refs, one source-missing GMT, and shader diagnostics remain. Default packaging and runtime/fidelity status are unchanged.
 
 ## 2026-12-28 23:23:11 -0500
 

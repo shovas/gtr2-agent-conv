@@ -115,6 +115,33 @@ def _stock_sky_archive(region: str) -> str:
     return mapping.get((region or "").strip().lower(), "Skies_Central.gtr")
 
 
+def _selected_texture_archive_dir(target: Path, layout_dir: Path,
+                                  location_name: str) -> Path:
+    """Choose an existing location directory searched by every selected TRK."""
+    trks = sorted(layout_dir.glob("*.trk")) + sorted(layout_dir.glob("*.TRK"))
+    if not trks:
+        raise ValueError(f"selected layout has no TRK: {layout_dir}")
+    paths_by_trk = []
+    for trk in trks:
+        text = trk.read_text(encoding="latin-1", errors="replace")
+        paths = re.findall(r"(?im)^\s*SearchPath\s*=\s*([^\r\n]+)", text)
+        paths_by_trk.append({
+            p.strip().strip('"').replace("/", "\\").rstrip("\\").casefold()
+            for p in paths})
+    for relative in ("Textures", ""):
+        candidates = ([p for p in target.iterdir()
+                       if p.is_dir() and p.name.casefold() == relative.casefold()]
+                      if relative else [target])
+        for candidate in candidates:
+            expected = f"gamedata\\locations\\{location_name}"
+            if relative:
+                expected += f"\\{candidate.name}"
+            if all(expected.casefold() in paths for paths in paths_by_trk):
+                return candidate
+    raise ValueError(
+        f"selected layout does not search location root or Textures: {layout_dir}")
+
+
 def build(location: str | Path, layout: str | Path, target: str | Path,
           limit: int = 0, jobs: int = 1,
           sky_archive: str | None = None,
@@ -234,12 +261,29 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
         # A location can reference exact assets in RaceRoom's sibling shared
         # tree. Keep lookup within this source product's Locations tree and
         # delegate ambiguity, JCA decoding and byte provenance to the shared
-        # resolver. Exact-only mode never applies aliases or field remaps.
+        # resolver. Put the archive on an explicit selected-TRK SearchPath,
+        # then mount it from only that layout; sibling TRKs stay untouched.
+        # Exact-only mode never applies aliases or field remaps.
         import track_material_closure
+        selected_target = target / layout.relative_to(location)
+        archive_dir = _selected_texture_archive_dir(
+            target, selected_target, location.name)
         report["exact_texture_resolution"] = (
             track_material_closure.resolve_package_active_textures(
-                target, [location.parent], content_dir=target,
+                archive_dir, [location.parent], content_dir=target,
+                mounted_shared_from=selected_target,
+                gmt_precedence_from=selected_target,
+                trk_refs=track_material_closure._package_trk_refs(selected_target),
                 source_media_key="volvo", exact_source_only=True))
+        resolution = report["exact_texture_resolution"]
+        if resolution.get("added_members"):
+            archive = Path(resolution["target_archive"])
+            if archive.parent != archive_dir:
+                raise ValueError(f"resolved archive is outside searched directory: {archive}")
+            changed = track_material_closure._append_trk_masfile(
+                selected_target, archive.name)
+            resolution["trk_changed"] = sorted(set(
+                resolution.get("trk_changed", []) + changed))
     return report
 
 
