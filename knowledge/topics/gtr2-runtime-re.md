@@ -487,6 +487,15 @@ auditor. Next discriminate CAS parser-to-insert call order and image/mesh
 caller reachability, preferably with a controlled Wine A/B image probe; a
 successful case must be scoped to the proven loader path and asset class.
 
+**Bounded outward negative (same date).** `r2 -q -A -c 'axt @ 0x5ed1b0;
+axt @ 0x5d9e35' -c q GTR2.exe` (19.8 s, read-only, relocs not applied)
+returned more than 40 direct callers to the shared archive-insertion
+function, including UI and graphics paths. `r2 -q -c 'izz~MASFile' -c q`
+found no literal string. This does not identify the CAS parser or target
+asset caller; do not promote the generic first-match rule to a CAS/image/
+mesh rule on this xref evidence. Reconsider with a discriminating runtime
+A/B or a scoped parser/caller trace, not another unfiltered xref expansion.
+
 ## 2026-12-23 GTR1 loader crashes localized (multi-stream flags, archive handles, shadow projector)
 
 - **Mesh flags vs stream layout (`0x5e7036`):** `M-FPDriver2.gmt` template mesh flags

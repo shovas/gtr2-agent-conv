@@ -17643,3 +17643,56 @@ discriminator is a single-variable, known-loading-car Wine image A/B under
 the runtime and capacity guards above, or a bounded CAS/image call-chain
 proof if the runtime cannot be prepared. Do not repeat the verified inner
 member scan; continue autonomously.
+
+**Next bounded static follow-up (registered 2026-12-30).** Spend ≤15 minutes
+read-only on the same hashed EXE tracing one level outward from archive
+insertion `0x5ed266` and generic open `0x5d9e35`: seek a CAS `MASFile=` parser
+path that proves insertion order, and an image or mesh caller that proves
+applicability. Use bounded xrefs/disassembly; do not infer a parser merely
+from a shared filename string. Record PE VA/RVA/file offsets and competing
+paths. Stop when xrefs branch beyond the bound, a call chain is ambiguous,
+or static evidence does not link the specific asset class. If the trace
+proves a rule, independently review it before modifying the auditor. If not,
+preserve the negative scope and proceed to the registered A/B cell once a
+single visible texture and spacious compliant scratch root are established.
+
+**Bounded follow-up result (2026-12-30).** `radare2 -A` found more than 40
+direct callers of shared archive insertion `0x5ed1b0`, spanning UI,
+graphics and other subsystems; a string scan did not locate a literal
+`MASFile` marker. The broad xref set does not isolate a CAS parser or prove
+image/mesh caller reachability. Stop this static branch under its scope
+limit; do not treat generic list order as the selected-CAS winner. Preserve
+the verified inner/outer generic path and proceed only with a controlled
+runtime image A/B after identifying a visible field and private sandbox.
+
+**Next executable runtime card — BMW cockpit duplicate image A/B
+(registered 2026-12-30; no launch yet).** A retained Race 07 BMW 320si 2008
+Wine cell on stock Anderstorp rendered driver arms in a fixed cockpit view.
+Its selected CAS directly references `M-FPDRIVER2.gmt`, whose
+`WC_DRIVER_ARMS` material has active slot 0 `DRIVER_ARMS.DDS`; the exact
+64-byte name field can be replaced in a private test copy with the same
+length `ARMPROBE_01.DDS`. The intended observation is the arm crop of the
+same camera at the same idle scene. First inspect/prepare two valid,
+visibly distinguishable DDS payloads and prove their decoded contrast in
+the arm region; preserve their hashes. Build two **image-only** probe GTRs
+with the same token, patch the one GMT name field in the private BMW package
+identically for A/B, and insert both probe MASFile lines before the local
+BMW archive in a private CAS. A and B differ **only in probe MASFile line
+order**; all payload bytes, archive member names, CAR/track, config, camera,
+prefix, and GMT bytes remain fixed. Keep the original images in the original
+archives untouched. Register baseline package hashes, exact allowlisted
+private changes, expected red/green or other predeclared pixel cue, fixed
+crop, one stock/control pass, serial ≤200 s Wine launches, fresh HAT/client
+logs/screenshots and comparison criterion before launching. A reproducible
+switch matching the first probe mount, with a passing control and no new
+CUBE errors/dumps, supports only **CAS image** order in this setup; a stable
+image independent of order or an unclear view is inconclusive. Stop before
+launch if the token field, DDS validity, visible cue, no extra token
+candidates, or byte-identical A/B reset cannot be proved. Check `ulimit -a`,
+`df -h`, prefix safety, process caps, nice/ionice, no-op debugger, and
+full-copy/no-symlink guards. Because `/tmp` has inadequate safe headroom for
+a new 6 GiB copy, use a secure private `TMPDIR` on the spacious `/home`
+filesystem as permitted by `docs/tmpdir-policy.md`, monitor it, and delete
+only task-owned disposable copies after preserving small evidence in the
+archive. Do not change production resolver precedence until the result is
+independently reviewed; mesh precedence still needs a separate cell.
