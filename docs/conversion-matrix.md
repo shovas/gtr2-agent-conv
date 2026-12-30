@@ -230,8 +230,8 @@ The BMW 320si pilot and five-root expansion parse 411/411 selected GMT
 occurrences and resolve 2,175/2,177 active image slots across the
 selected CAS paths. Five roots have full selected and mounted-inventory
 closure; FormulaRR's two selected misses request
-`EXTHELMET_F3000.DDS`, absent by exact basename from all 1,732 files
-under the registered Teams content root. Its distinct mounted inventory
+`EXTHELMET_F3000.DDS`, absent by exact basename from both complete
+RaceRoom product trees and stock GTR2 GameData. Its distinct mounted inventory
 has four misses. Across all roots, the mounted inventory parses 482/482
 GMTs and resolves 2,471/2,475 active slots. BMW's Solidvisor and Zanardi
 alternate CASs are unselected, so they are outside the selected count.
@@ -240,7 +240,29 @@ without broader runtime or source-image fidelity acceptance. Evidence:
 `../gtr2-project-archive/conversion-reports/vehicles/
 raceroom2-bmw320si-selected-material-20261230.b1o27_6t/` and
 `../gtr2-project-archive/conversion-reports/vehicles/
-raceroom2-five-root-selected-material-20261230.fh1h7gkx/`.
+raceroom2-five-root-selected-material-20261230.fh1h7gkx/` and
+`../gtr2-project-archive/conversion-reports/vehicles/
+rr-texture-provenance-20261230.27_4x4oq/`.
+
+## RaceRoom The Game selected-car material census (2026-12-30, offline)
+
+A fresh serial build of all three RaceRoom1 car roots matches the 38-car,
+192-mesh, 512-member structural baseline with zero package errors.
+The full selected-CAS audit parses 167/167 GMT occurrences and resolves
+785/884 active image refs. Camaro_Race is complete (357/357); FormulaRR
+has two `EXTHELMET_F3000.DDS` misses (307/309), matching the name of
+RaceRoom2's independently measured residual; SafetyCar has 97 missing
+slots across six `C30_*` DDS names (121/218). The aggregate distinct
+mounted inventory parses 203/203 GMTs and resolves 956/1,058 refs.
+None of the seven exact missing image basenames appears in the full
+6,756-file RaceRoom1 product, the 15,163-file RaceRoom2 product or
+stock GTR2 GameData's 623 readable GTR tables. Both source and output
+manifests are unchanged. This is partial offline material closure;
+runtime, fidelity and semantic substitutes remain separate. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/
+raceroom1-three-root-selected-material-20261230.v2ydr8ns/` and
+`../gtr2-project-archive/conversion-reports/vehicles/
+rr-texture-provenance-20261230.27_4x4oq/`.
 
 ## NT2004 Aarons99 selected-car material pilot (2026-12-30, offline)
 

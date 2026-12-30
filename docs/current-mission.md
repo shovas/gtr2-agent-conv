@@ -18367,3 +18367,98 @@ unproven. Evidence: `../gtr2-project-archive/conversion-reports/
 vehicles/tc2000-parser-audit-20261230.9ide2m/`. The duplicate-image
 winner is locally blocked on a controlled target lookup result;
 continue the next independent breadth item autonomously.
+
+**Next independent breadth card — RaceRoom The Game 1 three-root
+selected-CAS material census (registered 2026-12-30).** The archived
+`../gtr2-project-archive/conversion-reports/vehicles/
+raceroom1_full_batch_20261216.json` (SHA-256
+`1e8bed521c0cd9187d9463ea2ff03200d41583e1b4eb12bd3f6bfc652c6dcf60`)
+covers the whole title's three car roots, 38 cars, 192 meshes and 512
+archive members with zero structural errors; `Camaro_Race` has 13 cars,
+`FormulaRR` 24 and `SafetyCar` one, each with one CAS and only five
+sampled GMTs. No full selected-CAS RaceRoom1 material audit was found.
+The RaceRoom2 family audit showed a source-absent FormulaRR image name,
+so this independent title can test whether that gap is shared while
+closing a 38-car coverage denominator. Register the exact read-only
+source tree `../isimotor/RaceRoomTheGame/GameData/Teams`, baseline hash,
+output paths and source manifest. With code unchanged after the passing
+TC 2000 normal tier, run a scoped quick gate on vehicle batch/auditor
+and parser records, then one serial fresh three-root `vehicle_batch`
+conversion followed by three exact-root opt-in full selected-CAS audits.
+Cap combined conversion/audits at 300 s and new secure
+`${TMPDIR:-/tmp}` scratch at 1 GiB; one worker, no Wine, no code edit,
+no concurrent heavy job. Stop on source drift, structural mismatch,
+unsupported CAS semantics or budget. Acceptance is per-root baseline
+counts, selected versus distinct mounted-inventory GMT/image denominators,
+residual names and candidate hashes, source/output readback and source
+integrity. If a root is partial, preserve its evidence and continue
+unaffected roots within the cap. Keep runtime/fidelity separate, update
+mission/matrix/negative index by outcome, and continue the next eligible
+queue item autonomously.
+
+**RaceRoom The Game 1 selected-CAS census result (2026-12-30).** The
+initial broad quick selection timed out at 60 s in the GMT-format
+module before any conversion; a narrowed relevant gate then passed
+36/36 in 3.041 s. Fresh serial conversion matched all three archived
+root baselines: 38 cars, 192 meshes, 512 archive members, three CAS,
+zero conversion/structural/source-compare problems. Camaro_Race parses
+69/69 selected GMTs and resolves 357/357 active refs (mounted inventory
+74/74 GMTs, 374/374 refs). FormulaRR parses 53/53 and resolves
+307/309, with two `EXTHELMET_F3000.DDS` misses (inventory 82/82,
+460/464). SafetyCar parses 45/45 and resolves 121/218, with 97 misses
+across six `C30_*` DDS names (inventory 47/47, 122/220). No selected
+ambiguity, unsupported name or GMT parse error occurred. Aggregate
+selected closure is 167/167 GMTs and 785/884 active refs; aggregate
+inventory is 203/203 GMTs and 956/1,058 refs. Exact missing
+basenames and same-stem image candidates are absent from the registered
+986-file RaceRoom1 Teams content root. The FormulaRR name is the same
+two-slot residual measured independently in RaceRoom2; do not assume
+that similarity proves a shared mounted source. Source manifest SHA-256
+stayed `c4b5496360059687b1447a88cac393725a9fe489f51a756ac61aa7063f07a43e`;
+the 192-file output manifest SHA-256 is
+`f2d9e3d18703aa62fff12bf7bf38dc0a069c5fc6fd791dc548bb55db1704b34c`.
+Conversion plus audits took 35.83 s, scratch 105,183,937 B (<1 GiB).
+Evidence: `../gtr2-project-archive/conversion-reports/vehicles/
+raceroom1-three-root-selected-material-20261230.v2ydr8ns/`.
+These are offline material findings, not runtime/fidelity acceptance.
+
+**Next source-provenance discriminator — RaceRoom FormulaRR/SafetyCar
+missing images (registered 2026-12-30).** Search exact casefold names
+for `EXTHELMET_F3000.DDS` and the six SafetyCar `C30_*` residuals in
+the entire read-only RaceRoom1 and RaceRoom2 product roots, not only
+their Teams folders. Enumerate loose files and readable MAS/GTR member
+tables; if an exact match exists, record archive/path, payload hash,
+image validity, and whether existing CAS SearchPath/MASFile declarations
+mount it. Separately check exact-name availability in stock GTR2
+GameData *only if* a source-wide search finds none; a stock hit is a
+fallback hypothesis, not source fidelity or automatic packaging
+permission. Cap read-only inventory at 10 min and modest memory; stop
+on unreadable archive or scope expansion, and preserve a small manifest
+of exact positive/negative searches. Do not write packages, aliases or
+converter code. If exact source exists and is mountable, plan the
+narrowest affected-root fix with new quick/normal gate; if it exists
+elsewhere but is unmounted, require evidence of intended sharing before
+adding it. If absent, mark a scoped source-data blocker and pivot to
+the next independent breadth item. Continue autonomously through
+eligible ordered work; do not wait for another planning run.
+
+**RaceRoom image provenance result (2026-12-30).** The seven exact
+casefold residual basenames were absent from the entire read-only
+RaceRoom1 product (6,756 files, 503,781,647 B, no MAS/GTR archives)
+and RaceRoom2 product (15,163 files, 1,131,483,781 B, no MAS/GTR
+archives), not merely their Teams folders. They were also absent from
+stock GTR2 GameData: 3,868 loose files, all 623 GTR member tables
+readable, 36,174 archive members examined, zero archive errors or
+exact hits. With no candidate payload, image validity/hash is not
+applicable. Existing converted CAS declarations and exact-root audits
+mount only each local package GTR, so no stock candidate could be
+selected even if one had existed. Evidence:
+`../gtr2-project-archive/conversion-reports/vehicles/
+rr-texture-provenance-20261230.27_4x4oq/
+exact_name_provenance.json`. This closes the exact-name search within
+these three scoped products; it does not prove the source author's
+intended pixels or that another unrelated mod cannot supply them.
+Keep the FormulaRR/SafetyCar image gaps classified as source-absent
+for the measured corpora. Reconsider only with newly supplied source
+assets or a controlled semantic mapping; do not fabricate/borrow
+images. Continue other unblocked conversion/coverage items.

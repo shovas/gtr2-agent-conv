@@ -1,5 +1,13 @@
 # Changes
 
+## 2026-12-30 12:14:51 -0500
+
+- The missing FormulaRR and SafetyCar image names were checked across both complete RaceRoom source products and stock GTR2 GameData. None appears as a loose file or in any of 623 readable stock archive tables, so these exact-name gaps remain source-data limitations for the measured corpora; no substitute image was packaged.
+
+## 2026-12-30 12:10:33 -0500
+
+- A fresh full selected-car audit of all 38 RaceRoom The Game cars found complete offline image closure for Camaro_Race, two missing FormulaRR image slots, and 97 missing SafetyCar image slots. The 167/167 selected GMTs parse and 785/884 active image refs resolve. All three packages remain structurally clean; the missing names were absent from the checked Teams source root, and runtime/fidelity remain unverified.
+
 ## 2026-12-30 12:02:13 -0500
 
 - The GMT material auditor now preserves a complete image name before the NUL in the observed alternate texture-record family, while retaining Race07 split-name behavior. On the unchanged 36-car TC 2000 package, 1,089 false missing-image slots now resolve: selected coverage rises from 2,938/4,527 to 4,027/4,527. The remaining 500 slots have competing source-authentic images; runtime lookup and fidelity are still unverified.
