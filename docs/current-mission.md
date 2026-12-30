@@ -15617,3 +15617,66 @@ over another negative inventory. If a case fails, isolate one discriminator,
 record the exact blocker and pivot to the next eligible item. Continue through
 ordered steps autonomously as far as prerequisites, authorization, resource
 limits and evidence allow; do not wait for another planning run.
+
+**Verified result (2026-12-30).** Focused quick SCGT track/AIW/package tests
+passed 44/44 in 7.29 s. The serial opt-in batch converted **40/40 selected
+SCN4 layouts**, emitted **40/40 distinct output AIWs**, and independently
+validated **40/40 generated AIWs** and **40/40 complete packages** with zero
+AIW or package structural problems. The 40 SCNs map to 27 distinct source
+AIW members; reuse is explicit. Per-layout geometry, copy and instance
+denominators exactly match the earlier selector sweep: 27,063 converted VRLs,
+5,113 copied-member placements, 21,361 TRK instances, zero failed members.
+The 993-file source hash manifest is identical before/after; three sampled
+output hashes also matched the archived 272-file/148,391,184-byte manifest.
+Evidence: `../gtr2-project-archive/conversion-reports/tracks/
+scgt_auto_aiw_all_layouts_20261230/` (`run_summary.json`, `batch.json`,
+`independent_validation.json`, `output_hashes.json`, source manifests and
+`verify.py`). All 40 AIWs remain **experimental synthetic** with per-layout
+fabricated-field and branch-omission disclosures. The old-schema semantic
+mapping, HAT, Wine playability, surface fidelity and native-Windows gates are
+still open. The task-owned 144 MiB package scratch is retained temporarily
+for the next combined-install discriminator; clean it only after that card.
+Sibling archive MANIFEST/README were synchronized to **7,681 files /
+5,958,790,357 bytes** after this batch.
+
+#### Registered next work — full SCGT combined offline install (2026-12-30)
+
+**Decision and benefit.** N8 established one SCGT track in a mixed-title
+install, and the 56-car batch plus the new 40-AIW track batch each passed
+separate offline package gates. A combined 56-car/40-track tree can expose
+collisions, cross-package dependencies, missing stock shared data, class and
+championship wiring errors that per-package audits cannot. This is the next
+measurable install gain; GTR1 texture-role repair and SCGT road-runtime
+diagnosis currently lack a source-backed fix discriminator.
+
+**Scope, order, budget and ownership.** First run focused `install_tree`,
+SCGT car and package tests at quick tier. Preserve the verified 40 track
+packages in task-owned scratch; fresh-build only the 56 SCGT cars from
+read-only `VEHICLE.MAS`/`CDB.MAS` into a second secure sibling scratch if no
+verified current batch exists. Hash source inputs before/after. Precompute
+input size/free space and run `install_tree.py --dry-run` with all 96 package
+arguments to classify collisions and missing dependencies before copying.
+Then install a one-car/one-track control and, if clean, assemble the full
+56+40 tree serially with stock shared metadata, a root class GDB and a
+championship GDB; audit the combined GameData tree and compare every
+installed package file hash to its source package. Keep the output on `/home`
+because `/tmp` is near its soft limit. Cap new scratch at 8 GiB, outer work
+at 900 s, one process at a time, nice 5/ionice 2:6 and nproc 400. Check
+`ulimit -a`/`df` first. A delegate owns only scratch and archived raw
+evidence; the primary agent owns the plan, independent review, docs and
+commit. No source writes, Wine launch, production-code edit or full test tier.
+
+**Success and stops.** Require 56 distinct installed CAR selections, 40
+TRK/AIW/GDB triplets, zero case-insensitive path collisions, zero unexplained
+missing shared files, zero copied-hash mismatches, and clean combined package
+audits. Preserve dry-run/control/full manifests, source and installed hash
+maps, class/championship findings, validator counts and exact problems.
+Stop on a source or package hash drift, collision, unsupported metadata,
+copy failure, unexpected dependency, time/space cap or test failure;
+classify the smallest reproducer without guessing a repair. A successful
+offline install does **not** validate fabricated AIW semantics, all material
+textures (eight SCGT layouts still lack `FLGB.BMP`), road rendering,
+sustained driving or native Windows. Reconcile the matrix/mission queue and
+archive manifest after independent review, then continue with the next
+eligible item autonomously; if one item blocks, record its exact condition
+and pivot rather than waiting for another planning run.
