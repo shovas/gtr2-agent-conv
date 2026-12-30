@@ -15983,3 +15983,51 @@ same range; a future clutch trial needs a distinct, preregistered analog or
 predictive input controller that first proves a stable **measured** neutral
 gate. Pivot to a different eligible breadth case now. Postrun sibling archive
 MANIFEST/README: **7,753 files / 5,962,391,528 bytes**.
+
+#### Next breadth card — F1 2002 Ferrari on converted Hungary Level 5 (2026-12-30)
+
+**Selection.** After three Ferrari_550 input-law probes failed to reach a
+measured clutch-engagement gate, choose a different simulator rather than
+repeat a narrow controller experiment. F1 2002's full vehicle batch passed
+offline 14/14 roots and 29/29 cars with zero errors, invalid cars, failed
+members or package-audit problems (`f12002_post_hdc_fix_20261227.json`),
+though 28 physics warnings require classification. Converted Hungary has
+665/665 Table A-valid meshes and a clean offline track audit; stock GT/NGT
+cars both loaded and rendered there after the full GDB fix. The selected
+source `Season02/Vehicles/Ferrari/Bg01gpxa.veh` has no recorded converted-car
+Wine result. A converted-car + converted-track Level 5 smoke can distinguish
+MTS-era pair compatibility from the already proven stock-car track half.
+This is a representative pair, not 29-car or title-wide acceptance.
+
+**Ordered offline gate and ownership.** First verify the source car/track
+paths, the current converter CLIs, prior reports and exact dependencies.
+Primary agent owns preregistration, package integration and Wine go/no-go;
+read-only delegates may independently inspect car and track preparation.
+After focused quick converter tests pass, regenerate only the selected car
+package and Hungary track in secure task-owned scratch, serially, one worker
+per conversion. Check `df -h`/`ulimit -a` and keep new scratch below 4 GiB;
+stop a conversion at 600 s and preserve its report if it cannot finish.
+Audit each package, selected CAS/HDC/ENG/AIW/GDB/TRK and all selected mesh
+refs, active material texture refs, Table A, source comparison and exact
+hashes. Classify the 28 family physics warnings for this car; refuse a
+runtime claim if its selected physics keys or dependencies are invalid.
+Install only the verified packages into a private, full-copy GTR2 sandbox
+with zero symlinks; never modify the source corpora or preserved stock
+runtime assets. Preflight the combined install for collisions, missing refs
+and stock shared resources. Stop before Wine if the offline gate fails.
+
+**One registered Level 5 smoke if qualified.** Hash selected inputs, sandbox
+EXE/Config/PLR, prefix registry and no-op debugger; record pre-run criteria
+and one exact command before launch. Use the canonical Wine 11.22 path, one
+private Xvfb and one game at a time, nproc cap 400, nice 5/ionice 2:6 and
+owned cleanup. Cap outer run at 200 s; no lap attempt or physics edits. PASS
+requires intended Hungary circuit and F1 2002 Ferrari CAS, no blocking
+material/CUBE errors or minidumps, `PlayerFile::Restart`, nonblack drive
+view, and live telemetry with the intended car identity and plausible
+stationary RPM/position. A failure must report the first discriminating
+loader/material/physics/telemetry observation, not be retried informally.
+Preserve trace, screenshots, package/readback reports, hashes, HAT identity,
+cleanup and source unchanged checks. Update mission, matrix, coverage and
+negative results only to the measured level; never infer playability or
+native-Windows acceptance. Commit coherent verified changes, then continue
+to the next eligible case.
