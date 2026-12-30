@@ -15813,3 +15813,53 @@ neutral throttle** with a separate safe clutch-release discriminator; do
 not repeat the low-duty condition or launch a full lap yet. Pivot now to
 another unblocked converter or package category. Sibling archive
 MANIFEST/README now match **7,726 files / 5,961,320,646 bytes**.
+
+#### Next ordered breadth card — GTR1 multi-texture material grammar (2026-12-30)
+
+**Selection and evidence.** After the 40-layout SCGT AIW and 56-car/40-track
+combined-install offline gates, the remaining GTR1 material path has a
+specific cross-package loss: `gtr1_to_gmt.read_gtr1_materials()` validates
+`texture_count` at source material offset `+0x6c`, but reads only the first
+32-byte name at `+0x70`; `build_gtr1_material_tail()` writes that primary
+name to every non-`MATH` template image slot. The Estoril source inventory
+reports 133 three-texture materials, while its converted full-material audit
+still has 447 unresolved active slots. The 14-root family audit has 6,456
+unresolved slots, but **none of those numbers proves that the omitted source
+names cause a given unresolved slot**. The exact source-to-stage grammar and
+roles remain unknown. Direct NASCAR HDR/DAT-to-vehicle-audio packaging is
+lower priority: sampled HDR pairs are commentary while the vehicle SFXs name
+different WAVs, so no consumer mapping is established.
+
+**Ordered plan and bounds.** The primary agent owns the decision, docs and
+integration. A read-only delegate may inspect GTR1 source material bytes and
+matched converted GMTs; a separate read-only review may challenge its record
+boundary and role interpretation. First select byte-identified Estoril source
+GMTs containing one-, two-, and three-texture materials, plus an independent
+second GTR1 root. Verify source hashes and material counts against parsed
+record starts. In secure task-owned scratch, map each record's span, candidate
+name and metadata offsets, texture-count relation, and boundary before the
+next material; compare negative controls and GTR2 stock material stages.
+Budget this grammar gate to 10 minutes of analysis and under 1 GiB scratch;
+stop if record boundaries or any proposed slot role remain ambiguous. Preserve
+offsets, hex windows, source identities/hashes, competing interpretations and
+negative cases in a compact archive report; do not copy game payloads into git.
+
+Only if the grammar and role correspondence survive the controls, implement
+a **shape- and role-gated opt-in** GTR1 material mapping. Refuse malformed,
+ambiguous or overlong fields without guessing; preserve the stock `MATH`
+sentinels and default behavior. Add synthetic success/refusal tests, run the
+focused quick gate first and normal for the shared output change, then one
+serial Estoril rebuild and full-material/structural audit. Compare exact
+field changes, selected-mount image hashes and active-reference denominators
+against the retained baseline. Stop on new parse failures, structural or
+metadata regressions, unexplained field changes, or no measurable benefit.
+Only after a clean, measurable pilot extend serially across at most 14 roots,
+one worker, with per-root reports and source-hash checks. Keep offline closure,
+shader/visual fidelity and Wine runtime acceptance separate. Update the
+mission queue, matrix, coverage, negative results and archive manifest with
+actual outcomes, then commit each verified coherent change.
+
+**Worker instruction.** Continue through the ordered steps autonomously as
+far as evidence, prerequisites and resources allow. If the grammar or mapping
+blocks, record the exact missing evidence and move to the next eligible queue
+item; do not wait for another planning run.
