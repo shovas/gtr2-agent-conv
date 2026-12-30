@@ -16,6 +16,43 @@ import vehicle_package_report as report  # noqa: E402
 
 
 class VehiclePackageReportTest(unittest.TestCase):
+    def test_selected_cas_case_variant_prefers_unique_local_over_source(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            pkg = self._make_package(base)
+            local_cas = pkg / "F550BMS.CAS"
+            (pkg / "Car.cas").rename(local_cas)
+            nested = pkg / "Driver"
+            nested.mkdir()
+            car = nested / "Car.car"
+            (pkg / "Car.car").rename(car)
+            car.write_text(car.read_text(encoding="latin-1").replace(
+                "Graphics=Car.cas", "Graphics=F550BMS.cas"),
+                encoding="latin-1")
+            source = base / "source"
+            source.mkdir()
+            (source / "F550BMS.CAS").write_text("source duplicate",
+                                                     encoding="latin-1")
+
+            result = report.audit_vehicle_package(
+                pkg, content_roots=(source,), full_material_closure=True)
+            closure = result["material_closure"]
+            self.assertEqual(closure["selected_cas"], ["F550BMS.CAS"])
+            self.assertEqual(closure["missing_selected_cas"], [])
+            self.assertNotIn("Driver/Car.car: graphics=F550BMS.cas",
+                             result["missing_car_refs"])
+
+            duplicate = pkg / "Alternate"
+            duplicate.mkdir()
+            (duplicate / "F550BMS.CAS").write_text(
+                local_cas.read_text(encoding="latin-1"), encoding="latin-1")
+            result = report.audit_vehicle_package(
+                pkg, content_roots=(source,), full_material_closure=True)
+            closure = result["material_closure"]
+            self.assertEqual(closure["selected_cas"], [])
+            self.assertEqual(closure["missing_selected_cas"],
+                             ["Driver/Car.car: Graphics=F550BMS.cas"])
+
     def _make_active_image_package(
             self, root: Path, *, field: bytes = b"VISIBLE.BMP\x00STALE.BMP") -> Path:
         template = track_to_gtr2._gtr2_track_template()

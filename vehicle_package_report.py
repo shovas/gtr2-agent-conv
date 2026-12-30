@@ -555,6 +555,16 @@ def _resolve_file(package: Path, base: Path, ref: str,
         cur = cur.parent
     base_name = clean.rsplit("/", 1)[-1].lower()
     matches = basename_index.get(base_name, [])
+    # A case variant of a package-local CAS (or archive) must not become
+    # ambiguous merely because the source content root has the same basename.
+    # Keep exact relative paths above as the strongest proof; if that fails,
+    # accept only one local basename before considering external fallbacks.
+    package_root = package.resolve()
+    local = [p for p in matches if p.resolve().is_relative_to(package_root)]
+    if len(local) == 1:
+        return local[0]
+    if local:
+        return None
     return matches[0] if len(matches) == 1 else None
 
 

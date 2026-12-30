@@ -521,3 +521,10 @@ the small overlay; rebuild command is in
 - Preserved keep set: `gtr2_standalone_sandbox`, `gtr2_standalone_prefix`, `gtr2_runtime_overlay`, `umu-gtr2`, `closure_20261224`, `breadth_20261224`, `ft_vehicle_fixed_20261223`, `gtr1_vehicle_final_20261223`, `family_tracks_20261223`, `step3_vehicles_20261223`.
 - After: `du -sh /tmp/opencode` = 13G; `df -h /tmp` = 43G used / 22G avail / 67%.
 - Outcome: reclaimed ~8G in `/tmp/opencode` (now 13G total owned scratch; remaining ~30G on `/tmp` belongs to other users and was untouched).
+
+### 2026-12-30 17:08:44 -0500 task-owned scratch cleanup (soft-limit review)
+
+- Trigger: `/tmp` was 58G used / 6.9G free on a 64G filesystem, above the 32G soft limit, after the NT2004, NT2003, and F1C vehicle material sweeps. `/home` was 1.5T used / 322G free on 1.8T.
+- Reviewed the five task-owned scratch directories with `du -sh`: `/tmp/nt2004-full-sweep.LmjTTW` 893M, `/tmp/nt2003-material.YrFZel` 136M, `/tmp/f1c-car-material.plAZaB` 356M, `/tmp/f1c-alias-ab.iHPHNF` 7.5M, and `/tmp/f1c-stem-verified.053P0z` 367M. All test/conversion processes had ended; complete compact reports, raw selected audits, and test logs had been verified in `../gtr2-project-archive/conversion-reports/vehicles/` and its MANIFEST/README synchronized to 9,355 files / 6,014,173,308 bytes. The scratch outputs were reproducible from read-only corpora.
+- Removed exactly those five directories using a Python `Path('/tmp')/name` allowlist, directory/non-symlink assertions, and `shutil.rmtree`. No other scratch or pinned runtime asset was touched. Kept `/tmp/opencode/`, all source corpora, and the archive.
+- After: `df -h /tmp /home` showed `/tmp` 56G used / 8.6G free (87%) and `/home` unchanged at 1.5T used / 322G free. Reclaimed about 1.7G. This was a targeted cleanup of newly created, clearly owned scratch; no ambiguous files were staged for review.

@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-30 17:30:29 -0500
+
+- The car-package auditor now selects a unique local case-variant CAS before a duplicate in the source content root, fixing Ferrari 550's nested-car lookup while rejecting ambiguous local duplicates. A fresh GTR1 19-root/232-car sweep preserves zero hard package problems; full selected-CAS audits parse 2,797/2,797 GMT occurrences and resolve 34,031/34,068 active image refs. Ten roots are strict complete; 37 image slots and six same-name GMT occurrences remain unresolved. Runtime and fidelity are unverified.
+
 ## 2026-12-30 17:05:32 -0500
 
 - F1 Challenge car conversion now maps exact source-material `BRIDGESTONE` and `LCD` texture tokens to byte-verified images in selected mounts. A fresh 44-root/88-car sweep retained 5,154 meshes and 18,174 archive members with no structural problems; full selected-CAS audits resolve 8,284/12,172 active image refs, up from 7,814. The remaining 3,888 `RMBLA.DDS` slots, runtime playability, and fidelity remain unverified.

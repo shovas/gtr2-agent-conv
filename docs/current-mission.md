@@ -1,5 +1,15 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
+**Current GTR1 car material update (2026-12-30):** A fresh
+19-root/232-car batch retains 4,546 meshes and 15,498 archive
+members with zero hard package problems. The opt-in full selected-CAS
+audit parses 2,797/2,797 GMT occurrences and resolves
+34,031/34,068 active image refs. Ten roots are strictly complete;
+the others have 37 missing image slots and six ambiguous GMT
+occurrences. The 18 unselected Lister CAS advisories remain separate.
+This is offline evidence, not a GTR2 runtime or fidelity result.
+See the latest §13.5 result and archived census.
+
 **Current NT2004 car material update (2026-12-30):** A fresh
 68/68-root batch retains the prior 9,540-mesh/18,279-member structure
 and resolves 7,399/7,399 active image refs across 3,560 parsed
@@ -421,9 +431,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 675 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 675 tests, 0 failures/errors, 1 optional skip in 172.7 s. |
-| Normal | 904 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 904 tests, 0 failures/errors, 3 optional skips in 621.1 s under a registered 900 s cap. |
-| Full | 1,619 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 676 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 676 tests, 0 failures/errors, 1 optional skip in 162.4 s. |
+| Normal | 905 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 905 tests, 0 failures/errors, 3 optional skips in 643.2 s under a registered 900 s cap. |
+| Full | 1,620 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -19532,3 +19542,147 @@ Leave the 3,888 unmatched slots to a new source-backed work card, not
 a blanket stock image fallback. Continue through ordered steps
 autonomously within prerequisites and resources; if one is blocked,
 record the exact blocker and move to the next eligible card.
+
+**Next breadth card — GTR1 full selected-car material census
+(registered 2026-12-30).** The latest 19-root/232-car GTR1 batch
+passes structural/semantic checks (4,546 meshes, 15,498 archive
+members, zero hard package problems), but material checks sampled
+only a few GMTs. There is no verified full selected-CAS active-image
+denominator for this family. Measuring that denominator can expose
+repeatable converter gaps across 232 cars and is more valuable than
+guessing a one-slot fix. Source root:
+`../isimotor/GTR1Vanilla/GameData/Teams`; prior structural report:
+`../gtr2-project-archive/conversion-reports/vehicles/gtr1_full_batch_20261229_unselected_cas_audit.json`.
+
+Use the existing `vehicle_batch.py --family gtr1` converter and
+`vehicle_package_report.py --full-material-closure` auditor; do not
+modify converter code merely to produce a census. Preserve source
+identity and compare exact root keys, archive/member, mesh/car and
+semantic counts to the prior report. Run one serial Ferrari_550 pilot
+and one Lister pilot under `GT/`, with explicit source content root;
+Lister's `Lister_2DW.cas` is unselected and its 18 mesh advisories must
+stay separate from selected-CAS image closure. First inspect selected
+GMT/image counts, mounted archive and loose-image lookup, missing and
+ambiguous names, parse/unsupported slots, and provenance. If the two
+pilots are sound, rerun the same 19 roots serially in private scratch
+and audit every root; archive compact batch and raw audit evidence.
+The previous quick tier passed 675/675 with one optional skip before
+the F1C generation; use that gate for this unchanged converter. Cap
+each pilot conversion at 120 s, the full serial batch at 300 s,
+selected audit at 15 s/root and total new scratch at 1 GiB, with one
+worker, nice/ionice and disk checks. Stop on source drift, structural
+regression, selected-mount ambiguity that invalidates comparison,
+process/resource cap or a new hard error; classify a local blocker
+and continue to another eligible queue card. Accept the census only
+with the complete 19-root denominator and separate unknown runtime
+and fidelity status. Update mission, matrix, negative-results index
+only for actual negatives, and archive manifest; run targeted docs
+consistency checks and commit coherent verified results. Coordinator
+owns plan/docs/integration; no implementation agent is needed for
+this no-code census. Continue through the ordered steps autonomously,
+as far as prerequisites, authorization, resource limits, and evidence
+allow. If an item is blocked, record the exact blocker and move to the
+next eligible item; do not wait for another planning run.
+
+**GTR1 census pilot resolver prerequisite (2026-12-30).** The
+`GT/Ferrari_550` pilot converted cleanly (18 cars, 370 meshes, 1,035
+members, no semantic problems), but the opt-in full-material auditor
+reported 18/18 selected CAS missing and a vacuous 0/0 image count.
+The `.car` files are nested under team directories and refer to
+model-root `F550BMS.cas`/`F550JMB.cas`/`F550WIETH.cas`; output files
+have uppercase `.CAS`. `_resolve_file` tries case-sensitive paths,
+then sees both the local output and the explicit source content-root
+copy under the same case-folded basename and declines. `GT/Lister`
+is a positive control: 12 cars, 217 meshes, 801 members, zero hard
+problems, 18 unselected `Lister_2DW.cas` mesh advisories, and 130/130
+selected GMTs with 1,701/1,701 active image refs resolved. Both pilot
+batch and raw audits are retained in current scratch pending archive.
+
+Fix the auditor's fallback lookup, not the car conversion: keep exact
+relative lookup first, then select a *unique local-package*
+case-insensitive basename before considering external content-root
+matches. Multiple local matches must remain ambiguous; external-only
+uniqueness remains required. A root-level CAS copied under a different
+case is the discriminating positive, while two local same-name CAS
+files are the negative control. Scope only `vehicle_package_report.py`
+and its focused tests; implementation agent owns them, coordinator
+owns review/docs/integration. Run focused quick tests, then normal
+because the resolver is shared (≤900 s); no conversion/report
+generation until the passing gate. Rerun Ferrari and Lister full
+selected audits; require Ferrari nonzero selected CAS/GMT/image
+denominators and Lister's 1,701/1,701 selected-image control with its
+18 unselected advisories intact. If accepted, continue the registered
+19-root census within its earlier caps. Stop on a newly selected
+wrong CAS, changed ambiguity classification, failed gate, or source
+hash drift. Preserve original failure audit as the diagnostic control.
+
+**GTR1 selected-car material census result (2026-12-30).** The
+unique-local resolver and duplicate-local veto passed 26/26 scoped
+auditor tests. Quick passed 676 tests/66 modules in 162.4 s with one
+optional skip; normal passed 905 tests/89 modules in 643.2 s with
+three optional skips, both with zero failures/errors under registered
+caps. The original Ferrari failure audit remains archived. Corrected
+pilot audits selected all 18 Ferrari cars and three CAS files,
+parsing 285/285 GMT occurrences and resolving 3,306/3,306 active
+refs; Lister selected 12 cars/one CAS, parsed 130/130 GMTs and
+resolved 1,701/1,701 refs, with 18 unselected alternate-CAS mesh
+advisories unchanged.
+
+A fresh serial family conversion completed in 116.25 s: 19/19 roots,
+232 cars, 4,546 meshes, 15,498 archive members, 960 textures, zero
+errors/invalid/failed meshes and zero hard package problems. Every
+root's structural and sampled semantic counts match the 2026-12-29
+baseline; the read-only GTR1 source root's 1,837 files / 298,693,044
+bytes had identical before/after SHA-256 manifests. Serial full
+selected-CAS audits took 24.48 s and parsed 2,797/2,797 GMT
+occurrences. They resolved 34,031/34,068 active image refs across
+232 selected cars/23 selected CAS roots; 10/19 model roots are
+strict complete. There are zero missing selected CAS/archive/GMT,
+parse/material-record errors or ambiguous image slots. The 37
+missing image slots are 18 `008_SALEEN_BODY1.DDS` in Saleen and 19
+template-inherited `DRIVER_ARMS*` across 996 Cup (8), 996 Turbo
+(4), Lamborghini (4), and Safetycar (3). Six selected GMT
+occurrences remain ambiguous across Corvette (2), Mosler (1),
+Ferrari 575 (1), and Viper (2).
+
+Independent source review found the Saleen image in two *unmounted*
+008 livery archives with divergent payloads; the shared CAS serves
+007 and 008 cars. Neither archive can be mounted globally without
+proving per-car selection/precedence. The `DRIVER_ARMS*` fields in
+these source-undecodable GMTs are stock-template inheritance: source
+GTR1 TALENT has only the diffuse image, while stock GTR2 TALENT has
+mask/bump but a different diffuse payload. The six same-name GMT
+collisions also have divergent source payloads. Do not auto-copy
+one Saleen image, globally mount one 008 archive, silently substitute
+stock driver-arm images, or collapse the GMTs as equivalent. The
+auditor's strict incompleteness is evidence, not a converter failure
+proof or runtime result. Archived batch, before/after source hashes,
+pilot control, raw 19-root audits and test logs:
+`../gtr2-project-archive/conversion-reports/vehicles/gtr1-selected-material.Z7tk19/`.
+No Wine/native runtime or fidelity claim follows.
+
+**Next breadth card — Race 07 Complete full selected-car material
+census (registered 2026-12-30).** The verified 119-root/823-car
+Race 07 structural batch covers 7,577 meshes and 19,713 archive
+members (`race07_full_batch_20261216.json`), while full selected-CAS
+material closure is established only for a BMW pilot. A complete
+image-reference denominator can reveal broad, source-backed converter
+work at higher value than one GTR1 residual-field experiment.
+Start with a non-BMW Amazon representative under the explicit
+`../isimotor/Race07Complete/GameData/Teams` root. Compare source
+hashes and pilot structural counts to baseline; run the opt-in full
+selected-CAS auditor and record selected GMT/image, mounted image
+inventory, ambiguity, unsupported and missing-slot categories. Use
+the passing 676-case quick gate for unchanged code; cap the serial
+pilot at 120 s, new scratch at 500 MiB, one worker, and no Wine.
+If valid, estimate actual audit cost and register a staged 119-root
+serial census with hard conversion/audit/scratch caps and checkpoints;
+do not extrapolate family closure from the pilot. Stop on source
+drift, structural regression, uninterpretable selected mounts, or
+budget breach; preserve evidence and pivot if blocked. Maintain
+runtime and fidelity as separate unverified dimensions. Coordinator
+owns plan, audit, docs and integration; use a read-only independent
+review when the full family evidence is ready. Continue autonomously
+through ordered steps within prerequisites and resources; if one
+blocks, record the exact prerequisite and move to the next eligible
+queue item.
