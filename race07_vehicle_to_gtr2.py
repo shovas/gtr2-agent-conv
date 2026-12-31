@@ -2662,7 +2662,24 @@ def _expand_includes(path: Path | None, data: bytes,
     """
     lines = data.decode("latin-1").splitlines(keepends=True)
     out: list[str] = []
-    for line in lines:
+
+    def append_include(expanded: bytes, directive: str,
+                       next_line: str | None) -> None:
+        child_text = expanded.decode("latin-1")
+        out.append(child_text)
+        # The include directive occupied a complete parent line. If the
+        # included payload has no final terminator, retain that boundary so
+        # the next parent line cannot become part of a final comment/value.
+        if (next_line is not None and next_line.strip() and child_text and
+                not child_text.endswith(("\r", "\n"))):
+            if directive.endswith("\r\n"):
+                out.append("\r\n")
+            elif directive.endswith("\n"):
+                out.append("\n")
+            elif directive.endswith("\r"):
+                out.append("\r")
+
+    for index, line in enumerate(lines):
         match = re.match(r"^\s*include\s*=\s*(.+?)\s*$", line, re.I)
         if match:
             include_ref = match.group(1)
@@ -2672,18 +2689,20 @@ def _expand_includes(path: Path | None, data: bytes,
                     key = ("vfs", entry.rel.as_posix().lower())
                     if key not in seen:
                         child = frozenset(seen | {key})
-                        out.append(_expand_includes(
+                        append_include(_expand_includes(
                             entry.path, _decrypt(entry.read()), child,
-                            vfs=vfs, rel=entry.rel).decode("latin-1"))
+                            vfs=vfs, rel=entry.rel), line,
+                            lines[index + 1] if index + 1 < len(lines) else None)
                 continue
             if path is not None:
                 included = (path.parent /
                             include_ref.replace("\\", "/")).resolve()
                 if included.is_file() and included not in seen:
                     child = frozenset(seen | {included})
-                    out.append(_expand_includes(
+                    append_include(_expand_includes(
                         included, _decrypt(included.read_bytes()), child,
-                        vfs=vfs).decode("latin-1"))
+                        vfs=vfs), line,
+                        lines[index + 1] if index + 1 < len(lines) else None)
             continue
         out.append(line)
     return "".join(out).encode("latin-1")
@@ -3851,6 +3870,54 @@ def convert_car(source: str | Path, target: str | Path,
                     jobs.items(), key=lambda item: item[0].as_posix().lower()):
                 cas_sources.append(
                     (rel, target_rel, data, True, token_map, veh_rel))
+    # Read the already emitted CARs: a tokened CAS can serve several selected
+    # GenStrings, and a local numbered mesh proves only one of those choices.
+    from gtl_to_gtr2 import gdb_key_values
+    cas_by_name: dict[str, list[Path]] = {}
+    cas_by_rel: dict[str, list[Path]] = {}
+    for _source_rel, cas_rel, _data, _from_gen, _map, _veh in cas_sources:
+        cas_by_name.setdefault(cas_rel.name.lower(), []).append(cas_rel)
+        cas_by_rel.setdefault(cas_rel.as_posix().lower(), []).append(cas_rel)
+    selected_genstrings: dict[Path, list[str]] = {}
+    uncertain_consumers: set[Path] = set()
+    for car in dst.rglob("*"):
+        if not car.is_file() or car.suffix.lower() != ".car":
+            continue
+        values = gdb_key_values(car.read_bytes())
+        graphics = _clean_ref_value(values.get("graphics", ""))
+        graphics = graphics.replace("\\", "/")
+        local_key = (car.parent.relative_to(dst) / graphics).as_posix().lower()
+        targets = (cas_by_rel.get(local_key) or
+                   cas_by_rel.get(graphics.lower()) or
+                   cas_by_name.get(Path(graphics).name.lower(), []))
+        if len(targets) == 1:
+            selected_genstrings.setdefault(targets[0], []).append(
+                _clean_ref_value(values.get("genstring", "")))
+        elif targets:
+            uncertain_consumers.update(targets)
+
+    def selected_mesh_expansions(ref: str, consumers: list[str]) -> set[str] | None:
+        tokens = re.findall(r"<([^<>]+)>", ref)
+        if not tokens or not consumers:
+            return None
+        expanded_names = set()
+        for genstring in consumers:
+            expanded = ref
+            for token in tokens:
+                if not token.isdigit() or "0" in token:
+                    return None
+                indexes = [int(char) - 1 for char in token]
+                if any(index >= len(genstring) or
+                       not genstring[index].isascii() or
+                       not genstring[index].isalnum() for index in indexes):
+                    return None
+                expanded = expanded.replace(
+                    f"<{token}>", "".join(genstring[index] for index in indexes))
+            if "<" in expanded or ">" in expanded:
+                return None
+            expanded_names.add(expanded)
+        return expanded_names
+
     for src_rel, target_rel, data, from_gen, token_map, veh_rel in cas_sources:
         text = data.decode("latin-1")
         if from_gen:
@@ -3870,6 +3937,7 @@ def convert_car(source: str | Path, target: str | Path,
         text = _rewrite_masfile_refs(
             text, mas_context, _cas_search_dirs(src, text))
         text = _rewrite_mesh_extensions(text)
+        declared_search_text = text
         _collect_cas_texture_refs(text)
         text = _ensure_searchpaths(text)
         search_index = _index_search_dirs(_cas_search_dirs(src, text))
@@ -3899,11 +3967,85 @@ def convert_car(source: str | Path, target: str | Path,
         text = re.sub(r"(?im)^(\s*)<(?:NOTSPIN|SPIN)>\s*(MeshFile=)",
                       r"\1\2", text)
         search_indexes.append(search_index)
+        # Only archives named by this CAS can prove a selected mesh is already
+        # present. The package-wide mas_member_names union includes unmounted
+        # source archives and must never satisfy an exact GenString choice.
+        scoped_mesh_names: list[str] = []
+        scoped_mount_uncertain = False
+        archive_paths = [p for p in dst.rglob("*")
+                         if p.is_file() and p.suffix.lower() == ".gtr"]
+        for raw_mount in re.findall(r"(?im)^[ \t]*MASFile[ \t]*=[ \t]*([^\r\n]+)", text):
+            mount_ref = _clean_rel_ref(raw_mount)
+            if mount_ref.lower() == f"{name}.gtr".lower():
+                continue  # Main archive is still being built in archive_entries.
+            relative_mount = (target_rel.parent / mount_ref).as_posix().lower()
+            matches = [p for p in archive_paths if
+                       p.relative_to(dst).as_posix().lower() in
+                       (relative_mount, mount_ref.lower())]
+            if len(matches) != 1:
+                scoped_mount_uncertain = True
+                continue
+            try:
+                _kind, mounted_entries = mas_tool.read_archive(
+                    matches[0], read_data=False)
+            except (OSError, ValueError):
+                scoped_mount_uncertain = True
+                continue
+            scoped_mesh_names.extend(
+                Path(e.name.replace("\\", "/")).name.lower()
+                for e in mounted_entries if e.name.lower().endswith(".gmt"))
         for ref in _active_mesh_refs(text):
             low_ref = ref.lower()
             if low_ref in archive_entries or low_ref in mas_member_names:
                 continue
             if "<" in ref:
+                consumers = selected_genstrings.get(target_rel, [])
+                if consumers or target_rel in uncertain_consumers:
+                    expanded_names = (selected_mesh_expansions(ref, consumers)
+                                      if target_rel not in uncertain_consumers
+                                      else None)
+                    if expanded_names is None:
+                        report["unresolved_cas_refs"].append(ref)
+                        continue
+                    declared_dirs = _cas_search_dirs(src, declared_search_text)
+                    missing = False
+                    for expanded in sorted(expanded_names):
+                        mounted_count = scoped_mesh_names.count(expanded.lower())
+                        in_main = expanded.lower() in archive_entries
+                        if (scoped_mount_uncertain or mounted_count > 1 or
+                                (mounted_count and in_main)):
+                            missing = True
+                            continue
+                        if in_main or mounted_count == 1:
+                            continue
+                        # The package-wide MAS member union includes archives
+                        # this CAS never mounts, so it cannot prove a choice.
+                        donors = []
+                        for directory in declared_dirs:
+                            try:
+                                donors.extend(p for p in directory.iterdir()
+                                              if p.is_file() and
+                                              p.name.lower() == expanded.lower())
+                            except OSError:
+                                pass
+                        if len(donors) != 1:
+                            missing = True
+                            continue
+                        try:
+                            donor_data = _decrypt(donors[0].read_bytes())
+                            if expanded.lower().endswith(".gmt"):
+                                parsed = parse_gmt(expanded, donor_data)
+                                if not parsed.meshes:
+                                    raise ValueError("empty GMT mesh")
+                        except (OSError, ValueError):
+                            missing = True
+                            continue
+                        _add_archive(archive_entries, expanded, donor_data, report)
+                        report["resolved_search"].append(
+                            {"ref": expanded, "source": str(donors[0])})
+                    if missing:
+                        report["unresolved_cas_refs"].append(ref)
+                    continue
                 # Style selector: the engine substitutes <n> from the setup.
                 # Accept local numbered variants (token may occur anywhere in
                 # the name, e.g. `..._STYLE<1>_LF_A.gmt` in GTL), otherwise

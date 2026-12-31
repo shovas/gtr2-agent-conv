@@ -16,6 +16,39 @@ import vehicle_batch as batch  # noqa: E402
 
 
 class VehicleBatchTest(unittest.TestCase):
+    def test_exact_keys_are_casefolded_complete_model_keys(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td) / "Vehicles"
+            for key in ("GT", "GT3", "Other/GT", "OtherX"):
+                model = root / key
+                model.mkdir(parents=True, exist_ok=True)
+                (model / f"{model.name}.hdv").write_text("x")
+                (model / f"{model.name}.veh").write_text("x")
+
+            def keys(**filters):
+                result = batch.run_batch(
+                    root, dry_run=True, auto_config_archive=False, **filters)
+                return [item["key"] for item in result["plan"]]
+
+            self.assertEqual(keys(exact_keys=("gt",)), ["GT"])
+            self.assertEqual(keys(exact_keys=("other/gt", "GT")),
+                             ["GT", "Other/GT"])
+            self.assertEqual(keys(exact_keys=("missing",)), [])
+            self.assertEqual(keys(only=("Other",),
+                                  exact_keys=("GT", "Other/GT")),
+                             ["Other/GT"])
+            self.assertEqual(keys(only=("GT",)), ["GT", "GT3", "Other/GT"])
+
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                code = batch.main([
+                    str(root), "--dry-run", "--no-auto-config-archive",
+                    "--exact-key", "gt", "--exact-key", "OTHER/GT"])
+            self.assertEqual(code, 0)
+            self.assertEqual([item["key"] for item in json.loads(
+                buf.getvalue())["plan"]], ["GT", "Other/GT"])
+
     def test_discover_flat_and_nested_model_roots(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

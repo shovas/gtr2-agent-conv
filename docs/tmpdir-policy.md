@@ -528,3 +528,17 @@ the small overlay; rebuild command is in
 - Reviewed the five task-owned scratch directories with `du -sh`: `/tmp/nt2004-full-sweep.LmjTTW` 893M, `/tmp/nt2003-material.YrFZel` 136M, `/tmp/f1c-car-material.plAZaB` 356M, `/tmp/f1c-alias-ab.iHPHNF` 7.5M, and `/tmp/f1c-stem-verified.053P0z` 367M. All test/conversion processes had ended; complete compact reports, raw selected audits, and test logs had been verified in `../gtr2-project-archive/conversion-reports/vehicles/` and its MANIFEST/README synchronized to 9,355 files / 6,014,173,308 bytes. The scratch outputs were reproducible from read-only corpora.
 - Removed exactly those five directories using a Python `Path('/tmp')/name` allowlist, directory/non-symlink assertions, and `shutil.rmtree`. No other scratch or pinned runtime asset was touched. Kept `/tmp/opencode/`, all source corpora, and the archive.
 - After: `df -h /tmp /home` showed `/tmp` 56G used / 8.6G free (87%) and `/home` unchanged at 1.5T used / 322G free. Reclaimed about 1.7G. This was a targeted cleanup of newly created, clearly owned scratch; no ambiguous files were staged for review.
+
+### 2026-12-30 17:36:00 -0500 GTR1 census scratch cleanup
+
+- Trigger: `/tmp` remained above the 32G soft limit at about 56G used / 8.0G free before another breadth pilot; `/home` was 1.5T used / 322G free.
+- Reviewed task-owned `/tmp/gtr1-selected-material.CWIXtm` (585M). The 19-root batch, raw selected audits, source before/after hash manifests, pilot controls, independent review and test logs were retained in `../gtr2-project-archive/conversion-reports/vehicles/gtr1-selected-material.Z7tk19/`; archive MANIFEST/README were synchronized to 9,395 files / 6,016,562,352 bytes. No process still used the scratch outputs.
+- Removed only that exact non-symlink directory via Python `Path` assertions and `shutil.rmtree`. Kept pinned `/tmp/opencode/`, source corpora, and the archive; no other user's scratch was touched.
+- After: `df -h /tmp /home` showed `/tmp` 56G used / 8.6G free (87%) and `/home` unchanged. Reclaimed roughly 585M. The scratch output is reproducible from read-only source and retained reports; no ambiguous file needed `.deleteme` staging.
+
+### 2026-12-30 Race 07 staged-census scratch cleanup (soft-limit review)
+
+- Trigger: `/tmp` remained above its 32 GB soft limit while the exact-key Race 07 census was staged; the serial 119-root attempt had reached its 300 s cap and chunk 4/6 pilots had failed their registered semantic gates. `/home` had about 322G free.
+- Reviewed only this task's generated scratch. Preserved compact/raw reports, source manifests, failed-control reports and accepted six-chunk results in `../gtr2-project-archive/conversion-reports/vehicles/race07-selected-material.6Qf576/`, and retained the small final pilot scratch at `/tmp/race07-material-pilot.rNEnpH` (~101M). The source corpora and pinned `/tmp/opencode/` assets were untouched.
+- Removed the superseded serial partial output and the failed chunk-4 (~508M), first failed pilot (~38M), and failed chunk-6 (~654M) output directories only after their evidence was retained; deletions were confined to exact task-owned paths with `shutil.rmtree`. No other user's paths or ambiguous files were deleted or staged.
+- After: `df -h /tmp /home` showed `/tmp` 56G used / 8.5G free (87%), and `/home` 1.5T used / 322G free (83%). The selected accepted outputs remain archived and reproducible; scratch usage remains above the soft limit, so future large writes still require a fresh free-space check.

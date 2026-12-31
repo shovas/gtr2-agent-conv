@@ -333,7 +333,8 @@ def _convert_item(item: dict, *, content_root: str | None,
 
 
 def run_batch(root: str | Path, *, limit: int | None = None,
-              only: tuple[str, ...] = (), dry_run: bool = False,
+              only: tuple[str, ...] = (),
+              exact_keys: tuple[str, ...] = (), dry_run: bool = False,
               resume: bool = True, jobs: int = 1,
               report_path: str | Path | None = None,
               manifest_path: str | Path | None = None,
@@ -346,7 +347,7 @@ def run_batch(root: str | Path, *, limit: int | None = None,
               source_compare: bool = False,
               config_archive: str | Path | None = None,
               auto_config_archive: bool = True) -> dict:
-    """Run a batch with optional configs supplied by a nearby RAR archive."""
+    """Run a batch, intersecting optional substring and exact-key filters."""
     root = Path(root)
     archive_path = (Path(config_archive) if config_archive is not None
                     else None)
@@ -355,7 +356,8 @@ def run_batch(root: str | Path, *, limit: int | None = None,
         archive_path = archive_mod.find_config_archive(root)
     if archive_path is None:
         return _run_batch_core(
-            root, limit=limit, only=only, dry_run=dry_run, resume=resume,
+            root, limit=limit, only=only, exact_keys=exact_keys,
+            dry_run=dry_run, resume=resume,
             jobs=jobs, report_path=report_path,
             manifest_path=manifest_path, output_dir=output_dir,
             content_root=content_root, embedded_exe=embedded_exe,
@@ -370,7 +372,8 @@ def run_batch(root: str | Path, *, limit: int | None = None,
             prefix="gtr2_config_archive_") as td:
         info = archive_mod.extract_subtree(archive_path, rel_prefix, td)
         return _run_batch_core(
-            root, limit=limit, only=only, dry_run=dry_run, resume=resume,
+            root, limit=limit, only=only, exact_keys=exact_keys,
+            dry_run=dry_run, resume=resume,
             jobs=jobs, report_path=report_path,
             manifest_path=manifest_path, output_dir=output_dir,
             content_root=content_root, embedded_exe=embedded_exe,
@@ -381,7 +384,8 @@ def run_batch(root: str | Path, *, limit: int | None = None,
 
 
 def _run_batch_core(root: Path, *, limit: int | None = None,
-                    only: tuple[str, ...] = (), dry_run: bool = False,
+                    only: tuple[str, ...] = (),
+                    exact_keys: tuple[str, ...] = (), dry_run: bool = False,
                     resume: bool = True, jobs: int = 1,
                     report_path: str | Path | None = None,
                     manifest_path: str | Path | None = None,
@@ -402,6 +406,9 @@ def _run_batch_core(root: Path, *, limit: int | None = None,
                  if any(token.lower() in it["key"].lower()
                         or token.lower() in it["name"].lower()
                         for token in only)]
+    if exact_keys:
+        wanted = {key.casefold() for key in exact_keys}
+        items = [it for it in items if it["key"].casefold() in wanted]
     if limit:
         items = items[:max(0, int(limit))]
     report_path = Path(report_path) if report_path is not None else None
@@ -573,7 +580,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--family", choices=sorted(FAMILIES),
                     help="use a named local corpus family root")
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--only", action="append", default=[])
+    ap.add_argument("--only", action="append", default=[],
+                    help="substring filter on model key/name (repeatable)")
+    ap.add_argument("--exact-key", action="append", default=[],
+                    help="exact case-insensitive model key (repeatable; "
+                         "intersects with --only when both are set)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-resume", action="store_true")
     ap.add_argument("--jobs", type=int, default=1,
@@ -609,6 +620,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     summary = run_batch(
         root, limit=args.limit, only=tuple(args.only),
+        exact_keys=tuple(args.exact_key),
         dry_run=args.dry_run, resume=not args.no_resume, jobs=args.jobs,
         report_path=args.report, manifest_path=args.manifest,
         output_dir=args.output_dir, content_root=args.content_root,

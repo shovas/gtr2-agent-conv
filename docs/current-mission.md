@@ -1,5 +1,18 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
+**Current Race 07 car material update (2026-12-30):** A fresh
+exact-key staged batch converts 119/119 model roots and 823 cars with
+7,577 meshes, 19,720 archive members, and zero hard package problems.
+Full selected-CAS audits parse 11,828/11,828 referenced GMT
+occurrences and resolve 55,578/55,827 image-suffixed active reference
+occurrences. Eighty-six roots pass strict offline material closure;
+249 image slots remain unresolved across 24 roots, and 83 separately
+classified unsupported active slots affect ten roots (one overlaps).
+The 17,719-file source tree matches its before/after SHA-256 list.
+These are offline selected-dependency counts, not runtime, fidelity,
+or native-Windows acceptance. See the §13.5 result and archived
+`race07-selected-material.6Qf576/audit-summary.json`.
+
 **Current GTR1 car material update (2026-12-30):** A fresh
 19-root/232-car batch retains 4,546 meshes and 15,498 archive
 members with zero hard package problems. The opt-in full selected-CAS
@@ -431,9 +444,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 676 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 676 tests, 0 failures/errors, 1 optional skip in 162.4 s. |
-| Normal | 905 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 905 tests, 0 failures/errors, 3 optional skips in 643.2 s under a registered 900 s cap. |
-| Full | 1,620 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 680 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 680 tests, 0 failures/errors, 1 optional skip in 157.4 s. |
+| Normal | 909 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 909 tests, 0 failures/errors, 3 optional skips in 488.6 s under a registered 900 s cap. |
+| Full | 1,624 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -10952,6 +10965,7 @@ and exact basename/member readback. The 31 `.x`/`.ply` records remain
   was read back from a temporary GTR and parsed with a nonempty mesh; there
   were zero conversion or readback failures, and source files remained
   unchanged.
+
 - `toprace2009_geometry_root_v1` conserves every archive and loose identity at
   `offline_structural_validation`, validated against the classified-census
   SHA-256. The importer dry-run and write reported 42 source reports and zero
@@ -19686,3 +19700,318 @@ review when the full family evidence is ready. Continue autonomously
 through ordered steps within prerequisites and resources; if one
 blocks, record the exact prerequisite and move to the next eligible
 queue item.
+
+**Race 07 Amazon pilot accepted; registered full-family census
+(2026-12-30).** The fresh Amazon batch converted 5/5 cars, 66 meshes,
+136 archive members and 49 textures with zero structural/semantic
+problems; its per-root counts match the archived 119-root baseline.
+The selected `Amazon.cas` audit parses 70/70 GMT occurrences and
+resolves 311/311 active image refs, with zero ambiguity, unsupported
+slots or missing selected dependencies. The 141 Amazon source files
+(34,350,728 bytes) retain their exact before/after SHA-256 list.
+This control validates the method for one non-BMW root, not family
+closure. The passing 676-test quick and 905-test normal gates cover
+unchanged code. Run the exact 119-root baseline key set serially via
+`vehicle_batch.py --family race07 --no-resume --jobs 1` with explicit
+Teams content root, retaining output in private scratch. Hash the
+2.6G source tree before and after; cap conversion at 300 s, added
+scratch at 4 GiB, and stop if `/tmp` free space drops below 4 GiB.
+Compare every root's car, CAS, archive-member, sampled GMT and hard
+semantic counts to the archived baseline. Then run opt-in full
+selected-CAS audits serially with ≤15 s/root and ≤600 s total;
+checkpoint every 20 roots, saving raw JSON and a compact progress
+summary. Report total selected GMT/image denominator, strict-complete
+root count, missing/ambiguous/unsupported classes and any source
+provenance evidence. Preserve per-root failures rather than treating
+an incomplete audit as 0/0 success. Stop on source drift, structural
+regression, new hard package errors, 4 GiB scratch cap, disk floor or
+timeout. Archive compact/raw reports, update mission/matrix and
+limitations, synchronize manifest, run targeted docs consistency
+checks, and commit coherent evidence. No Wine/native runtime or
+fidelity promotion follows. Continue through all ordered steps
+autonomously within prerequisites and resources; if blocked, record
+the exact condition and move to the next eligible card.
+
+**Race 07 serial full sweep timeout; staged retry registration
+(2026-12-30).** The 119-root serial conversion hit the registered
+300 s timeout (exit 124) before its report/manifest write, after
+creating roughly 1.6 GiB of partial scratch. No incomplete package
+is promoted as a result. The historical 185.23 s wall-clock batch
+used parallel workers: its per-root elapsed sum is 722.55 s, so
+using 185 s as a serial estimate was incorrect. This is a scheduling
+budget mismatch, not evidence of a converter regression. Preserve
+the timeout record and delete only the incomplete task-owned output
+after verification; retain Amazon pilot and source hash manifest.
+
+Retry in exact baseline key order in chunks of at most 20 roots,
+passing repeated `--only` keys to `vehicle_batch.py --family race07
+--no-resume --jobs 2`, with separate chunk output/report/manifest.
+The proven repository ceiling is four workers, but two bounds peak
+load. Check `ulimit -a` and `/tmp` free space before parallel runs.
+Cap each chunk at 300 s, each chunk output at 1.5 GiB, total task
+scratch at 4 GiB and preserve a 4 GiB disk-free floor. Verify the
+exact keys and structural counts against baseline, then audit that
+chunk's selected CAS serially (≤15 s/root, ≤180 s/chunk). Archive
+the compact report and raw audits before removing only that chunk's
+reproducible output; checkpoint every chunk. Stop on a failed gate,
+source drift, a hard structural regression, budget/disk breach, or
+uninterpretable selected lookup. After all chunks, reconcile the
+119-root denominator, perform the final source hash comparison and
+report no more than the measured offline closure. This amends the
+timed-out serial card; it does not relax its evidence standard.
+
+**Race 07 stage selector prerequisite (2026-12-30).** Before running
+the 20-root chunks, a read-only selection check found that
+`vehicle_batch.py --only` is substring-based. Passing the exact
+baseline key `GT` would include 26 roots, and other overlaps include
+`Camaro` (six), so repeated `--only` flags cannot enforce exact
+chunk membership. A private call to `_convert_item` would bypass the
+normal batch report/manifest contract. Add a repeatable CLI/API
+`--exact-key` selector that filters discovered model keys by exact
+case-folded equality, independent of the existing substring `--only`
+behavior. Keep existing callers/default unchanged; reject or
+explicitly define combined filter semantics. Test one short key that
+would otherwise include several roots, repeated exact keys, and an
+absent key. Scope `vehicle_batch.py` and focused tests only, with
+implementation agent ownership; coordinator owns review, mission,
+archive and integration. Run focused quick first, then shared normal
+≤900 s before any new conversion. Replace staged script's repeated
+`--only` with `--exact-key`, assert exact returned keys, and resume
+the previous 20-root/stage resource and evidence limits. Stop on a
+failed gate or selection mismatch. This reusable exact selector
+prevents a workload/corpus denominator error rather than changing
+conversion semantics.
+
+**Race 07 staged audit outlier (2026-12-30).** The exact-key
+selector passed quick 677/677 in 163.8 s (one optional skip) and
+normal 906/906 in 745.6 s (three optional skips), both zero
+failures/errors under registered caps. Exact-key dry-run selected
+119/119 baseline keys and `GT` once. Chunk 1 and chunk 2 each
+converted/audited 20 exact roots and archived raw reports, then
+removed only their output. Together their 40 roots/383 cars parse
+2,954 selected GMT occurrences and resolve 15,727/15,776 active
+image refs; 29 roots are strict complete. Chunk 3 converted its 20
+roots in 89.24 s with matched baseline structure and 809 MiB of
+output. It saved ten root audits, reaching 50 audited roots, then
+`Mini_Challenge` (32 cars/358 archive members) exceeded the
+registered 15 s per-root auditor cap. The stage runner stopped with
+`TimeoutExpired`; no 60-root or family closure is claimed. Preserve
+the conversion report and first ten raw audits; keep chunk 3
+output only while evaluating a bounded resume.
+
+Measure that one already-converted `Mini_Challenge` audit under a
+60 s cap without rebuilding it. If it finishes with interpretable
+selected-CAS counts and no hard parse/lookup error, permit at most
+90 s for individual large roots and 300 s of serial audit per
+20-root chunk, while retaining the 300 s conversion, 1.5 GiB
+chunk-output, 4 GiB task-scratch and 4 GiB disk-free guards. Resume
+only from the archived 50-row prefix after checking exact key order
+and the complete chunk-3 conversion report; never silently rerun
+completed chunks or count the timed-out partial audit. Save each
+raw report and checkpoint before deleting chunk output. If the
+outlier exceeds 60 s, or a future root exceeds 90 s/chunk exceeds
+300 s, record the exact package/cost and pivot to another eligible
+card. This is a measured audit-cost adjustment; it leaves strict
+acceptance and runtime/fidelity boundaries unchanged.
+
+**Race 07 chunk-4 semantic stop (2026-12-30).** Chunks 1–3
+have 60 exact roots and raw selected audits archived. The resumed
+chunk-4 conversion selected 20 exact baseline keys in 48.58 s, but
+returned exit 1: 19 converted and `STCC/BMW 320si STCC Teams`
+invalid with 16 `unresolved_style_or_gen_token` mesh references.
+Its structural validator still passed (five cars, 92 GMTs, 190
+archive members), while the 2026-12-16 batch marked this same root
+converted with zero hard semantic problems. The full 17,719-file
+Race 07 source-tree SHA-256 list (2,708,508,827 bytes) matched
+before and after the failed chunk, so this is not in-run source
+drift. No chunk-4 selected audit or 119-root closure is claimed.
+Preserve `chunk-04-batch.json`, conversion control, source hashes and
+output temporarily for a read-only source/CAS comparison. Determine
+whether a newer semantic guard is correctly exposing an old gap or
+the current converter/auditor introduced a false hard failure;
+require a focused positive/negative test and a bounded verified fix
+before resuming. If no source-backed fix is available, classify the
+16 refs and pivot to another eligible breadth card rather than
+weakening selected-CAS checks. Stop this staged census on the
+registered hard-error condition; the archived 60-root prefix is
+partial evidence only.
+
+**Race 07 STCC selected style repair card (registered 2026-12-30).**
+Read-only source inspection resolved the chunk-4 failure: all five
+`STCC/BMW 320si STCC Teams` cars select `BMW_320si_Stcc.cas`;
+four use `GenString=1` (including the `.inccar` default) and Elgh
+uses `GenString=2`. The CAS has 16 tokened `STYLE<1>` wheel-family
+mesh refs. The local source/output folder contains only the 16
+`STYLE2.gmt` variants. The source CAS explicitly declares
+`SearchPath=<VEHDIR>WTCC_2007\BMW 320si Teams\`, and that exact
+directory contains all 16 required `STYLE1.gmt` counterparts.
+The current converter's token branch skips further lookup when it
+sees *any* numbered local variant, so STYLE2 suppresses the
+source-declared STYLE1 donors. The older batch's permissive any-
+variant audit masked the gap; this is a converter omission exposed
+by the newer per-consumer GenString audit. Do not rewrite source
+GenStrings or choose same-name files from WTCC_2006/Safetycar.
+
+In `race07_vehicle_to_gtr2.py`, compute the exact token expansions
+required by every selected car consuming each CAS. For a missing
+expanded member, search the CAS-declared paths in declared order
+and include only a unique readable exact match; retain existing
+present variants. If the declared search path is absent/ambiguous,
+leave an explicit unresolved ref rather than selecting an unrelated
+corpus match. Preserve existing fallback for cases without a proven
+selected expansion. Test the discriminating case: local STYLE2 plus
+selected GenStrings 1 and 2 and declared donor STYLE1 must output
+both, while absent/ambiguous donor stays unresolved; unrelated
+source bytes, non-token refs, and existing STYLE2 must be unchanged.
+Implementation agent owns converter and scoped tests; coordinator
+owns review/docs/integration. Run targeted quick first and shared
+normal ≤900 s because the car converter is shared. Before full
+refresh, rerun only the STCC root in private scratch: require five
+cars, the prior 92 GMTs plus exactly 16 STYLE1 GMTs, no new hard
+semantic problems, exact donor provenance/hashes, and untouched
+source files. If accepted, rerun chunk 4 with the existing 20 exact
+keys and continue chunks 5–6 under the staged resource guards;
+reconcile complete selected audit denominator and source hashes.
+Stop on failed gate, wrong donor, non-style package drift, source
+hash mismatch or resource cap. Keep the old failed chunk-4 report
+as a negative control. Continue autonomously through ordered steps
+within prerequisites/resources; if blocked, record the precise
+reason and move to the next eligible card.
+
+**STCC style repair review guard (2026-12-30).** Independent code
+review withheld the first scoped implementation before production:
+`<12>` is two one-based GenString positions, not position 12;
+package-wide `mas_member_names` does not prove a mesh is in the
+selected CAS mounts; and unknown/ambiguous selected CAR→CAS or
+missing/out-of-range GenString must not fall back to wildcard
+any-variant acceptance. The repair must match the auditor's digit-
+position expansion, use exact CAS-scoped mounted membership or a
+unique declared SearchPath donor, and explicitly decline unsafe
+selected cases. Add negative controls for each before the quick and
+normal gates. No production run or acceptance claim follows from
+this unverified patch.
+
+**Race 07 Zonda include-boundary repair card (registered 2026-12-30).**
+The staged selected-car census has accepted 100/119 roots in chunks
+1–5. Chunk 6 converted 18/19 roots but stopped on eight hard
+`unresolved_style_or_gen_token` references in `Zonda.cas`; no
+chunk-6 selected audit or family closure is claimed. Both STYLE1
+and STYLE2 versions of all eight meshes are in the 154-member
+converted archive. Four converted Zonda CARs (00015, 00016,
+00019, 00020) lack `GenString` even though their source CARs set
+`GenString=2`: source `Zonda.inccar` ends in a comment with no
+newline, and `_expand_includes` concatenates the next parent line
+onto that comment. The other 16 CARs retain GenString 1/2 because
+their source has a blank separator. The guarded style resolver
+properly refuses the four unknown selected consumers. This is a
+converter include-boundary defect, not a missing STYLE donor.
+
+Implementation scope: in `race07_vehicle_to_gtr2.py` ensure each
+expanded include ends at a line boundary before following parent
+content. Preserve existing content and newline style as far as
+possible; do not alter source files or weaken selected-CAS checks.
+Add a focused test for an included comment without final newline
+immediately followed by `GenString=2`, plus a blank-line control
+and nested include behavior. The implementation agent owns the
+converter and its scoped tests; the coordinator owns integration,
+evidence and documentation. Quick tier first, then normal tier
+because the expansion path is shared; cap normal at 900 s and do
+not run full. After gates, rebuild only exact key `Zonda` in
+private scratch with ≤120 s, one worker, ≤256 MiB added output and
+≥4 GiB `/tmp` free. Require 20/20 converted CARs with valid
+GenString values, zero hard selected semantic issues, all eight
+STYLE refs resolved by existing exact members, no unexpected
+archive-member/mesh delta against the current 154/77 output, and
+unchanged source hashes. Run the full selected-CAS material audit;
+keep structure, image closure and runtime claims separate. If
+accepted, preserve the failed chunk-6 batch as a negative control,
+rerun only chunk 6's exact 19 keys under the prior 300 s conversion
+and 300 s audit caps, then rehash the 17,719-file source family and
+reconcile 119 roots. Stop on a failed gate, other package drift,
+source mismatch, or resource limit, and pivot to the next eligible
+breadth card. Continue autonomously through the ordered steps as far
+as evidence and resources allow.
+
+**Race 07 full selected-car material result (2026-12-30).** The
+six exact-key chunks now cover the original 119/119 model keys in
+20/20/20/20/20/19 groups, with 119 converted, 823 cars, 7,577
+converter-counted meshes, 19,720 archive members, zero errors,
+invalid packages, hard semantic problems or missing selected CAR/CAS/
+archive/GMT dependencies. The 2026-12-16 baseline had 19,713
+members: `STCC/BMW 320si STCC Teams` gained exactly 16 declared
+STYLE1 GMTs (190→206), while `STCC_2010/Alfa Romeo 156 STCC2`
+removed nine unselected STYLE2/STYLE02 GMTs (150→141). A controlled
+old-HEAD Alfa conversion identified the nine exact names and proved
+all 141 retained archive member hashes unchanged. The BMW pilot and
+resumed chunk have 16 exact STYLE1 donors from the selected CAS's
+WTCC_2007 SearchPath, byte-identical 190 prior members, and zero
+selected mesh misses. The `Zonda.inccar` line-boundary fix restores
+four previously missing parsed `GenString=2` keys: a fifth CAR with
+an already valid duplicate key also gains the same one-line break.
+The accepted Zonda pilot changed exactly those five CAR byte streams,
+kept all 154 archive member hashes, 77 GMTs and 20 cars, and cleared
+all eight hard style refs. The two shared-code tiers passed after
+archive synchronization: quick **680/680** in 157.4 s (one optional
+skip), normal **909/909** in 488.6 s (three optional skips), zero
+failures/errors. A prior normal run had one archive-manifest mismatch
+from evidence files written during the run; after preserving the
+negative controls and resynchronizing the archive, both tiers were
+restarted and passed. The full tier was not run.
+
+The opt-in full selected-CAS audit covers 159 selected CAS and parses
+**11,828/11,828 referenced GMT occurrences**. It resolves
+**55,578/55,827 image-suffixed active reference occurrences**;
+249 unresolved refs span 15 names and 24 roots. Another 83
+extensionless active slots in ten roots are classified unsupported;
+they are already within the active-reference denominator and must
+not be added to 249. One root has both classes, giving 86/119
+strict-complete and 33 partial roots. There are zero ambiguous
+selected GMT/image slots, missing selected CAS/archives/GMTs, parse
+errors or material-record errors. These are selected-CAS/GMT
+occurrences, not unique assets or per-car multiplied counts.
+The 17,719-file Race 07 Teams source list (2,708,508,827 bytes)
+matched before/after SHA-256 per file. The aggregate and every raw
+per-root report are archived at
+`../gtr2-project-archive/conversion-reports/vehicles/race07-selected-material.6Qf576/`.
+No Wine/native runtime, sustained driving, visual fidelity or
+full-simulator conversion acceptance is inferred from this offline
+result. The next eligible work must use the remaining image-name
+and unsupported-slot evidence without assuming same-name donor
+presence proves selected loader lookup.
+
+**Next ordered Race 07 material card: Honda split-field discriminator
+(registered 2026-12-30).** Forty of the 249 unresolved image-suffixed
+occurrences share `HONDA_ACCORD_WHEEL_STYLE1102.DDS` across five Honda
+roots. Exact loose Teams-name search finds `...STYLE102.DDS` in
+WTCC_2006, STCC and WTCC_2007, but not `...STYLE1102.DDS`.
+The source GMT field is split as `...STYLE1\0 102.DDS`; existing
+format finding §16 records a standard-record loader counter behavior
+that can produce `...STYLE102.DDS`. This is a hypothesis about the
+auditor's decoded lookup name, not proof that selected GTR2 packages
+load the source image. Do not alias or copy the apparent donor merely
+to close the audit count.
+
+First perform a read-only, one-root discriminator on a WTCC_2006 Honda
+selected CAS and one intact-image and alternate-record control. Record
+raw source and converted 64-byte name fields, texture parameter words,
+the auditor's decoded names, exact candidate image names/hashes and
+CAS-mounted archive/SearchPath provenance. Use ≤90 s and no corpus or
+converter writes. Decide whether the standard-record name should be
+evaluated through the documented loader counter rule, whether source
+mounts actually supply the resulting image, and whether the alternate
+record retains its existing join behavior. If any condition remains
+uncertain, preserve the mismatch and register one-root private A/B
+criteria before changing code; do not generalize from one family.
+If a shape-gated decoder correction is proven, implement a scoped
+auditor fix and controls, run quick first and normal for shared code,
+then re-audit the five Honda roots. Recompute the full 119-root
+denominator only after the five-root evidence passes and the archive
+manifest is synchronized. Preserve the original 249 as the baseline,
+keep unsupported extensionless slots separate, and do not promote
+offline closure to runtime playability. If this discriminator is
+blocked or inconclusive, move to the next unblocked breadth card,
+starting with a GTL selected-car material census against its 29-root/
+96-car archived baseline. Continue through the ordered steps
+autonomously as far as prerequisites, authorization, resources and
+evidence allow; record exact blockers and move to the next eligible
+item without waiting for another planning run.

@@ -1,5 +1,10 @@
 # Changes
 
+## 2026-12-30 19:32:00 -0500
+
+- Race 07 car conversion now resolves selected GenString style meshes from unique CAS-declared donors and preserves line boundaries when expanding `.inccar` files. A fresh 119-root/823-car staged batch has zero hard package problems; 11,828/11,828 selected GMT occurrences parse and 55,578/55,827 active image-reference occurrences resolve. Eighty-six roots pass strict offline material closure; 249 image refs and 83 separately classified unsupported slots remain. The source tree is hash-stable. Runtime and visual fidelity were not retested.
+- `vehicle_batch.py --exact-key` selects complete model keys for reproducible staged batches; `--only` remains a substring filter and the filters intersect when both are used.
+
 ## 2026-12-30 17:30:29 -0500
 
 - The car-package auditor now selects a unique local case-variant CAS before a duplicate in the source content root, fixing Ferrari 550's nested-car lookup while rejecting ambiguous local duplicates. A fresh GTR1 19-root/232-car sweep preserves zero hard package problems; full selected-CAS audits parse 2,797/2,797 GMT occurrences and resolve 34,031/34,068 active image refs. Ten roots are strict complete; 37 image slots and six same-name GMT occurrences remain unresolved. Runtime and fidelity are unverified.

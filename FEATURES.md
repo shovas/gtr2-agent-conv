@@ -128,13 +128,19 @@ For complete GTR1 track folders, the converter keeps stock procedural `MATH` mat
 
 **What it does**: Converts a car directory into GTR2 layout. It decrypts JCA-wrapped configs/textures, expands `.car` include stubs into standalone files, preserves the car's own physics and cockpit values while adding only missing GTR2 keys, packages meshes and textures into `.gtr` archives (including shared source `.mas` archives), and wires them into `.cas`. For `.veh`-based families (rFactor/GSC/AMS/SCE/Copa) it converts `.veh`→`.car`, `.hdv`→`.hdc`, engine/gearbox/damage/head/suspension/tire/audio/graphics configs to `.eng/.grb/.dmg/.hed/.sp/.tyr/.aud/.cas`, and rewrites file references. Validation checks every archive, requires car/graphics/physics files and rejects stale source archive references. For `.veh` trees under SCE/Copa/AMS `GameData/Gamedata` layouts, missing vehicle configs embedded in the shipped EXE are automatically overlaid (AMS `.index` GUID key mapping + LZMA solved 2026-12-15); explicit `--embedded-exe`, `--content-root`, and `--no-auto-embedded` options support relocated/mod layouts. Legacy GTL/GTR1/GSC-family car trees are also handled: gMb-encrypted configs decrypt, loose old-layout `.gmt` members convert, and mid-name `<N>` style tokens resolve numbered variants. In-game acceptance verified for the Race07 BMW 320si 2008: the converted car loads in the pristine GTR2 client and completes a full lap (cockpit + live telemetry evidence); other cars are converted/offline-validated by the same pipeline but not individually driven, and some third-party corpora lack source `.hdv` physics files.
 
+A full offline Race 07 car audit now covers all 119 model roots and 823
+cars: 11,828/11,828 selected GMT occurrences parse, and 55,578/55,827
+active image references resolve. Eighty-six roots pass strict selected
+material closure; remaining image and unsupported-slot gaps are recorded
+in the mission. This sweep does not extend the individual runtime result.
+
 **How to ask**:
 - "Convert the Race07 Amazon car into `/tmp/gtr2_amazon`."
 
 **Commands**:
 - `python3 race07_vehicle_to_gtr2.py <source-car-dir> <output-dir>`
 - `python3 vehicle_to_gtr2.py <source-car-dir> <output-dir>`
-- `python3 vehicle_batch.py --family <name> [--limit N] [--report out.json]` (resumable batch)
+- `python3 vehicle_batch.py --family <name> [--limit N] [--exact-key MODEL] [--report out.json]` (resumable batch; repeat `--exact-key` for an exact model set)
 - `python3 vehicle_package_report.py <converted-car-tree> --source <source-dir> --json`
 - `python3 vehicle_package_report.py <converted-car-tree> --full-material-closure --json` (all selected car image references, offline)
 - `python3 install_tree.py <target-GameData> --car <car-pkg> --track <track-pkg> [--talent-source <source-Talent>] [--dry-run]`

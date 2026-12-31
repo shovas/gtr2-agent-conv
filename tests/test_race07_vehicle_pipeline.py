@@ -418,6 +418,64 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertIn("Sounds=outer.aud", text)
             self.assertTrue(pipeline.validate_output(dst)["ok"])
 
+    def test_include_without_final_newline_preserves_parent_line_boundary(self):
+        from source_vfs import SourceVFS
+
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            parent = root / "Driver.car"
+            child = root / "Zonda.inccar"
+            child.write_bytes(b"// final included comment")
+            parent.write_bytes(b"include=Zonda.inccar\r\nGenString=2\r\n")
+            expected = b"// final included comment\r\nGenString=2\r\n"
+            self.assertEqual(pipeline._expand_includes(parent, parent.read_bytes()),
+                             expected)
+
+            for ending in (b"\n", b"\r"):
+                parent.write_bytes(b"include=Zonda.inccar" + ending +
+                                   b"GenString=2" + ending)
+                self.assertEqual(
+                    pipeline._expand_includes(parent, parent.read_bytes()),
+                    b"// final included comment" + ending +
+                    b"GenString=2" + ending)
+            parent.write_bytes(b"include=Zonda.inccar\r\n")
+            self.assertEqual(pipeline._expand_includes(parent, parent.read_bytes()),
+                             b"// final included comment")
+            parent.write_bytes(b"include=Zonda.inccar\r\nGenString=2\r\n")
+
+            vfs = SourceVFS.from_source(
+                root, overlays={Path("Zonda.inccar"): b"// overlay comment"},
+                auto_embedded=False, prefer_overlay=True)
+            self.assertEqual(pipeline._expand_includes(
+                parent, parent.read_bytes(), vfs=vfs, rel=Path("Driver.car")),
+                b"// overlay comment\r\nGenString=2\r\n")
+            self.assertEqual(child.read_bytes(), b"// final included comment")
+
+            parent.write_bytes(b"include=Zonda.inccar\r\n\r\nGenString=2\r\n")
+            self.assertEqual(pipeline._expand_includes(parent, parent.read_bytes()),
+                             b"// final included comment\r\nGenString=2\r\n")
+            parent.write_bytes(b"include=Zonda.inccar\r\n  \r\nGenString=2\r\n")
+            self.assertEqual(pipeline._expand_includes(parent, parent.read_bytes()),
+                             b"// final included comment  \r\nGenString=2\r\n")
+            child.write_bytes(b"// already terminated\n")
+            parent.write_bytes(b"include=Zonda.inccar\r\n\r\nGenString=2\r\n")
+            self.assertEqual(pipeline._expand_includes(parent, parent.read_bytes()),
+                             b"// already terminated\n\r\nGenString=2\r\n")
+
+            inner = root / "inner.inccar"
+            outer = root / "outer.inccar"
+            inner.write_bytes(b"// nested comment")
+            outer.write_bytes(b"include=inner.inccar\r\nSounds=car.aud")
+            parent.write_bytes(b"include=outer.inccar\r\nGenString=2\r\n")
+            self.assertEqual(pipeline._expand_includes(parent, parent.read_bytes()),
+                             b"// nested comment\r\nSounds=car.aud\r\n"
+                             b"GenString=2\r\n")
+            nested_vfs = SourceVFS.from_source(root, auto_embedded=False)
+            self.assertEqual(pipeline._expand_includes(
+                parent, parent.read_bytes(), vfs=nested_vfs,
+                rel=Path("Driver.car")),
+                b"// nested comment\r\nSounds=car.aud\r\nGenString=2\r\n")
+
     def test_style_token_meshref_accepts_numbered_variants(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         template = _find_gtr2_gmt_template()
@@ -437,6 +495,142 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             names = {e.name.lower() for e in mas_tool.read_archive(
                 dst / "TinyCar.gtr")[1]}
             self.assertTrue({"wheel_style1.gmt", "wheel_style2.gmt"} <= names)
+
+    def test_selected_style_choices_fetch_only_unique_declared_donor(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            teams = Path(td) / "GameData" / "Teams"
+            src = teams / "STCC" / "TinyCar"
+            donor = teams / "WTCC_2007" / "Shared"
+            src.mkdir(parents=True)
+            donor.mkdir(parents=True)
+            (src / "WHEEL_STYLE2.gmt").write_bytes(template)
+            (src / "BODY.gmt").write_bytes(template)
+            (donor / "WHEEL_STYLE1.gmt").write_bytes(template)
+            (src / "TinyCar.cas").write_bytes(
+                b" SearchPath=<VEHDIR>WTCC_2007\\Shared\\\r\n"
+                b"  MeshFile=WHEEL_STYLE<1>.gmt\r\n"
+                b"  MeshFile=BODY.gmt\r\n")
+            for n in (1, 2):
+                (src / f"Driver{n}.car").write_bytes(
+                    f"Graphics=TinyCar.cas\r\nGenString={n}\r\n".encode("ascii"))
+
+            def build(label):
+                dst = Path(td) / label
+                result = pipeline.convert_car(src, dst)
+                meshes = {e.name.lower(): e.data for e in
+                          mas_tool.read_archive(dst / "TinyCar.gtr")[1]
+                          if e.name.lower().startswith("wheel_style") or
+                          e.name.lower() == "body.gmt"}
+                return result, meshes
+
+            source_before = {p: p.read_bytes() for p in
+                             (src / "WHEEL_STYLE2.gmt", src / "BODY.gmt",
+                              donor / "WHEEL_STYLE1.gmt")}
+            good, meshes = build("good")
+            self.assertEqual(good["unresolved_cas_refs"], [])
+            self.assertEqual(set(meshes), {"wheel_style1.gmt", "wheel_style2.gmt",
+                                           "body.gmt"})
+            self.assertEqual(meshes["wheel_style2.gmt"], template)
+            self.assertEqual(meshes["wheel_style1.gmt"], template)
+            self.assertEqual(meshes["body.gmt"], template)
+            self.assertEqual({p: p.read_bytes() for p in source_before}, source_before)
+            self.assertEqual(
+                [Path(r["source"]) for r in good["resolved_search"]
+                 if r["ref"].lower() == "wheel_style1.gmt"], [donor / "WHEEL_STYLE1.gmt"])
+
+            (donor / "WHEEL_STYLE1.gmt").unlink()
+            absent, meshes = build("absent")
+            self.assertIn("WHEEL_STYLE<1>.gmt", absent["unresolved_cas_refs"])
+            self.assertEqual(set(meshes), {"wheel_style2.gmt", "body.gmt"})
+
+            (donor / "WHEEL_STYLE1.gmt").write_bytes(template)
+            other = teams / "Other"
+            other.mkdir()
+            (other / "WHEEL_STYLE1.gmt").write_bytes(template)
+            (src / "TinyCar.cas").write_bytes(
+                b" SearchPath=<VEHDIR>WTCC_2007\\Shared\\\r\n"
+                b" SearchPath=<VEHDIR>Other\\\r\n"
+                b"  MeshFile=WHEEL_STYLE<1>.gmt\r\n"
+                b"  MeshFile=BODY.gmt\r\n")
+            ambiguous, meshes = build("ambiguous")
+            self.assertIn("WHEEL_STYLE<1>.gmt", ambiguous["unresolved_cas_refs"])
+            self.assertEqual(set(meshes), {"wheel_style2.gmt", "body.gmt"})
+
+    def test_selected_multi_position_style_and_unknown_consumers_veto(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            teams = Path(td) / "GameData" / "Teams"
+            src = teams / "TinyCar"
+            donor = teams / "Donor"
+            src.mkdir(parents=True)
+            donor.mkdir(parents=True)
+            (src / "BODY2.gmt").write_bytes(template)
+            (donor / "BODYAB.gmt").write_bytes(template)
+            (src / "TinyCar.cas").write_bytes(
+                b"SearchPath=<VEHDIR>Donor\\\r\n"
+                b"MeshFile=BODY<12>.gmt\r\n")
+            car = src / "Driver.car"
+            car.write_bytes(b"Graphics=TinyCar.cas\r\nGenString=AB\r\n")
+
+            def run(label):
+                dst = Path(td) / label
+                result = pipeline.convert_car(src, dst)
+                names = {e.name.lower() for e in mas_tool.read_archive(
+                    dst / "TinyCar.gtr")[1]}
+                return result, names
+
+            good, names = run("good")
+            self.assertEqual(good["unresolved_cas_refs"], [])
+            self.assertTrue({"body2.gmt", "bodyab.gmt"} <= names)
+
+            (donor / "BODYA_STYLEB.gmt").write_bytes(template)
+            (src / "TinyCar.cas").write_bytes(
+                b"SearchPath=<VEHDIR>Donor\\\r\n"
+                b"MeshFile=BODY<1>_STYLE<2>.gmt\r\n")
+            multiple, names = run("multiple-tokens")
+            self.assertEqual(multiple["unresolved_cas_refs"], [])
+            self.assertIn("bodya_styleb.gmt", names)
+            (src / "TinyCar.cas").write_bytes(
+                b"SearchPath=<VEHDIR>Donor\\\r\n"
+                b"MeshFile=BODY<12>.gmt\r\n")
+
+            car.write_bytes(b"Graphics=TinyCar.cas\r\nGenString=A\r\n")
+            short, names = run("short")
+            self.assertIn("BODY<12>.gmt", short["unresolved_cas_refs"])
+            self.assertIn("body2.gmt", names)
+            self.assertNotIn("bodyab.gmt", names)
+
+            car.write_bytes(b"Graphics=TinyCar.cas\r\nGenString=AB\r\n")
+            (donor / "BODYAB.gmt").unlink()
+            mas_tool.write_archive(src / "unmounted.mas", [mas_tool.Entry(
+                name="BODYAB.GMT", offset=0, size=len(template), zsize=0,
+                data=template)], mas_type=0)
+            unmounted, names = run("unmounted")
+            self.assertIn("BODY<12>.gmt", unmounted["unresolved_cas_refs"])
+            self.assertNotIn("bodyab.gmt", names)
+
+            (src / "TinyCar.cas").write_bytes(
+                b"SearchPath=<VEHDIR>Donor\\\r\n"
+                b"MASFile=unmounted.mas\r\n"
+                b"MeshFile=BODY<12>.gmt\r\n")
+            mounted, names = run("mounted")
+            self.assertEqual(mounted["unresolved_cas_refs"], [])
+            self.assertNotIn("bodyab.gmt", names)
+
+            (src / "TinyCar.cas").unlink()
+            for folder in ("A", "B"):
+                cas = src / folder / "TinyCar.cas"
+                cas.parent.mkdir()
+                cas.write_bytes(b"MeshFile=BODY<12>.gmt\r\n")
+            ambiguous, _ = run("ambiguous-consumer")
+            self.assertIn("BODY<12>.gmt", ambiguous["unresolved_cas_refs"])
 
     def test_style_token_midname_accepts_numbered_variants(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
