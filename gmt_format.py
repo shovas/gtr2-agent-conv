@@ -335,17 +335,28 @@ def _decode_texture_name_field(field: bytes, *, w0: int, w1: int) -> str:
     GSC/Reiza writers leave stale bytes after the NUL when a shorter pseudo
     texture name (e.g. ``MATH``) overwrites a longer name in place; the C
     string ends at the first NUL, so those trailing bytes are not active
-    texture references.  Only the explicit Race07 split form
-    ``BASE\\0DIGIT.EXT`` is joined.  In the alternate (24, 0xffffffff)
-    family, an already complete image name wins over a stale split suffix.
+    texture references. Explicit split forms are joined; standard record
+    one-digit image counters use the client's two-digit counter width. In the
+    alternate (24, 0xffffffff) family, an already complete image name wins
+    over a stale split suffix.
     """
     first, sep, rest = field.partition(b"\x00")
     if (w0 == 24 and w1 == 0xffffffff
             and first.upper().endswith(
                 (b".DDS", b".TGA", b".BMP", b".PNG", b".JPG", b".JPEG"))):
         return first.decode("latin-1", "replace").strip()
-    if sep and re.match(rb"^[0-9]+\.[A-Za-z0-9]+$", rest.rstrip(b"\x00")):
-        return (first + rest.rstrip(b"\x00")).decode("latin-1", "replace").strip()
+    suffix = rest.rstrip(b"\x00")
+    image_extensions = (b".DDS", b".TGA", b".BMP", b".PNG",
+                        b".JPG", b".JPEG")
+    if (sep and len(field) == 64 and len(rest) > len(suffix) and
+            (w0, w1) in ((0x20014, 6), (0, 1)) and
+            not first.upper().endswith(image_extensions)):
+        match = re.fullmatch(rb"([0-9])(\.(?:DDS|TGA|BMP|PNG|JPG|JPEG))",
+                             suffix, re.I)
+        if match:
+            return (first + b"0" + suffix).decode("latin-1", "replace").strip()
+    if sep and re.match(rb"^[0-9]+\.[A-Za-z0-9]+$", suffix):
+        return (first + suffix).decode("latin-1", "replace").strip()
     return first.decode("latin-1", "replace").strip()
 
 

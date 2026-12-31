@@ -446,7 +446,7 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 |---|---|---|---|
 | Quick | 680 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 680 tests, 0 failures/errors, 1 optional skip in 157.4 s. |
 | Normal | 909 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 909 tests, 0 failures/errors, 3 optional skips in 488.6 s under a registered 900 s cap. |
-| Full | 1,624 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,625 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -19963,8 +19963,9 @@ The opt-in full selected-CAS audit covers 159 selected CAS and parses
 **55,578/55,827 image-suffixed active reference occurrences**;
 249 unresolved refs span 15 names and 24 roots. Another 83
 extensionless active slots in ten roots are classified unsupported;
-they are already within the active-reference denominator and must
-not be added to 249. One root has both classes, giving 86/119
+they are within the broader active-slot total, outside the 55,827
+image-suffixed denominator, and must not be added to the 249 image
+misses. One root has both classes, giving 86/119
 strict-complete and 33 partial roots. There are zero ambiguous
 selected GMT/image slots, missing selected CAS/archives/GMTs, parse
 errors or material-record errors. These are selected-CAS/GMT
@@ -20059,3 +20060,134 @@ shape and keep one-digit, alternate, stale-suffix, ambiguous and
 unmounted controls. For now pivot to the next unblocked breadth item,
 the GTL selected-car material census; do not repeat the Honda
 one-root conversion without new lookup evidence.
+
+**Next ordered breadth card: GTL selected-car material census
+(registered 2026-12-30).** The archived `gtl_full_batch_20261215.json`
+establishes 29/29 model roots, 96 cars, 3,607 meshes and 13,903
+archive members with zero structural failures, but it sampled GMTs;
+there is no family-wide selected-CAS full car-material denominator.
+GTL's completed 11-root/25-layout track closure is a distinct category
+and should not be rerun for this card. Prefer a full selected-CAS audit
+over speculative image aliasing: it measures how much of this
+well-converted car family is actually dependency-complete and points to
+source-backed repairs. A runtime car drive is an alternative after
+offline gaps are classified, not a substitute for family coverage.
+
+Use the authoritative 29 exact baseline keys and read-only
+`GTLSteam/GameData/Teams` source (about 551 MiB). First run the relevant
+scoped quick gate; no shared-code normal tier is needed without a code
+change. Rebuild only `GTC-65/AC Shelby Cobra` in randomly named private
+scratch using `vehicle_batch.py --family gtl --exact-key ...
+--no-resume --jobs 1 --content-root <source Teams> --output-dir ...
+--report ...`, then run `vehicle_package_report.py <converted root>
+--full-material-closure --content-root <converted Teams> --json` as a
+separate selected-mount audit. Register the source hash list before and
+after. Pilot cap: 120 s conversion, 90 s audit, 256 MiB added scratch,
+≥4 GiB `/tmp` free. Require the prior 3 cars/162 meshes/577 members,
+zero hard package errors, complete selected CAS/GMT parsing, and
+documented missing/ambiguous/unsupported texture counts. An audit
+partial result is a measured finding, not a failed conversion.
+
+If coherent, run the remaining 28 exact keys in ≤5-root serial chunks,
+one worker, ≤180 s conversion total and ≤90 s/audit root (≤45 min
+family), ≤2 GiB incremental scratch and ≥4 GiB `/tmp` free. Archive
+compact and raw per-root audits, checkpoint each chunk, compare every
+root's structural counts to baseline and rehash source files. Preserve
+selected mount provenance and count GMT/image *occurrences*, not
+unique physical assets; classify strict collisions separately. Stop a
+root on source drift, identity or structural regression, missing/
+unreadable selected CAS/GMT, resource cap or timeout. Do not invent
+aliases from same-stem names or claim Wine/native playability from
+offline results. Update mission/matrix/limits and archive manifest,
+then commit coherent verified changes. Continue autonomously through
+all ordered steps as prerequisites, authorization, resources and
+evidence allow; if blocked, record the exact reason and move to the
+next eligible item without waiting for another planning run.
+
+**GTL Cobra pilot accepted (2026-12-30).** The scoped preconversion
+suite passed 72/72 in 53.0 s. A one-root private rebuild of
+`GTC-65/AC Shelby Cobra` passed the archived structural baseline:
+3 cars, 162 meshes, 577 converter archive members, zero hard package
+problems in 4.44 s. The separate selected-CAS full audit selected
+`AC_Cobra.cas`, parsed 123/123 referenced GMT occurrences, and
+resolved 1,475/1,556 active image-suffixed refs; 81 misses across
+seven names and 342 extensionless unsupported slots remain. The
+auditor exited 1 for incomplete material closure, with zero missing
+CAS/archives/GMT, ambiguity, parse or material-record errors; this is
+an accepted measured partial result. Scratch added ~57 MiB and `/tmp`
+had 8.5 GiB free. The source-before manifest covers 1,307 files,
+574,086,705 bytes and has SHA-256
+`9691e9f3e8568515401eabb10b4d72781a5712b1ffc893bcd82b41d366716839`.
+Continue the remaining 28 keys under the registered staged caps and
+rehash the source after the family audit. Do not infer runtime closure.
+
+**GTL staged checkpoint (2026-12-30).** The pilot plus eight subsequent
+exact roots passed their structural baselines and selected GMT parsing.
+The tenth root, `GTC-65/Renault Alpine A110`, also converted with zero
+hard package failures but its full selected audit reports 20 ambiguous
+GMT-name *occurrences*: four spindle names each occur five times in
+selected CAS resolution. Its 88/88 parsed GMT occurrences and
+1,095/1,397 resolved image refs are a partial measurement, not strict
+closure. Retain the raw report and withhold strict completeness for
+this root. Per the registered root-level stop rule, checkpoint the
+ambiguity and continue the other 19 keys without choosing a spindle
+winner. Reconsider only with selected archive order and byte/hash
+evidence, then a controlled loader discriminator if precedence still
+matters. Preserve per-root denominators and source hashes.
+
+**GTL full selected-car baseline and next decoder experiment
+(2026-12-30).** The 29 exact roots/96 cars retain every archived
+structural count with zero batch errors, invalid packages or hard
+package problems. The full selected-CAS audit covers 29 selected CAS,
+parses **2,474/2,474 referenced GMT occurrences**, and resolves
+**27,534/32,049 image-suffixed active reference occurrences**.
+There are 4,515 missing image refs across 106 exact names and 4,078
+separate extensionless unsupported slots; zero ambiguous image slots.
+Fifty-six selected GMT-name occurrences are ambiguous across roots,
+so only the safety car is strict complete. These counts are offline
+selected-CAS occurrences, not unique assets or runtime playability.
+The 1,307-file/574,086,705-byte source list retained its SHA-256
+manifest (`9691e9f3e8568515401eabb10b4d72781a5712b1ffc893bcd82b41d366716839`).
+Raw per-root audits, source hashes and aggregate are archived under
+`../gtr2-project-archive/conversion-reports/vehicles/gtl-car-selected.4xTvCS/`.
+
+The highest-value discriminating repair is **one-digit standard-record
+counter decoding**, not source aliasing. The selected Cobra wheel GMT
+has standard `(0x20014,6)` field `DUNLOP_TREAD\02.DDS`; the current
+parser requests `DUNLOP_TREAD2.DDS`, but the exact mounted
+`DUNLOP_TREAD02.DDS` equals the source `stex.gtl` member by SHA-256
+`67c72b34774dbf6ba653b06aa811f56029d2e0ea3e6ef311bad75b85cf8a21fd`.
+Ford Escort's standard `FORD_ESCORT_2DWHEEL_STYLE1\02.DDS` similarly
+has a mounted/source-identical `...STYLE102.DDS` member (SHA-256
+`df49115ef75241e531cd95ba39b742ffc67b6552579b4bd7466471814d0c4611`).
+The documented client standard-loader `%s%.2d%s` rule supports a
+counter candidate; whether every GTL model loads is still untested.
+An alternate `(24,0xffffffff)` record and a standard two-digit suffix
+must retain current semantics. Do not apply this to Honda's unproven
+three-digit split or to extensionless/light TGA↔BMP slots.
+
+Implementation agent owns only `gmt_format.py` and scoped
+`tests/test_gmt_format.py`; coordinator owns integration, archive and
+documentation. For an exactly one-digit numeric suffix followed by a
+recognized image extension and zero field padding, with standard
+record signature `(0x20014,6)` or `(0,1)` and a pre-NUL base lacking
+an image extension, decode the counter as two digits. Preserve other
+record families, complete names with stale suffix bytes, malformed
+fields, two/three-digit suffixes and raw GMT bytes. Test these
+positive and negative shapes, then quick first (≤300 s wall) and
+normal (≤900 s wall) because the shared parser changes. No full
+tier. After gates, re-audit only
+Cobra and Ford Escort from retained outputs; accept only if exact
+mounted source-backed candidates resolve, selected GMT counts and
+other previously resolved names do not regress, and the absent-name
+controls remain missing. Then rerun all 29 audits from retained
+outputs with no conversion and compare the 32,049 denominator,
+source hashes, residual categories and collision-withheld counts.
+Stop on test failure, field-shape collision, mounted ambiguity,
+denominator drift or any loss of previously resolved references.
+Archive the before/after raw reports, update matrix and mission,
+synchronize manifest, and commit. Continue autonomously through
+ordered steps within prerequisites and resources; on a blocker move
+to the next eligible breadth item.
+
+**GTL decoder reaudit (2026-12-31):** All 29 retained outputs were reaudited after quick 680/680 (154.3 s, one skip) and normal 909/909 (638.1 s, three skips), zero failures. Resolved image occurrences rose from 27,534 to **30,803/32,049**, leaving 1,246 image misses. The 4,078 extensionless slots and 56 ambiguous GMT occurrences remain; every root retained or improved its resolved count and the image denominator remained stable. Raw reports and aggregate are in `../gtr2-project-archive/conversion-reports/vehicles/gtl-car-selected.4xTvCS/post-decoder-summary.json`. This is offline audit evidence; runtime and fidelity remain unverified. Next: investigate exact provenance of the highest remaining image misses and ambiguous GMT selection, using bounded source-backed controls. Continue autonomously through eligible work.

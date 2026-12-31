@@ -14,6 +14,45 @@ import gmt_format  # noqa: E402
 
 
 class GmtFormatTest(unittest.TestCase):
+    def test_standard_one_digit_split_counter_shape_gate(self):
+        decode = gmt_format._decode_texture_name_field
+
+        def field(first: bytes, suffix: bytes) -> bytes:
+            return (first + b"\0" + suffix).ljust(64, b"\0")
+
+        for words in ((0x20014, 6), (0, 1)):
+            with self.subTest(words=words):
+                raw = field(b"DUNLOP_TREAD", b"2.DDS")
+                self.assertEqual(decode(raw, w0=words[0], w1=words[1]),
+                                 "DUNLOP_TREAD02.DDS")
+                self.assertEqual(raw, field(b"DUNLOP_TREAD", b"2.DDS"))
+                self.assertEqual(decode(field(b"STYLE1", b"2.BMP"),
+                                        w0=words[0], w1=words[1]),
+                                 "STYLE102.BMP")
+                self.assertEqual(decode(field(b"STYLE1", b"02.DDS"),
+                                        w0=words[0], w1=words[1]),
+                                 "STYLE102.DDS")
+                self.assertEqual(decode(field(b"STYLE1", b"002.DDS"),
+                                        w0=words[0], w1=words[1]),
+                                 "STYLE1002.DDS")
+                self.assertEqual(decode(field(b"STYLE1", b"2.MP3"),
+                                        w0=words[0], w1=words[1]),
+                                 "STYLE12.MP3")
+                self.assertEqual(decode(field(b"STYLE1", b"2.DDS\0JUNK"),
+                                        w0=words[0], w1=words[1]),
+                                 "STYLE1")
+                self.assertEqual(decode(field(b"STYLE1.DDS", b"2.DDS"),
+                                        w0=words[0], w1=words[1]),
+                                 "STYLE1.DDS2.DDS")
+                no_padding = b"X" * 58 + b"\0" + b"2.DDS"
+                self.assertEqual(len(no_padding), 64)
+                self.assertEqual(decode(no_padding, w0=words[0], w1=words[1]),
+                                 "X" * 58 + "2.DDS")
+        self.assertEqual(decode(field(b"STYLE1", b"2.DDS"),
+                                w0=24, w1=0xffffffff), "STYLE12.DDS")
+        self.assertEqual(decode(field(b"STYLE1", b"2.DDS"),
+                                w0=7, w1=8), "STYLE12.DDS")
+
     def test_texture_name_decoder_respects_alternate_family_complete_name(self):
         def name(field: bytes, w0: int, w1: int, gate: int = 2) -> str:
             raw = bytearray(gmt_format.MATERIAL_TEXCOUNT_OFF + 4 + 184)
