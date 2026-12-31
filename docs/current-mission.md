@@ -20364,3 +20364,40 @@ matched before/after. Raw reports and test logs are archived in
 Offline evidence only; Wine/native runtime and fidelity unverified.
 Next investigate GTL Corvette per-consumer mount semantics per the
 queued card. Continue autonomously within the registered guards.
+
+
+**BMW M3 Challenge selected-car census (registered 2026-12-31).**
+The archived structural baseline `bmw_full_batch_20261215.json` has
+`BMW/BMW M3` (16 cars, 52 meshes, 299 members) and
+`TrackVehicles/Safetycar` (1 car, five meshes, six members). Full
+selected-CAS material closure has not been recorded for this family.
+Use exact baseline keys, serial one worker, source SHA-256 before/after,
+≤120 s per conversion, ≤90 s per audit, ≤512 MiB scratch and ≥4 GiB
+free. Require unchanged structural counts, zero hard package errors,
+complete selected GMT parsing and explicit ambiguity/missing categories;
+stop on source drift, identity mismatch, unreadable mounts or resource
+limit. Archive raw reports, source manifest and aggregate; sync archive
+manifest and update mission/matrix, without runtime or fidelity claims.
+Unchanged code has prior passing quick/normal gates. Coordinator owns
+the census and docs. Continue to the next unblocked item autonomously.
+
+Corvette design review: source `.cas` is emitted once while existing
+per-vehicle variant machinery covers `.veh` rather than nested `.car`
+consumers. A possible future fix requires distinct CAS variants and
+`Graphics=` updates per consumer, with explicit-path/unique shared and
+missing/ambiguous controls. Do not assume nested TEAMDIR precedence;
+verify CAR-to-CAS behavior and per-consumer auditing before promotion.
+
+**BMW M3 Challenge census result (2026-12-31).** Both exact roots
+matched their prior structural counts: 17 cars, 57 meshes, 305 members
+and zero hard package errors. Full selected-CAS audits parsed 42/42
+referenced GMT occurrences and resolved 281/327 image occurrences.
+Safetycar is complete; BMW M3 has 46 unresolved image occurrences,
+with zero unsupported slots, ambiguous GMTs, missing selected
+archives/GMTs or parse errors. The 126-file/14,923,666-byte source
+SHA-256 list matched before/after. Raw evidence is archived in
+`../gtr2-project-archive/conversion-reports/vehicles/bmw-selected.EEMvvO/`.
+Offline results do not establish runtime playability or fidelity.
+Next trace the largest BMW image misses to exact selected/source mounts
+and compare them with existing rejected alias hypotheses; pivot if
+source evidence or loader semantics is missing. Continue autonomously.
