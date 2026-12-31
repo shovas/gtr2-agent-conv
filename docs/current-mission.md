@@ -20191,3 +20191,26 @@ ordered steps within prerequisites and resources; on a blocker move
 to the next eligible breadth item.
 
 **GTL decoder reaudit (2026-12-31):** All 29 retained outputs were reaudited after quick 680/680 (154.3 s, one skip) and normal 909/909 (638.1 s, three skips), zero failures. Resolved image occurrences rose from 27,534 to **30,803/32,049**, leaving 1,246 image misses. The 4,078 extensionless slots and 56 ambiguous GMT occurrences remain; every root retained or improved its resolved count and the image denominator remained stable. Raw reports and aggregate are in `../gtr2-project-archive/conversion-reports/vehicles/gtl-car-selected.4xTvCS/post-decoder-summary.json`. This is offline audit evidence; runtime and fidelity remain unverified. Next: investigate exact provenance of the highest remaining image misses and ambiguous GMT selection, using bounded source-backed controls. Continue autonomously through eligible work.
+
+
+**GTL disc counter discriminator (2026-12-31).** The largest remaining
+image miss is `DISC_50.DDS`: 295 occurrences across 17 roots. Read-only
+Cobra inspection found `DISC_5\0` followed by `0.DDS` in the selected
+wheel GMT at offset 72254, with record words `(0x20094, 3, 3, 3)`.
+Selected `stex.gtr` and source `stex.gtl` both contain `DISC_500.DDS`,
+`DISC_501.DDS`, and `DISC_502.DDS`, with matching hashes respectively
+`a8ac96ada68315f86c9043fcb3a915b030a083dd18e0075f579cc02a0d1f3a47`,
+`d93f467bcb49a2f263d1858e94ec29648becf1c6d0fbf8890b1a3da0d350445b`,
+and `e77661471723e548c8870379d143299418b440cb04feed425f0cb948b1d1240a`.
+A search of `docs/format-findings.md`, indexed topic files and
+`gmt_format.py` found no documented `0x20094` loader rule. These
+images are distinct, so choosing one as a generic alias would be
+unjustified. Reconsider decoding only after a controlled loader lookup
+or equivalent evidence establishes the counter behavior for this exact
+record family. Next, compare other residual names and selected source
+mounts; prioritize a source-backed candidate that does not require
+unknown loader precedence. Bound read-only inspection to 90 seconds per
+case; record exact fields, mounts, hashes, controls and confidence.
+Before any code change register tests, acceptance and regression gates.
+Continue through eligible ordered work autonomously; if this case is
+blocked, preserve the evidence and move to the next candidate.
