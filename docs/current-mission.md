@@ -20265,3 +20265,62 @@ selected consumers and external mounts, and registering a controlled
 client lookup comparison. Avoid using the track remapper as-is. Pivot
 to another source-backed residual while these conditions remain open;
 continue autonomously within the existing resource and runtime guards.
+
+
+**Volvo selected-car material census card (2026-12-31).** Archived
+`volvo_full_batch_20261216.json` reports eight roots/16 cars, 444
+meshes and 962 members; sampled audits do not establish full selected
+material closure. Prefer a serial selected-CAS census to speculative
+GTL aliasing while loader evidence is missing. Start with exact
+`Volvo_C30` (six cars, 67 meshes, 143 members), then expand to all eight
+exact baseline keys only if the pilot matches those counts and has no
+hard package or selected mount/GMT parsing errors. Coordinator owns
+execution, source hashes, reports and docs. One worker; cap pilot
+conversion 120 s, audit 90 s, total output 1 GiB, and retain ≥4 GiB
+free in `/tmp`; stop on source drift, identity/count mismatch, ambiguous
+mounts, parsing failures or resource limit. Classify missing images
+and unsupported slots without treating them as successful closure.
+Archive compact and raw reports, source before/after SHA-256 lists,
+sync the archive manifest and update this queue/matrix. No runtime or
+fidelity claim follows. Existing quick and normal gates on unchanged
+code passed 680 and 909 tests respectively on 2026-12-30; do not rerun
+them without a code change. Continue autonomously through the pilot,
+remaining roots and subsequent source-backed fixes where evidence and
+guards permit.
+
+**Volvo C30 pilot accepted (2026-12-31).** Exact C30 conversion
+matched the baseline six cars, 67 meshes and 143 members with zero
+hard package problems. Selected `C30.cas` parsed 69/69 referenced
+GMTs and resolved 351/351 active image refs, with no unsupported slots
+or missing/ambiguous selected mounts. Continue the remaining seven
+roots under the registered bounds; report per-root partial closure
+without implying runtime acceptance.
+
+**Queued GTL Corvette per-car mount investigation.** Source CAS uses
+unqualified `CHEVROLET_CORVETTE65_CPIT_TEX.GTL`, but converted shared
+CAS hardcodes the `801` driver directory for all seven selected cars.
+The 801 archive lacks `CHEVROLET_CORVETTE65_ROLLCAGE.DDS`; six other
+driver archives contain exact names with divergent bytes. The VFS
+basename fallback in `race07_vehicle_to_gtr2.py` may select a target
+even when reported ambiguous. Do not choose a donor. After Volvo,
+verify CAR/CAS TEAMDIR runtime semantics and consider per-consumer CAS
+generation against preserving unqualified search. Register a scoped
+fixture with two distinct per-driver archives, explicit path and shared
+controls, per-consumer audit, quick/normal gates and source hash checks
+before any shared converter change. Stop on unresolved loader ordering
+or cross-driver leakage; preserve all selected driver variants.
+
+**Volvo full selected-car census (2026-12-31).** All eight exact
+roots/16 cars match the archived structural counts with zero hard
+package problems. The full selected-CAS audit parsed 498/498 referenced
+GMT occurrences and resolved 2,878/2,883 active image occurrences;
+seven roots are strictly complete, and Volvo S60 has five misses for
+`PI STEERINGDASH_REDLIGHT01.DDS` in `S60_Motec.gmt`. There are zero
+unsupported slots and no missing or ambiguous selected archives/GMTs.
+The 1,051-file/93,188,968-byte source SHA-256 list matched before and
+after. Compact/raw reports and source manifest are archived in
+`../gtr2-project-archive/conversion-reports/vehicles/volvo-selected.WZtCUk/`.
+These are offline occurrence counts, not runtime or fidelity acceptance.
+Next inspect the five S60 references and exact selected/source image
+provenance; if no safe source-backed repair exists, pivot to the queued
+GTL Corvette per-consumer mount investigation. Continue autonomously.
