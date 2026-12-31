@@ -2265,6 +2265,18 @@ Race07 GMTs required fixing three texture-record issues beyond §15:
   `BMW_320si_WHEEL_STYLE1/12.DDS`). Car-number-prefixed DDS files also
   register their unprefixed alias on packing.
 
+**2026-12-30 Honda three-digit split limit.** The WTCC_2006 Honda LF
+spindle GMT has a standard-family `(0x20014, 6, 6, 6)` record at
+decrypted offset 6776 with `HONDA_ACCORD_WHEEL_STYLE1\0102.DDS` in its
+64-byte name field. One-root converted output preserves that field and
+the selected local archive contains `...STYLE102.dds`. The current
+offline auditor concatenates the field into `...STYLE1102.DDS` and
+reports a miss. The client lookup for this *three-digit* suffix was
+not observed; the one-digit loader behavior above does not establish
+it. Keep the miss conservative until a controlled lookup test. Exact
+field hex, hashes, control record and package counts are in
+`../gtr2-project-archive/conversion-reports/vehicles/race07-selected-material.6Qf576/honda-split-lookup-discriminator.json`.
+
 **Layout trap (not a converter bug):** the sandbox PLR loaded
 `NTHockenheim.TRK` while the driver followed `GPHockenheim.AIW`; the
 GP line crosses an NT tyre wall at (366,185), producing a

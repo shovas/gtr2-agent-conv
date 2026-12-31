@@ -20015,3 +20015,47 @@ starting with a GTL selected-car material census against its 29-root/
 autonomously as far as prerequisites, authorization, resources and
 evidence allow; record exact blockers and move to the next eligible
 item without waiting for another planning run.
+
+**Honda read-only discriminator result and one-root output gate
+(2026-12-30).** The WTCC_2006 Honda source
+`HONDA_ACCORD_EURO_R_HUB_SPINDLE_LF_A.gmt` decrypts to a 7,744-byte
+GMT. Its 64-byte field at offset 6776 starts
+`HONDA_ACCORD_WHEEL_STYLE1\0102.DDS` and its record words are
+`(0x20014, 6, 6, 6)`. The current auditor concatenates
+`STYLE1102.DDS`, but §16's standard-family loader rule points to
+`STYLE102.DDS`; the selected package report independently lists that
+exact image in the mounted local archive and as a loose file. An
+intact `STYLE1_R.DDS`, intact body image, and alternate `BFA\03.DDS`
+record provide controls. No output bytes or client lookup were
+observed in this pass. Register a one-root private conversion of
+`WTCC_2006/Honda Accord Teams` solely to inspect the converted LF
+spindle field and control records: ≤120 s, one worker, ≤256 MiB added
+scratch, ≥4 GiB `/tmp` free, read-only source, and no family refresh.
+Require converted field/params to match source for the standard
+record, intact control unchanged, alternate converter behavior per
+§16, two cars and zero hard package issues. If any fails, stop and
+record the raw difference. If all pass, proceed with a narrowly
+shape-gated decoder correction and tests; no runtime claim follows.
+
+**Honda output gate accepted; lookup decision deferred (2026-12-30).**
+The one-root private batch converted 2/2 cars, 78 meshes and 150
+archive members in 6.55 s with zero hard package problems. Source
+decryption and output readback match the exact 64-byte standard field
+and four parameter words at offset 6776; the archive member equals
+the loose output GMT. The selected archive also contains
+`HONDA_ACCORD_WHEEL_STYLE102.dds`; the intact wheel-name control is
+preserved and the alternate backfire field is converted to `BFA3.DDS`
+with `(24, 0xffffffff, 1, 16)`. Compact raw evidence and the batch
+report are archived as `honda-split-lookup-discriminator.json` and
+`honda-one-root-batch.json` in the Race 07 evidence directory.
+Independent review found that §16's client observation proves a
+one-digit standard split rule but not the loader's lookup for this
+three-digit `STYLE1\0102.DDS` shape. Candidate availability alone
+cannot promote the 40 Honda misses; the 249/55,827 baseline remains
+unchanged. Reconsider a decoder correction only after a controlled
+GTR2 lookup trace or equivalent loader evidence proves the exact
+three-digit rule. Then gate any correction to this standard-record
+shape and keep one-digit, alternate, stale-suffix, ambiguous and
+unmounted controls. For now pivot to the next unblocked breadth item,
+the GTL selected-car material census; do not repeat the Honda
+one-root conversion without new lookup evidence.
