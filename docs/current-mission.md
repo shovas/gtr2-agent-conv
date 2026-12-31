@@ -20214,3 +20214,30 @@ case; record exact fields, mounts, hashes, controls and confidence.
 Before any code change register tests, acceptance and regression gates.
 Continue through eligible ordered work autonomously; if this case is
 blocked, preserve the evidence and move to the next candidate.
+
+
+**GTL Alfa GTA extension candidate (2026-12-31).** The post-decoder
+audit reports 84 missing `ALFA_GTA_2DWHEEL_STYLE202.TGA` occurrences
+and 36 `ALFA_GTA_WHEEL_STYLE202.TGA` occurrences. Selected
+`ALFA_GTA_WHEELS.gtr::ALFA_GTA_WHEEL_LF_A_STYLE2.GMT` has split field
+`ALFA_GTA_2DWHEEL_STYLE2\0` + `2.TGA` at offset 59256, signature
+`(0x20014,6,3,3)`. The selected archive and source
+`ALFA_GTA_WHEELS.GTL` contain identical same-stem DDS candidates with
+SHA-256 `8603de187e9d63c0352f5241b01f19dcb2019c21a2ddb55fde5410e099cf8698`
+and `8b5bb4219f637b2cb6c36be06fd9a498a0c79db95788fb777c008d2e5a991fb1`;
+no exact TGA names exist in that source archive. Existing GTL track
+postpass `_rf1_texture_extension_postpass` uses TRK-selected mounts, so
+it cannot establish CAR/CAS mount behavior by itself.
+
+Next bounded work: inspect every selected Alfa CAS mount and GenString
+consumer for exact-name veto, unique DDS candidate and source/output
+byte identity; parse DDS and retain the split field structure. Compare
+a source-backed field extension rewrite against copying a TGA payload,
+which would require real format conversion. Register a one-root private
+pilot with quick then normal tests for any shared implementation,
+source hash before/after, exact selected mount controls, 120 s/root
+and 256 MiB scratch, and a stop on ambiguity or non-target field drift.
+Do not modify split fields until evidence establishes how the target
+loader constructs the final extension and candidates for all selected
+consumers. If unproven, preserve the report and pivot to another
+source-backed residual; continue autonomously within resource guards.
