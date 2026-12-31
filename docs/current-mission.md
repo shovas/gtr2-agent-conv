@@ -20462,3 +20462,56 @@ the evidence for real mappings. Raw reports and logs are archived in
 `../gtr2-project-archive/conversion-reports/vehicles/gtl-car-selected.4xTvCS/`.
 No target client or fidelity claim follows; controlled runtime and
 individual real-car material audit remain next. Continue autonomously.
+
+
+**Next ordered work: Corvette real-car selected audit (planned
+2026-12-31).** The seven generated CAS variants have synthetic
+per-consumer checks and real CAR/CAS readback; the 462-GMT combined
+audit does not independently verify each real consumer. This is the
+highest-value unblocked next gate for the current converter change.
+A Wine comparison is important but the prior i386 Vulkan initialization
+failure blocks reusing that runtime cell without new environment
+evidence. A further useful alternative is GTR1 Saleen driver texture
+provenance, but 008 normal/ultra candidates differ and must not be
+chosen until per-consumer evidence exists.
+
+1. Coordinator owns the retained output and evidence; a read-only
+   investigator may independently review per-car mount mappings. Verify
+   the retained private package identity against the last pilot and
+   source SHA-256 manifest before use. If absent or mismatched, register
+   a separate rebuild (≤120 s, one worker, ≤512 MiB, ≥4 GiB `/tmp`
+   free) after checking resource limits; do not use stale output.
+2. For each CAR 801/804/821/854/858/888/900 invoke
+   `vehicle_package_report._full_cas_material_closure(package, [car],
+   basename_index)` using the same casefolded package/content-root index
+   construction as `audit_vehicle_package`; see
+   `tests/test_race07_vehicle_pipeline.py:1557`. This is read-only and
+   does not require a copy or game launch. Cap at 90 s per car and
+   15 min total. Save one raw JSON per consumer in task-owned scratch.
+3. Independently inspect each CAR Graphics path and verify that the
+   package-root direct path exists, selects exactly its expected unique
+   CAS, and that CAS mounts only its own numbered cockpit archive.
+   Compare selected archive hashes with that driver's source/converted
+   archive; report any differing payloads, missing or ambiguous mounts,
+   and selected GenStrings. The auditor has basename fallback, so a
+   successful audit alone does not prove client lookup.
+4. Accept the offline gate only if all seven CAS and intended archives
+   resolve without cross-driver leakage, missing/ambiguous selected CAS,
+   archive/GMT or parse/material errors, and all selected GMTs parse.
+   Record image misses and unsupported slots separately: 801 itself
+   lacks the rollcage image, so material completeness is not assumed.
+   Compare per-car sums with the combined 462 GMT / 4,588 image / 4,382
+   resolved occurrences only after reconciling selected GenStrings;
+   explain any difference rather than forcing equality. Stop and preserve
+   evidence on path ambiguity, source drift, cross-driver mount or
+   resource cap.
+5. Archive raw per-car reports and compact mapping/hash summary, sync
+   archive MANIFEST/README after all evidence writes, update mission
+   and relevant docs; commit the coherent result. This is offline only.
+   For later runtime work, recheck the canonical Wine environment and
+   i386 Vulkan blocker before registering fresh success/stop criteria;
+   do not repeat a failed cell without materially new evidence. If
+   this audit blocks, record the exact issue and pivot to the bounded
+   Saleen 007/008 archive/source hash and quality-level investigation.
+   Continue through ordered steps autonomously as prerequisites,
+   authorization, resources and evidence allow.
