@@ -20532,3 +20532,49 @@ client path behavior or visual fidelity. Next recheck canonical Wine
 environment and the prior i386 Vulkan blocker before registering any
 runtime experiment; pivot to Saleen source/quality provenance if the
 blocker remains. Continue autonomously within registered guards.
+
+
+**Next ordered work: retain per-car CAS provenance in batch reports
+(planned 2026-12-31).** The new per-consumer CAS converter emits
+`car_cas_variants` containing each CAR, source/target CAS and selected
+archive hashes, but `vehicle_batch._compact_report` drops it. This made
+the real Corvette pilot initially appear to produce zero variants, and
+prevents downstream batch reports from explaining which livery archive
+was selected. The seven-car independent audit is complete; improve
+reporting before claiming more coverage. This is a cross-family
+observability fix, not a runtime or fidelity change.
+
+Implementation ownership: one agent owns `vehicle_batch.py` and
+`tests/test_vehicle_batch.py`; coordinator owns integration, mission,
+archive and docs. Add `car_cas_variant_count` and a bounded
+`car_cas_variants` sample consistent with existing compact-report
+limits (10 entries), plus an explicit omitted/truncation count. Preserve
+source-relative vehicle/CAS/archive paths and SHA-256; reject or omit
+absolute or escaping paths if encountered rather than exposing host
+locations. Preserve legacy absent-field behavior and do not alter
+conversion output. Test absent/empty, seven distinct mappings, over-10
+truncation, nested archive data, JSON roundtrip and resume/older report
+compatibility. Quick first ≤300 s and normal ≤900 s (shared batch code);
+no full tier. Stop on schema regression, unsafe paths or failed tests.
+
+After gates, perform one exact Corvette private rebuild (≤120 s, one
+worker, ≤512 MiB output, ≥4 GiB `/tmp` free); compare all output file
+hashes to the prior accepted seven-CAS package, source tree hash list
+to the 1,307-file baseline, and the seven reported source/target
+archive mappings to direct CAR/CAS readback. Require seven entries,
+zero truncation and no output drift. Archive compact report and
+comparison evidence, sync archive MANIFEST/README, update mission and
+user-facing documentation if appropriate, and commit the coherent
+verified change. If the pilot blocks, preserve evidence and move to
+the next eligible work. No runtime or fidelity promotion follows.
+
+**Following queue:** investigate GTR1 Saleen 007/008 livery mounting
+using selected CAR/CAS and target stock conventions. 008 normal and
+ultra BODY1 payloads differ (1024×512 SHA-256
+`dbfb1494689b179af329fdac70dc23c7e70374e20f43fea147588e94a3dd783e`;
+2048×1024 SHA-256
+`6fa0a1bb0607706c73cefc875c40aa3f9993ab0431e01e04e52ef196b093f1d6`).
+Quality selection remains inferred; require documented loader behavior
+or a controlled client lookup before choosing either. Continue through
+ordered steps autonomously as prerequisites, authorization, resources
+and evidence allow; do not wait for another planning run.
