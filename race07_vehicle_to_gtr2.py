@@ -3412,6 +3412,97 @@ def convert_car(source: str | Path, target: str | Path,
                 vfs=vfs, rel=rel)
         report["car_stubs"] += 1
 
+    # A shared source CAS may refer to different same-named archives in the
+    # consuming CARs' team directories.  Specialize only when each consumer
+    # has an exact local candidate and the source archive bytes differ.
+    car_cas_variants: dict[Path, list[tuple[Path, Path]]] = {}
+    car_cas_targets: dict[Path, Path] = {}
+    car_cas_expected_mounts: dict[Path, dict[str, Path]] = {}
+    consumers_by_cas: dict[Path, list[Path]] = {}
+    uncertain_car_refs: list[Path] = []
+    for car_rel, payload in car_files.items():
+        refs = re.findall(r"(?im)^[^\S\r\n]*Graphics[^\S\r\n]*=[^\S\r\n]*([^\r\n]+)",
+                          payload.decode("latin-1"))
+        if len(refs) != 1:
+            uncertain_car_refs.append(car_rel)
+            continue
+        raw = _clean_ref_value(refs[0])
+        target = _find_source_config_ref(configs, raw, car_rel)
+        if target is not None and target.suffix.lower() == ".cas":
+            # A basename-only fallback cannot identify one of several CASes.
+            same_name = [p for p in configs if p.name.lower() == target.name.lower()
+                         and p.suffix.lower() == ".cas"]
+            if len(same_name) == 1:
+                consumers_by_cas.setdefault(target, []).append(car_rel)
+            else:
+                uncertain_car_refs.append(car_rel)
+        else:
+            uncertain_car_refs.append(car_rel)
+
+    reserved_cas = {p.as_posix().lower() for p in configs}
+    reserved_cas.update(p.as_posix().lower() for p in target_rel_of.values())
+    reserved_cas_names = {p.name.lower() for p in configs if p.suffix.lower() in (".cas", ".gen")}
+    for cas_rel, consumers in consumers_by_cas.items():
+        if len(consumers) < 2:
+            continue
+        text = configs[cas_rel].decode("latin-1")
+        refs = []
+        for raw in re.findall(r"(?im)^[^\S\r\n]*MASFile[^\S\r\n]*=[^\S\r\n]*([^\r\n]+)", text):
+            ref = _clean_ref_value(raw).replace("\\", "/")
+            if "/" not in ref and len(mas_by_name.get(ref.lower(), [])) > 1:
+                refs.append(ref)
+        if not refs:
+            continue
+        selections: dict[Path, list[tuple[str, Path, str]]] = {}
+        for car_rel in consumers:
+            chosen = []
+            for ref in refs:
+                entry, info = vfs.lookup(ref, from_rel=car_rel,
+                                         allow_basename_fallback=False)
+                # Require direct team ownership, rather than an ancestor or
+                # lexical basename fallback whose winner is not proven.
+                if entry is None or entry.rel.parent.as_posix().lower() != car_rel.parent.as_posix().lower():
+                    continue
+                if any(note.lower().startswith(entry.rel.as_posix().lower() + ":")
+                       for note in vfs.collisions):
+                    raise ValueError(f"ambiguous case-colliding team archive: {entry.rel}")
+                chosen.append((ref, entry.rel, hashlib.sha256(entry.read()).hexdigest()))
+            selections[car_rel] = chosen
+        if any(len(selections[c]) != len(refs) for c in consumers):
+            raise ValueError(f"unresolved per-car archive ambiguity in {cas_rel}")
+        if not any(len({dict((ref.lower(), digest) for ref, _path, digest in selections[c])[ref.lower()]
+                        for c in consumers}) > 1 for ref in refs):
+            continue
+        if uncertain_car_refs:
+            raise ValueError(f"uncertain CAR Graphics consumers: {uncertain_car_refs}")
+        jobs = []
+        for car_rel in sorted(consumers, key=lambda p: p.as_posix().lower()):
+            basename = re.sub(r"[^A-Za-z0-9_.-]+", "_", car_rel.stem) or "car"
+            target = cas_rel.with_name(f"{cas_rel.stem}__{basename}.cas")
+            n = 1
+            while (target.as_posix().lower() in reserved_cas or
+                   target.name.lower() in reserved_cas_names):
+                n += 1
+                target = cas_rel.with_name(f"{cas_rel.stem}__{basename}_{n}.cas")
+            reserved_cas.add(target.as_posix().lower())
+            reserved_cas_names.add(target.name.lower())
+            car_cas_targets[car_rel] = target
+            expected = {}
+            for ref, source_rel, _digest in selections[car_rel]:
+                mapped = mas_by_rel.get(source_rel.as_posix().lower())
+                if mapped is None:
+                    raise ValueError(f"missing converted team archive for {source_rel}")
+                expected[ref.lower()] = mapped
+            car_cas_expected_mounts[target] = expected
+            jobs.append((target, car_rel))
+            report.setdefault("car_cas_variants", []).append({
+                "vehicle": car_rel.as_posix(), "source": cas_rel.as_posix(),
+                "target": target.as_posix(),
+                "archives": [{"ref": ref, "source": path.as_posix(), "sha256": digest}
+                             for ref, path, digest in selections[car_rel]],
+            })
+        car_cas_variants[cas_rel] = jobs
+
     # External shared MAS references (e.g. vehicle_commonmaps.mas) are
     # converted once per target tree and mapped to a local .gtr.
     used_archive_rel = {p.as_posix().lower() for p in mas_by_rel.values()}
@@ -3726,6 +3817,16 @@ def convert_car(source: str | Path, target: str | Path,
     for rel, data in car_files.items():
         text_car = data.decode("latin-1", errors="replace")
         text_car, ext_rewrites = _rewrite_car_external_refs(text_car, rel)
+        if rel in car_cas_targets:
+            target = car_cas_targets[rel].as_posix().replace("/", "\\")
+            def replace_graphics(match):
+                value, trailing = _split_gdb_parts(match.group(3))
+                quote = '"' if value.strip().startswith('"') and value.strip().endswith('"') else ''
+                return match.group(1) + match.group(2) + quote + target + quote + trailing
+            text_car, changed = re.subn(r"(?im)^([^\S\r\n]*Graphics)([^\S\r\n]*=[^\S\r\n]*)([^\r\n]*)", replace_graphics, text_car)
+            if changed != 1:
+                raise ValueError(f"unsafe Graphics mapping in {rel}")
+            data = text_car.encode("latin-1")
         if ext_rewrites:
             report["resolved_external_car_refs"].append({
                 "file": rel.as_posix(), "rewritten": ext_rewrites})
@@ -3896,6 +3997,8 @@ def convert_car(source: str | Path, target: str | Path,
         suffix = rel.suffix.lower()
         if suffix == ".cas":
             cas_sources.append((rel, rel, data, False, {}, None))
+            for target_rel, car_rel in car_cas_variants.get(rel, []):
+                cas_sources.append((rel, target_rel, data, False, {}, car_rel))
         elif suffix == ".gen":
             if has_veh and referenced_gens and rel not in referenced_gens:
                 report["skipped_unreferenced_gen"] += 1
@@ -3973,6 +4076,18 @@ def convert_car(source: str | Path, target: str | Path,
         mas_context = veh_rel if veh_rel is not None else src_rel
         text = _rewrite_masfile_refs(
             text, mas_context, _cas_search_dirs(src, text))
+        if target_rel in car_cas_expected_mounts:
+            original_refs = [_clean_ref_value(v).replace("\\", "/").lower()
+                             for v in re.findall(r"(?im)^[^\S\r\n]*MASFile[^\S\r\n]*=[^\S\r\n]*([^\r\n]+)",
+                                                 data.decode("latin-1"))]
+            rewritten_refs = [_clean_ref_value(v).replace("\\", "/").lower()
+                              for v in re.findall(r"(?im)^[^\S\r\n]*MASFile[^\S\r\n]*=[^\S\r\n]*([^\r\n]+)", text)]
+            if len(original_refs) != len(rewritten_refs):
+                raise ValueError(f"CAS mount count changed for {target_rel}")
+            for before, after in zip(original_refs, rewritten_refs):
+                expected = car_cas_expected_mounts[target_rel].get(before)
+                if expected is not None and after != expected.as_posix().lower():
+                    raise ValueError(f"CAS mount drift for {target_rel}: {before} -> {after}")
         text = _rewrite_mesh_extensions(text)
         declared_search_text = text
         space_texture_cas_dirs.append(_cas_search_dirs(src, declared_search_text))

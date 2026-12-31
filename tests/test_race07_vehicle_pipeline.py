@@ -1508,6 +1508,162 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertTrue(any(
                 r["ref"] == "common.mas" for r in report["resolved_mas_refs"]))
 
+    def test_car_consumers_get_isolated_cas_for_divergent_team_archives(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        from collections import defaultdict
+        from vehicle_package_report import _full_cas_material_closure
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            src = Path(td) / "Tiny"
+            src.mkdir()
+            (src / "body.gmt").write_bytes(template)
+            (src / "Tiny.cas").write_bytes(
+                b"SearchPath=<TEAMDIR>\r\nMASFile=team.mas\r\nMeshFile=body.gmt\r\n")
+
+            (src / "shared.inccar").write_bytes(
+                b'Graphics="Tiny.cas" // shared source\r\n')
+            # A pre-existing case-insensitive name cannot be overwritten.
+            (src / "TINY__DRIVER.CAS").write_bytes(b"// collision guard\r\n")
+            for team, value in (("A", b"red"), ("B", b"blue")):
+                (src / team).mkdir()
+                mas_tool.write_archive(src / team / "team.mas", [
+                    mas_tool.Entry(name="colour.bin", offset=0, size=len(value),
+                                   zsize=0, data=value)], mas_type=0)
+                (src / team / "Driver.car").write_bytes(
+                    b"include=..\\shared.inccar\r\nNumber=1\r\n// keep me\r\n")
+            dst = Path(td) / "out"
+            report = pipeline.convert_car(src, dst, auto_embedded=False)
+            variants = report["car_cas_variants"]
+            self.assertEqual(len(variants), 2)
+            self.assertEqual(len({v["target"].lower() for v in variants}), 2)
+            self.assertNotIn("tiny__driver.cas", {v["target"].lower() for v in variants})
+            for team in ("A", "B"):
+                car = (dst / team / "Driver.car").read_text(encoding="latin-1")
+                variant = next(v for v in variants if v["vehicle"].startswith(team + "/"))
+                self.assertIn('Graphics="' + Path(variant["target"]).name + '" // shared source', car)
+                self.assertIn("// keep me", car)
+                cas = (dst / variant["target"]).read_text(encoding="latin-1")
+                self.assertIn("MASFile=" + team + "\\team.gtr", cas)
+                self.assertNotIn("MASFile=" + ("B" if team == "A" else "A") + "\\team.gtr", cas)
+                self.assertEqual(variant["archives"][0]["source"], team + "/team.mas")
+
+            index = defaultdict(list)
+            for path in dst.rglob("*"):
+                if path.is_file():
+                    index[path.name.lower()].append(path)
+            for team in ("A", "B"):
+                single = _full_cas_material_closure(dst, [dst / team / "Driver.car"], index)
+                self.assertEqual(len(single["selected_cas"]), 1)
+                self.assertFalse(single["missing_selected_cas"])
+                self.assertFalse(single["missing_archives"])
+                mounted = {Path(m["path"]).resolve() for m in single["mounted_archives"]}
+                self.assertIn((dst / team / "team.gtr").resolve(), mounted)
+                self.assertNotIn((dst / ("B" if team == "A" else "A") / "team.gtr").resolve(), mounted)
+            both = _full_cas_material_closure(
+                dst, [dst / "A" / "Driver.car", dst / "B" / "Driver.car"], index)
+            self.assertEqual(len(both["selected_cas"]), 2)
+            self.assertFalse(both["missing_archives"])
+
+            # If the later resolver selects a different archive than the
+            # planned source entry, reject the package rather than publish it.
+            from source_vfs import SourceVFS
+            original_lookup = SourceVFS.lookup
+            calls = []
+            def drifted_lookup(vfs, ref, from_rel=None, **kwargs):
+                if str(ref).lower() == "team.mas" and str(from_rel).replace("\\", "/") == "A/Driver.car":
+                    calls.append(1)
+                    if len(calls) == 2:
+                        return original_lookup(vfs, ref, from_rel=Path("B/Driver.car"), **kwargs)
+                return original_lookup(vfs, ref, from_rel=from_rel, **kwargs)
+            with mock.patch.object(SourceVFS, "lookup", drifted_lookup):
+                with self.assertRaisesRegex(ValueError, "CAS mount drift"):
+                    pipeline.convert_car(src, Path(td) / "drift", auto_embedded=False)
+
+            # A nested source CAS requires the generated CAR Graphics value
+            # to retain the target's package-relative parent directory.
+            nested_dir = src / "Configs"
+            nested_dir.mkdir()
+            cas_bytes = (src / "Tiny.cas").read_bytes()
+            (src / "Tiny.cas").unlink()
+            (nested_dir / "Tiny.cas").write_bytes(cas_bytes)
+            (src / "shared.inccar").write_bytes(
+                b'Graphics="Configs\\Tiny.cas" // shared source\r\n')
+            nested_dst = Path(td) / "nested"
+            nested = pipeline.convert_car(src, nested_dst, auto_embedded=False)
+            for v in nested["car_cas_variants"]:
+                car = (nested_dst / v["vehicle"]).read_text(encoding="latin-1")
+                self.assertIn('Graphics="' + v["target"].replace("/", "\\") + '"', car)
+                self.assertTrue((nested_dst / v["target"]).is_file())
+            nested_index = defaultdict(list)
+            for path in nested_dst.rglob("*"):
+                if path.is_file():
+                    nested_index[path.name.lower()].append(path)
+            nested_audit = _full_cas_material_closure(
+                nested_dst, [nested_dst / "A" / "Driver.car", nested_dst / "B" / "Driver.car"],
+                nested_index)
+            self.assertEqual(len(nested_audit["selected_cas"]), 2)
+            self.assertFalse(nested_audit["missing_archives"])
+            (nested_dir / "Tiny.cas").unlink()
+            nested_dir.rmdir()
+            (src / "Tiny.cas").write_bytes(cas_bytes)
+            (src / "shared.inccar").write_bytes(
+                b'Graphics="Tiny.cas" // shared source\r\n')
+
+            # A consumer with duplicate Graphics lines cannot be proven safe.
+            extra = src / "C" / "Uncertain.car"
+            extra.parent.mkdir()
+            for i, contents in enumerate((b"Graphics=Tiny.cas\r\nGraphics=Tiny.cas\r\n",
+                                           b"Number=3\r\n", b"Graphics=Missing.cas\r\n")):
+                extra.write_bytes(contents)
+                with self.subTest(contents=contents), self.assertRaisesRegex(
+                        ValueError, "uncertain CAR Graphics"):
+                    pipeline.convert_car(src, Path(td) / f"uncertain-{i}", auto_embedded=False)
+            extra.unlink()
+            extra.parent.rmdir()
+
+            # A unique shared reference and an explicit per-team path do not
+            # justify specializing the source CAS.
+            (src / "Tiny.cas").write_bytes(
+                b"MASFile=A\\team.mas\r\nMeshFile=body.gmt\r\n")
+            explicit = pipeline.convert_car(src, Path(td) / "explicit", auto_embedded=False)
+            self.assertFalse(explicit.get("car_cas_variants"))
+            (src / "Tiny.cas").write_bytes(
+                b"MASFile=common.mas\r\nMeshFile=body.gmt\r\n")
+            mas_tool.write_archive(src / "common.mas", [
+                mas_tool.Entry(name="shared.bin", offset=0, size=1,
+                               zsize=0, data=b"s")], mas_type=0)
+            unique = pipeline.convert_car(src, Path(td) / "unique", auto_embedded=False)
+            self.assertFalse(unique.get("car_cas_variants"))
+            (src / "Tiny.cas").write_bytes(
+                b"SearchPath=<TEAMDIR>\r\nMASFile=team.mas\r\nMeshFile=body.gmt\r\n")
+
+            collision = src / "A" / "TEAM.MAS"
+            mas_tool.write_archive(collision, [
+                mas_tool.Entry(name="collision.bin", offset=0, size=1,
+                               zsize=0, data=b"x")], mas_type=0)
+            if collision.resolve() != (src / "A" / "team.mas").resolve():
+                with self.assertRaisesRegex(ValueError, "case-colliding team archive"):
+                    pipeline.convert_car(src, Path(td) / "case-collision", auto_embedded=False)
+                collision.unlink()
+
+            # Losing a consumer's local archive must not borrow the other one.
+            (src / "B" / "team.mas").unlink()
+            (src / "C").mkdir()
+            mas_tool.write_archive(src / "C" / "team.mas", [
+                mas_tool.Entry(name="colour.bin", offset=0, size=1,
+                               zsize=0, data=b"c")], mas_type=0)
+            with self.assertRaisesRegex(ValueError, "unresolved per-car archive ambiguity"):
+                pipeline.convert_car(src, Path(td) / "unsafe", auto_embedded=False)
+            (src / "A" / "team.mas").unlink()
+            (src / "D").mkdir()
+            mas_tool.write_archive(src / "D" / "team.mas", [
+                mas_tool.Entry(name="colour.bin", offset=0, size=1,
+                               zsize=0, data=b"d")], mas_type=0)
+            with self.assertRaisesRegex(ValueError, "unresolved per-car archive ambiguity"):
+                pipeline.convert_car(src, Path(td) / "both-missing", auto_embedded=False)
+
     def test_external_shared_mas_precedence_and_ambiguity_report(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

@@ -444,9 +444,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 681 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 680 tests, 0 failures/errors, 1 optional skip in 157.4 s. |
-| Normal | 910 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 909 tests, 0 failures/errors, 3 optional skips in 488.6 s under a registered 900 s cap. |
-| Full | 1,626 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 682 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 680 tests, 0 failures/errors, 1 optional skip in 157.4 s. |
+| Normal | 911 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 909 tests, 0 failures/errors, 3 optional skips in 488.6 s under a registered 900 s cap. |
+| Full | 1,627 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -20392,7 +20392,7 @@ verify CAR-to-CAS behavior and per-consumer auditing before promotion.
 matched their prior structural counts: 17 cars, 57 meshes, 305 members
 and zero hard package errors. Full selected-CAS audits parsed 42/42
 referenced GMT occurrences and resolved 281/327 image occurrences.
-Safetycar is complete; BMW M3 has 46 unresolved image occurrences,
+Safetycar is complete; BMW M3 has 34 missing and 12 ambiguous image occurrences,
 with zero unsupported slots, ambiguous GMTs, missing selected
 archives/GMTs or parse errors. The 126-file/14,923,666-byte source
 SHA-256 list matched before/after. Raw evidence is archived in
@@ -20401,3 +20401,64 @@ Offline results do not establish runtime playability or fidelity.
 Next trace the largest BMW image misses to exact selected/source mounts
 and compare them with existing rejected alias hypotheses; pivot if
 source evidence or loader semantics is missing. Continue autonomously.
+
+
+**GTL Corvette per-consumer CAS repair card (2026-12-31).** Seven
+source CARs share one CAS with unqualified cockpit archive, but the
+converter binds it to driver 801 even though six other driver archives
+contain divergent same-name images. The auditor groups by CAS, so it
+cannot represent per-car mounts through the shared output CAS. Scope:
+for source `.car` consumers only, generate distinct root-level CAS
+variants when divergent per-team same-basename archives are proven;
+rewrite each expanded output CAR Graphics reference to its own CAS and
+resolve mounts in that consumer context. Keep unique/explicit/shared
+references unchanged, refuse missing or unresolved ambiguity, and key
+variants by actual archive selections, not only GenString. Do not
+assume nested TEAMDIR precedence or claim runtime behavior.
+
+Implementation ownership: converter and scoped tests to implementation
+agent; coordinator owns review, mission/evidence and integration.
+First use synthetic two-car fixture with divergent same-name per-team
+archives, plus explicit/unique shared, inherited Graphics, quoted paths,
+missing/ambiguous and case-insensitive collision controls. Require
+separate and combined per-consumer audits, no cross-driver member
+leakage, and unchanged unrelated CAR text. Quick ≤300 s then normal
+≤900 s for shared converter; no full tier. If those pass, private
+Corvette rebuild ≤120 s, ≤512 MiB scratch, ≥4 GiB free: compare source
+hashes, seven CAR mappings, exact archive hashes and all unrelated
+package bytes; audit each selected car and together. Stop on unsafe
+consumer mapping, ambiguous unresolved mount, regression or failed
+gate. Preserve before/after raw evidence and source hashes, synchronize
+archive manifest, update docs and commit. Controlled target runtime
+comparison remains necessary for client/fidelity claims. Continue
+autonomously through ordered steps within guards.
+
+BMW M3 residual classification: 34 missing image occurrences across
+six names and 12 ambiguous body-image occurrences (7 BODY1/5 BODY2).
+The `(0x20018,0xffffffff)` split-name family accounts for most missing
+slots but its target loader rule is unproven; rain/dirt alternate
+records and divergent body images require independent controls. Do
+not normalize or pick an alias solely from same-stem availability.
+
+**GTL Corvette per-car CAS pilot (2026-12-31).** The scoped synthetic
+fixture passed individual and combined consumer audits, nested CAS,
+quoted/inherited Graphics, explicit/shared paths, missing/ambiguous
+and case-collision refusal, and resolver-drift controls. Quick passed
+682/682 in 218.2 s (one skip), normal 911/911 in 717.4 s (three
+skips), zero failures. Real Corvette rebuild produced seven CARs and
+seven distinct generated CAS variants; direct readback shows each CAR
+points to its own CAS, and each CAS names that driver's cockpit texture
+archive. Seven CAR files changed, seven CAS files were added, no files
+removed, and every other pre-existing output file including archives
+remained byte-identical. Source 1,307-file hashes matched the prior
+manifest. Combined selected audit parsed 462/462 GMT occurrences,
+resolved 4,382/4,588 image occurrences and retains 206 misses and 818
+unsupported slots; no selected CAS/archive/GMT misses. Its count basis
+now includes seven CAS, so it is not directly comparable to the old
+one-CAS total. Individual consumer selection is verified by fixture and
+CAR/CAS readback, not independent seven real-car material audits. The
+compact batch report omits `car_cas_variants`, so direct readback is
+the evidence for real mappings. Raw reports and logs are archived in
+`../gtr2-project-archive/conversion-reports/vehicles/gtl-car-selected.4xTvCS/`.
+No target client or fidelity claim follows; controlled runtime and
+individual real-car material audit remain next. Continue autonomously.
