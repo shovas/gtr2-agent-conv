@@ -20241,3 +20241,27 @@ Do not modify split fields until evidence establishes how the target
 loader constructs the final extension and candidates for all selected
 consumers. If unproven, preserve the report and pivot to another
 source-backed residual; continue autonomously within resource guards.
+
+
+**Alfa GTA selected mount review (2026-12-31).** Five selected CARs
+use `Alfa_GTA.cas` with GenStrings `1132502`, `1111401`, `1224233`,
+`3135334`, and `2233105`. The archived audit resolves seven selected
+archives without missing or ambiguous mounts. Inspection of those
+output archives and the model-root loose files found no exact
+`STYLE202.TGA`; the two corresponding DDS candidates in
+`ALFA_GTA_WHEELS.gtr` are byte-identical to the source archive, have
+DDS magic and 512×512 headers. This is a local mount inventory, not
+proof of every external VEHDIR lookup; full DDS payload validation is
+still needed.
+
+Independent loader review found the existing track remapper writes an
+entire contiguous 64-byte name (`track_material_closure.py`,
+`_patch_gmt_remaps`), which would erase this NUL-separated counter
+field. Prior client evidence establishes standard counter construction
+but not an Alfa split-field TGA-to-DDS extension rewrite. A suffix-only
+rewrite preserving all other bytes is a hypothesis, not a verified
+fix. Reconsider after validating full DDS payloads, enumerating all
+selected consumers and external mounts, and registering a controlled
+client lookup comparison. Avoid using the track remapper as-is. Pivot
+to another source-backed residual while these conditions remain open;
+continue autonomously within the existing resource and runtime guards.
