@@ -960,6 +960,48 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual(entries["bmw_320si_wheel_style12.dds"][1],
                              b"s102")
 
+    def test_spaced_active_texture_requires_unique_declared_exact_file(self):
+        from types import SimpleNamespace
+
+        tex = "PI STEERINGDASH_REDLIGHT01.DDS"
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            declared = root / "declared"
+            declared.mkdir()
+            source = declared / tex
+            source.write_bytes(b"source texture")
+            material = SimpleNamespace(strings=[])
+            fake_gmt = SimpleNamespace(materials=[material])
+            entries = {"mesh.gmt": ("mesh.gmt", b"mesh junk OTHER NAME.DDS")}
+            report = {"unresolved_textures": [], "resolved_textures": []}
+            with mock.patch.object(pipeline, "parse_gmt", return_value=fake_gmt), \
+                 mock.patch.object(pipeline.gmt_format, "material_texture_records",
+                                   return_value=[{"name": tex}]):
+                pipeline._resolve_material_textures(root / "car", entries, [], report,
+                                                    space_search_dirs=[declared])
+            self.assertEqual(entries[tex.lower()][1], b"source texture")
+            self.assertNotIn("other name.dds", entries)
+
+            # Ambiguous or absent declared candidates cannot borrow a corpus
+            # file, even when one would otherwise be available by basename.
+            duplicate = root / "duplicate"
+            duplicate.mkdir()
+            (duplicate / tex).write_bytes(b"different")
+            self.assertEqual(pipeline._space_texture_search_dirs([[declared]]),
+                             [declared])
+            cross_cas = pipeline._space_texture_search_dirs([[declared], [duplicate]])
+            self.assertEqual(cross_cas, [])
+            for dirs in ([declared, duplicate], cross_cas):
+                entries = {"mesh.gmt": ("mesh.gmt", b"irrelevant")}
+                report = {"unresolved_textures": [], "resolved_textures": []}
+                with mock.patch.object(pipeline, "parse_gmt", return_value=fake_gmt), \
+                     mock.patch.object(pipeline.gmt_format, "material_texture_records",
+                                       return_value=[{"name": tex}]):
+                    pipeline._resolve_material_textures(root / "car", entries, [], report,
+                                                        space_search_dirs=dirs)
+                self.assertNotIn(tex.lower(), entries)
+                self.assertIn(tex, report["unresolved_textures"])
+
     def test_emit_loose_wheel_copies(self):
         """Wheel-family GMTs + their textures are emitted loose beside
         the .cas (root and .car subdirs) for the pit-crew loader."""

@@ -231,6 +231,11 @@ def _index_search_dirs(dirs: list[Path]) -> dict[str, Path]:
     return index
 
 
+def _space_texture_search_dirs(cas_dirs: list[list[Path]]) -> list[Path]:
+    """Only one CAS can safely supply package-wide space-name lookups."""
+    return cas_dirs[0] if len(cas_dirs) == 1 else []
+
+
 def _active_mesh_refs(text: str) -> list[str]:
     """MeshFile basenames from active (non-commented) CAS lines only.
 
@@ -389,7 +394,8 @@ def _archive_image_lookup(archive_entries: dict[str, tuple[str, bytes]],
 def _resolve_material_textures(src: Path,
                                archive_entries: dict[str, tuple[str, bytes]],
                                search_indexes: list[dict[str, Path]],
-                               report: dict, vfs=None) -> None:
+                               report: dict, vfs=None,
+                               space_search_dirs: list[Path] | None = None) -> None:
     """Add textures referenced by packaged GMT materials but not yet archived.
 
     Shared meshes resolved from cas SearchPaths (and corpus fallbacks) bring
@@ -400,6 +406,7 @@ def _resolve_material_textures(src: Path,
     """
     have = set(archive_entries)
     missing: dict[str, str] = {}
+    spaced: dict[str, str] = {}
     for name, data in list(archive_entries.values()):
         if not name.lower().endswith(".gmt"):
             continue
@@ -408,8 +415,17 @@ def _resolve_material_textures(src: Path,
         except Exception:
             continue
         for mat in gmt.materials:
+            for record in gmt_format.material_texture_records(mat):
+                tex = record["name"]
+                low = tex.lower()
+                if (" " in tex and low.endswith(_IMAGE_EXT)
+                        and Path(tex).name == tex and "/" not in tex
+                        and "\\" not in tex and low not in have):
+                    spaced.setdefault(low, tex)
             for tex in mat.strings:
                 low = tex.lower()
+                if " " in tex:
+                    continue  # handled only through active material records
                 if not low.endswith(_IMAGE_EXT):
                     continue
                 stem = low.rsplit(".", 1)[0]
@@ -417,6 +433,26 @@ def _resolve_material_textures(src: Path,
                     continue  # fragment of an inherited name field, not a file
                 if low not in have:
                     missing.setdefault(low, tex)
+    # For space-containing names, accept only an exact, unique candidate
+    # in the declared CAS search directories. Never use a corpus fallback or
+    # suffix alias: neither proves the selected consumer can access it.
+    for low, tex in sorted(spaced.items()):
+        candidates = []
+        unreadable = False
+        for directory in space_search_dirs or []:
+            try:
+                candidates.extend(p for p in directory.iterdir()
+                                  if p.is_file() and p.name.lower() == low)
+            except OSError:
+                unreadable = True
+        candidates = list(dict.fromkeys(p.resolve() for p in candidates))
+        if unreadable or len(candidates) != 1:
+            report["unresolved_textures"].append(tex)
+            continue
+        data = _decrypt(candidates[0].read_bytes())
+        _add_archive(archive_entries, tex, data, report)
+        have.add(low)
+        report["resolved_textures"].append({"ref": tex, "source": str(candidates[0])})
     corpus_index = None
     for low in sorted(missing):
         tex = missing[low]
@@ -3836,6 +3872,7 @@ def convert_car(source: str | Path, target: str | Path,
     archive = dst / f"{name}.gtr"
     corpus_index = None
     search_indexes: list[dict[str, Path]] = []
+    space_texture_cas_dirs: list[list[Path]] = []
     has_veh = any(rel.suffix.lower() == ".veh" for rel in configs)
     referenced_gens: set[Path] = set()
     if has_veh:
@@ -3938,6 +3975,7 @@ def convert_car(source: str | Path, target: str | Path,
             text, mas_context, _cas_search_dirs(src, text))
         text = _rewrite_mesh_extensions(text)
         declared_search_text = text
+        space_texture_cas_dirs.append(_cas_search_dirs(src, declared_search_text))
         _collect_cas_texture_refs(text)
         text = _ensure_searchpaths(text)
         search_index = _index_search_dirs(_cas_search_dirs(src, text))
@@ -4114,7 +4152,9 @@ def convert_car(source: str | Path, target: str | Path,
         _write(dst / target_rel, text.encode("latin-1"))
 
     _resolve_material_textures(src, archive_entries, search_indexes, report,
-                                vfs=vfs)
+                                vfs=vfs,
+                                space_search_dirs=_space_texture_search_dirs(
+                                    space_texture_cas_dirs))
 
     # Rewrite the archive after corpus fallbacks were added. If the car's
     # meshes live entirely in converted source MAS archives, do not write an

@@ -444,9 +444,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 680 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 680 tests, 0 failures/errors, 1 optional skip in 157.4 s. |
-| Normal | 909 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 909 tests, 0 failures/errors, 3 optional skips in 488.6 s under a registered 900 s cap. |
-| Full | 1,625 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 681 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 680 tests, 0 failures/errors, 1 optional skip in 157.4 s. |
+| Normal | 910 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 909 tests, 0 failures/errors, 3 optional skips in 488.6 s under a registered 900 s cap. |
+| Full | 1,626 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -20324,3 +20324,43 @@ These are offline occurrence counts, not runtime or fidelity acceptance.
 Next inspect the five S60 references and exact selected/source image
 provenance; if no safe source-backed repair exists, pivot to the queued
 GTL Corvette per-consumer mount investigation. Continue autonomously.
+
+
+**Volvo S60 selected-space texture repair (registered 2026-12-31).**
+Five missing occurrences share standard `(0,1,2,2)` split field
+`PI STEERINGDASH_REDLIGHT\0` + `1.DDS`. Source `Motec_Type2` contains
+`PI STEERINGDASH_REDLIGHT01.DDS` SHA-256
+`440aa966f1774570ef109e0b10eb649fbd1ddbd2c74ef4669d1c457affcdffb0`;
+the selected S60 CAS declares that search directory. Existing raw
+regex excludes spaces and can capture only a suffix of this basename.
+Prefer parsed active material records over widening unanchored byte
+regex. Scope: conservatively include exact decoded image names with
+spaces from active GMT records only, resolve via existing declared
+search path; never match mesh data or change the global raw regex.
+Implementation agent owns converter and scoped tests; coordinator owns
+integration, audit, documentation. Test full space-containing name,
+correct selected donor, unresolved/ambiguous and mesh-data negatives.
+Quick first (≤300 s), normal (≤900 s) for shared code; no full tier.
+Rebuild exact Volvo_S60 in private scratch (≤120 s, ≤256 MiB, ≥4 GiB
+free), compare source hash, 1 car/68 meshes/120 baseline members and
+all prior archive bytes; require only proven source image addition and
+full selected audit resolves 385/385 with no new ambiguity or errors.
+Stop on non-target drift, ambiguity, failed gate or source mismatch.
+Archive before/after evidence and sync manifest; update mission and
+commit. Continue autonomously through eligible work.
+
+**Volvo S60 space texture repair accepted (2026-12-31).** Active
+material records now supply exact space-containing texture names to a
+unique CAS-declared search, with multi-CAS contexts refusing this
+fallback. Quick passed 681/681 in 185.6 s (one skip), normal 910/910
+in 824.2 s (three skips), zero failures; full not run. The rebuilt S60
+has 1 car/68 meshes and 121 archive members: exactly the proven
+`PI STEERINGDASH_REDLIGHT01.DDS` was added, with all 120 previous
+members byte-identical. Selected audit resolved 385/385 image refs
+and 70/70 GMTs, no ambiguity; the unchanged other seven root audits
+bring Volvo selected image closure to 2,883/2,883. Source tree hashes
+matched before/after. Raw reports and test logs are archived in
+`../gtr2-project-archive/conversion-reports/vehicles/volvo-selected.WZtCUk/`.
+Offline evidence only; Wine/native runtime and fidelity unverified.
+Next investigate GTL Corvette per-consumer mount semantics per the
+queued card. Continue autonomously within the registered guards.
