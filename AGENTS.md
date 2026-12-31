@@ -335,3 +335,13 @@ compactions.
 
 Avoid unnecessary agent proliferation, duplicated
 investigations and conflicting changes.
+
+## Continuous execution
+
+While actionable work remains, select, execute,
+verify, document, and repeat.
+
+Do not return control to the user between tasks.
+Skip blocked tasks and continue independent work.
+Stop only when the actionable task queue is exhausted
+or further progress requires human intervention.
