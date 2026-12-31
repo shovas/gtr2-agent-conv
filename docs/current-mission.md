@@ -20515,3 +20515,20 @@ chosen until per-consumer evidence exists.
    Saleen 007/008 archive/source hash and quality-level investigation.
    Continue through ordered steps autonomously as prerequisites,
    authorization, resources and evidence allow.
+
+**Corvette seven real-car audit accepted (2026-12-31).** Each of
+801/804/821/854/858/888/900 selects exactly its own directly present
+CAS and numbered cockpit archive, with no cross-driver mount, missing
+or ambiguous CAS/archive/GMT, or parse/material errors. Each parsed
+66/66 selected GMT occurrences. Per-car totals sum exactly to the
+combined 462 GMTs, 4,382/4,588 image occurrences, 206 unresolved
+images and 818 unsupported slots. Independent archive member readback
+matched all 71/71 source/output members by name and SHA-256; 801 has
+no rollcage member while the other six do. The 1,307 source file
+hashes matched before/after. Raw per-car JSON and hash summary are in
+`../gtr2-project-archive/conversion-reports/vehicles/gtl-car-selected.4xTvCS/consumer-summary.json`.
+This proves offline package selection and byte identity, not target
+client path behavior or visual fidelity. Next recheck canonical Wine
+environment and the prior i386 Vulkan blocker before registering any
+runtime experiment; pivot to Saleen source/quality provenance if the
+blocker remains. Continue autonomously within registered guards.
