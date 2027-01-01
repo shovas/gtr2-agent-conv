@@ -20649,3 +20649,39 @@ This improves report provenance only; runtime/fidelity remain unverified.
 Saleen normal/ultra engine-managed lookup remains a hypothesis requiring
 client trace or authoritative engine evidence. Continue through the next
 eligible work autonomously within the resource guards.
+
+
+**Next ordered work: reconcile conversion matrix with verified audits
+(planned 2026-12-31).** Reporting now retains per-car CAS provenance.
+The matrix still presents the rFactor Essington legacy path as
+unrepaired at 185/11,559, though the source-backed postpass result
+recorded around §13.5 reports 11,559/11,559 and five Toban layouts
+closed. GTL, Volvo and BMW Challenge car rows also omit their recent
+full selected material audits. This affects project-wide prioritization
+and is unblocked; correct verified documentation before another census.
+
+Coordinator owns `docs/conversion-matrix.md`, mission status and
+commit; an independent read-only reviewer may verify row claims against
+raw reports. Read each original archived report and mission result
+before editing, retain the Essington 185/11,559 as a dated pre-fix
+baseline, and replace the outdated present-tense repair claim with its
+verified 11,559/11,559 postpass outcome. For GTL report the 29-root
+30,803/32,049 post-decoder image occurrences, 4,078 separate unsupported
+slots and 56 withheld ambiguous GMT occurrences; describe Corvette
+seven-CAS counts separately because denominators changed. For Volvo
+state 2,883/2,883 is mixed evidence (seven unchanged roots and one
+rebuilt S60); for BMW state 281/327 with 34 missing and 12 ambiguous.
+Link exact archived reports; preserve track/car scope and existing
+material/fidelity limitations. No runtime, native-Windows or broad
+simulator completion upgrade follows.
+
+Bound work to documentation reconciliation and targeted
+`tests.test_docs_consistency` after reading the testing protocol; no
+conversion, game launch, full tier or source writes. Compare every new
+number against original reports, run `git diff --check`, correct any
+conflict rather than guessing, update this status, and commit only the
+verified docs. Stop on missing or inconsistent evidence and record
+precise discrepancies; pivot to the next eligible item. The BMW Wine
+duplicate-image comparison remains blocked by `ERROR_INCOMPATIBLE_DRIVER`
+until a verified i386 stack or materially new causal evidence exists.
+Continue through ordered steps autonomously within resource guards.
