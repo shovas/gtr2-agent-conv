@@ -20917,3 +20917,50 @@ equivalence plus a discriminating control. Next classify selected
 NSR duplicate GMT source-to-output provenance without guessing the
 loader winner, then pivot to another unblocked breadth item. Continue
 autonomously within resource guards.
+
+
+**Next ordered work: NSR duplicate GMT consumer provenance
+(planned 2027-01-01).** Four archived selected audits withhold 314
+duplicate GMT occurrences: CTS 14 (shadcast/flapsup/flapsmid four
+each, simpleengine two); 2004 NEXTEL 144 and 2005 NEXTEL 144
+`DRIVER.GMT` occurrences; NNS 12 `DRIVER.GMT` occurrences. Each
+NEXTEL count is four references in each of 36 selected car CAS files,
+not 144 distinct cars. Chevy/Dodge/Ford source `DRIVER.MTS` and
+corresponding output GMT payloads differ. A selected-CAS/consumer/make
+map can show whether a per-consumer resolution is supportable; neither
+archive order nor filename alone proves the client winner.
+
+Coordinator owns report, mission and integration; independent read-only
+agents may separately map NEXTEL/NNS consumers and CTS source members.
+Verify retained output against archived batch identity and 2,664-file
+source SHA-256 list before use. Read selected raw audits and collect one
+row per withheld CAS/mesh occurrence, preserving CAR IDs/GenStrings,
+make when explicitly evidenced, selected mount list/order, archive and
+member identity, source member and output payload SHA-256. Reconcile
+exactly 14/144/12/144 occurrences and identify equivalent, divergent,
+unreadable and unknown candidates without forcing an attribution. Keep
+CAS occurrences separate from CAR multiplicity and preserve ambiguous
+images independently. Bound investigation to 10 min, one process per
+independent scan, ≤256 MiB scratch and ≥4 GiB `/tmp` free; source and
+retained output read-only. Stop on source hash drift, incomplete archive
+readback, identity mismatch or resource cap. Archive raw provenance and
+compact aggregate, sync MANIFEST/README, update mission and commit.
+
+Compare a per-consumer make-specific mount/rename, unchanged ambiguous
+reporting, and controlled loader lookup. Register a separate converter
+fix only if every consumer-to-source mapping and collision-safe mount
+is proven, with unknown/unmatched refusals, source/output hashes,
+focused tests plus quick/normal gates and one-root controlled pilot;
+otherwise keep candidates ambiguous and pivot. Runtime winner/fidelity
+requires a verified runtime stack and a fresh discriminator. Continue
+through eligible steps autonomously within authorization and limits.
+
+**Following independent breadth card:** Superleague Formula 2009 has
+a two-root structural baseline but no located family full selected-CAS
+car material census. `superleague_full_batch_20261215.json` records
+`PaceCar/SLF_PC` 1 car/41 meshes/140 members and
+`SuperLeagueFormula/2009` 18 cars/87 meshes/305 members; output was
+not retained. If duplicate provenance blocks, register a source-hashed,
+serial exact-key 18-car pilot and separate full audit before rebuilding
+both roots, preserving external HDC and selected ambiguity categories.
+No runtime/fidelity promotion follows.
