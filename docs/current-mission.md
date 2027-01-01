@@ -20685,3 +20685,17 @@ precise discrepancies; pivot to the next eligible item. The BMW Wine
 duplicate-image comparison remains blocked by `ERROR_INCOMPATIBLE_DRIVER`
 until a verified i386 stack or materially new causal evidence exists.
 Continue through ordered steps autonomously within resource guards.
+
+**Conversion matrix reconciliation complete (2026-12-31).** Verified
+the archived Essington postpass and GTL, Volvo and BMW selected car
+reports, and updated their matrix entries. The Essington 185/11,559
+pre-fix baseline is retained; the corrected path reports 11,559/11,559.
+Volvo explicitly combines seven unchanged root audits with rebuilt S60,
+and BMW distinguishes 34 missing from 12 ambiguous image occurrences.
+Targeted `tests.test_docs_consistency` passed 8/8 in 18.55 s; no
+conversion or runtime claim changed. Next candidate: NSR four-root/181-car
+full selected-CAS census against `nsr_full_shared_mas_20261227.json`;
+that report has no retained output directory. Register a bounded current
+rebuild, sibling CTS/NNS dependency handling and source identity before
+audit; do not reuse older output without verifying its identity. Continue
+autonomously through unblocked work.
