@@ -20843,3 +20843,55 @@ image occurrences remain. Reports and logs are in
 This is offline auditor correctness, not runtime material closure.
 Next classify selected NSR GMT duplicate member hashes and source
 provenance without assuming loader precedence; continue autonomously.
+
+
+**Next ordered work: NSR RMBLA source/template provenance
+(planned 2026-12-31).** The four selected audits record 1,688
+`RMBLA.DDS` misses (CTS 23, 2004 NEXTEL 797, NNS 71, 2005 NEXTEL
+797), of 1,702 missing image occurrences. These are selected-CAS/GMT
+occurrences, not unique files. The historical NSR FIRE runtime result
+used `RMBLA.TGA`, while the NT2004 stock fallback is guarded and an
+F1C blanket fallback was rejected; neither proves NSR source fidelity.
+A provenance discriminator across mesh/material classes can identify
+a safe, broadly useful repair or a precise blocker. Do not add a
+blanket RMBLA alias or assume selected archive order.
+
+Coordinator owns mission/evidence and integration. A read-only
+subagent may independently trace source/stock image provenance while
+another reviews mesh/material classes; do not duplicate scans. Before
+work confirm retained `/tmp/nsr-material.nbeU1Z/output` identity against
+archived batch and source manifest; if absent register a separate
+bounded rebuild. Check `df -h` and ulimits, keep ≥4 GiB `/tmp` free.
+Read archived per-root raw reports under
+`../gtr2-project-archive/conversion-reports/vehicles/nsr-selected.T5ncu1/`,
+existing NT2004 fallback code/tests, F1C negative result and NSR FIRE
+runtime record. Select at least one BACKFIRE, one non-BACKFIRE class
+and a clean control per affected source family; retain CAS/mount,
+source archive/member, raw material fields, output GMT hash, source
+image candidate names/payload hashes and selected visibility. Count
+all residual occurrences by class without calling occurrences unique
+assets. Limit read-only inspection to 10 min, one process and 256 MiB
+additional scratch; stop on source drift, unreadable/ambiguous mounts,
+resource cap or evidence mismatch.
+
+Compare exact source-backed image packaging, narrowly gated stock
+template substitution and no-op. Only register an implementation if
+each affected class has unique selected source identity or byte-proven
+template equivalence and a discriminating negative control; otherwise
+record missing prerequisites and pivot. Any proposed converter change
+needs a separate scope, quick/normal tier gates and one-root pilot
+with before/after hashes and zero non-target drift; no runtime/fidelity
+claim follows from offline closure. Preserve compact provenance and raw
+reports in the archive, synchronize MANIFEST/README after evidence
+writes, update mission and matrix as justified and commit. Continue
+through ordered eligible work autonomously within resource guards.
+
+**Following queue: selected NSR duplicate GMT provenance.** NEXTEL
+selected mounts contain distinct Chevy/Dodge/Ford `DRIVER.GMT` outputs,
+originating from distinct vehicle-specific `DRIVER.MTS` sources;
+144 selected occurrences per NEXTEL year and 12 NNS occurrences are
+withheld. CTS also withholds 14 occurrences across four names with
+different archive payload hashes. Do not collapse candidates or infer
+loader winner. After RMBLA, map selected CAS and source-to-output
+provenance and register a controlled lookup discriminator if a
+verified runtime stack becomes available.
