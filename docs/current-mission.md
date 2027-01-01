@@ -20964,3 +20964,20 @@ not retained. If duplicate provenance blocks, register a source-hashed,
 serial exact-key 18-car pilot and separate full audit before rebuilding
 both roots, preserving external HDC and selected ambiguity categories.
 No runtime/fidelity promotion follows.
+
+**NSR duplicate consumer mapping (2027-01-01).** Read-only mapping
+reconciled all 314 withheld occurrences: CTS 14, each NEXTEL year 144
+and NNS 12. CTS `2004_CTS__105.cas` has 37 consumers with Generic
+chassis and unknown make; four names have divergent output candidates
+from two selected archives. Exact source-to-output conversion association
+is not established. NEXTEL/NNS mapping covers 75 selected CAS rows and
+300 DRIVER.GMT occurrences; each row has consumers, selected mount
+paths and three divergent candidate member hashes. Make labels derived
+from GenStrings are inferences, not authoritative vehicle mappings;
+source-to-output conversion identity and client lookup winner remain
+unproven. The 2,664-file source manifest matched. Raw mappings are
+`../gtr2-project-archive/conversion-reports/vehicles/nsr-selected.T5ncu1/duplicate-cts-provenance.json`
+and `duplicate-nextel-nns-provenance.json`. Do not rename or choose a
+winner without proof; runtime/fidelity remains unverified. Next pursue
+the queued Superleague selected-car census after registering the exact
+pilot and budget; continue autonomously.
