@@ -21013,3 +21013,46 @@ matched before/after hashes. Raw reports and source manifest are in
 Next classify the 24 selected image misses and three pace-car HDC refs
 against source and selected mounts; register a narrowly scoped repair
 only on unambiguous provenance. Continue autonomously.
+
+
+**Next ordered work: role-aware HDC companion resolution
+(planned 2027-01-01).** Superleague pace-car source HDV explicitly sets
+`TireBrand=SLF_PC`, `Normal=SLF_PC` and `RestrictorPlate=SLF_PC`; its
+source sibling `.tbc` and `.ini` companions exist and output `.tyr`
+and `.eng` exist. Yet the converter records all three references as
+unresolved: `_rewrite_hdc_file_refs` calls `_find_source_config_ref`
+without role filtering and checks the chosen candidate's role only
+afterward. Same-stem multiple-role configurations may therefore select
+the wrong role first. The 24 Superleague `WCWING.DDS` misses have no
+exact member in scanned source vehicle archives; do not invent an alias.
+
+Coordinator owns integration/evidence/docs; implementation agent owns
+`race07_vehicle_to_gtr2.py` and scoped tests. Independently reproduce
+the source mapping and compare role-filtered lookup versus post-hoc
+warning suppression. Prefer role-filtered lookup scoped to HDC
+companion roles, preserving explicit relative path and exact-name
+precedence. Never choose among multiple same-role candidates without
+unique evidence; wrong role, absent companion, case collisions and
+ambiguous same-role paths must remain explicit unresolved refs. Avoid
+changing generic resolver behavior or emitting a reference to a file
+that is not planned for the matching role. Test same stem `.tbc`/`.ini`
+and distinct roles, explicit paths, unique target, missing/wrong role,
+case collisions, ambiguous same-role, and unchanged surrounding HDC
+text and encoding. Focused tests, then quick ≤300 s and normal ≤1,200 s
+for shared code; no full tier. Stop on changed unrelated resolver
+behavior or failed gate.
+
+After passing, rebuild exact `PaceCar/SLF_PC` privately with one worker,
+≤120 s, ≤256 MiB added scratch, ≥4 GiB `/tmp` free; rehash all 164
+source files before/after. Compare every output file and archive member
+hash with retained accepted baseline. Require 1 car/41 meshes/140
+archive members, zero hard errors, all three references accurately
+resolved to the emitted companions, no unrelated output drift and
+39/39 selected GMT / 541/541 image audit unchanged. If byte changes
+are necessary, account for each HDC line and show targets exist.
+Preserve before/after reports and logs, sync MANIFEST/README, update
+mission/matrix and commit. No runtime/fidelity promotion follows.
+If ambiguity or source evidence blocks, document exact cause and pivot
+to the independently unmeasured Formula Truck 2013 selected car census
+(two roots/27 cars, prior output not retained; register fresh bounds).
+Continue autonomously through eligible work as resources allow.
