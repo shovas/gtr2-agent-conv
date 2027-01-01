@@ -20895,3 +20895,25 @@ different archive payload hashes. Do not collapse candidates or infer
 loader winner. After RMBLA, map selected CAS and source-to-output
 provenance and register a controlled lookup discriminator if a
 verified runtime stack becomes available.
+
+**NSR RMBLA provenance result (2026-12-31).** Independent source and
+material reviews reproduce all 1,688 selected occurrences. CTS has
+one BACKFIRE/FIRE and 22 RMBL8 occurrences across cockpit, lights and
+wheels. Each NEXTEL year has 797 across BACKFIRE/RMBL8, wheels,
+GYEARTIRE/TREAD and cockpit classes; NNS has 71 in the same broad
+classes. BACKFIRE source/output bytes and material names differ between
+CTS and NEXTEL/NNS, so filename alone does not prove a template.
+A read-only inventory found no RMBLA image in NSR vehicle/shared MAS
+or loose source files. Several track MAS contain distinct RMBLA.DDS
+payloads; none matches the stock Anderstorp image hash and those track
+archives are not proven selected car mounts. Historic FIRE recovery
+with RMBLA.TGA does not establish these DDS images or tire fidelity.
+The 2,664-file source manifest matched, and retained batch reports
+match the archived copies. Compact hashes and counts are archived at
+`../gtr2-project-archive/conversion-reports/vehicles/nsr-selected.T5ncu1/rmbla-provenance-20261231.json`.
+A blanket fallback is unsupported; reconsider a class-specific repair
+only with unique selected source identity or byte-proven template
+equivalence plus a discriminating control. Next classify selected
+NSR duplicate GMT source-to-output provenance without guessing the
+loader winner, then pivot to another unblocked breadth item. Continue
+autonomously within resource guards.
