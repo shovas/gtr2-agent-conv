@@ -20981,3 +20981,35 @@ and `duplicate-nextel-nns-provenance.json`. Do not rename or choose a
 winner without proof; runtime/fidelity remains unverified. Next pursue
 the queued Superleague selected-car census after registering the exact
 pilot and budget; continue autonomously.
+
+**Superleague Formula selected-car census (registered 2027-01-01).**
+Use `superleague_full_batch_20261215.json` exact roots: 2009 18
+cars/87 meshes/305 members; PaceCar 1/41/140. Source Vehicles is about
+361 MiB and prior batch took 32.37 s. Hash source files before/after;
+private random scratch, one worker, ≥4 GiB `/tmp` free, ≤1 GiB added
+scratch, ≤120 s per conversion and ≤90 s per selected audit. Pilot
+`SuperLeagueFormula/2009`, require baseline structural counts and no
+hard conversion failure; then audit all selected CAS/mounts and record
+missing/ambiguous/unsupported refs. If coherent, repeat exact PaceCar
+root; preserve external HDC refs and classify incomplete audits. Stop
+on source drift, unexpected structural regression, missing/unreadable
+selected CAS/GMT, timeout or resource limit. Use current passing test
+gates for unchanged code; archive raw reports and source manifest,
+sync MANIFEST/README, update mission/matrix and commit. Offline only;
+continue autonomously through eligible work.
+
+**Superleague selected-car census result (2027-01-01).** Both exact
+roots matched baseline structural counts: 19 cars, 128 meshes, 445
+archive members, zero hard package errors. The 2009 root selected audit
+parsed 81/81 GMT occurrences and resolved 1,508/1,532 image references
+with 24 missing, zero ambiguous images/GMTs and zero unsupported slots.
+The pace car parsed 39/39 GMTs and resolved 541/541 image references;
+its converter separately records three unresolved HDC references despite
+zero hard audit problems. The combined selected counts are 120/120 GMT
+occurrences and 2,049/2,073 image occurrences; they do not establish
+client playability or fidelity. Source 164 files/377,063,745 bytes
+matched before/after hashes. Raw reports and source manifest are in
+`../gtr2-project-archive/conversion-reports/vehicles/superleague-selected.BQC8z2/`.
+Next classify the 24 selected image misses and three pace-car HDC refs
+against source and selected mounts; register a narrowly scoped repair
+only on unambiguous provenance. Continue autonomously.
