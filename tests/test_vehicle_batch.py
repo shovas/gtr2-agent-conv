@@ -16,6 +16,49 @@ import vehicle_batch as batch  # noqa: E402
 
 
 class VehicleBatchTest(unittest.TestCase):
+    def test_compact_car_cas_variant_provenance(self):
+        def variant(i):
+            return {"vehicle": f"{i}/Driver.car", "source": "Cars/model.cas",
+                    "target": f"Cars/model_{i}.cas",
+                    "archives": [{"ref": "team.mas", "source": f"{i}/team.mas",
+                                  "sha256": "ab" * 32}]}
+
+        for raw in ({}, {"car_cas_variants": []}):
+            result = batch._compact_report(raw)
+            self.assertEqual(result["car_cas_variant_count"], 0)
+            self.assertEqual(result["car_cas_variants"], [])
+            self.assertEqual(result["car_cas_variants_omitted"], 0)
+
+        variants = [variant(i) for i in range(7)]
+        result = batch._compact_report({"car_cas_variants": variants})
+        self.assertEqual(result["car_cas_variant_count"], 7)
+        self.assertEqual(result["car_cas_variants"], variants)
+        self.assertEqual(result["car_cas_variants_omitted"], 0)
+        self.assertEqual(json.loads(json.dumps(result)), result)
+
+        variants = [variant(i) for i in range(13)]
+        result = batch._compact_report({"car_cas_variants": variants})
+        self.assertEqual(result["car_cas_variant_count"], 13)
+        self.assertEqual(result["car_cas_variants"], variants[:10])
+        self.assertEqual(result["car_cas_variants_omitted"], 3)
+
+        for unsafe in ("/private/car", "../car", "x/../car", "C:\\private\\car",
+                       "\\\\server\\share", "x\nprivate", "x//car"):
+            with self.subTest(unsafe=unsafe):
+                bad = variant(0)
+                bad["archives"][0]["source"] = unsafe
+                compact = batch._compact_report({"car_cas_variants": [bad]})
+                self.assertEqual(compact["car_cas_variants"], [])
+                self.assertEqual(compact["car_cas_variants_omitted"], 1)
+                self.assertNotIn(unsafe, json.dumps(compact))
+
+        # Unknown fields cannot leak private metadata into compact reports.
+        good = variant(0)
+        good["private"] = "/private/path"
+        good["archives"][0]["private"] = "/private/path"
+        compact = batch._compact_report({"car_cas_variants": [good]})
+        self.assertNotIn("/private/path", json.dumps(compact))
+
     def test_exact_keys_are_casefolded_complete_model_keys(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

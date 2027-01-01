@@ -444,9 +444,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 682 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 680 tests, 0 failures/errors, 1 optional skip in 157.4 s. |
-| Normal | 911 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 909 tests, 0 failures/errors, 3 optional skips in 488.6 s under a registered 900 s cap. |
-| Full | 1,627 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 683 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 680 tests, 0 failures/errors, 1 optional skip in 157.4 s. |
+| Normal | 912 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 909 tests, 0 failures/errors, 3 optional skips in 488.6 s under a registered 900 s cap. |
+| Full | 1,628 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -20578,3 +20578,74 @@ Quality selection remains inferred; require documented loader behavior
 or a controlled client lookup before choosing either. Continue through
 ordered steps autonomously as prerequisites, authorization, resources
 and evidence allow; do not wait for another planning run.
+
+**Batch CAS provenance validation stop (2026-12-31).** Candidate code
+and scoped tests are present but not accepted. Focused tests passed;
+quick passed 683/683 in 237.4 s with one skip. The registered normal
+tier hit its 900 s wall cap (exit 124) without a completion summary;
+no pass/fail count is available. Per the card, do not run the Corvette
+refresh or claim verification until a normal tier finishes successfully.
+The interrupted run and pending code remain in the working tree; retry
+only under a newly registered budget justified by observed host load,
+then complete the original pilot and archive evidence.
+
+Saleen read-only comparison: stock GTR2 `03008_GT_SALEEN_S7R.car`
+and GTR1 008 both have numbered normal/ultra texture archives beside
+the CAR while their shared CAS does not explicitly mount them. Their
+normal and ultra archives have different, complementary contents; this
+supports an engine-managed numbered livery convention as a hypothesis,
+but does not establish lookup order or quality precedence. Reconsider
+a repair only after a controlled client trace or authoritative engine
+evidence. Do not mount either archive globally as a guessed fix.
+
+
+**Next ordered step: bounded provenance validation retry (planned
+2026-12-31).** The prior normal run ended at its registered 900 s cap
+with an empty buffered log; no test failure, hang or partial pass count
+can be inferred. Earlier comparable normal runs completed in 717.4
+and 824.2 s. At planning inspection load average was 0.79/0.27/0.15
+and `/tmp` had 8.1 GiB free; this snapshot does not establish why the
+prior run timed out. No test or conversion was run by this planner.
+
+Coordinator owns validation and integration; a read-only reviewer may
+inspect the candidate diff and provenance safety. Confirm the same
+working diff as the 683-test quick pass, no leftover test processes,
+`ulimit -a`, load and ≥4 GiB `/tmp` free. Register one normal retry
+with ≤1,200 s wall, unbuffered output to task-owned scratch, existing
+worker/process limits and process-tree cleanup on timeout; preserve
+the previous 900 s timeout as a separate result. The extended cap is
+explicitly for completing this required shared-code tier after the
+observed near-cap baselines, not a full-suite escalation. Success is
+all 912 normal cases completed with zero failures/errors; record skips
+and duration. Stop on timeout, failures, unsafe provenance paths or
+changed code; capture diagnostic evidence and pivot without running
+conversion. If code changes, rerun quick before normal.
+
+After a passing normal tier, execute the previously registered exact
+Corvette pilot (≤120 s, one worker, ≤512 MiB, ≥4 GiB free), requiring
+seven reported variants, zero omissions, exact CAR/CAS/archive mapping,
+unchanged 1,307-file source hashes and byte-identical outputs against
+the retained accepted package. Archive raw report, comparison and test
+logs; synchronize MANIFEST/README after all evidence writes, update
+mission and docs, then commit only coherent verified files. Treat the
+Saleen normal/ultra lookup as blocked on client or authoritative engine
+evidence; do not mount a guessed archive. Continue to the next unblocked
+item autonomously if this retry cannot complete.
+
+**CAS provenance batch reporting accepted (2026-12-31).** Compact
+batch results now retain the total per-car CAS variant count, up to ten
+validated source-relative mapping entries, and an omitted count. The
+omitted count combines entries rejected for invalid/unsafe provenance
+and entries beyond the ten-item cap; it is not a truncation-only count.
+Focused checks passed; quick passed 683/683 in 237.4 s (one skip), and
+the explicitly registered normal retry passed 912/912 in 780.5 s (three
+skips), zero failures/errors. The earlier 900 s timeout remains recorded
+as inconclusive. A fresh exact Corvette rebuild reported seven variants
+with zero omissions; direct CAR/CAS/archive readback matched all seven,
+all 107 package files were byte-identical to the accepted pilot, and
+all 1,307 source file hashes matched. Evidence and logs are under
+`../gtr2-project-archive/conversion-reports/vehicles/gtl-car-selected.4xTvCS/`.
+This improves report provenance only; runtime/fidelity remain unverified.
+Saleen normal/ultra engine-managed lookup remains a hypothesis requiring
+client trace or authoritative engine evidence. Continue through the next
+eligible work autonomously within the resource guards.

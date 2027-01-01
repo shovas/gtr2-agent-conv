@@ -22,7 +22,7 @@ import time
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from corpus_paths import CORPUS_ROOT
 from race07_vehicle_to_gtr2 import convert_car, validate_output
@@ -218,9 +218,58 @@ def _atomic_write_json(path: Path, data) -> None:
     os.replace(tmp, path)
 
 
+def _relative_provenance_path(value: object) -> bool:
+    """Accept only portable, non-escaping relative provenance paths."""
+    if not isinstance(value, str) or not value or any(ord(c) < 32 for c in value):
+        return False
+    win = PureWindowsPath(value)
+    if win.is_absolute() or win.drive or value.startswith(("/", "\\")):
+        return False
+    return all(part not in ("", ".", "..") and ":" not in part
+               for part in value.replace("\\", "/").split("/"))
+
+
+def _compact_cas_variants(report: dict) -> tuple[int, list[dict], int]:
+    """Keep a bounded, allowlisted sample without exposing unsafe paths."""
+    variants = report.get("car_cas_variants") or []
+    if not isinstance(variants, list):
+        return 0, [], 0
+    sample = []
+    for variant in variants:
+        if not isinstance(variant, dict):
+            continue
+        if not all(_relative_provenance_path(variant.get(k))
+                   for k in ("vehicle", "source", "target")):
+            continue
+        archives = variant.get("archives")
+        if not isinstance(archives, list):
+            continue
+        clean_archives = []
+        for archive in archives:
+            if not isinstance(archive, dict) or not all(
+                    _relative_provenance_path(archive.get(k))
+                    for k in ("ref", "source")):
+                break
+            digest = archive.get("sha256")
+            if (not isinstance(digest, str) or len(digest) != 64
+                    or any(c not in "0123456789abcdefABCDEF" for c in digest)):
+                break
+            clean_archives.append({k: archive[k] for k in ("ref", "source", "sha256")})
+        else:
+            sample.append({**{k: variant[k] for k in ("vehicle", "source", "target")},
+                           "archives": clean_archives})
+            if len(sample) == 10:
+                break
+    return len(variants), sample, len(variants) - len(sample)
+
+
 def _compact_report(report: dict) -> dict:
     physics = report.get("physics") or {}
+    variant_count, variants, variants_omitted = _compact_cas_variants(report)
     return {
+        "car_cas_variant_count": variant_count,
+        "car_cas_variants": variants,
+        "car_cas_variants_omitted": variants_omitted,
         "error": report.get("error"),
         "meshes": report.get("meshes", 0),
         "failed_meshes": len(report.get("failed_meshes") or []),
