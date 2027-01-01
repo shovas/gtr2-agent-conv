@@ -444,9 +444,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 684 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 680 tests, 0 failures/errors, 1 optional skip in 157.4 s. |
-| Normal | 913 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 909 tests, 0 failures/errors, 3 optional skips in 488.6 s under a registered 900 s cap. |
-| Full | 1,629 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 685 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 680 tests, 0 failures/errors, 1 optional skip in 157.4 s. |
+| Normal | 914 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 909 tests, 0 failures/errors, 3 optional skips in 488.6 s under a registered 900 s cap. |
+| Full | 1,630 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -21056,3 +21056,18 @@ If ambiguity or source evidence blocks, document exact cause and pivot
 to the independently unmeasured Formula Truck 2013 selected car census
 (two roots/27 cars, prior output not retained; register fresh bounds).
 Continue autonomously through eligible work as resources allow.
+
+**Role-aware HDC companion fix accepted (2027-01-01).** HDC references
+now select uniquely by classified target role and planned output, while
+qualified paths, case collisions and same-role ambiguities fail closed.
+Focused module passed 88/88; quick passed 685/685 in 211.8 s (one skip)
+and normal 914/914 in 783.7 s (three skips), zero failures. Superleague
+pace-car rebuild preserved 1 car/41 meshes/140 members, reduced the
+three unresolved HDC refs to zero, and confirmed emitted `SLF_PC.tyr`
+and `.eng`. Every package file remained byte-identical; selected audit
+remains 39/39 GMT and 541/541 image refs. All 164 source hashes matched.
+Raw reports and logs are in `../gtr2-project-archive/conversion-reports/vehicles/superleague-selected.BQC8z2/`.
+The 24 WCWING misses in the separate race-car package remain; no
+runtime/fidelity claim follows. Next register the Formula Truck 2013
+selected-car census or another source-backed unblocked work item;
+continue autonomously within guards.

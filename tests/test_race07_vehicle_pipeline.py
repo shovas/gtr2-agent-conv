@@ -2464,6 +2464,39 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual((dst / "gear_ratios.ini").read_bytes(), gear_bytes)
             self.assertEqual(len(rep["resolved_shared_refs"]), 1)
 
+    def test_hdc_explicit_companions_resolve_by_role_without_guessing(self):
+        hdv = Path("Team/SLF_PC.hdv")
+        tyre = Path("Team/SLF_PC.tbc")
+        engine = Path("Team/SLF_PC.ini")
+        source = (b"[GENERAL]\r\nTireBrand=SLF_PC // tyres\r\n"
+                  b"[ENGINE]\r\nNormal=SLF_PC\r\nRestrictorPlate=SLF_PC\r\n")
+        configs = {hdv: source, tyre: b"tyres", engine: b"engine"}
+        roles = {hdv: ".hdc", tyre: ".tyr", engine: ".eng"}
+        targets = {hdv: Path("Team/SLF_PC.hdc"),
+                   tyre: Path("Team/SLF_PC.tyr"),
+                   engine: Path("Team/SLF_PC.eng")}
+        report = {"unresolved_hdc_refs": [], "derived_hdc_keys": [],
+                  "dropped_hdc_keys": []}
+        out = pipeline._rewrite_hdc_file_refs(
+            source, source, hdv, targets[hdv], configs, roles, targets, report)
+        self.assertEqual(out, source)
+        self.assertEqual(report["unresolved_hdc_refs"], [])
+
+        resolve = pipeline._find_hdc_role_ref
+        self.assertEqual(resolve(configs, roles, targets, "SLF_PC", hdv, ".tyr"), tyre)
+        self.assertEqual(resolve(configs, roles, targets, "SLF_PC", hdv, ".eng"), engine)
+        self.assertEqual(resolve(configs, roles, targets, "Team/SLF_PC.ini", hdv, ".eng"), engine)
+        self.assertIsNone(resolve(configs, roles, targets, "SLF_PC.tbc", hdv, ".eng"))
+        self.assertIsNone(resolve(configs, roles, targets, "missing.ini", hdv, ".eng"))
+        self.assertIsNone(resolve(configs, roles, targets, "Other/SLF_PC.ini", hdv, ".eng"))
+        self.assertIsNone(resolve(configs, roles, {hdv: targets[hdv]}, "SLF_PC", hdv, ".tyr"))
+        duplicate = Path("Team/slf_pc.INI")
+        configs[duplicate] = b"other"
+        roles[duplicate] = ".eng"
+        targets[duplicate] = Path("Team/other.eng")
+        self.assertIsNone(resolve(configs, roles, targets, "SLF_PC", hdv, ".eng"))
+        self.assertIsNone(resolve(configs, roles, targets, "SLF_PC.ini", hdv, ".eng"))
+
     def test_hdc_synthesizes_normal_when_engine_omits_it(self):
         hdc_data = b"[GENERAL]\r\nMass=600.0\r\n[ENGINE]\r\nClutchInertia=0.0143\r\n"
         eng_rel = Path("ARROWS.eng")

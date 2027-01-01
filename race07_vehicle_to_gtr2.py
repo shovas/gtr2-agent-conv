@@ -1726,6 +1726,45 @@ def _find_source_config_ref(configs: dict[Path, bytes], raw: str,
     return matches[0]
 
 
+def _find_hdc_role_ref(configs: dict[Path, bytes], roles: dict[Path, str],
+                       targets: dict[Path, Path], raw: str,
+                       from_rel: Path, expected_role: str) -> Path | None:
+    """Resolve a planned HDC companion without guessing across roles."""
+    ref = _clean_rel_ref(raw)
+    if not ref:
+        return None
+    eligible = [p for p in configs if roles.get(p) == expected_role
+                and p in targets]
+    # Preserve directory precedence, but reject case collisions and other
+    # same-role matches at the same location.
+    ref_path = Path(ref)
+    explicit_ext = bool(ref_path.suffix)
+    parents = []
+    cur = from_rel.parent
+    while True:
+        parents.append(cur)
+        if cur == Path(".") or cur.parent == cur:
+            break
+        cur = cur.parent
+    for parent in parents:
+        desired = parent / ref_path
+        candidates = [p for p in eligible if (
+            p.as_posix().lower() == desired.as_posix().lower()
+            if explicit_ext else
+            p.parent.as_posix().lower() == desired.parent.as_posix().lower()
+            and p.stem.lower() == desired.name.lower())]
+        if candidates:
+            return candidates[0] if len(candidates) == 1 else None
+    # An explicitly qualified path cannot safely fall back to a namesake in
+    # a different directory.
+    if len(ref_path.parts) > 1:
+        return None
+    candidates = [p for p in eligible if (
+        p.name.lower() == ref_path.name.lower() if explicit_ext
+        else p.stem.lower() == ref_path.name.lower())]
+    return candidates[0] if len(candidates) == 1 else None
+
+
 def _collect_mas_member_names(path: Path) -> set[str]:
     """Lowercase basenames of members converted from one MAS archive."""
     names: set[str] = set()
@@ -1804,7 +1843,9 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
             if raw.lower() in ("none", "null"):
                 raw = ""
             else:
-                src_match = _find_source_config_ref(configs, raw, source_rel)
+                planned = {**target_rel_of, **(ref_overrides or {})}
+                src_match = _find_hdc_role_ref(configs, config_roles, planned,
+                                               raw, source_rel, expected_role)
         # Older F1 HDVs use a shared text gear table directly (e.g.
         # GearFile=gear_ratios.ini).  Per-car gear INIs have a config match
         # and are converted to .grb below; preserve only the unmatched shared
