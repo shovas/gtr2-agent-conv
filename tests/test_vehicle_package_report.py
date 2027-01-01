@@ -16,6 +16,73 @@ import vehicle_package_report as report  # noqa: E402
 
 
 class VehiclePackageReportTest(unittest.TestCase):
+    def test_overlapping_content_roots_preserve_real_ambiguity(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            pkg = self._make_package(base)
+            car = pkg / "Car.car"
+            car.write_text(car.read_text("latin-1").replace(
+                "HDVehicle=Car.hdc", "HDVehicle=Shared.hdc"), encoding="latin-1")
+            outer = base / "external"
+            inner = outer / "team"
+            inner.mkdir(parents=True)
+            target = inner / "Shared.hdc"
+            target.write_text("mass=1000\n", encoding="latin-1")
+            alias = base / "alias"
+            alias.symlink_to(inner, target_is_directory=True)
+
+            for roots in ((outer, inner), (inner, outer), (inner, inner),
+                          (inner, alias)):
+                with self.subTest(roots=roots):
+                    result = report.audit_vehicle_package(pkg, content_roots=roots)
+                    refs = [v for v in result["resolved_external_car_refs"]
+                            if v["key"] == "hdvehicle"]
+                    self.assertEqual(len(refs), 1, result)
+                    self.assertEqual(Path(refs[0]["source"]).resolve(), target.resolve())
+                    self.assertFalse(any("shared.hdc" in x.lower()
+                                         for x in result["missing_car_refs"]))
+
+            # Distinct paths must remain ambiguous even for identical bytes
+            # and even when they are hard links to the same inode.
+            other = outer / "other"
+            other.mkdir()
+            duplicate = other / "Shared.hdc"
+            os.link(target, duplicate)
+            result = report.audit_vehicle_package(pkg, content_roots=(outer, inner))
+            self.assertTrue(any("shared.hdc" in x.lower()
+                                for x in result["missing_car_refs"]))
+            self.assertFalse(any(v["key"] == "hdvehicle"
+                                 for v in result["resolved_external_car_refs"]))
+            duplicate.unlink()
+            duplicate.write_bytes(target.read_bytes())
+            result = report.audit_vehicle_package(pkg, content_roots=(outer,))
+            self.assertTrue(any("shared.hdc" in x.lower()
+                                for x in result["missing_car_refs"]))
+
+            case_variant = inner / "SHARED.HDC"
+            case_variant.write_bytes(target.read_bytes())
+            result = report.audit_vehicle_package(pkg, content_roots=(inner,))
+            self.assertTrue(any("shared.hdc" in x.lower()
+                                for x in result["missing_car_refs"]))
+            case_variant.unlink()
+
+            # Local exact and case-insensitive unique lookups still win.
+            local = pkg / "SHARED.HDC"
+            local.write_text("mass=1000\n", encoding="latin-1")
+            result = report.audit_vehicle_package(pkg, content_roots=(outer,))
+            self.assertFalse(any("shared.hdc" in x.lower()
+                                 for x in result["missing_car_refs"]))
+            local.rename(pkg / "Shared.hdc")
+            result = report.audit_vehicle_package(pkg, content_roots=(outer,))
+            self.assertFalse(any("shared.hdc" in x.lower()
+                                 for x in result["missing_car_refs"]))
+            (pkg / "Shared.hdc").unlink()
+            duplicate.unlink()
+            target.unlink()
+            result = report.audit_vehicle_package(pkg, content_roots=(outer,))
+            self.assertTrue(any("shared.hdc" in x.lower()
+                                for x in result["missing_car_refs"]))
+
     def test_selected_cas_case_variant_prefers_unique_local_over_source(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             base = Path(td)

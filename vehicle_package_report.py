@@ -959,15 +959,27 @@ def audit_vehicle_package(package: str | Path, *,
         p.relative_to(package).as_posix().lower() for p in local_files
         if package_resolved in p.resolve().parents}
     basename_index: dict[str, list[Path]] = defaultdict(list)
+    seen_paths: dict[str, set[Path]] = defaultdict(set)
+
+    def index_file(path: Path) -> None:
+        # Overlapping roots (or symlink aliases) can enumerate the same file
+        # more than once. Preserve distinct paths, even for hardlinks or
+        # byte-identical files, so real basename ambiguities remain visible.
+        key = path.name.lower()
+        identity = path.resolve()
+        if identity not in seen_paths[key]:
+            seen_paths[key].add(identity)
+            basename_index[key].append(path)
+
     for p in local_files:
-        basename_index[p.name.lower()].append(p)
+        index_file(p)
     for raw_root in content_roots:
         root = Path(raw_root)
         if not root.is_dir():
             continue
         for p in root.rglob("*"):
             if p.is_file() and package_resolved not in p.resolve().parents:
-                basename_index[p.name.lower()].append(p)
+                index_file(p)
     local_gtrs = [p for p in local_files if p.suffix.lower() == ".gtr"]
     archive_member_cache: dict[str, set[str]] = {}
     all_archive_member_names: set[str] = set()

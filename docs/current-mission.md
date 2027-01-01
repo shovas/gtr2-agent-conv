@@ -444,9 +444,9 @@ Challenge, RaceRoom The Game, Game Stock Car, TC 2000, Top Race 2009, rFactor Va
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 683 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 680 tests, 0 failures/errors, 1 optional skip in 157.4 s. |
-| Normal | 912 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 909 tests, 0 failures/errors, 3 optional skips in 488.6 s under a registered 900 s cap. |
-| Full | 1,628 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 684 tests in 66 modules | 60 s | Loader-authoritative count 2026-12-30; latest complete run passed 680 tests, 0 failures/errors, 1 optional skip in 157.4 s. |
+| Normal | 913 tests in 89 modules | 300 s | Loader-authoritative count 2026-12-30; latest passing run had 909 tests, 0 failures/errors, 3 optional skips in 488.6 s under a registered 900 s cap. |
+| Full | 1,629 tests in 124 modules | explicit only | Loader-authoritative count-only discovery on 2026-12-30. Full rerun explicit-only. **Explicit prompt only** |
 
 Side project `docs/progress-reporting-hierarchy-plan.md`: C1–C3 file
 categorization is complete for the 908,189-row census, with two records in the
@@ -20827,3 +20827,19 @@ MANIFEST/README, update mission/matrix as justified and commit verified
 files. If retained output is absent, register a separate bounded
 rebuild before proceeding. On a blocker preserve evidence and move to
 the next eligible work; continue autonomously within resource guards.
+
+**Overlapping content-root fix accepted (2026-12-31).** The vehicle
+package auditor now deduplicates each basename bucket by resolved path
+identity, preserving distinct paths, hardlinks and real ambiguity.
+Focused controls passed; quick passed 684/684 in 224.6 s (one skip),
+normal 913/913 in 683.5 s (three skips), zero failures. The retained
+NNS audit with parent plus CTS child roots now uniquely resolves both
+CTS `.hdc` and `.aud` references and has zero missing CAR refs. Selected
+CAS/mounts, parsed GMT/image totals, missing names and ambiguity lists
+are identical to the pre-fix audit; the CTS-only control report is
+byte-equivalent as parsed JSON. The 12 ambiguous GMT and one ambiguous
+image occurrences remain. Reports and logs are in
+`../gtr2-project-archive/conversion-reports/vehicles/nsr-selected.T5ncu1/`.
+This is offline auditor correctness, not runtime material closure.
+Next classify selected NSR GMT duplicate member hashes and source
+provenance without assuming loader precedence; continue autonomously.
