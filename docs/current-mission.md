@@ -20748,3 +20748,43 @@ regeneration. No Wine/native runtime or fidelity promotion follows.
 If blocked, record the exact root and prerequisite and continue another
 independent unblocked work item. Continue the ordered steps autonomously
 as prerequisites, authorization, resources and evidence allow.
+
+**NSR CTS pilot stop and independent-root pivot (2026-12-31).** The
+CTS pilot matches 38 cars/191 meshes/1,023 archive members and has zero
+hard structural failures. The selected material audit parsed 63/63
+selectable GMT occurrences and resolved 76/105 image occurrences: 28
+missing, one ambiguous image and zero unsupported slots. It withheld
+14 divergent GMT-name occurrences (`shadcast`, `flapsup`, `flapsmid`,
+`simpleengine`) under `2004_CTS__105.cas`; missing selected CAS and
+archives/GMTs and parse errors are zero. The pilot does not establish
+strict closure. Per the stop rule, preserve its report and do not infer
+a winner; reconsider on source/output archive hashes and documented
+loader precedence. Continue independent NEXTEL roots in the same
+bounded serial output tree, treating any root-specific ambiguity as a
+partial audit and not selecting a winner. NNS requires CTS sibling
+preflight as registered. Do not claim full family closure.
+
+**NSR staged selected-car material results (2026-12-31).** All four
+roots match baseline structural counts (181 cars/740 meshes/4,439
+archive members); CTS/NEXTEL roots have no hard package problems,
+while NNS has the two known local PaceCar CTS config references.
+Partial selected audits: CTS 63/63 GMT, 76/105 images, 28 missing,
+one ambiguous image and 14 ambiguous GMT occurrences; 2004 NEXTEL
+2,158/2,158 GMT, 3,224/4,025 images, 800 missing, one ambiguous image
+and 144 ambiguous GMT occurrences; NNS 178/178 GMT, 254/329 images,
+74 missing, one ambiguous image and 12 ambiguous GMT occurrences;
+2005 NEXTEL has the same measured counts as 2004 NEXTEL. Each root has
+zero unsupported slots and missing selected archives/GMTs. Ambiguous
+GMTs were withheld and these are partial selected-CAS counts, not
+full closure or unique-asset counts. Auditing NNS with both parent and
+CTS content roots duplicated CTS index entries and did not resolve its
+two config refs; using the CTS sibling alone uniquely resolved both
+`2004_CTS.hdc` and `2004_CTS.aud` with no remaining missing CAR refs.
+The 2,664-file/883,862,867-byte source hash list matched before/after.
+Raw reports, baseline manifest and summaries are archived in
+`../gtr2-project-archive/conversion-reports/vehicles/nsr-selected.T5ncu1/`.
+No runtime/fidelity acceptance follows. Next investigate whether the
+parent-plus-child duplicate indexing is a general auditor bug, with
+identity/deduplication controls; separately classify divergent GMT
+archive members without assuming loader precedence. Continue through
+independent eligible work autonomously.
