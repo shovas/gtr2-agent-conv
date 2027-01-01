@@ -20699,3 +20699,52 @@ that report has no retained output directory. Register a bounded current
 rebuild, sibling CTS/NNS dependency handling and source identity before
 audit; do not reuse older output without verifying its identity. Continue
 autonomously through unblocked work.
+
+
+**Next ordered work: NASCAR SimRacing selected-car material census
+(planned 2026-12-31).** The current baseline is
+`../gtr2-project-archive/conversion-reports/vehicles/nsr_full_shared_mas_20261227.json`:
+`2004 CTS` 38 cars/191 meshes/1,023 members; `2004 NEXTEL Cup`
+48/171/1,139; `2004 NNS` 47/207/1,170; `2005 NEXTEL Cup`
+48/171/1,107. Totals 181 cars/740 meshes/4,439 members. The batch
+records 3 converted and 1 locally invalid because NNS PaceCar references
+two CTS configuration files; combined-install preflight resolved those
+through sibling CTS. Preserve this qualification and separate config
+resolution from selected material closure. The report has `output_dir: null`;
+the older 588-GMT driver-arm audit predates the shared SearchPath fix and
+is not a reusable full selected-material census. Source Vehicles is about
+852 MiB. A prior serial batch took 115.89 s.
+
+Coordinator owns integration, source hashes, manifest, docs and commit;
+a delegate may own a read-only review of NNS/CTS mount provenance.
+Confirm exact source root and four keys, disk/ulimits and source file
+SHA-256 manifest before any build. First run a private exact `2004 CTS`
+pilot (38 cars) with `vehicle_batch.py --family nsr --exact-key ...
+--no-resume --jobs 1 --content-root <source Vehicles> --output-dir
+<random scratch> --report ...`; compare 191 meshes/1,023 archive members
+and zero unexpected hard failures to baseline. Bound pilot conversion
+≤180 s, separate selected-CAS material audit ≤90 s, one worker,
+≤2 GiB total scratch and ≥4 GiB `/tmp` free. If pilot matches, rebuild
+remaining exact keys into one output tree serially (full rebuild ≤300 s
+excluding audits) and retain CTS and NNS together. Use explicit output
+content root(s) for `vehicle_package_report.py --full-material-closure`
+and separately verify the NNS PaceCar CTS `.hdc`/`.aud` references in
+combined install/preflight; a local NNS invalid classification is not
+a failed conversion or evidence of material failure. Do not let a
+root-level audit silently infer sibling resolution.
+
+Preserve per-root selected CAR/CAS, referenced GMT occurrences parsed,
+image refs resolved/missing/ambiguous, unsupported slots and source
+provenance; identify equivalent versus divergent duplicates and do not
+count CAR-multiplied occurrences as unique files. Stop on source hash
+drift, identity or unexplained structural regression, missing/unreadable
+selected CAS/GMT/mount, resource cap or time limit. Image residuals are
+measured findings, not by themselves a stop. After audit rehash source,
+archive compact and raw reports and manifest, synchronize the archive
+MANIFEST/README, update matrix/mission and commit. Use the latest passing
+quick/normal gates for unchanged code; any converter change needs a
+separately registered scoped test and quick/normal validation before
+regeneration. No Wine/native runtime or fidelity promotion follows.
+If blocked, record the exact root and prerequisite and continue another
+independent unblocked work item. Continue the ordered steps autonomously
+as prerequisites, authorization, resources and evidence allow.
