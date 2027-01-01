@@ -20788,3 +20788,42 @@ parent-plus-child duplicate indexing is a general auditor bug, with
 identity/deduplication controls; separately classify divergent GMT
 archive members without assuming loader precedence. Continue through
 independent eligible work autonomously.
+
+
+**Next ordered work: deduplicate overlapping audit content roots
+(planned 2026-12-31).** `vehicle_package_report.py` builds a basename
+index by appending every file for every supplied content root; parent
+and child roots therefore add the same CTS `.hdc`/`.aud` path twice.
+NNS audit with both roots falsely reports two missing CAR refs; CTS-only
+resolves both. Independent inspection found two index entries but one
+resolved path for each. The separate 12 ambiguous selected GMT and one
+ambiguous image occurrences persist in both audits and are not explained
+by this indexing issue.
+
+Implementation agent owns `vehicle_package_report.py` and
+`tests/test_vehicle_package_report.py`; coordinator owns review,
+evidence, mission and commit. Deduplicate basename-index entries by
+canonical resolved **path identity**, retaining a stable first path;
+include symlink aliases to the same resolved file. Do not collapse
+distinct paths by lowercased path, inode, basename or matching bytes:
+case-distinct names and hardlinks at distinct paths remain independent
+candidates and true ambiguities must stay visible. Preserve existing
+exact-relative and package-local preference. Test repeated identical
+roots, parent/child in both orders, symlink alias, unique sibling refs,
+different same-basename paths including identical bytes, missing refs,
+and local exact/case-variant precedence. Check provenance has no
+duplicate same-path entries.
+
+Run focused tests then quick ≤300 s and normal ≤1,200 s because the
+auditor is shared; no full tier. Stop on any newly hidden distinct-path
+ambiguity or failure. After gates, re-audit retained NNS with parent
+and CTS child roots under ≤90 s and ≥4 GiB `/tmp` free: require both
+`2004_CTS.hdc` and `.aud` resolve uniquely to CTS, zero missing CAR
+refs, and identical selected material counts and distinct ambiguity
+classification versus the pre-fix parent+child audit. Also compare
+CTS-only control; do not conflate config improvements with runtime or
+material closure. Archive before/after reports and test logs, sync
+MANIFEST/README, update mission/matrix as justified and commit verified
+files. If retained output is absent, register a separate bounded
+rebuild before proceeding. On a blocker preserve evidence and move to
+the next eligible work; continue autonomously within resource guards.
